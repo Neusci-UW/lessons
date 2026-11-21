@@ -1516,7 +1516,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // ---------- charge profile ----------
   // Fixed scales, about twice what the default settings reach (bars about 11 e, a layer about 27 e), so the default
   // fills about half the chart. Larger settings can run off the edge; the scale never moves.
-  const R_SCALE = 24, qScale = 55; let rScale = R_SCALE;
+  const R_SCALE = 10, qScale = 55; let rScale = R_SCALE;
   const PT = 34, PB = 34, PL = 50, PR = 16;
   let px0 = 0, px1 = W;   // the horizontal view after the zoom arrows
   const psx = x => PL + (x - px0) / (px1 - px0) * (PW - PL - PR);

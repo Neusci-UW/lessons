@@ -194,11 +194,19 @@ function newtBridge(){
   });
 }
 function done(msg){ savedText = JSON.stringify(course); render(); setStatus(msg, "ok"); }
+// Open: inside Newt a link can't open a new window, so Newt shows the lesson (its tab, or a window)
+list.addEventListener("click", async e => {
+  const a = e.target.closest("a[href]");
+  if (!a || typeof qt === "undefined") return;
+  e.preventDefault();
+  const bridge = await newtBridge();
+  if (bridge && bridge.openLesson) bridge.openLesson(a.getAttribute("href"), err => err && setStatus("Not opened: " + err, "err"));
+});
 btnSave.addEventListener("click", async () => {
   const text = fileText(), bridge = await newtBridge();
   if (bridge && bridge.saveCourse){
     bridge.saveCourse(text, err => err ? setStatus("Not saved: " + err, "err")
-                                       : done("Saved. Restart Newt to update the Lessons tabs."));
+                                       : done("Saved. The Lessons tabs now follow this list."));
     return;
   }
   if (window.showSaveFilePicker){

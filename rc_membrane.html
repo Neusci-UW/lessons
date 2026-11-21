@@ -1917,7 +1917,7 @@ function chipGroup(attr, onPick) {
     poreQSm += (pq - poreQSm) * alpha;
   }
   // fixed scales, the same as on the Membrane potential page (the default fills about half); beyond them bars are cut off
-  const R_SCALE = 24, qScale = 55; let rScale = R_SCALE; const PW = chartW, PRH = chartH, PT = 34, PB = 34, PL = 50, PR = 16;   // the size of the charts beside it
+  const R_SCALE = 10, qScale = 55; let rScale = R_SCALE; const PW = chartW, PRH = chartH, PT = 34, PB = 34, PL = 50, PR = 16;   // the size of the charts beside it
   const pctx = setupCanvas($('iProfile'), PW, PRH);
   let px0 = 0, px1 = W;   // the horizontal view after the zoom arrows
   const psx = x => PL + (x - px0) / (px1 - px0) * (PW - PL - PR);
