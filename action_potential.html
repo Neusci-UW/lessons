@@ -218,13 +218,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul>
         <li>build the spike from lesson 1's ideas: Na⁺ current in and K⁺ current out, each set by its driving force V − E (Nernst), with the membrane's capacitor in between (lesson 2: I<sub>C</sub> = C dV/dt)</li>
         <li>explain why a spike is all-or-none: past threshold, Na⁺ coming in beats K⁺ going out, and more Na⁺ channels open</li>
-        <li>explain how it travels: current spreads ahead inside the axon and charges the next patch of membrane (lesson 3's spread along a cable, with lesson 2's time constant τ) until that patch reaches threshold too</li>
+        <li>explain how it travels: current spreads ahead through the axon's cytoplasm and charges the next patch of membrane (lesson 3's spread along a cable, with lesson 2's time constant τ) until that patch reaches threshold too</li>
         <li>explain the cell body's part: it is a big capacitor that has to charge (τ, lesson 2) before the spike can start in the axon</li>
         <li>predict how axon diameter and myelin change the conduction velocity</li>
       </ul>
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <div class="top stacked">
@@ -270,8 +271,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
       <p class="caption">A 0.5 ms pulse of current goes in at each stimulating electrode (choose any of A, B and C); the others record. Click or drag along the axon to move the nearer of B and C.</p>
       <div class="legend">
-        <span><i class="dot neg"></i>resting (inside negative)</span>
-        <span><i class="dot pos"></i>depolarized (inside positive)</span>
+        <span><i class="dot neg"></i>resting (intracellular side negative)</span>
+        <span><i class="dot pos"></i>depolarized (intracellular side positive)</span>
         <span><i class="dot esoma"></i>electrode A (cell body)</span>
         <span><i class="dot ea"></i>electrode B</span>
         <span><i class="dot eb"></i>electrode C</span>
@@ -288,7 +289,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <div class="charthead"><p class="sect-title">Currents</p>
             <div class="btns" role="group" aria-label="Current shown as"><button class="chip" data-iunit="mm" aria-pressed="true">per mm of axon</button><button class="chip" data-iunit="cm2" aria-pressed="false">per cm² of membrane</button></div></div>
           <canvas id="xiChart" aria-label="Membrane currents against distance along the axon"></canvas>
-          <p class="caption">On a myelinated axon, at the nodes. Per mm of axon: all the current crossing each mm of membrane, so a wider axon, with more membrane, carries more. Per cm² of membrane: the current density, the same for any size of axon. Where the spike is, Na⁺ goes in and K⁺ comes out. Just ahead of it, I<sub>C</sub> is positive while I<sub>Na</sub> is still near zero: the next patch is being charged, by current that came along the inside of the axon, before its own channels open.</p>
+          <p class="caption">On a myelinated axon, at the nodes. Per mm of axon: all the current crossing each mm of membrane, so a wider axon, with more membrane, carries more. Per cm² of membrane: the current density, the same for any size of axon. Where the spike is, Na⁺ goes in and K⁺ comes out. Just ahead of it, I<sub>C</sub> is positive while I<sub>Na</sub> is still near zero: the next patch is being charged, by current that came through the axon's cytoplasm, before its own channels open.</p>
         </div>
       </div>
       <p class="sect-title">Over time</p>
@@ -331,10 +332,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul>
         <li>Stimulate with different strengths. Below a threshold the cell body only charges a little and the voltage decays back, as in lesson 2. Above it you always get the same full-size spike: all or none.</li>
         <li>Watch the Currents chart during a spike: first I<sub>C</sub> charges the capacitor, then I<sub>Na</sub> rushes in and takes over, then I<sub>K</sub> carries the voltage back down. The Gates chart shows why: m opens fast, then h closes and n opens more slowly.</li>
-        <li>In the Currents along the axon chart, the capacitor current is positive just ahead of the spike. That is the next patch being charged, the same charging as lesson 2, by current that came along the inside of the axon. The Na⁺ current there is still almost zero: the charging comes first, then the channels open.</li>
+        <li>In the Currents along the axon chart, the capacitor current is positive just ahead of the spike. That is the next patch being charged, the same charging as lesson 2, by current that came through the axon's cytoplasm. The Na⁺ current there is still almost zero: the charging comes first, then the channels open.</li>
         <li>Compare the cells. The motor axon is 12 µm wide and myelinated; the pain fibre is 1 µm and bare. Their speeds differ about a hundredfold, which is why a stubbed toe hurts twice: a sharp first pain, then a slow burning one.</li>
         <li>Take the myelin off the motor axon, as diseases like multiple sclerosis and Guillain–Barré syndrome do in patches. The bare axon has to charge far more membrane, so the spike slows about tenfold.</li>
-        <li>Raise K⁺ outside. The resting voltage follows E<sub>K</sub> up (lesson 1). A little makes the cell easier to fire; more leaves the Na⁺ channels inactivated (h closed) at rest, and no stimulus can fire it. This is why high blood potassium is dangerous for nerves and the heart.</li>
+        <li>Raise extracellular K⁺. The resting voltage follows E<sub>K</sub> up (lesson 1). A little makes the cell easier to fire; more leaves the Na⁺ channels inactivated (h closed) at rest, and no stimulus can fire it. This is why high blood potassium is dangerous for nerves and the heart.</li>
         <li>Set g<sub>Na</sub> to 0 (the toxin TTX, or a local anaesthetic). No spike, only a small bump that fades away with distance, like a ripple spreading out: passive spread, as in lesson 3. How far it gets is set by the length constant λ.</li>
         <li>Fire twice quickly. The second spike fails if it comes too soon: the Na⁺ gates are still inactivated (h is low).</li>
       </ul>
@@ -387,7 +388,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <li><button class="chip" data-aptry="weak">2 · Too weak</button> A smaller pulse only charges the membrane a little, like lesson 2's RC circuit, and the voltage leaks away again.</li>
     <li><button class="chip" data-aptry="ttx">3 · Block the Na⁺ channels</button> With g<sub>Na</sub> at zero (what the toxin TTX does), the same pulse goes nowhere.</li>
     <li><button class="chip" data-aptry="nomyel">4 · Take the myelin off</button> The same motor axon without its insulation: the spike slows from about 80 m/s to about 7.</li>
-    <li><button class="chip" data-aptry="highk">5 · Raise K⁺ outside</button> As in lesson 1, E<sub>K</sub> moves up and the resting voltage follows it. At 10 mM a weaker stimulus fires the cell; at 16 mM nothing does.</li>
+    <li><button class="chip" data-aptry="highk">5 · Raise extracellular K⁺</button> As in lesson 1, E<sub>K</sub> moves up and the resting voltage follows it. At 10 mM a weaker stimulus fires the cell; at 16 mM nothing does.</li>
     <li><button class="chip" data-aptry="cfib">6 · A pain fibre</button> Thin and bare: the same spike crawls along at about 2 m/s instead of 80.</li>
   </ol>
 </section>
@@ -398,7 +399,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Same as lessons 1 and 2</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage: the inside relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage: intracellular relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. A spike lasts about 0.3 ms in a warm mammalian axon and 2 ms in the cold squid axon; the Speed slider sets how many ms of model time pass per second, so the fast ones can be slowed down to watch.</dd>
         <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward.</dd>
         <dt>mA/cm²</dt><dd>milliamps per cm², 1000 µA/cm²: the current charts use it when set to per cm² of membrane, since the currents at a node of Ranvier run to tens of thousands of µA/cm².</dd>
@@ -436,7 +437,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Nothing here is new. Each piece of membrane still has lesson 1's batteries (the ions' concentration differences) and resistors (the channels), lesson 2's capacitor (the membrane itself), and lesson 3's spread of current along the inside. What changes is that the Na⁺ and K⁺ channels open and close with the voltage; lesson 5 shows how.</p>
+      <p class="gist"><b>In plain words:</b> Nothing here is new. Each piece of membrane still has lesson 1's batteries (the ions' concentration differences) and resistors (the channels), lesson 2's capacitor (the membrane itself), and lesson 3's spread of current through the cytoplasm. What changes is that the Na⁺ and K⁺ channels open and close with the voltage; lesson 5 shows how.</p>
       <h3>What you already have</h3>
       <p>From lesson 1: each ion's channels act like a resistor in series with a battery, the Nernst potential E. The current is Ohm's law with the driving force V − E:</p>
       <div class="eq">\[ I_\mathrm{Na} = g_\mathrm{Na}\,(V - E_\mathrm{Na}), \qquad I_\mathrm{K} = g_\mathrm{K}\,(V - E_\mathrm{K}) \]</div>
@@ -455,9 +456,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p class="gist"><b>In plain words:</b> One patch of membrane fires a spike. Past threshold, Na⁺ rushes in and the voltage shoots up; then the Na⁺ channels plug themselves and K⁺ channels open, which brings it back down. A push too weak to reach threshold just fades away. Lesson 5 takes this step by step.</p>
       <h3>Three kinds of gate</h3>
       <ul>
-        <li><b>Na⁺ activation gate (m):</b> opens quickly when the inside becomes less negative.</li>
-        <li><b>Na⁺ inactivation gate (h):</b> closes more slowly when the inside becomes less negative, and shuts the channel again even though the activation gate is still open.</li>
-        <li><b>K⁺ gate (n):</b> opens slowly when the inside becomes less negative.</li>
+        <li><b>Na⁺ activation gate (m):</b> opens quickly when the intracellular side becomes less negative.</li>
+        <li><b>Na⁺ inactivation gate (h):</b> closes more slowly when the intracellular side becomes less negative, and shuts the channel again even though the activation gate is still open.</li>
+        <li><b>K⁺ gate (n):</b> opens slowly when the intracellular side becomes less negative.</li>
       </ul>
       <p>A Na⁺ channel conducts only when it is activated and not inactivated; the conductances are \(g_\mathrm{Na}\,m^3h\) and \(g_\mathrm{K}\,n^4\).</p>
       <h3>The spike, step by step</h3>
@@ -472,9 +473,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <aside class="try">
       <p><b>Try it</b></p>
-      <p><button class="chip" data-aptry="lower-na">Lower Na⁺ outside</button> With less Na⁺ outside, E<sub>Na</sub> falls and so does the peak of the spike.</p>
+      <p><button class="chip" data-aptry="lower-na">Lower extracellular Na⁺</button> With less extracellular Na⁺, E<sub>Na</sub> falls and so does the peak of the spike.</p>
       <p><button class="chip" data-aptry="weak">Too weak</button> A small pulse decays away. Use the Stimulus slider to find the threshold.</p>
-      <p><button class="chip" data-aptry="highk">Raise K⁺ outside</button> At 10 mM the resting voltage rises toward threshold and a weaker stimulus fires the cell. <button class="chip" data-aptry="blockk">16 mM</button> The Na⁺ channels inactivate at rest and nothing fires.</p>
+      <p><button class="chip" data-aptry="highk">Raise extracellular K⁺</button> At 10 mM the resting voltage rises toward threshold and a weaker stimulus fires the cell. <button class="chip" data-aptry="blockk">16 mM</button> The Na⁺ channels inactivate at rest and nothing fires.</p>
     </aside>
   </div>
 
@@ -497,14 +498,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> When one patch fires, current flows along the inside of the axon to the next patch and charges it up. When that patch reaches threshold it fires too, and passes the current on. Like a row of dominoes, each patch sets off the next, so the spike arrives at the far end as big as it started.</p>
+      <p class="gist"><b>In plain words:</b> When one patch fires, current flows through the axon's cytoplasm to the next patch and charges it up. When that patch reaches threshold it fires too, and passes the current on. Like a row of dominoes, each patch sets off the next, so the spike arrives at the far end as big as it started.</p>
       <h3>The patch next door</h3>
-      <p>When one patch fires, its inside becomes positive. The inside of the axon is a continuous salty fluid, so current flows through it, along the axon, from the active patch toward the neighbouring patches that are still at rest. This is Ohm's law again: the cytoplasm is a resistor, and the voltage difference between two patches drives the current.</p>
+      <p>When one patch fires, its intracellular side becomes positive. The cytoplasm of the axon is a continuous salty fluid, so current flows through it, along the axon, from the active patch toward the neighbouring patches that are still at rest. This is Ohm's law again: the cytoplasm is a resistor, and the voltage difference between two patches drives the current.</p>
       <p>That current goes into the next patch and has to go somewhere. Part of it leaves through that patch's leak channels, and the rest charges its capacitor, exactly as in lesson 2: \(I_C = C\,dV/dt\). The patch's voltage rises with the time constant \(\tau = C/\Sigma g\). If it rises past threshold, its own Na⁺ channels open and it fires, and the process repeats for the patch after it. The spike travels because each patch is a fresh amplifier for the next.</p>
       <h3>How far does passive spread go?</h3>
       <p>With no voltage-gated channels (set g<sub>Na</sub> to 0) the spread dies away with distance, as in lesson 3, because current leaks out through the membrane all along the way. A steady change in V falls off as</p>
       <div class="eq">\[ V(x) = V_0\, e^{-x/\lambda}, \qquad \lambda = \sqrt{\frac{r_m}{r_i}} \]</div>
-      <p>where \(r_m\) is the resistance of the membrane leak per unit length (higher is better, current stays inside) and \(r_i\) is the resistance of the cytoplasm per unit length (lower is better, current flows easily along). λ is the distance over which V falls to 37% of its starting value. The spike is regenerated all along the way, so it does not fade, but λ and τ set how quickly each patch gets charged to threshold, and so how fast the spike travels.</p>
+      <p>where \(r_m\) is the resistance of the membrane leak per unit length (higher is better, current stays in the axon) and \(r_i\) is the resistance of the cytoplasm per unit length (lower is better, current flows easily along). λ is the distance over which V falls to 37% of its starting value. The spike is regenerated all along the way, so it does not fade, but λ and τ set how quickly each patch gets charged to threshold, and so how fast the spike travels.</p>
       <details class="fullderiv"><summary>Where the length constant comes from</summary>
         <p>Take a short piece of axon of length \(dx\). Current enters from the left through the cytoplasm, current leaves to the right, and the difference leaves through the membrane (resistive and capacitive parts). The voltage drop along the cytoplasm is \(dV = -I_i\, r_i\,dx\) (Ohm's law). The current leaving through the membrane per unit length is \(V/r_m + c_m\,\partial V/\partial t\). Putting these together gives the cable equation</p>
         <div class="eq">\[ \frac{1}{r_i}\frac{\partial^2 V}{\partial x^2} = \frac{V}{r_m} + c_m \frac{\partial V}{\partial t} \]</div>
@@ -559,7 +560,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Where these ideas come from</h3>
       <p>The original papers behind this lesson, oldest first within each idea. Most are free to read through the DOI links.</p>
       <ol class="reflist">
-        <li><b>Hodgkin AL, Huxley AF (1939).</b> Action potentials recorded from inside a nerve fibre. <i>Nature</i> 144:710–711. <a href="https://doi.org/10.1038/144710a0" target="_blank" rel="noopener">doi:10.1038/144710a0</a><br><span class="why">The first recording from inside an axon: the spike overshoots zero, so the inside briefly becomes positive.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1939).</b> Action potentials recorded from inside a nerve fibre. <i>Nature</i> 144:710–711. <a href="https://doi.org/10.1038/144710a0" target="_blank" rel="noopener">doi:10.1038/144710a0</a><br><span class="why">The first intracellular recording from an axon: the spike overshoots zero, so the intracellular side briefly becomes positive.</span></li>
         <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The Goldman–Hodgkin–Katz voltage equation, and the sodium hypothesis: the spike is a brief rise in Na⁺ permeability.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 4, 5 and 7 are theirs, including the 3× speed-up per 10 °C.</span></li>
         <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024" target="_blank" rel="noopener">doi:10.1098/rspb.1946.0024</a><br><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>

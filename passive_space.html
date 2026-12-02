@@ -220,7 +220,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Passive properties: space</h1>
-  <p>Lesson 2 charged one small patch of membrane. A real neuron is long: its dendrites and axon are thin tubes, and current put in at one place has to travel along the inside to reach the rest. On the way some of it leaks out through the membrane. Join lesson 2's patches in a row and see how far a voltage change spreads (the length constant, λ) and how that combines with how fast each patch charges (the time constant, τ).</p>
+  <p>Lesson 2 charged one small patch of membrane. A real neuron is long: its dendrites and axon are thin tubes, and current put in at one place has to travel through the cytoplasm to reach the rest. On the way some of it leaks out through the membrane. Join lesson 2's patches in a row and see how far a voltage change spreads (the length constant, λ) and how that combines with how fast each patch charges (the time constant, τ).</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -233,6 +233,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <!-- =================== Part 1: the circuit =================== -->
 <h2 class="pagesec" id="simulation">Simulation</h2>
@@ -251,7 +252,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <button class="chip" data-lmode="g" aria-pressed="false">Na⁺ channels in patch 1</button>
         <button class="chip" data-lmode="full" aria-pressed="false">Complete membrane</button>
       </div>
-      <canvas id="lCirc" aria-label="A row of RC patches sharing the outside and joined on the inside by the cytoplasm's resistance, with moving charges"></canvas>
+      <canvas id="lCirc" aria-label="A row of RC patches sharing the extracellular side and joined on the intracellular side by the cytoplasm's resistance, with moving charges"></canvas>
       <div class="memscroll"><canvas id="lMem" aria-label="The same row as a slice of membrane: each patch's leak channels and its charge, with ions flowing along the cytoplasm between patches"></canvas></div>
       <div class="runbar">
         <button id="lSwitch" class="latch" aria-pressed="false"><span id="lSwitchLab">Current on</span></button>
@@ -293,7 +294,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The drawing:</b> lesson 2's patch of membrane, several times over. The top wire is the outside, shared by every patch. The bottom wire is the inside, the cytoplasm; between neighbouring patches it has a resistance of its own, r<sub>i</sub> (teal). Each patch has its membrane's resistance, r<sub>m</sub> (purple; black where it stands for several leaks together, or for R<sub>2</sub>), and its capacitor, C.</li>
+        <li><b>The drawing:</b> lesson 2's patch of membrane, several times over. The top wire is the extracellular side, shared by every patch. The bottom wire is the intracellular side, the cytoplasm; between neighbouring patches it has a resistance of its own, r<sub>i</sub> (teal). Each patch has its membrane's resistance, r<sub>m</sub> (purple; black where it stands for several leaks together, or for R<sub>2</sub>), and its capacitor, C.</li>
         <li><b>Patch 1's input,</b> as in lesson 2's four circuits: a current source, like an electrode; or a branch on a switch with its own battery: R<sub>1</sub> and E<sub>1</sub> (two batteries), Na⁺ channels with E<sub>Na</sub>, or mixed channels that pass Na⁺ and K⁺ (complete membrane). Except with current injection, every patch's membrane also has a battery, so the row rests at it: E<sub>2</sub>, E<sub>K</sub>, or in the complete membrane the leaks' Na⁺, K⁺ and Cl⁻ batteries together. The circuit draws those leaks as one resistor and one battery, E<sub>leak</sub>, their conductance-weighted average (lesson 1's chord conductance formula).</li>
         <li><b>Dots:</b> moving positive charge, as in lesson 2. Follow them from patch 1: some charges its capacitor, some leaks out through its r<sub>m</sub>, and the rest flows on through r<sub>i</sub> to patch 2, and so on.</li>
         <li><b>Voltage in each patch:</b> one line per patch, from red (patch 1, drawn thickest) to blue (the farthest); shaded while the switch is on.</li>
@@ -492,13 +493,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A dendrite or axon is a long, thin tube of membrane filled with salty cytoplasm. Treat each short piece of it as lesson 2's RC patch, and join neighbouring pieces by the resistance of the cytoplasm between them. Current put in at one piece then has three places to go: onto that piece's capacitor, out through its membrane, or along the inside to the next piece.</p>
+      <p class="gist"><b>In plain words:</b> A dendrite or axon is a long, thin tube of membrane filled with salty cytoplasm. Treat each short piece of it as lesson 2's RC patch, and join neighbouring pieces by the resistance of the cytoplasm between them. Current put in at one piece then has three places to go: onto that piece's capacitor, out through its membrane, or through the cytoplasm to the next piece.</p>
       <h3>Lesson 2's patch, in a row</h3>
       <p>In lesson 2 a single patch obeyed \(C\,dV/dt = -g_m (V - E) + I\): what comes in either charges the capacitor or leaks out. Now join patches in a row. Between patch \(k\) and its neighbours the cytoplasm is a resistor, and by Ohm's law the current through it is the voltage difference divided by its resistance. So each patch gets two more terms, one per neighbour:</p>
       <div class="eq">\[ C\,\frac{dV_k}{dt} = -\,g_m\,(V_k - E) + g_c\,(V_{k-1} - V_k) + g_c\,(V_{k+1} - V_k) \]</div>
       <p>Here \(g_c\) is the cytoplasm's conductance between two neighbours, per cm² of membrane. It is large when the tube is wide (more cytoplasm to carry the current) and the patches are close together.</p>
       <h3>Charge flows from high to low</h3>
-      <p>The cytoplasm carries current from the patch whose inside is more positive to the less positive one. So a patch that has been charged up shares its charge with its neighbours, who share it with theirs, while every patch leaks some out through its membrane. That leak is why the change gets smaller the farther it goes.</p>
+      <p>The cytoplasm carries current from the patch whose intracellular side is more positive to the less positive one. So a patch that has been charged up shares its charge with its neighbours, who share it with theirs, while every patch leaks some out through its membrane. That leak is why the change gets smaller the farther it goes.</p>
       <details class="fullderiv"><summary>From patches to a smooth cable: the cable equation</summary>
         <p>Make the patches shorter and shorter, \(\Delta x \to 0\). The two neighbour terms become a second derivative, \((V_{k-1} - 2V_k + V_{k+1}) / \Delta x^2 \to \partial^2 V/\partial x^2\). Written per unit length of cable, with \(r_m\) the membrane's resistance times a unit length (Ω·cm), \(r_i\) the cytoplasm's resistance per unit length (Ω/cm) and \(c_m\) the capacitance per unit length:</p>
         <div class="eq">\[ \frac{1}{r_i}\,\frac{\partial^2 V}{\partial x^2} = \frac{V}{r_m} + c_m\,\frac{\partial V}{\partial t} \]</div>
@@ -507,13 +508,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
-      <p><button class="chip" data-sptry="inj">Inject current</button> Follow the dots from patch 1 along the inside wire.</p>
+      <p><button class="chip" data-sptry="inj">Inject current</button> Follow the dots from patch 1 along the intracellular wire.</p>
     </aside>
   </div>
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Keep a steady current flowing into patch 1 and wait. Each patch along the cable ends up a fixed fraction of the one before, because at every step some of the current escapes through the membrane. The length constant λ is how far you go before the change has fallen to about a third. Current spreads farther when it flows easily along the inside (a wide tube) and escapes with difficulty through the wall (a membrane with little leak).</p>
+      <p class="gist"><b>In plain words:</b> Keep a steady current flowing into patch 1 and wait. Each patch along the cable ends up a fixed fraction of the one before, because at every step some of the current escapes through the membrane. The length constant λ is how far you go before the change has fallen to about a third. Current spreads farther when it flows easily through the cytoplasm (a wide tube) and escapes with difficulty through the wall (a membrane with little leak).</p>
       <h3>An exponential fall with distance</h3>
       <p>At steady state nothing changes with time, and in a long cable the voltage falls off exponentially with distance \(x\) from where the current goes in:</p>
       <div class="eq">\[ V(x) = V_0\,e^{-x/\lambda}, \qquad \lambda = \sqrt{\frac{r_m}{r_i}} = \sqrt{\frac{d\,R_m}{4\,R_i}} \]</div>
@@ -567,7 +568,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Dendrites</h3>
       <p>Synaptic inputs land all over a dendritic tree, often hundreds of µm from the cell body, and much of the time the voltage they cause spreads passively, as here (many dendrites also have voltage-gated channels, which this lesson leaves out): one far out arrives at the cell body smaller and later than one close in. Lesson 7 follows many such inputs adding up.</p>
       <h3>Axons</h3>
-      <p>An action potential (lesson 4) uses this same spread: the current from an active patch flows ahead along the inside and charges the next patch to threshold. The farther the current reaches (large λ) and the faster each patch charges (small τ), the faster the spike moves. Wider axons are faster for this reason: λ grows with √d.</p>
+      <p>An action potential (lesson 4) uses this same spread: the current from an active patch flows ahead through the cytoplasm and charges the next patch to threshold. The farther the current reaches (large λ) and the faster each patch charges (small τ), the faster the spike moves. Wider axons are faster for this reason: λ grows with √d.</p>
       <h3>Myelin</h3>
       <p>Myelin wraps the axon in many layers of membrane. That multiplies r<sub>m</sub> (far less leak) and divides the capacitance, so λ becomes many times longer: current from one node of Ranvier reaches the next before it leaks away. Diseases that strip myelin, such as multiple sclerosis, shorten λ again, and signals slow or fail.</p>
     </div>
@@ -626,7 +627,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </div>
 </section>
 
-<footer class="caption">Builds on lesson 2 (Passive properties: time); leads into lesson 4 (the action potential), lesson 7 (summation) and lesson 5 (Hodgkin–Huxley).</footer>
 </div>
 
 <script>
@@ -1006,7 +1006,7 @@ function chipGroup(attr, onPick) {
       c.beginPath(); c.moveTo(sx, MIDY - 12); c.lineTo(sx, MIDY + 12); c.moveTo(sx - 6, MIDY + 6); c.lineTo(sx, MIDY + 12); c.lineTo(sx + 6, MIDY + 6); c.stroke();
       lab(sw ? 'I = ' + P.I + ' µA/cm²' : 'I off', sx, OUT - 14, C.ink);
     }
-    lab('outside (extracellular)', CWd - 30, OUT - 14, C.muted, 'right'); lab('inside: the cytoplasm, joined from patch to patch', CWd - 30, IN + 80, C.muted, 'right');
+    lab('extracellular', CWd - 30, OUT - 14, C.muted, 'right'); lab('intracellular: the cytoplasm, joined from patch to patch', CWd - 30, IN + 80, C.muted, 'right');
     // distance scale
     c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = C.muted; c.textAlign = 'center';
     lab(`patches ${DX} µm apart · λ = ${lambda().toFixed(0)} µm (${(lambda() / DX).toFixed(1)} patches)`, CWd / 2, CHd - 10, C.muted, 'center', '12px "IBM Plex Sans", sans-serif');
@@ -1021,7 +1021,7 @@ function chipGroup(attr, onPick) {
   const memLeaks = () => P.mode === 'full' ? [['na', P.fgNa, P.fENa, 'Na⁺'], ['k', P.fgK, P.fEK, 'K⁺'], ['cl', P.fgCl, P.fECl, 'Cl⁻']]
     : P.mode === 'g' ? [['k', P.gm, P.EK, 'K⁺']] : P.mode === 'bat' ? [['ink', 1 / P.R2, P.E2, 'R₂']] : [['k', P.gm, 0, 'leak']];
   function memFit() {
-    const w = Math.max(1000, MX0 + P.n * PW_ + 20), nc = 1 + P.n * memLeaks().length;
+    const w = Math.max(1000, MX0 + P.n * PW_ + 60), nc = 1 + P.n * memLeaks().length;
     if (w !== MW) { MW = w; const cv = $('lMem'); cv.style.width = MW + 'px'; cv.style.maxWidth = 'none'; mc = setupCanvas(cv, MW, MH); MIONS = MemSlice.ions(MW); }
     if (memCh.length !== nc || memFl.length !== P.n) { memCh = Array.from({ length: nc }, () => Math.random() * MemSlice.SP); memFl = Array.from({ length: P.n }, () => Math.random() * MemSlice.SP); }
   }
@@ -1050,7 +1050,7 @@ function chipGroup(attr, onPick) {
       flows.push({ x0: k ? mpx(k - 1) + PW_ / 2 : sx + 8, x1: x0 + PW_ / 2, y: 262, ion: 'k', o: memFl[k] });
       if (k) labels.push({ x: x0 - 4, t: '┊', y: 100, col: C.muted });
     }
-    MemSlice.draw(mc, MW, MH, C, { where: 'dendrite', slice: [0.12, 0.88], cap, channels, labels, flows, ions: MIONS });
+    MemSlice.draw(mc, MW, MH, C, { where: 'dendrite', slice: [0.12, 0.88], cap, channels, labels, flows, ions: MIONS, sides: ['extracellular', 'intracellular'] });
   }
   const patchCol = k => mixc(C.neg, C.pos, P.n > 1 ? k / (P.n - 1) : 0);
   // ---------- sweep: one step after another, each from rest; the traces stay ----------

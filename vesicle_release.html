@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="frames.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pre-synapse: SNAREs, Synaptotagmin and Quantal Release</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<script src="chartzoom.js"></script>
+<!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
+<script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<style>
+/* The same look as the other lessons: the junction ion by ion on top, its charts beside it. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
+  --k:#6b3fb8; --na:#d07a1f; --cl:#23845a; --syn:#0d6b7c; --ea:#c0287a; --a:#9aa29e;
+  --pos:#d1373f; --neg:#2861c8;
+  --cyto:#edf0f6; --bath:#e8f2ef; --mem:#cdbd92; --memdark:#a8946a;
+  --font-body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+    --k:#a88cf2; --na:#f0a350; --cl:#5bc98b; --syn:#4cb2c4; --ea:#f477b7; --a:#69726e;
+    --pos:#f0646b; --neg:#6b9cf2;
+    --cyto:#161d27; --bath:#13211d; --mem:#6c6046; --memdark:#8d7d58;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+  --k:#a88cf2; --na:#f0a350; --cl:#5bc98b; --syn:#4cb2c4; --ea:#f477b7; --a:#69726e;
+  --pos:#f0646b; --neg:#6b9cf2;
+  --cyto:#161d27; --bath:#13211d; --mem:#6c6046; --memdark:#8d7d58;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:90ch}
+.part{font-size:18px;font-weight:600;margin:4px 0 0;text-wrap:balance}
+.pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
+.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
+.introbox li::marker{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.steps .chip{margin-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+[role=tabpanel][hidden]{display:none}
+.tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
+@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
+.tabpane .deriv h3:first-child{margin-top:4px}
+.deriv.wide{max-width:none;grid-column:1 / -1}
+.theory{display:flex;flex-direction:column;gap:16px}
+.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
+.try p{margin:0}
+.try .chip{margin-bottom:4px;text-align:left}
+.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:95ch}
+.help li{margin-bottom:8px}
+.help li::marker{color:var(--muted)}
+.fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
+.fullderiv[open] summary{margin-bottom:6px}
+.units{display:flex;flex-direction:column;gap:8px}
+.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
+.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
+.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.unitlist dt{font-family:var(--font-mono);font-weight:500}
+.unitlist dd{margin:0;color:var(--muted)}
+.gsliders{display:flex;flex-direction:column}
+.gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.gion:first-child{border-top:0;padding-top:0}
+.gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.gr{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gr input[type=range]{width:100%;accent-color:var(--accent)}
+.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{display:flex;flex-direction:column;gap:12px}
+.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
+.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
+.calc-out{display:flex;flex-direction:column;gap:12px;min-width:0}
+.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.calc .es{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:1100px){.top{grid-template-columns:1fr}}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.cgrid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{display:flex;flex-direction:column;gap:12px}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px}
+.runbar output{font-family:var(--font-mono);font-size:13px;min-width:112px;font-variant-numeric:tabular-nums}
+.runlab{font-size:14px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i.ln{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
+.legend i.ln.dash{background:none!important;border-top:2px dashed currentColor;height:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.cl{background:var(--cl)}.dot.syn{background:var(--syn);border-radius:2px}.dot.k{background:var(--k)}.dot.na{background:var(--na);border-radius:2px}.dot.a{background:var(--a);width:12px;height:12px}
+.dot.pos{background:var(--pos)}.dot.neg{background:var(--neg);border-radius:2px}
+.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.caption{font-size:13px;color:var(--muted);margin:0;max-width:95ch}
+.panel{display:flex;flex-direction:column;gap:16px}
+.sgroup{display:flex;flex-direction:column;gap:10px}
+.sgroup .gtitle{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+.vbox{display:flex;flex-direction:column;gap:2px}
+.vnum{font-family:var(--font-mono);font-size:38px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.vrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vrow b{color:var(--ink);font-family:var(--font-mono);font-weight:500;white-space:nowrap}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+legend{padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:138px minmax(0,1fr) 100px;align-items:center;gap:10px;font-size:13.5px}
+.row label{display:inline-flex;align-items:center;gap:7px}
+.row output{font-family:var(--font-mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .hint{grid-column:1 / 4;font-size:12px;color:var(--muted);margin-top:-7px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+.theory h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
+.deriv{max-width:72ch}
+.deriv ol,.deriv ul{padding-left:22px}
+.deriv li{margin-bottom:4px}
+.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
+.gist b{color:var(--accent);font-weight:600}
+.deriv p{margin:6px 0}
+.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
+.mj-fail{display:none}
+.no-mathjax .mj-fail{display:block;color:var(--pos)}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
+.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.reflist .why{color:var(--muted);font-size:13.5px}
+.reflist a{color:var(--accent)}
+/* this page */
+:root{--ca:#9c7a12;--nt:#c0287a;--ache:#23845a;--warm:#b4582a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ca:#e0bb5c;--nt:#f477b7;--ache:#5bc98b;--warm:#e0915e}}
+:root[data-theme="dark"]{--ca:#e0bb5c;--nt:#f477b7;--ache:#5bc98b;--warm:#e0915e}
+.dot.ca{background:var(--ca)}.dot.nt{background:var(--nt)}.dot.ache{background:var(--ache);border-radius:50% 50% 50% 0}
+.draftnote{border:1px dashed var(--warm);color:var(--warm);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--surface);max-width:95ch;margin:0}
+.draftnote b{font-family:var(--font-mono);font-weight:500;letter-spacing:.05em}
+.nsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:12px;line-height:1.3}
+.nsteps li{padding:6px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);transition:background .15s,color .15s,border-color .15s}
+.nsteps b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.nsteps li.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.nsteps li.fail{background:var(--pos);border-color:var(--pos);color:var(--surface)}
+@media (max-width:760px){.nsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.nsteps li{transition:none}}
+.chartcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.kchart{max-width:470px}
+/* Your measurements: a row per train */
+.meas{display:flex;flex-direction:column;gap:14px}
+.meas .mhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.mtable{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.mtable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.mtable th,.mtable td{padding:4px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtable th{position:sticky;top:0;background:var(--surface);font-weight:500;color:var(--muted);font-size:12px;line-height:1.3;vertical-align:bottom}
+.mtable th .u{font-weight:400;font-size:11px}
+.mtable td{font-family:var(--font-mono);font-size:12.5px}
+.mtable td.empty{color:var(--muted);text-align:left;font-family:var(--font-body);white-space:normal}
+
+/* this page: the release machine and its proteins */
+:root{--vs:#2861c8;--ts:#d1373f;--sn:#23845a;--syt:#7a3fb8;--mg:#7d8783}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--vs:#6b9cf2;--ts:#f0646b;--sn:#5bc98b;--syt:#b58cf2;--mg:#8b9591}}
+:root[data-theme="dark"]{--vs:#6b9cf2;--ts:#f0646b;--sn:#5bc98b;--syt:#b58cf2;--mg:#8b9591}
+.dot.mg{background:var(--mg)}.dot.syt{background:var(--syt)}
+.legend i.ln{display:inline-block;width:18px;height:4px;border-radius:2px;flex:none}
+#mach{max-width:1000px;margin:0 auto}
+.msteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:12px;line-height:1.3}
+.msteps li{padding:6px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.msteps b{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.msteps li.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+@media (max-width:700px){.msteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:1100px){.cgrid3{grid-template-columns:1fr}}
+.seg.wrap4{flex-wrap:wrap;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="floatbar" role="group" aria-label="Simulation">
+  <button type="button" id="fbStim" data-copy="mStim" class="primary"></button>
+  <button type="button" id="fbPlay" data-copy="mPlay"></button>
+  <label for="fbSpeed" class="runlab">Speed</label><input type="range" id="fbSpeed" data-copy="mSpeed"><output for="fbSpeed"></output>
+</div>
+<div class="wrap">
+<p class="draftnote"><b>DRAFT</b> · New and not yet reviewed. Still to check: the model's numbers are illustrative, not fitted (10 release sites, a release chance of 0.35 per site at 2 mM Ca²⁺ and 1 mM Mg²⁺ with four Ca²⁺ channels, Ca²⁺ entry taken as simply proportional to the number of channels, a 10 pA quantum that varies by 25%); the Ca²⁺ and Mg²⁺ constants (1.1 and 3 mM) are Dodge and Rahamimoff's from the frog neuromuscular junction, used here for a synapse in the brain; without synaptotagmin the model keeps 40% of release as late release and triples the rate of minis, which are guesses (minis go up in some preparations and not in others); every botulinum toxin is made to stop 90% of sites completely, though a terminal poisoned with type A can still release a little when Ca²⁺ is raised; the six SNARE complexes and six synaptotagmins in the view from above are one reading of numbers that are still argued over, they all act together (each fills its pockets and zips in step), and the picture leaves out complexin, Munc13 and Munc18.</p>
+<header>
+  <h1>The pre-synapse: SNAREs, synaptotagmin and quantal release</h1>
+  <p>The Chemical Synapse lesson treated release as a coin toss: a spike arrives, and each docked vesicle is released or not. This lesson opens the box. Three <b>SNARE</b> proteins hold a vesicle a hair's breadth from the membrane, half zipped together like a spring held back. Ca²⁺ coming in through a nearby channel binds <b>synaptotagmin</b>, which lets the spring go: the SNAREs zip shut, the two membranes merge, and one packet of transmitter, one <b>quantum</b>, leaves. Then you will record from the cell on the other side and count the quanta, the way Katz did.</p>
+  <div class="intro">
+    <section class="introbox" aria-labelledby="goalsTitle">
+      <span class="sect-title" id="goalsTitle">You'll be able to</span>
+      <ul>
+        <li>name the three SNARE proteins, say which membrane each sits in, and explain how their zipping together drives fusion</li>
+        <li>explain what synaptotagmin does, why release needs several Ca²⁺ ions at once, and why that makes release so steep: release ∝ [Ca²⁺]⁴</li>
+        <li>predict what happens to release when a botulinum or tetanus toxin cuts a SNARE, and when synaptotagmin is missing</li>
+        <li>define a quantum, a mini, a failure and the quantal content (m = N·p), and measure m three ways from a recording</li>
+        <li>use a synapse's minis and failures to tell whether a change happened before the cleft or after it</li>
+      </ul>
+    </section>
+  </div>
+</header>
+<script src="neuronmap.js"></script>
+
+<h2 class="pagesec" id="simulation">Simulation</h2>
+<section class="introbox" aria-labelledby="startTitle">
+  <span class="sect-title" id="startTitle">Start here</span>
+  <ol class="steps">
+    <li><button class="chip" data-try="normal">1 · One spike, slowly</button> A vesicle sits primed: its SNAREs half zipped. The spike opens the Ca²⁺ channel, Ca²⁺ binds synaptotagmin, the SNAREs zip shut and the vesicle empties into the cleft. If nothing is released, stimulate again: even here the chance is about one in three.</li>
+    <li><button class="chip" data-try="lowca">2 · Low extracellular Ca²⁺</button> A quarter of the usual extracellular Ca²⁺. Too few Ca²⁺ ions reach synaptotagmin at once, and the vesicle almost never goes. Read the chance of release: it fell far more than fourfold.</li>
+    <li><button class="chip" data-try="botb">3 · Botulinum toxin B</button> The toxin has cut synaptobrevin, the vesicle's SNARE. Ca²⁺ still comes in and still binds synaptotagmin, but there is nothing left to zip.</li>
+    <li><button class="chip" data-try="sytko">4 · No synaptotagmin</button> The SNAREs are whole, but the fast Ca²⁺ sensor is gone. Release no longer follows the spike within a millisecond; now and then a vesicle goes late.</li>
+    <li><button class="chip" data-try="katz">5 · Count the quanta</button> Katz's experiment: with low extracellular Ca²⁺, record 200 spikes from the cell on the other side. Many spikes release nothing (failures); the rest give one quantum, or two, or three. The sizes come in steps.</li>
+    <li><button class="chip" data-try="count">6 · Now at normal Ca²⁺</button> The same 200 spikes with 2 mM Ca²⁺. Compare the two rows in your measurements: the size of one quantum has not changed; the number released has.</li>
+  </ol>
+</section>
+
+<h3 class="part">One vesicle at its release site</h3>
+<div class="top">
+  <section class="card stage" id="mach-card">
+    <div class="tabs" role="tablist" aria-label="Release site">
+      <button type="button" role="tab" id="tab-mach" aria-controls="pane-mach" aria-selected="true">Release site</button>
+      <button type="button" role="tab" id="tab-mhelp" aria-controls="pane-mhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-mlook" aria-controls="pane-mlook" aria-selected="false" tabindex="-1">What to look for</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-mach" aria-labelledby="tab-mach">
+      <canvas id="mach" aria-label="One synaptic vesicle held just above the terminal's membrane by its SNARE proteins, with synaptotagmin on the vesicle, a calcium channel in the membrane beside it, the synaptic cleft below and the downstream cell's receptors at the bottom"></canvas>
+      <ol class="msteps" id="mSteps" aria-label="The step happening now">
+        <li><b>1 · Primed</b>SNAREs half zipped, held back</li>
+        <li><b>2 · Ca²⁺ in</b>The spike opens the Ca²⁺ channels</li>
+        <li><b>3 · Sensor</b>Ca²⁺ binds synaptotagmin</li>
+        <li><b>4 · Zip</b>The SNAREs zip shut</li>
+        <li><b>5 · Fusion</b>A pore opens; one quantum leaves</li>
+        <li><b>6 · Recycle</b>NSF pulls the SNAREs apart; a new vesicle docks</li>
+      </ol>
+      <div class="runbar">
+        <button id="mStim" class="primary">Stimulate</button>
+        <button id="mPlay" class="primary">Play</button>
+        <button id="mReset">Reset</button>
+        <label for="mSpeed" class="runlab">Speed</label>
+        <input type="range" id="mSpeed" min="0" max="100" value="55">
+        <output id="mSpeedo" for="mSpeed"></output>
+      </div>
+      <div class="legend">
+        <span><i class="ln" style="background:var(--vs)"></i>synaptobrevin (vesicle)</span>
+        <span><i class="ln" style="background:var(--ts)"></i>syntaxin (membrane)</span>
+        <span><i class="ln" style="background:var(--sn)"></i>SNAP-25 (membrane, two strands)</span>
+        <span><i class="dot syt"></i>synaptotagmin</span>
+        <span><i class="dot ca"></i>Ca²⁺</span>
+        <span><i class="dot mg"></i>Mg²⁺</span>
+        <span><i class="dot nt"></i>transmitter</span>
+        <span><i class="dot syn"></i>receptor</span>
+      </div>
+      <p class="caption" id="mCap" aria-live="polite"></p>
+    </div>
+    <div class="help" role="tabpanel" id="pane-mhelp" aria-labelledby="tab-mhelp" hidden>
+      <ul>
+        <li><b>The picture:</b> the cytoplasm of the nerve terminal is on top, the synaptic cleft is in the middle and the downstream cell (the postsynaptic cell, the one receiving the signal) is at the bottom. One vesicle, full of transmitter, sits at its release site. It is drawn about 300,000 times life size: a real vesicle is 40 nm across.</li>
+        <li><b>The SNAREs:</b> three proteins, drawn as coloured strands. Synaptobrevin (blue) is anchored in the vesicle. Syntaxin (red) and SNAP-25 (green, two strands) are anchored in the terminal's membrane. Where the four strands run side by side they are zipped into one bundle. The more of their length is zipped, the closer the vesicle is pulled to the membrane. Two such bundles are drawn, one on each side of the vesicle. How many a real vesicle uses is not settled; estimates run from two to about six.</li>
+        <li><b>Synaptotagmin</b> (purple) hangs from the vesicle: two lobes, called C2A and C2B, with five small pockets for Ca²⁺ between them. A pocket fills in yellow when a Ca²⁺ ion binds. Two are drawn, one beside each bundle; a real vesicle carries about fifteen.</li>
+        <li><b>From above</b> (the box in the corner) looks down through the vesicle onto the membrane: six bundles in a ring, like spokes, with a synaptotagmin (purple dot) beside each and the Ca²⁺ channels (yellow) out between them. The two in full colour are the two in the main picture. The strands lie side by side where they are zipped, a dot turns yellow as Ca²⁺ binds, and the pore opens in the middle.</li>
+        <li><b>The Ca²⁺ channels</b> (yellow, in the membrane on either side of the vesicle) open for a fraction of a millisecond when the spike arrives. A release site normally has a few within reach; four are drawn, and you can change how many. Extracellular Ca²⁺ and Mg²⁺ wait in the cleft; only Ca²⁺ sets off release, and Mg²⁺ gets in its way.</li>
+        <li><b>A cut SNARE:</b> with a toxin chosen, one strand has a gap in it and the piece beyond the gap is faded: it has been cut off.</li>
+        <li><b>Time:</b> all of this takes about a millisecond, so it runs in slow motion; the speed is in milliseconds of synapse time per second of yours. Recycling takes seconds in a real terminal and is run fast; the note in the corner says so.</li>
+        <li><b>Chance:</b> release is by chance. With the same settings, one spike may release the vesicle and the next may not. The panel gives the chance; the recording below shows what that chance does over hundreds of spikes and ten sites.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-mlook" aria-labelledby="tab-mlook" hidden>
+      <ul>
+        <li>Before the spike, the SNAREs are already half zipped. The work of bringing the vesicle to the membrane is done ahead of time; Ca²⁺ only has to let go of the last step. That is why release can follow Ca²⁺ entry in a fraction of a millisecond.</li>
+        <li>Count the Ca²⁺ pockets that fill on synaptotagmin. On a spike that fails, some fill, but not all of them at once.</li>
+        <li>Halve the extracellular Ca²⁺, from 2 mM to 1 mM, and read the chance of release before and after. Does it halve? Now raise Mg²⁺ and watch the chance fall with the Ca²⁺ unchanged.</li>
+        <li>With a botulinum toxin, look for what still works: the channel opens, Ca²⁺ enters, synaptotagmin fills. The one missing step is the zip.</li>
+        <li>Without synaptotagmin, wait after the spike. A vesicle that goes at all goes late, well after the Ca²⁺ channel has closed.</li>
+        <li>After a fusion, the used SNARE bundle lies flat in the membrane, fully zipped and useless. Watch what NSF does to it, and what that costs.</li>
+      </ul>
+    </div>
+  </section>
+  <aside class="card panel">
+    <div class="vbox">
+      <span class="sect-title">Chance this vesicle is released by a spike</span>
+      <span class="vnum" id="mPnum">—</span>
+      <div class="vrow"><span>Ca²⁺ entry, against normal</span><b id="mEntry">—</b></div>
+      <div class="vrow"><span>Ca²⁺ on synaptotagmin</span><b id="mBound">—</b></div>
+      <div class="vrow"><span>SNAREs zipped</span><b id="mZip">—</b></div>
+      <div class="vrow"><span>this spike</span><b id="mOut" class="sm">—</b></div>
+    </div>
+    <fieldset>
+      <legend class="sect-title">The terminal</legend>
+      <div class="sgroup">
+        <span class="gtitle">Extracellular fluid</span>
+        <div class="row"><label for="rCa"><i class="dot ca"></i>Ca²⁺</label><input type="range" id="rCa" min="0.2" max="5" step="0.1" value="2"><output id="rCao" for="rCa"></output>
+          <span class="hint">Extracellular Ca²⁺; about 2 mM in the body. Less of it, less comes in with each spike</span></div>
+        <div class="row"><label for="rMg"><i class="dot mg"></i>Mg²⁺</label><input type="range" id="rMg" min="0" max="10" step="0.5" value="1"><output id="rMgo" for="rMg"></output>
+          <span class="hint">Mg²⁺ competes with Ca²⁺ and does not trigger release; about 1 mM in the body</span></div>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">At the release site</span>
+        <div class="row"><label for="rCh"><i class="dot ca"></i>Channels</label><input type="range" id="rCh" min="1" max="6" step="1" value="4"><output id="rCho" for="rCh"></output>
+          <span class="hint">Ca²⁺ channels close enough to the vesicle to count. Lambert–Eaton antibodies remove them</span></div>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">A toxin that cuts a SNARE</span>
+        <div class="seg wrap4" role="group" aria-label="Toxin">
+          <button type="button" data-tox="none" aria-pressed="true">None</button><button type="button" data-tox="A" aria-pressed="false">Botulinum A</button><button type="button" data-tox="B" aria-pressed="false">Botulinum B / tetanus</button><button type="button" data-tox="C" aria-pressed="false">Botulinum C</button>
+        </div>
+        <span class="caption" id="rToxCap"></span>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">Synaptotagmin</span>
+        <div class="seg" role="group" aria-label="Synaptotagmin">
+          <button type="button" data-syt="1" aria-pressed="true">Present</button><button type="button" data-syt="0" aria-pressed="false">Knocked out</button>
+        </div>
+        <span class="caption">Knocked out: a mouse bred without synaptotagmin 1, the fast Ca²⁺ sensor.</span>
+      </div>
+    </fieldset>
+  </aside>
+</div>
+
+<h3 class="part">Counting quanta: ten sites, many spikes</h3>
+<div class="top">
+  <section class="card stage" id="quanta-card">
+    <div class="tabs" role="tablist" aria-label="Recording">
+      <button type="button" role="tab" id="tab-q" aria-controls="pane-q" aria-selected="true">Recording</button>
+      <button type="button" role="tab" id="tab-qhelp" aria-controls="pane-qhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-qlook" aria-controls="pane-qlook" aria-selected="false" tabindex="-1">What to look for</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-q" aria-labelledby="tab-q">
+      <div class="runbar">
+        <button id="qRun" class="primary">Record</button>
+        <button id="qPred" class="latch" aria-pressed="false">Show the prediction</button>
+        <output id="qProg"></output>
+      </div>
+      <div class="cgrid3">
+        <div class="chartcol">
+          <p class="sect-title">Current in the downstream cell after each spike</p>
+          <canvas id="cSweep" aria-label="The current in the downstream cell for 25 milliseconds after each spike, the latest sweeps drawn on top of each other"></canvas>
+          <div class="legend"><span><i class="ln" style="background:var(--accent)"></i>the latest spike</span><span><i class="ln" style="background:var(--muted)"></i>the 30 before it</span></div>
+        </div>
+        <div class="chartcol">
+          <p class="sect-title">How big each response was</p>
+          <canvas id="cHist" aria-label="A count of the responses by size, in picoamps"></canvas>
+          <div class="legend"><span><i class="ln" style="background:var(--accent)"></i>spikes counted</span><span><i class="ln dash"></i>predicted from N, p and q (when shown)</span></div>
+        </div>
+        <div class="chartcol">
+          <p class="sect-title">Minis: 3 s with no spikes</p>
+          <canvas id="cMini" aria-label="Three seconds of current in the downstream cell at rest, with a small downward blip for each vesicle released by itself"></canvas>
+          <p class="caption" id="qMiniCap"></p>
+        </div>
+      </div>
+      <p class="caption" id="qCap" aria-live="polite"></p>
+    </div>
+    <div class="help" role="tabpanel" id="pane-qhelp" aria-labelledby="tab-qhelp" hidden>
+      <ul>
+        <li><b>The set-up:</b> the terminal now has several release sites, each like the one in the picture above and each with the same chance of release. The downstream cell is held in voltage clamp, as in the Chemical Synapse lesson, so the current through its receptors is recorded directly and quanta simply add up.</li>
+        <li><b>Current after each spike:</b> one sweep per spike, starting when the spike reaches the terminal. Inward current is drawn downward, as on a real amplifier. A flat sweep is a failure: no site released.</li>
+        <li><b>How big each response was:</b> the peak of each response in the first 3 ms, counted in bins 2 pA wide. Responses near 0 pA are failures.</li>
+        <li><b>Show the prediction</b> draws what N sites, each released with chance p and each giving one quantum of size q, should give over this many spikes. The numbers on it are how many quanta each peak stands for.</li>
+        <li><b>Minis:</b> with no spikes at all, a vesicle still fuses now and then by itself. Each blip is one vesicle: one quantum. Their size is q.</li>
+        <li><b>Your measurements:</b> each recording that runs to the end adds a row under the charts: its settings, and what came out.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-qlook" aria-labelledby="tab-qlook" hidden>
+      <ul>
+        <li>At 0.7 mM Ca²⁺, the responses fall into separate humps. How far apart are the humps, and how does that compare with the size of a mini?</li>
+        <li>Three ways to find the quantal content m, each a column in your measurements: the mean response divided by one quantum; from the failures, m = ln(spikes ÷ failures); and from how much the responses vary. When do the three agree, and when do they part? (Try 0.7 mM Ca²⁺, then 3 mM.)</li>
+        <li>Record at several Ca²⁺ levels from 0.5 to 2 mM, then compare quanta per spike with Ca²⁺ in your measurements. Does doubling the Ca²⁺ double the quanta, or do more?</li>
+        <li>With a botulinum toxin, look at the minis: are they smaller, or just rarer? What does that say about where the toxin acts?</li>
+        <li>Without synaptotagmin, the first 3 ms are nearly all failures. Look further along the sweeps before deciding that nothing is released.</li>
+      </ul>
+    </div>
+  </section>
+  <aside class="card panel">
+    <div class="vbox">
+      <span class="sect-title">Mean response</span>
+      <span class="vnum" id="qMean">—</span>
+      <div class="vrow"><span>spikes recorded</span><b id="qDone">—</b></div>
+      <div class="vrow"><span>failures</span><b id="qFail">—</b></div>
+      <div class="vrow"><span>one quantum (mean mini)</span><b id="qQ">—</b></div>
+      <div class="vrow"><span>quanta per spike, mean ÷ quantum</span><b id="qM">—</b></div>
+    </div>
+    <fieldset>
+      <legend class="sect-title">The recording</legend>
+      <div class="row"><label for="qN">Release sites</label><input type="range" id="qN" min="1" max="20" step="1" value="10"><output id="qNo" for="qN"></output>
+        <span class="hint">N: sites holding a primed vesicle. A toxin above stops 9 in 10 of them</span></div>
+      <div class="row"><label for="qTrials">Spikes</label><input type="range" id="qTrials" min="50" max="1000" step="50" value="200"><output id="qTrialso" for="qTrials"></output>
+        <span class="hint">how many spikes one recording gives, a few seconds apart so every site has refilled</span></div>
+      <p class="caption">Ca²⁺, Mg²⁺, toxin and synaptotagmin are set once, in the panel above, for both simulations.</p>
+    </fieldset>
+  </aside>
+</div>
+
+<section class="card meas" id="q-meas" aria-labelledby="qLogTitle">
+  <div class="mhead"><span class="sect-title" id="qLogTitle">Your measurements: one row per recording</span><button type="button" id="qLogClear">Clear</button></div>
+  <div class="mtable" id="qLogTable"></div>
+</section>
+
+<section class="card units" id="units" aria-labelledby="unitsTitle">
+  <span class="sect-title" id="unitsTitle">Units</span>
+  <div class="unitcols">
+    <div>
+      <p class="unithead">Real units</p>
+      <dl class="unitlist">
+        <dt>mM</dt><dd>millimolar, for extracellular Ca²⁺ and Mg²⁺: about 2 mM and 1 mM in the fluid around cells.</dd>
+        <dt>µM</dt><dd>micromolar, a thousandth of a millimolar, for intracellular Ca²⁺: about 0.1 µM at rest, 10 to 100 µM for a moment beside an open channel.</dd>
+        <dt>ms</dt><dd>milliseconds. From Ca²⁺ entry to fusion takes well under one.</dd>
+        <dt>nm</dt><dd>nanometres. A vesicle is about 40 nm across, the cleft about 20 nm wide.</dd>
+      </dl>
+    </div>
+    <div>
+      <p class="unithead">In the simulation</p>
+      <dl class="unitlist">
+        <dt>pA</dt><dd>picoamps, for the current through the downstream cell's receptors. One quantum gives about 10 pA here.</dd>
+        <dt>quanta</dt><dd>a count, not a unit: how many vesicles one spike releases (the quantal content, m).</dd>
+        <dt>p</dt><dd>a chance between 0 and 1: how likely one primed vesicle is to be released by one spike.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<h2 class="pagesec" id="theory-section">Theory</h2>
+<section class="card theory" id="reltheory">
+  <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
+  <div class="tabs" role="tablist" aria-label="Theory">
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">The SNARE machine</button>
+    <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Synaptotagmin and Ca²⁺</button>
+    <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Quanta</button>
+    <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">Toxins and the clinic</button>
+    <button type="button" role="tab" id="tab-refs" aria-controls="pane-refs" aria-selected="false" tabindex="-1">References</button>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> Two membranes do not merge by themselves; it takes force to push them together. Three proteins supply it. One is on the vesicle, two are on the terminal's membrane, and they wind around each other like the strands of a rope, starting at the far end and working toward the membranes. As they wind, they pull the vesicle down until the two membranes become one.</p>
+      <h3>Three proteins, four strands</h3>
+      <table class="map">
+        <tr><th>Protein</th><th>Where it is anchored</th><th>Strands it gives</th></tr>
+        <tr><td><b>Synaptobrevin</b> (also called VAMP)</td><td>the vesicle</td><td>1</td></tr>
+        <tr><td><b>Syntaxin</b></td><td>the terminal's membrane</td><td>1</td></tr>
+        <tr><td><b>SNAP-25</b></td><td>the terminal's membrane</td><td>2</td></tr>
+      </table>
+      <p>Each strand is a helix. The four wind into one tight bundle, the <b>SNARE complex</b>. The bundle is so stable that forming it releases energy, the way a stretched spring releases energy when it shortens. That energy does the work of fusion.</p>
+      <h3>Zipping, in two stages</h3>
+      <p>The bundle forms like a zip, from the ends far from the membranes toward the anchors. Because the anchors sit in two different membranes, closing the zip drags the membranes together.</p>
+      <ol>
+        <li><b>Docking and priming.</b> A vesicle arrives at a release site and its SNAREs zip about halfway. The vesicle is now held a few nanometres from the membrane, loaded and ready. Helper proteins (Munc18 and Munc13) set this up, and another, complexin, sits on the half-zipped bundle and keeps it from finishing.</li>
+        <li><b>Fusion.</b> When Ca²⁺ arrives, the zip closes the rest of the way. The two membranes are forced into contact, a narrow pore opens from the vesicle into the cleft, and the transmitter leaves.</li>
+      </ol>
+      <p>Because stage 1 is done in advance, stage 2 can be very fast: about 0.2 ms from Ca²⁺ entry to fusion. This is the reason a synapse's delay is so short.</p>
+      <h3>Afterwards: taking the bundle apart costs ATP</h3>
+      <p>After fusion the whole bundle lies in one membrane, fully zipped. It will not come apart by itself: it is too stable. An enzyme, <b>NSF</b>, pulls the strands apart, using ATP. So the energy for release is paid afterwards, when the spring is stretched again for the next round. The vesicle's membrane and its synaptobrevin are then taken back into the terminal, refilled with transmitter and used again.</p>
+      <p>The name SNARE comes from this enzyme: <b>S</b>NAP <b>re</b>ceptors, the proteins that NSF and its partner SNAP attach to.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="normal">One spike, slowly</button>Watch the strands: half zipped before the spike, fully zipped at fusion, pulled apart by NSF afterwards.</p>
+      <p><button class="chip" data-try="bota">Cut SNAP-25</button>Botulinum toxin A trims one strand of SNAP-25. The zip cannot close.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> The SNAREs are the engine; synaptotagmin is the trigger. It sits on the vesicle and has pockets for Ca²⁺. Only when several pockets are full at the same moment does it let the SNAREs finish zipping. Needing several Ca²⁺ ions at once makes release very steep: a little less Ca²⁺ means far less release.</p>
+      <h3>A sensor built to be fast and brief</h3>
+      <p>Synaptotagmin 1 has two lobes, C2A and C2B. C2A binds three Ca²⁺ ions and C2B binds two. With Ca²⁺ bound, the lobes push into the terminal's membrane and grip the SNARE bundle, and the last half of the zip closes.</p>
+      <p>Synaptotagmin holds Ca²⁺ weakly: it needs roughly 10 µM or more, a hundred times the resting level. Only the spot right beside an open Ca²⁺ channel gets that high, and only while the channel is open. So release happens next to the channels, starts within a fraction of a millisecond, and stops as soon as the channels close and the Ca²⁺ spreads away.</p>
+      <h3>The fourth power</h3>
+      <p>Dodge and Rahamimoff changed the extracellular Ca²⁺ at a frog's nerve-muscle junction and measured the release. Release did not follow Ca²⁺ in proportion; it followed about its fourth power:</p>
+      <div class="eq">\[ \text{release} \;\propto\; [\mathrm{Ca^{2+}}]^{4} \]</div>
+      <p>Halve the Ca²⁺ entry and release falls to (½)⁴ = 1/16. This is what you would expect if about four Ca²⁺ ions must be bound together to trigger one fusion: if the chance that one pocket is full is small, the chance that four are full at once is that chance multiplied by itself four times.</p>
+      <p>The same steepness applies to the Ca²⁺ channels themselves. Take away a third of the channels beside a release site and Ca²⁺ entry falls to two thirds, so release falls to (⅔)⁴, about a fifth. This is how Lambert–Eaton syndrome, whose antibodies remove Ca²⁺ channels, weakens a synapse so badly (the Neuromuscular Junction lesson).</p>
+      <p>Mg²⁺ works against Ca²⁺. It competes for the same way in, but does not trigger release. That is why low Ca²⁺ with raised Mg²⁺ is the standard way to turn release down in the lab, and why a high blood Mg²⁺ weakens muscles.</p>
+      <details class="fullderiv">
+        <summary>The equation the simulation uses</summary>
+        <p>Dodge and Rahamimoff's fit treats Ca²⁺ and Mg²⁺ as competing for one site, X. The share of sites holding Ca²⁺ is</p>
+        <div class="eq">\[ f = \frac{[\mathrm{Ca}]/K_{\mathrm{Ca}}}{1 + [\mathrm{Ca}]/K_{\mathrm{Ca}} + [\mathrm{Mg}]/K_{\mathrm{Mg}}}, \qquad K_{\mathrm{Ca}} = 1.1\ \mathrm{mM},\quad K_{\mathrm{Mg}} = 3\ \mathrm{mM} \]</div>
+        <p>and release needs four of them at once, so the chance that a primed vesicle is released by one spike is</p>
+        <div class="eq">\[ p = k\,f^{4} \]</div>
+        <p>with k chosen so that p = 0.35 at 2 mM Ca²⁺ and 1 mM Mg²⁺ with four Ca²⁺ channels at the site. With more or fewer channels, f is scaled by their number ÷ 4 before the fourth power is taken. At low Ca²⁺, f is nearly proportional to [Ca²⁺] and p goes as its fourth power; at high Ca²⁺, f levels off and so does p.</p>
+      </details>
+      <h3>Without synaptotagmin</h3>
+      <p>Mice bred without synaptotagmin 1 die soon after birth. In their neurons a spike no longer triggers the fast burst of release. What is left is a slower, weaker trickle that lasts tens of milliseconds, run by other, slower Ca²⁺ sensors: <b>asynchronous</b> release. The SNAREs work without synaptotagmin; they have lost their timing.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="lowca">0.5 mM Ca²⁺</button>A quarter of the extracellular Ca²⁺. Read the chance of release.</p>
+      <p><button class="chip" data-try="highmg">Raise Mg²⁺ to 6 mM</button>Normal Ca²⁺, but Mg²⁺ in its way.</p>
+      <p><button class="chip" data-try="sytko">No synaptotagmin</button>Stimulate a few times and wait for a late fusion.</p>
+      <p><button class="chip" data-try="calc:ca">Open the calculator</button>The curve of release against Ca²⁺.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> Transmitter leaves in whole vesicles, never half of one. So the response in the downstream cell comes in steps: nothing, one packet, two packets. One packet is a <b>quantum</b>. How big a response is depends on two separate things: how many quanta were released (the terminal's doing) and how big one quantum is (mostly the downstream cell's doing).</p>
+      <h3>Minis: one quantum at a time</h3>
+      <p>Even with no spikes, a vesicle fuses by itself now and then. Each makes a small blip in the downstream cell, a <b>miniature</b> response or mini, all about the same size. That size is the quantal size, <b>q</b>. Fatt and Katz found them at the frog's nerve-muscle junction in 1952.</p>
+      <h3>A spike releases a whole number of quanta</h3>
+      <p>Del Castillo and Katz lowered the Ca²⁺ until a spike released only a few vesicles. The responses came in steps of q: 0, q, 2q, 3q. If the terminal has <b>N</b> release sites holding a primed vesicle and each is released with chance <b>p</b>, the average number released, the <b>quantal content</b> m, is</p>
+      <div class="eq">\[ m = N\,p, \qquad \text{mean response} = m \times q \]</div>
+      <p>In the simulation N = 10 and p = 0.35 at normal Ca²⁺, so m = 10 × 0.35 = 3.5 quanta per spike, and the mean response is 3.5 × 10 pA = 35 pA.</p>
+      <h3>Three ways to measure m</h3>
+      <ol>
+        <li><b>Directly:</b> divide the mean response by the size of a mini. m = mean ÷ q.</li>
+        <li><b>From the failures:</b> count the spikes that released nothing. When p is small, m = ln(spikes ÷ failures). With 200 spikes and 100 failures, m = ln 2 = 0.69.</li>
+        <li><b>From the scatter:</b> the fewer quanta, the more the response varies from spike to spike. When p is small, m = 1 ÷ CV², where CV is the standard deviation divided by the mean.</li>
+      </ol>
+      <p>Methods 2 and 3 never use the size of a mini, so they work even when minis are too small to see. Both assume p is small. When p is not small they give too large an answer, and the gap between them and method 1 tells you so.</p>
+      <details class="fullderiv">
+        <summary>Where methods 2 and 3 come from</summary>
+        <p>With N sites, each released independently with chance p, the number released, k, follows the binomial distribution:</p>
+        <div class="eq">\[ P(k) = \binom{N}{k}\,p^{k}\,(1-p)^{N-k}, \qquad P(0) = (1-p)^{N} \]</div>
+        <p>When p is small and N large, with m = Np fixed, this becomes the Poisson distribution:</p>
+        <div class="eq">\[ P(k) = \frac{m^{k}e^{-m}}{k!}, \qquad P(0) = e^{-m} \;\Rightarrow\; m = \ln\frac{\text{spikes}}{\text{failures}} \]</div>
+        <p>The binomial's mean is Np and its variance is Np(1 − p), so</p>
+        <div class="eq">\[ \mathrm{CV}^{2} = \frac{Np(1-p)}{(Np)^{2}} = \frac{1-p}{m} \;\Rightarrow\; \frac{1}{\mathrm{CV}^{2}} = \frac{m}{1-p} \]</div>
+        <p>which is m when p is small and more than m when it is not. The spread in the size of single quanta adds a little more scatter, which pulls 1 ÷ CV² down again.</p>
+      </details>
+      <h3>Before the cleft, or after it?</h3>
+      <table class="map">
+        <tr><th>What changed</th><th>Size of a mini (q)</th><th>Quanta per spike (m)</th><th>Failures</th></tr>
+        <tr><td>Less Ca²⁺ entry, a cut SNARE, fewer sites (before the cleft)</td><td>same</td><td>fewer</td><td>more</td></tr>
+        <tr><td>Fewer or blocked receptors (after the cleft)</td><td>smaller</td><td>same</td><td>same</td></tr>
+      </table>
+      <p>This is the test used to place a drug, a disease or a change in synaptic strength on one side of the synapse or the other. The Neuromuscular Junction lesson uses it for myasthenia gravis and Lambert–Eaton syndrome.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="katz">Katz's experiment</button>0.7 mM Ca²⁺, 200 spikes: failures and steps.</p>
+      <p><button class="chip" data-try="count">Normal Ca²⁺</button>2 mM, 200 spikes. Compare m by the three methods.</p>
+      <p><button class="chip" data-try="calc:dist">Open the calculator</button>How many quanta to expect, and how often none.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> The most poisonous substances known are enzymes that cut SNAREs. One cut per protein is enough, and a terminal with cut SNAREs is silent until it makes new ones, which takes weeks to months. Botulinum and tetanus toxins make the same kind of cut. They cause opposite illnesses because they end up in different neurons.</p>
+      <h3>Which toxin cuts which SNARE</h3>
+      <table class="map">
+        <tr><th>Toxin</th><th>Cuts</th></tr>
+        <tr><td>Botulinum A and E</td><td>SNAP-25</td></tr>
+        <tr><td>Botulinum B, D, F and G</td><td>synaptobrevin</td></tr>
+        <tr><td>Botulinum C</td><td>syntaxin (and SNAP-25)</td></tr>
+        <tr><td>Tetanus</td><td>synaptobrevin</td></tr>
+      </table>
+      <p>That these toxins cut exactly these three proteins was a key piece of evidence, in the early 1990s, that the SNAREs are the fusion machine.</p>
+      <h3>Botulism: a limp paralysis</h3>
+      <p>Botulinum toxin is taken up by motor nerve terminals at the nerve-muscle junction and stays there. The terminals stop releasing acetylcholine, and the muscles go limp: drooping eyelids, double vision, trouble swallowing, then weakness spreading downward, and in the end the muscles of breathing. Sensation and thinking are spared.</p>
+      <h3>Tetanus: a rigid paralysis</h3>
+      <p>Tetanus toxin is also taken up by motor nerve terminals, but it is then carried back up the axon into the spinal cord, where it crosses into the terminals of <b>inhibitory</b> interneurons, the ones that release glycine and GABA onto motor neurons. With their release cut off, nothing holds the motor neurons back: muscles go rigid and spasm, starting with the jaw (lockjaw).</p>
+      <h3>Botulinum toxin as a medicine</h3>
+      <p>A tiny dose of botulinum toxin A injected into a muscle weakens just that muscle for about three months. It is used for muscles that contract too much (dystonia, spasticity after a stroke, eyelid spasm), for overactive sweat glands and bladders, which are also driven by acetylcholine, for chronic migraine, and to smooth wrinkles.</p>
+      <h3>What the recording shows</h3>
+      <p>Because the toxins act before the cleft, a poisoned synapse shows the pattern from the Quanta tab: few quanta per spike, many failures, and minis that are rarer but of normal size. The receptors on the other side are untouched.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="botb">Cut synaptobrevin</button>Botulinum B or tetanus toxin, one spike.</p>
+      <p><button class="chip" data-try="botrec">Record with a toxin</button>200 spikes: count the failures, and look at the minis.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane refs" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
+    <div class="deriv wide">
+      <h3>Where these ideas come from</h3>
+      <p>The papers behind this lesson, oldest first.</p>
+      <ol class="reflist">
+        <li><b>Fatt P, Katz B (1952).</b> Spontaneous subthreshold activity at motor nerve endings. <i>Journal of Physiology</i> 117:109–128. <a href="https://doi.org/10.1113/jphysiol.1952.sp004735" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004735</a><br><span class="why">The minis: single packets of transmitter released at random at rest.</span></li>
+        <li><b>del Castillo J, Katz B (1954).</b> Quantal components of the end-plate potential. <i>Journal of Physiology</i> 124:560–573. <a href="https://doi.org/10.1113/jphysiol.1954.sp005129" target="_blank" rel="noopener">doi:10.1113/jphysiol.1954.sp005129</a><br><span class="why">In low Ca²⁺ the response comes in whole numbers of quanta, with failures: m = N·p.</span></li>
+        <li><b>Dodge FA, Rahamimoff R (1967).</b> Co-operative action of calcium ions in transmitter release at the neuromuscular junction. <i>Journal of Physiology</i> 193:419–432. <a href="https://doi.org/10.1113/jphysiol.1967.sp008367" target="_blank" rel="noopener">doi:10.1113/jphysiol.1967.sp008367</a><br><span class="why">Release goes as the fourth power of Ca²⁺, and Mg²⁺ competes with it.</span></li>
+        <li><b>Schiavo G and others (1992).</b> Tetanus and botulinum-B neurotoxins block neurotransmitter release by proteolytic cleavage of synaptobrevin. <i>Nature</i> 359:832–835. <a href="https://doi.org/10.1038/359832a0" target="_blank" rel="noopener">doi:10.1038/359832a0</a><br><span class="why">The toxins are enzymes, and their target is a vesicle protein.</span></li>
+        <li><b>Blasi J and others (1993).</b> Botulinum neurotoxin A selectively cleaves the synaptic protein SNAP-25. <i>Nature</i> 365:160–163. <a href="https://doi.org/10.1038/365160a0" target="_blank" rel="noopener">doi:10.1038/365160a0</a><br><span class="why">Type A cuts SNAP-25.</span></li>
+        <li><b>Söllner T and others (1993).</b> SNAP receptors implicated in vesicle targeting and fusion. <i>Nature</i> 362:318–324. <a href="https://doi.org/10.1038/362318a0" target="_blank" rel="noopener">doi:10.1038/362318a0</a><br><span class="why">Synaptobrevin, syntaxin and SNAP-25 found together as the partners of NSF: the SNAREs.</span></li>
+        <li><b>Geppert M and others (1994).</b> Synaptotagmin I: a major Ca²⁺ sensor for transmitter release at a central synapse. <i>Cell</i> 79:717–727. <a href="https://doi.org/10.1016/0092-8674(94)90556-8" target="_blank" rel="noopener">doi:10.1016/0092-8674(94)90556-8</a><br><span class="why">Mice without synaptotagmin 1 lose fast release and keep the slow kind.</span></li>
+        <li><b>Sutton RB, Fasshauer D, Jahn R, Brunger AT (1998).</b> Crystal structure of a SNARE complex involved in synaptic exocytosis at 2.4 Å resolution. <i>Nature</i> 395:347–353. <a href="https://doi.org/10.1038/26412" target="_blank" rel="noopener">doi:10.1038/26412</a><br><span class="why">The four-strand bundle, seen atom by atom.</span></li>
+        <li><b>Schneggenburger R, Neher E (2000).</b> Intracellular calcium dependence of transmitter release rates at a fast central synapse. <i>Nature</i> 406:889–893. <a href="https://doi.org/10.1038/35022702" target="_blank" rel="noopener">doi:10.1038/35022702</a><br><span class="why">How much intracellular Ca²⁺ the sensor needs, measured in a terminal: about 10 µM, with five Ca²⁺ ions binding.</span></li>
+        <li><b>Südhof TC (2013).</b> Neurotransmitter release: the last millisecond in the life of a synaptic vesicle. <i>Neuron</i> 80:675–690. <a href="https://doi.org/10.1016/j.neuron.2013.10.022" target="_blank" rel="noopener">doi:10.1016/j.neuron.2013.10.022</a><br><span class="why">A review of the whole machine: SNAREs, synaptotagmin, complexin, Munc13 and Munc18.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card calc" id="q-calc">
+  <div class="calc-head"><span class="sect-title">Quantal release calculator</span></div>
+  <p class="caption">Set the extracellular Ca²⁺ and Mg²⁺, the number of release sites and the size of one quantum; see the chance of release at each site, how many quanta a spike releases, and how often it releases none.</p>
+  <div class="calc-body">
+    <div class="gsliders">
+      <div class="gion">
+        <div class="gh"><i class="dot ca"></i> Extracellular fluid</div>
+        <div class="gr"><label for="kCa">Ca²⁺</label><input type="range" id="kCa" min="0.2" max="5" step="0.1" value="2"><output id="kCao" for="kCa"></output></div>
+        <div class="gr"><label for="kMg">Mg²⁺</label><input type="range" id="kMg" min="0" max="10" step="0.5" value="1"><output id="kMgo" for="kMg"></output></div>
+        <div class="gr"><label for="kCh">Channels</label><input type="range" id="kCh" min="1" max="6" step="1" value="4"><output id="kCho" for="kCh"></output></div>
+        <span class="caption">Extracellular Ca²⁺ and Mg²⁺, and the Ca²⁺ channels beside each site (normally 4): together these set p, the chance of release at each site</span>
+      </div>
+      <div class="gion">
+        <div class="gh"><i class="dot nt"></i> The terminal</div>
+        <div class="gr"><label for="kN">N</label><input type="range" id="kN" min="1" max="20" step="1" value="10"><output id="kNo" for="kN"></output></div>
+        <span class="caption">release sites holding a primed vesicle</span>
+      </div>
+      <div class="gion">
+        <div class="gh"><i class="dot syn"></i> One quantum</div>
+        <div class="gr"><label for="kQ">q</label><input type="range" id="kQ" min="2" max="30" step="1" value="10"><output id="kQo" for="kQ"></output></div>
+        <span class="caption">the size of one mini: smaller when the downstream cell has fewer receptors</span>
+      </div>
+    </div>
+    <div class="calc-out">
+      <div class="out"><span class="big" id="kM">—</span><span class="caption">quanta per spike, m = N × p</span></div>
+      <div class="es"><span>p <b id="kP">—</b></span><span>mean response <b id="kMean">—</b></span><span>failures <b id="kFail">—</b></span><span>doubling Ca²⁺ from here multiplies p by <b id="kDouble">—</b></span></div>
+      <div class="gformula" id="kFormula" aria-live="polite"></div>
+      <div class="tabs" role="tablist" aria-label="Calculator chart">
+        <button type="button" role="tab" id="tab-kd" aria-controls="pane-kd" aria-selected="true">Quanta per spike</button>
+        <button type="button" role="tab" id="tab-kc" aria-controls="pane-kc" aria-selected="false" tabindex="-1">Release against Ca²⁺</button>
+        <button type="button" role="tab" id="tab-khelp" aria-controls="pane-khelp" aria-selected="false" tabindex="-1">How to read</button>
+      </div>
+      <div class="stage" role="tabpanel" id="pane-kd" aria-labelledby="tab-kd">
+        <canvas id="kDist" class="kchart" aria-label="The chance that one spike releases 0, 1, 2 and so on quanta"></canvas>
+      </div>
+      <div class="stage" role="tabpanel" id="pane-kc" aria-labelledby="tab-kc" hidden>
+        <canvas id="kCurve" class="kchart" aria-label="The chance of release at one site against the extracellular calcium, rising steeply and then levelling off"></canvas>
+      </div>
+      <div class="help" role="tabpanel" id="pane-khelp" aria-labelledby="tab-khelp" hidden>
+        <ul>
+          <li><b>Quanta per spike:</b> each dot is the chance that one spike releases exactly that many quanta, from N sites each with chance p (the binomial distribution). The dot at 0 is the share of failures. The dashed line is the small-p shortcut (Poisson) with the same m; where it leaves the dots, the failures method will be off.</li>
+          <li><b>Release against Ca²⁺:</b> the chance of release at one site for each extracellular Ca²⁺ level, at this Mg²⁺. The dashed line is what release would be if it simply followed Ca²⁺ in proportion, drawn through the normal 2 mM point. The dot is the Ca²⁺ set above.</li>
+          <li>The simulation above uses the same equations, with chance added.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+// ---------- shared: colours, number formats, charts ----------
+const $ = id => document.getElementById(id);
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+let C = {};
+const colorHooks = [];
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['bg','surface','ink','muted','line','accent','k','na','cl','syn','a','pos','neg','cyto','bath','mem','memdark','ca','nt','vs','ts','sn','syt','mg']
+    .forEach(n => C[n] = cs.getPropertyValue('--' + n).trim());
+  colorHooks.forEach(f => f());
+}
+function rgb(hex) { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const mixc = (a, b, t) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',')})`; };
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors();
+const fmt = (v, d = 1) => isFinite(v) ? (+v.toFixed(d)).toFixed(d).replace('-', '−') : '—';
+const fmtSigned = (v, d = 1, u = ' mV') => isFinite(v) ? (+v.toFixed(d) > 0 ? '+' : +v.toFixed(d) < 0 ? '−' : '') + Math.abs(v).toFixed(d) + u : '—';
+function setupCanvas(cv, w, h) { cv.width = w * dpr; cv.height = h * dpr; const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return c; }
+function bindRange(id, fmtv, onv) {
+  const el = $(id), out = $(id + 'o');
+  const h = () => { const v = parseFloat(el.value); out.textContent = fmtv(v); onv(v); };
+  el.addEventListener('input', h); h();
+}
+// Canvas text with real subscripts: "E_ACh" draws ACh lowered and smaller, "m_{needed}" likewise.
+function fillSub(g, text, x, y, align) {
+  const parts = String(text).split(/_(\{[^}]*\}|[^\s_,;:()]+)/);
+  if (parts.length === 1) { g.fillText(text, x, y); return; }
+  const size = parseFloat(/([\d.]+)px/.exec(g.font)[1]), base = g.font, small = base.replace(/[\d.]+px/, (size * 0.74).toFixed(1) + 'px');
+  const w = parts.map((p, i) => { g.font = i % 2 ? small : base; return g.measureText(p.replace(/[{}]/g, '')).width; });
+  const total = w.reduce((a, b) => a + b, 0), keep = g.textAlign, al = align || keep;
+  let cx = al === 'right' || al === 'end' ? x - total : al === 'center' ? x - total / 2 : x;
+  g.textAlign = 'left';
+  parts.forEach((p, i) => { const t = p.replace(/[{}]/g, ''); if (t) { g.font = i % 2 ? small : base; g.fillText(t, cx, y + (i % 2 ? size * 0.28 : 0)); } cx += w[i]; });
+  g.font = base; g.textAlign = keep;
+}
+// about n round numbers between a and b, for the ticks
+function niceTicks(a, b, n) {
+  const span = Math.abs(b - a) || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(Math.min(a, b) / step) * step; v <= Math.max(a, b) + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+const tickText = v => (Math.abs(v) < 1e-9 ? '0' : (+v.toPrecision(4)).toString()).replace('-', '−');
+/* One chart, drawn now, as wide as its canvas. s: { h, square, x:[a,b], y:[lo,hi], xlab, ylab, xticks, yticks,
+   lines:[{x, y, n, color, w, dash, alpha}], hlines:[{y, color, label, left}], dots:[{x, y, color, r}],
+   bars:[{x, y, color}], labels:[{x, y, text, color, align}], zoom (a redraw function: adds chartzoom.js's arrows) } */
+function plot(cv, s) {
+  const W = Math.max(240, cv.clientWidth || cv.parentElement.clientWidth || 420);
+  const L = s.left == null ? 50 : s.left, R = 16, T = 16, B = 36;
+  const H = s.square ? Math.round(W - L - R + T + B) : (s.h || 220);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = C.surface; g.fillRect(0, 0, W, H);
+  if (s.prompt) {          // nothing to plot yet: an empty frame with a note in it
+    const pw = W - L - R, ph = H - T - B;
+    g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(L + .5, T + .5, pw - 1, ph - 1);
+    g.font = '13px "IBM Plex Sans", sans-serif'; g.fillStyle = C.muted; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(s.prompt, L + pw / 2, T + ph / 2);
+    g.font = '12px "IBM Plex Sans", sans-serif';
+    if (s.xlab) { g.textBaseline = 'bottom'; fillSub(g, s.xlab, W - R, H - 1, 'right'); }
+    if (s.ylab) { g.textBaseline = 'top'; fillSub(g, s.ylab, 3, 0, 'left'); }
+    return;
+  }
+  let [x0, x1] = s.x, [y0, y1] = s.y;
+  if (s.zoom) { [x0, x1] = ChartZoom.x(cv, x0, x1, s.xpin); [y0, y1] = ChartZoom.y(cv, y0, y1, s.ypin); ChartZoom.bind(cv, s.zoom); }
+  const pw = W - L - R, ph = H - T - B;
+  const X = v => L + (v - x0) / (x1 - x0) * pw, Y = v => T + (y1 - v) / (y1 - y0) * ph;
+  g.font = '11px "IBM Plex Mono", monospace'; g.lineWidth = 1;
+  const xt = s.xticks || niceTicks(x0, x1, Math.max(3, Math.round(pw / 90))), yt = s.yticks || niceTicks(y0, y1, Math.max(3, Math.round(ph / 44)));
+  g.strokeStyle = C.line; g.fillStyle = C.muted; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const v of xt) { if (v < x0 - 1e-9 || v > x1 + 1e-9) continue; const x = Math.round(X(v)) + .5; g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke(); g.fillText(tickText(v), x, H - B + 5); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of yt) { if (v < y0 - 1e-9 || v > y1 + 1e-9) continue; const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(tickText(v), L - 6, y); }
+  g.strokeStyle = C.muted; g.beginPath(); g.moveTo(L, H - B + .5); g.lineTo(W - R, H - B + .5); g.moveTo(L - .5, T); g.lineTo(L - .5, H - B); g.stroke();
+  g.font = '12px "IBM Plex Sans", sans-serif'; g.fillStyle = C.muted;
+  if (s.xlab) { g.textBaseline = 'bottom'; fillSub(g, s.xlab, W - R, H - 1, 'right'); }
+  if (s.ylab) { g.textBaseline = 'top'; fillSub(g, s.ylab, 3, 0, 'left'); }
+  g.save(); g.beginPath(); g.rect(L, T - 2, pw, ph + 4); g.clip();
+  for (const h of s.hlines || []) {
+    g.strokeStyle = h.color || C.muted; g.setLineDash([5, 4]); g.lineWidth = 1.2;
+    const y = Math.round(Y(h.y)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    if (h.label) { g.setLineDash([]); g.fillStyle = h.color || C.muted; g.textBaseline = 'bottom'; g.font = '600 11.5px "IBM Plex Sans", sans-serif'; fillSub(g, h.label, h.left ? L + 6 : W - R - 6, y - 3, h.left ? 'left' : 'right'); }
+  }
+  g.setLineDash([]);
+  for (const b of s.bars || []) { g.strokeStyle = b.color || C.muted; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(b.x), Y(0)); g.lineTo(X(b.x), Y(b.y)); g.stroke(); }
+  g.setLineDash([]);
+  for (const l of s.lines || []) {
+    const n = Math.min(l.n == null ? l.y.length : l.n, l.y.length); if (n < 2) continue;
+    g.strokeStyle = l.color; g.lineWidth = l.w || 2; g.lineJoin = 'round'; g.setLineDash(l.dash ? [6, 4] : []); g.globalAlpha = l.alpha == null ? 1 : l.alpha;
+    g.beginPath();
+    const step = Math.max(1, Math.floor(n / (pw * 2)));
+    for (let i = 0; i < n; i += step) { const xv = X(l.x[i]), yv = Y(Math.max(Math.min(l.y[i], y1 + (y1 - y0)), y0 - (y1 - y0))); i ? g.lineTo(xv, yv) : g.moveTo(xv, yv); }
+    g.stroke(); g.globalAlpha = 1;
+  }
+  g.setLineDash([]);
+  for (const d of s.dots || []) {
+    g.fillStyle = C.surface; g.beginPath(); g.arc(X(d.x), Y(d.y), (d.r || 4.5) + 2, 0, 7); g.fill();
+    g.fillStyle = d.color || C.accent; g.beginPath(); g.arc(X(d.x), Y(d.y), d.r || 4.5, 0, 7); g.fill();
+  }
+  for (const t of s.labels || []) { g.fillStyle = t.color || C.muted; g.font = t.font || '600 11.5px "IBM Plex Sans", sans-serif'; g.textBaseline = 'bottom'; fillSub(g, t.text, X(t.x), Y(t.y) - 4, t.align || 'center'); }
+  g.restore();
+  g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(L + .5, T + .5, pw - 1, ph - 1);
+}
+function chipGroup(attr, onPick) {
+  const bs = document.querySelectorAll(`[data-${attr}]`);
+  bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.dataset[attr]); }));
+}
+/* "Your measurements": a table with a row per measurement. cols: [{ key, head (HTML), d (decimals), and show or text for a column of words }] */
+function makeLog(o) {
+  const rows = [];
+  const cell = (c, r) => c.show ? c.show(r) : (r[c.key] == null || !isFinite(r[c.key]) ? '—' : fmt(r[c.key], c.d));
+  function table() {
+    o.table.innerHTML = `<table><thead><tr>${o.cols.map(c => `<th scope="col">${c.head}</th>`).join('')}</tr></thead><tbody>` +
+      (rows.length ? rows.map(r => `<tr>${o.cols.map(c => `<td>${cell(c, r)}</td>`).join('')}</tr>`).join('')
+                   : `<tr><td class="empty" colspan="${o.cols.length}">${o.empty}</td></tr>`) + '</tbody></table>';
+    o.table.scrollTop = o.table.scrollHeight;
+  }
+  o.clear.addEventListener('click', () => { rows.length = 0; table(); });
+  table();
+  return { add(r) { r.row = rows.length + 1; rows.push(r); table(); }, rows };
+}
+// a seeded random generator, so the picture and the miniature EPPs don't jump about on every redraw
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+// the normal distribution's cumulative probability (Abramowitz and Stegun 26.2.17)
+function Phi(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return x > 0 ? 1 - p : p;
+}
+</script>
+<script>
+// ---------- the terminal's settings, shared by both simulations and set in one panel ----------
+// Release follows Dodge and Rahamimoff (1967): Ca²⁺ and Mg²⁺ compete for a site, and release needs four at once.
+const KCA = 1.1, KMG = 3, P_NORMAL = 0.35;
+const caShare = (ca, mg) => (ca / KCA) / (1 + ca / KCA + mg / KMG);
+const N_CH = 4;                          // Ca²⁺ channels beside a release site, normally
+// Ca²⁺ entry at the site against normal: what is outside, times how many channels are there to let it in
+const entry = (ca, mg, n = N_CH) => caShare(ca, mg) / caShare(2, 1) * n / N_CH;
+const relP = (ca, mg, n = N_CH) => Math.min(0.95, P_NORMAL * Math.pow(entry(ca, mg, n), 4));
+const REL = { ca: 2, mg: 1, nch: N_CH, tox: 'none', syt: true, hooks: [] };
+const TOX = {
+  none: { name: 'none', cap: 'No toxin: every SNARE is whole.' },
+  A: { name: 'botulinum A', cut: 'sn', cap: 'Botulinum A (and E) cut SNAP-25.' },
+  B: { name: 'botulinum B', cut: 'vs', cap: 'Botulinum B (and D, F, G) and tetanus toxin cut synaptobrevin.' },
+  C: { name: 'botulinum C', cut: 'ts', cap: 'Botulinum C cuts syntaxin (and SNAP-25).' },
+};
+const TOX_LEFT = 0.1;                    // the share of sites a toxin leaves working
+const LATE_SHARE = 0.4, LATE_TAU = 8;    // without synaptotagmin: the share of release kept, and how late it comes (ms)
+function gauss() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * Math.random()); }
+function binom(n, p) { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < p) k++; return k; }
+const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const relChanged = () => REL.hooks.forEach(f => f());
+bindRange('rCa', v => fmt(v, 1) + ' mM', v => { REL.ca = v; relChanged(); });
+bindRange('rMg', v => fmt(v, 1) + ' mM', v => { REL.mg = v; relChanged(); });
+bindRange('rCh', v => v + (v === 1 ? ' channel' : ' channels'), v => { REL.nch = v; relChanged(); });
+chipGroup('tox', v => { REL.tox = v; $('rToxCap').textContent = TOX[v].cap + (v === 'none' ? '' : ' Here it has reached 9 sites in 10, the one in the picture among them.'); relChanged(); });
+chipGroup('syt', v => { REL.syt = v === '1'; relChanged(); });
+$('rToxCap').textContent = TOX.none.cap;
+</script>
+<script>
+// ---------- one vesicle at its release site ----------
+(() => {
+  const cv = $('mach'), W = 760, H = 430;
+  const g = setupCanvas(cv, W, H);
+  const CX = 330, R = 62, YM = 282, MT = 14, YP = 384, XC = CX + 255;   // vesicle, terminal membrane, downstream cell, Ca²⁺ channels' label
+  const CHX = [215, -215, 255, -255, 295, -295].map(d => CX + d);                 // the channels, in the order they are added
+  const gap = z => 46 * (1 - z) + 6;
+  let tm = -1, playing = false, fuse = false, tFuse = 0.9, bound = 0, outcome = '';
+  let caIn = [], nt = [], recOpen = 0, spawnAcc = 0, ntSpawned = false;
+  const rest = rng(7), outside = Array.from({ length: 60 }, () => [rest(), rest()]);
+
+  function stimulate() {
+    const p = relP(REL.ca, REL.mg, REL.nch), tox = REL.tox !== 'none';
+    tm = 0; caIn = []; nt = []; recOpen = 0; spawnAcc = 0; ntSpawned = false;
+    const sensor = Math.random() < p;                      // did enough Ca²⁺ bind at once?
+    if (!REL.syt) {
+      bound = 0; fuse = !tox && Math.random() < LATE_SHARE * p; tFuse = 3 + Math.min(22, -Math.log(1 - Math.random()) * LATE_TAU);
+      outcome = fuse ? 'released late' : 'no release';
+    } else {
+      bound = sensor ? 5 : Math.min(4, binom(5, Math.min(0.8, caShare(2, 1) * entry(REL.ca, REL.mg, REL.nch))));
+      fuse = sensor && !tox; tFuse = 0.9;
+      outcome = fuse ? 'released' : tox && sensor ? 'sensor ready, SNAREs cut' : 'no release';
+    }
+  }
+  function reset() { tm = -1; caIn = []; nt = []; recOpen = 0; outcome = ''; }
+  // what the picture shows at this moment
+  function state() {
+    const zRest = REL.tox !== 'none' ? 0 : 0.5;
+    const base = { z: zRest, pore: 0, col: 0, lum: 1, dip: 0, rec: false, step: 0, boundNow: 0 };
+    if (tm < 0) return base;
+    base.boundNow = Math.round(bound * cl((tm - 0.45) / 0.35) * (fuse && REL.syt ? 1 : 1 - cl((tm - 1.6) / 0.8)));
+    base.step = tm < 0.3 ? 0 : tm < 0.5 ? 1 : 2;
+    const d = tm - (fuse ? tFuse : Infinity);
+    if (d < 0) { base.dip = fuse && REL.syt ? cl((tm - 0.7) / 0.2) : 0; if (tm > 2) base.step = 0; return base; }
+    if (d < 2) return { ...base, z: zRest + (1 - zRest) * cl(d / 0.2), pore: cl((d - 0.2) / 0.3), col: cl((d - 0.8) / 1.2), lum: 1 - cl((d - 0.25) / 0.6), dip: REL.syt ? 1 : 0, step: d < 0.2 ? 3 : 4 };
+    const r = d - 2;                                      // recycling
+    return { ...base, rec: true, unzip: cl(r / 2), arrive: cl((r - 2) / 2), z: r < 2 ? 1 - cl(r / 2) : 0.5 * cl((r - 4) / 2), boundNow: 0, step: 5 };
+  }
+  const fast = () => tm >= 0 && fuse && (tm > tFuse + 2 || (tm > 2.2 && tm < tFuse - 0.4));
+  function advance(dt) {
+    const rate = speed() * (fast() ? 8 : 1), ds = dt * rate;
+    tm += ds;
+    // Ca²⁺ coming in through the open channel
+    if (tm > 0.3 && tm < 0.9) {
+      spawnAcc += ds * 70 * entry(REL.ca, REL.mg, REL.nch);
+      while (spawnAcc >= 1) { spawnAcc--; const x = CHX[Math.floor(Math.random() * REL.nch)]; caIn.push({ x: x + (Math.random() - .5) * 4, y: YM + MT + 4, age: 0, dx: (x > CX ? 1 : -1) * (60 + Math.random() * 380), dy: Math.random() * 90 }); }
+    }
+    for (const c of caIn) {
+      c.age += ds;
+      if (c.y > YM - 6) c.y -= ds * 300;
+      else { c.x += (Math.random() - .5) * 3 - ds * c.dx; c.y += (Math.random() - .5) * 3 - ds * c.dy; if (c.y > YM - 5) c.y = YM - 5; }
+    }
+    caIn = caIn.filter(c => c.age < 1.3);
+    // transmitter leaving through the pore
+    if (fuse && !ntSpawned && tm > tFuse + 0.25) {
+      ntSpawned = true;
+      for (let i = 0; i < 40; i++) nt.push({ x: CX + (Math.random() - .5) * 8, y: YM + 4 - Math.random() * 30, vx: (Math.random() - .5) * 150, vy: 110 + Math.random() * 110, wait: Math.random() * 0.35 });
+    }
+    for (const n of nt) { if (n.wait > 0) { n.wait -= ds; continue; } n.x += n.vx * ds; n.y += n.vy * ds; if (n.y >= YP - 2) { n.gone = true; recOpen = 1; } }
+    nt = nt.filter(n => !n.gone);
+    recOpen = Math.max(0, recOpen - ds / 2.5);
+    const end = fuse ? tFuse + 8.6 : 3;
+    if (tm > end && !nt.length) { tm = -1; caIn = []; }
+  }
+
+  function membrane(y) {
+    g.fillStyle = C.mem; g.fillRect(0, y, W, MT);
+    g.strokeStyle = C.memdark; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.moveTo(0, y + MT - .5); g.lineTo(W, y + MT - .5); g.stroke();
+  }
+  // one SNARE strand: from its free tip along the zipped bundle, then out to its anchor
+  function strand(color, tip, join, anchor, cut, wob, quiet, P) {
+    let pts = [];
+    const cxm = (join[0] + anchor[0]) / 2 + wob[0], cym = (join[1] + anchor[1]) / 2 + wob[1];
+    for (let i = 0; i <= 12; i++) pts.push([lerp(tip[0], join[0], i / 12), lerp(tip[1], join[1], i / 12)]);
+    for (let i = 1; i <= 12; i++) { const t = i / 12, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; pts.push([a * join[0] + b * cxm + c * anchor[0], a * join[1] + b * cym + c * anchor[1]]); }
+    if (P) pts = pts.map(P);
+    g.lineWidth = 3.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = color;
+    const seg = (i0, i1, alpha) => { if (i1 <= i0) return; g.globalAlpha = alpha; g.beginPath(); for (let i = i0; i <= i1; i++) i === i0 ? g.moveTo(pts[i][0], pts[i][1]) : g.lineTo(pts[i][0], pts[i][1]); g.stroke(); g.globalAlpha = 1; };
+    if (!cut) return seg(0, 24, 1);
+    const a = Math.round(cut[0] * 24), b = Math.round(cut[1] * 24);
+    seg(0, a, cut[2] ? 0.3 : 1); seg(b, 24, cut[2] ? 1 : 0.3);        // the piece cut off is faded
+    if (quiet) return;
+    const mx = (pts[a][0] + pts[b][0]) / 2, my = (pts[a][1] + pts[b][1]) / 2;
+    g.fillStyle = C.ink; g.font = '600 11px "IBM Plex Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('cut', mx, my - 6);
+  }
+  function draw() {
+    const s = state(), cutWhat = TOX[REL.tox].cut;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = C.cyto; g.fillRect(0, 0, W, YM);
+    g.fillStyle = C.bath; g.fillRect(0, YM + MT, W, YP - YM - MT);
+    g.fillStyle = C.cyto; g.fillRect(0, YP + MT, W, H - YP - MT);
+    const flash = tm >= 0 && tm < 0.6 ? Math.sin(Math.PI * tm / 0.6) : 0;        // the spike passing
+    if (flash > 0) { g.globalAlpha = 0.16 * flash; g.fillStyle = C.pos; g.fillRect(0, 0, W, YM); g.globalAlpha = 1; }
+    membrane(YM); membrane(YP);
+
+    // the vesicle: a circle that flattens into the membrane once the pore is open
+    const rx = R * (1 + 0.6 * s.col), ry = R * (1 - 0.72 * s.col);
+    let cy = YM - R - gap(s.z) + s.pore * 12, showVes = !s.rec;
+    if (s.col > 0) cy = YM + 6 - ry;
+    if (s.rec && s.arrive > 0) { showVes = true; cy = lerp(-R - 10, YM - R - gap(s.z), 1 - Math.pow(1 - s.arrive, 2)); }
+    const vrx = s.rec ? R : rx, vry = s.rec ? R : ry;
+    if (s.pore > 0 && !s.rec) { const wp = 12 * s.pore + s.col * rx * 1.7; g.fillStyle = C.bath; g.fillRect(CX - wp / 2, YM - 1, wp, MT + 2); }
+    if (showVes) {
+      g.save();
+      if (s.pore > 0 && !s.rec) { g.beginPath(); g.rect(0, 0, W, YM + 1); g.clip(); }
+      g.beginPath(); g.ellipse(CX, cy, vrx, vry, 0, 0, 6.2832);
+      g.fillStyle = mixc(C.nt, C.cyto, 0.3 * (s.rec ? 1 : s.lum)); g.fill();
+      g.lineWidth = 6; g.strokeStyle = C.mem; g.stroke(); g.lineWidth = 1; g.strokeStyle = C.memdark; g.stroke();
+      if ((s.rec || s.lum > 0.5) && vry > 30) {             // transmitter inside
+        const q = rng(3); g.fillStyle = C.nt;
+        for (let i = 0; i < 34; i++) { const a = q() * 6.2832, rr = Math.sqrt(q()) * (vry - 12); g.beginPath(); g.arc(CX + Math.cos(a) * rr, cy + Math.sin(a) * rr, 2.2, 0, 7); g.fill(); }
+      }
+      g.restore();
+    }
+    // downstream cell's receptors
+    for (let i = 0; i < 6; i++) {
+      const x = CX - 125 + 50 * i, o = recOpen > 0 ? 4 : 0;
+      g.fillStyle = C.syn; g.fillRect(x - 8 - o, YP - 4, 7, MT + 8); g.fillRect(x + 1 + o, YP - 4, 7, MT + 8);
+      if (o) { g.fillStyle = C.nt; g.beginPath(); g.arc(x - 5 - o, YP - 6, 2.4, 0, 7); g.arc(x + 5 + o, YP - 6, 2.4, 0, 7); g.fill(); }
+    }
+    // the Ca²⁺ channel
+    const open = tm > 0.3 && tm < 0.9 ? 5 : 0;
+    g.fillStyle = C.ca; CHX.slice(0, REL.nch).forEach(x => { g.fillRect(x - 10 - open, YM - 4, 10, MT + 8); g.fillRect(x + open, YM - 4, 10, MT + 8); });
+    // ions waiting outside
+    const nCa = Math.round(REL.ca * 7), nMg = Math.round(REL.mg * 5);
+    outside.forEach((o, i) => {
+      if (i >= nCa + nMg) return;
+      g.fillStyle = i < nCa ? C.ca : C.mg; g.beginPath(); g.arc(20 + o[0] * (W - 40), YM + MT + 10 + o[1] * (YP - YM - MT - 22), 2.6, 0, 7); g.fill();
+    });
+    g.fillStyle = C.ca; for (const c of caIn) { g.globalAlpha = 1 - cl((c.age - 0.8) / 0.5); g.beginPath(); g.arc(c.x, c.y, 2.6, 0, 7); g.fill(); } g.globalAlpha = 1;
+    g.fillStyle = C.nt; for (const n of nt) { if (n.wait > 0) continue; g.beginPath(); g.arc(n.x, n.y, 2.4, 0, 7); g.fill(); }
+
+    // Two SNARE complexes, each with a synaptotagmin, one on each side of the vesicle; the inset shows the whole ring
+    // from above. Each is the same drawing turned about the vesicle's upright axis: a squeezes it sideways (−1 is the
+    // far side), lift raises or lowers it, and t, if given, greys it.
+    const turn = v => p => [CX + (p[0] - CX) * v.a, p[1] - v.lift * cl((YM - p[1]) / 30)];
+    const tone = (c, v) => v.t == null ? c : mixc(c, C.muted, v.t);
+    const flat = s.rec && s.arrive <= 0;                                        // the used bundle lying in the membrane
+    const Av = flat || !showVes ? [CX - 24, YM] : [CX + vrx * Math.cos(2.094), cy + vry * Math.sin(2.094)];
+    const Ap = [CX - 60, YM], As = [CX - 118, YM];
+    const Cn = [(Av[0] + Ap[0]) / 2 - 12, Math.min((Av[1] + Ap[1]) / 2, YM - 8)], T = [Cn[0] - 118, Cn[1] - 14];
+    const k = cl(s.z * 4);
+    const snare = v => {
+      const P = turn(v);
+      const one = (color, anchor, loose, off, cut, wob) => {
+        const tip = [lerp(anchor[0] + loose[0], T[0], k), lerp(anchor[1] + loose[1], T[1] + off, k)];
+        const join = [lerp(tip[0], Cn[0], s.z), lerp(tip[1], Cn[1] + off, s.z)];
+        strand(tone(color, v), tip, join, anchor, cut, [wob[0] * (1 - s.z), wob[1] * (1 - s.z)], v.t != null, P);
+      };
+      one(C.sn, As, [-46, -14], -1.7, null, [0, -10]);
+      one(C.sn, As, [40, -13], 1.7, cutWhat === 'sn' ? [0.12, 0.26, true] : null, [0, -10]);
+      one(C.ts, Ap, [-16, -50], 5.2, cutWhat === 'ts' ? [0.66, 0.8, true] : null, [8, -6]);
+      if (!(s.rec && s.arrive > 0 && s.arrive < 0.25)) one(C.vs, Av, [-58, flat ? -30 : -6], -5.2, cutWhat === 'vs' ? [0.5, 0.64, true] : null, [-10, 8]);
+    };
+    const sytOn = REL.syt && showVes && s.col < 0.5;
+    const syt = v => {                                                          // hangs from the vesicle; its lobes dip to the membrane
+      const P = turn(v), col = tone(C.syt, v), w = Math.max(0.75, Math.min(1, Math.abs(v.a)));
+      const ax = CX + vrx * Math.cos(1.0), ay = cy + vry * Math.sin(1.0), A = P([ax, ay]);
+      const a = P([lerp(ax + 26, ax + 20, s.dip), lerp(ay + 12, YM - 10, s.dip)]), b = P([lerp(ax + 4, ax - 4, s.dip), lerp(ay + 24, YM - 9, s.dip)]);
+      g.globalAlpha = 1 - cl(s.col * 2);
+      g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(b[0], b[1] - 6); g.lineTo(a[0], a[1] - 4); g.stroke();
+      g.fillStyle = col;
+      g.beginPath(); g.ellipse(a[0], a[1], 13 * w, 9, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(b[0], b[1], 12 * w, 9, 0, 0, 7); g.fill();
+      const pockets = [[a[0] - 7 * w, a[1] + 6], [a[0], a[1] + 8], [a[0] + 7 * w, a[1] + 6], [b[0] - 4 * w, b[1] + 7], [b[0] + 4 * w, b[1] + 7]];
+      pockets.forEach((q, i) => { g.fillStyle = i < s.boundNow ? tone(C.ca, v) : C.surface; g.beginPath(); g.arc(q[0], q[1], 2.8, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 1; g.stroke(); });
+      g.globalAlpha = 1;
+    };
+    snare({ a: -1, lift: 0 }); snare({ a: 1, lift: 0 });
+    if (flat) {                                                                  // NSF at work
+      g.globalAlpha = cl(s.unzip * 6) * cl((1 - s.unzip) * 6 + 0.2);
+      g.fillStyle = C.muted; g.beginPath(); g.arc(T[0] - 6, T[1] - 2, 15, 0, 7); g.fill();
+      g.fillStyle = C.surface; g.font = '600 10.5px "IBM Plex Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NSF', T[0] - 6, T[1] - 2);
+      g.fillStyle = C.muted; g.textBaseline = 'bottom'; g.fillText('uses ATP', T[0] - 6, T[1] - 20); g.globalAlpha = 1;
+    }
+    if (sytOn) { syt({ a: -1, lift: 0 }); syt({ a: 1, lift: 0 }); }
+    // inset: the same site from above, six complexes in a ring with a synaptotagmin beside each
+    {
+      const ix = W - 100, iy = 118, zi = flat ? 1 - s.unzip : s.z, rj = lerp(64, 24, zi);
+      g.fillStyle = C.surface; g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.rect(W - 189.5, 28.5, 179, 172); g.fill(); g.stroke();
+      g.font = '11px "IBM Plex Sans", sans-serif'; g.fillStyle = C.muted; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('From above', W - 183, 33);
+      if (showVes) {
+        g.beginPath(); g.arc(ix, iy, 30, 0, 7); g.fillStyle = mixc(C.nt, C.surface, 0.2 * (s.rec ? 1 : s.lum)); g.fill(); g.lineWidth = 3; g.strokeStyle = C.mem; g.stroke();
+        if (s.pore > 0 && !s.rec) { g.beginPath(); g.arc(ix, iy, 3 + 6 * s.pore, 0, 7); g.fillStyle = C.bath; g.fill(); g.lineWidth = 1; g.strokeStyle = C.memdark; g.stroke(); }
+      }
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let j = 0; j < 6; j++) {
+        const th = j * Math.PI / 3, ux = Math.cos(th), uy = Math.sin(th), side = j % 3 === 0;      // side: the two drawn in the main picture
+        for (const [c, o, name] of [[C.vs, -4.5, 'vs'], [C.sn, -1.5, 'sn'], [C.sn, 1.5, ''], [C.ts, 4.5, 'ts']]) {
+          const t0 = o * 0.4, t1 = o * 1.5, pt = (r, t) => [ix + ux * r - uy * t, iy + uy * r + ux * t];
+          g.strokeStyle = side ? c : mixc(c, C.muted, 0.45); g.lineWidth = 2; g.globalAlpha = name === cutWhat ? 0.25 : 1;
+          g.beginPath(); g.moveTo(...pt(64, t0)); g.lineTo(...pt(rj, t0)); g.lineTo(...pt(18, t1)); g.stroke();
+        }
+        g.globalAlpha = 1;
+        if (sytOn) {
+          const sx = ix + Math.cos(th + 0.5) * 38, sy = iy + Math.sin(th + 0.5) * 38;
+          g.fillStyle = side ? C.syt : mixc(C.syt, C.muted, 0.45); g.beginPath(); g.arc(sx, sy, 5.5, 0, 7); g.fill();
+          if (s.boundNow) { g.fillStyle = C.ca; g.beginPath(); g.arc(sx, sy, 0.8 + 0.6 * s.boundNow, 0, 7); g.fill(); }
+        }
+        if ([0, 3, 1, 4, 5, 2].indexOf(j) < REL.nch) {                                 // a Ca²⁺ channel, out between the spokes
+          const hx = ix + Math.cos(th + 0.5236) * 72, hy = iy + Math.sin(th + 0.5236) * 72;
+          g.fillStyle = C.ca; g.fillRect(hx - 4.5 - open / 3, hy - 4, 4, 8); g.fillRect(hx + 0.5 + open / 3, hy - 4, 4, 8);
+        }
+      }
+    }
+    // labels
+    g.font = '12px "IBM Plex Sans", sans-serif'; g.fillStyle = C.muted; g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillText('Nerve terminal (intracellular)', 10, 8); g.fillText('Synaptic cleft', 10, YM + MT + 5); g.fillText('Downstream cell', 10, YP + MT + 6);
+    g.textAlign = 'center'; fillSub(g, REL.nch === 1 ? 'Ca²⁺ channel' : 'Ca²⁺ channels', REL.nch > 2 ? XC : CX + 215, YM - 26, 'center');
+    if (tm >= 0) { g.textAlign = 'right'; g.fillText(fast() ? (tm > tFuse ? 'recycling: seconds in life, run fast' : 'waiting: run fast') : fmt(tm, 2) + ' ms after the spike', W - 10, 8); }
+
+    // readouts
+    document.querySelectorAll('#mSteps li').forEach((li, i) => li.classList.toggle('on', tm >= 0 ? i === s.step : i === 0 && REL.tox === 'none'));
+    const p = relP(REL.ca, REL.mg, REL.nch), tox = REL.tox !== 'none';
+    $('mPnum').textContent = tox ? '0' : REL.syt ? fmt(p, p < 0.1 ? 3 : 2) : fmt(LATE_SHARE * p, 3) + ', late';
+    $('mEntry').textContent = fmt(100 * entry(REL.ca, REL.mg, REL.nch), 0) + '%';
+    $('mBound').textContent = REL.syt ? s.boundNow + ' of 5' : 'no synaptotagmin';
+    $('mZip').textContent = fmt(100 * (s.rec && s.arrive <= 0 ? 1 - s.unzip : s.z), 0) + '%';
+    $('mOut').textContent = tm < 0 && !outcome ? '—' : outcome;
+    $('mCap').textContent = caption(s);
+  }
+  function caption(s) {
+    const tox = REL.tox !== 'none';
+    if (tm < 0) return tox ? TOX[REL.tox].cap + ' The vesicle is docked, but the strands cannot zip, so it cannot be primed or released.'
+      : !REL.syt ? 'The vesicle is primed, its SNAREs half zipped, but there is no synaptotagmin on it to answer Ca²⁺.'
+      : 'The vesicle is primed: its SNAREs are half zipped and holding it close to the membrane. Press Stimulate to send a spike.';
+    if (s.rec) return s.arrive <= 0 ? 'The used SNARE bundle lies in the membrane, fully zipped. NSF pulls the strands apart, using ATP.'
+      : s.z > 0 ? 'A new vesicle has docked, and its SNAREs zip halfway: primed for the next spike.' : 'The vesicle\'s membrane is taken back in, and a new, full vesicle docks at the site.';
+    if (tm < 0.3) return 'The spike arrives and depolarizes the terminal.';
+    if (fuse && tm >= tFuse) return s.pore < 1 ? 'The SNAREs zip shut and pull the two membranes into one. A pore opens.' : 'One quantum of transmitter crosses the cleft and opens the downstream cell\'s receptors. The vesicle\'s membrane flattens into the terminal\'s.';
+    if (tm < 0.5) return 'The Ca²⁺ channels open and Ca²⁺ rushes in. For a moment the Ca²⁺ beside them is a hundred times its resting level.';
+    if (!REL.syt) return fuse ? 'No fast sensor, so nothing happened at once. A slower sensor may still set the vesicle off, late.' : 'Ca²⁺ came in, but with no synaptotagmin nothing answered it in time.';
+    if (tox) return bound === 5 ? 'Synaptotagmin has its Ca²⁺ and is ready, but the SNAREs are cut: there is nothing to zip. No release.' : 'Too few Ca²⁺ ions bound at once, and the SNAREs are cut in any case. No release.';
+    return fuse ? 'Ca²⁺ fills synaptotagmin\'s pockets, and its lobes push into the membrane.' : 'Only ' + bound + ' of synaptotagmin\'s 5 pockets filled at once: not enough. No release this time. Stimulate again.';
+  }
+
+  const speed = () => 0.05 * Math.pow(100, $('mSpeed').value / 100);     // ms of synapse time per second
+  bindRange('mSpeed', () => fmt(speed(), 2) + ' ms/s', () => {});
+  $('mPlay').addEventListener('click', () => { playing = !playing; $('mPlay').textContent = playing ? 'Pause' : 'Play'; });
+  $('mStim').addEventListener('click', stimulate);
+  $('mReset').addEventListener('click', reset);
+  REL.hooks.push(reset);
+  Frames.sim(() => playing, 'mPlay', ['mStim']);     // frames.js: starts paused, pauses itself when left alone (Stimulate starts it)
+  let last = 0;
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+    if (playing && tm >= 0) advance(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// ---------- counting quanta: N sites, many spikes ----------
+(() => {
+  const Q = { n: 10, trials: 200, q: 10, cvq: 0.25, noise: 1.2 };
+  const TMAX = 25, DT = 0.1, NS = Math.round(TMAX / DT), BW = 2;
+  const KEEP = 31;
+  let amps = [], sweeps = [], late = 0, recording = false, showPred = false, qEst = NaN, mini = null;
+  const tAxis = Array.from({ length: NS }, (_, i) => i * DT);
+  const epsc = t => t <= 0 ? 0 : 1.37 * (Math.exp(-t / 3) - Math.exp(-t / 0.3));     // one quantum's current, peak 1
+  const working = () => REL.tox === 'none' ? Q.n : Math.round(Q.n * TOX_LEFT);
+  const probs = () => { const p = relP(REL.ca, REL.mg, REL.nch); return REL.syt ? { ps: p, pl: 0 } : { ps: 0.02 * p, pl: LATE_SHARE * p }; };
+  const qAmp = () => Q.q * Math.max(0.2, 1 + Q.cvq * gauss());
+
+  function trial() {
+    const nW = working(), { ps, pl } = probs(), ev = [];
+    let amp = 0;
+    for (let i = 0; i < nW; i++) {
+      if (Math.random() < ps) { const a = qAmp(); amp += a; ev.push([1 + Math.abs(gauss()) * 0.12, a]); }
+      else if (Math.random() < pl) { ev.push([2 + Math.min(TMAX, -Math.log(1 - Math.random()) * LATE_TAU), qAmp()]); late++; }
+    }
+    amps.push(amp + gauss() * Q.noise);
+    const y = new Float32Array(NS); let nz = 0;
+    for (let i = 0; i < NS; i++) { nz = 0.7 * nz + 0.6 * gauss(); let v = nz * Q.noise * 0.6; for (const e of ev) v -= e[1] * epsc(tAxis[i] - e[0]); y[i] = v; }
+    sweeps.push(y); if (sweeps.length > KEEP) sweeps.shift();
+  }
+  function stats() {
+    const n = amps.length; if (!n) return null;
+    const mean = amps.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(amps.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n);
+    const fails = amps.filter(a => a < 0.4 * Q.q).length;
+    return { n, mean, sd, fails };
+  }
+  // minis: 3 s at rest, the same stretch until a setting changes
+  function makeMini() {
+    const r = rng(11 + Q.n * 7 + (REL.syt ? 0 : 3) + working()), rate = working() * 0.25 * (REL.syt ? 1 : 3);
+    const g2 = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.2831853 * r());
+    const x = [], y = [], ev = [];
+    for (let t = -Math.log(1 - r()) / Math.max(rate, 1e-6); t < 3; t += -Math.log(1 - r()) / rate) ev.push([t * 1000, Q.q * Math.max(0.2, 1 + Q.cvq * g2())]);
+    let nz = 0;
+    for (let i = 0; i < 3000; i++) { nz = 0.7 * nz + 0.6 * g2(); let v = nz * Q.noise * 0.6; for (const e of ev) v -= e[1] * epsc(i - e[0]); x.push(i / 1000); y.push(v); }
+    let s = 0; for (let i = 0; i < 100; i++) s += Q.q * Math.max(0.2, 1 + Q.cvq * g2());     // a longer stretch, for the mean
+    qEst = rate > 0 ? s / 100 : NaN;
+    mini = { x, y, n: ev.length, rate };
+  }
+  function pred(xs) {     // expected count in each bin, from N, p and q
+    const nW = working(), { ps } = probs(), out = xs.map(() => 0), peaks = [];
+    let c = Math.pow(1 - ps, nW);
+    for (let k = 0; k <= nW; k++) {
+      const sd = Math.sqrt(Q.noise * Q.noise + k * Math.pow(Q.cvq * Q.q, 2)), w = c * Q.trials * BW;
+      if (c > 1e-5) xs.forEach((x, i) => out[i] += w * Math.exp(-0.5 * Math.pow((x - k * Q.q) / sd, 2)) / (sd * 2.5066));
+      peaks.push({ k, x: k * Q.q, y: w / (sd * 2.5066), c });
+      c = ps >= 1 ? 0 : c * (nW - k) / (k + 1) * ps / (1 - ps);
+    }
+    return { out, peaks };
+  }
+  function draw() {
+    const nW = working(), { ps } = probs(), m = nW * ps;
+    const top = Q.q * Math.max(3, Math.ceil(m + 3 * Math.sqrt(Math.max(m * (1 - ps), 0.3)) + 1));
+    // sweeps
+    const lines = sweeps.map((y, i) => ({ x: tAxis, y, color: i === sweeps.length - 1 ? C.accent : C.muted, w: i === sweeps.length - 1 ? 2 : 1, alpha: i === sweeps.length - 1 ? 1 : 0.35 }));
+    plot($('cSweep'), sweeps.length ? { h: 240, x: [0, TMAX], y: [-top, Q.q * 0.8], xlab: 'ms after the spike', ylab: 'current (pA)', lines }
+      : { h: 240, x: [0, 1], y: [0, 1], xlab: 'ms after the spike', ylab: 'current (pA)', prompt: 'Press Record' });
+    // sizes
+    if (!amps.length && !showPred) plot($('cHist'), { h: 240, x: [0, 1], y: [0, 1], xlab: 'size of response (pA)', ylab: 'spikes', prompt: 'Press Record' });
+    else {
+      const x0 = -6, nb = Math.ceil((top - x0) / BW), counts = new Array(nb).fill(0);
+      amps.forEach(a => { const b = Math.floor((a - x0) / BW); if (b >= 0 && b < nb) counts[b]++; });
+      const hx = [x0], hy = [0];
+      counts.forEach((c, i) => { hx.push(x0 + i * BW, x0 + (i + 1) * BW); hy.push(c, c); }); hx.push(x0 + nb * BW); hy.push(0);
+      const ls = [{ x: hx, y: hy, color: C.accent, w: 2 }], labels = [];
+      let ymax = Math.max(4, ...counts);
+      if (showPred) {
+        const xs = Array.from({ length: 300 }, (_, i) => x0 + i * (top - x0) / 299), pr = pred(xs);
+        ls.unshift({ x: xs, y: pr.out, color: C.muted, w: 1.5, dash: true });
+        ymax = Math.max(ymax, ...pr.out);
+        pr.peaks.filter(pk => pk.c * Q.trials > 1.5 && pk.x < top).forEach(pk => labels.push({ x: pk.x, y: pk.y, text: String(pk.k), color: C.muted }));
+      }
+      plot($('cHist'), { h: 240, x: [x0, top], y: [0, ymax * 1.18], xlab: 'size of response (pA)', ylab: 'spikes', lines: ls, labels });
+    }
+    // minis
+    if (!mini) makeMini();
+    plot($('cMini'), { h: 240, x: [0, 3], y: [-Q.q * 2.2, Q.q * 0.8], xlab: 'seconds', ylab: 'current (pA)', lines: [{ x: mini.x, y: mini.y, color: C.accent, w: 1.2 }] });
+    $('qMiniCap').textContent = mini.n ? `${mini.n} mini${mini.n === 1 ? '' : 's'} in these 3 s. Over a longer stretch their mean size is ${fmt(qEst, 1)} pA.` : 'No minis in these 3 s: no site is able to release.';
+    // readouts
+    const st = stats();
+    $('qMean').textContent = st ? fmt(st.mean, 1) + ' pA' : '—';
+    $('qDone').textContent = st ? st.n + ' of ' + Q.trials : '0 of ' + Q.trials;
+    $('qFail').textContent = st ? st.fails + ' (' + fmt(100 * st.fails / st.n, 0) + '%)' : '—';
+    $('qQ').textContent = isFinite(qEst) ? fmt(qEst, 1) + ' pA' : '—';
+    $('qM').textContent = st && isFinite(qEst) ? fmt(st.mean / qEst, 2) : '—';
+    $('qProg').textContent = recording ? `spike ${amps.length} of ${Q.trials}` : '';
+    $('qCap').textContent = REL.tox !== 'none' ? `The toxin has left ${nW} of ${Q.n} sites able to release.`
+      : !REL.syt ? 'Without synaptotagmin the size is still measured in the first 3 ms, where fast release would be. Look at the rest of each sweep.' : '';
+  }
+  const log = makeLog({
+    table: $('qLogTable'), clear: $('qLogClear'),
+    empty: 'No recordings yet. Press Record and let it run to the end.',
+    cols: [
+      { key: 'row', head: '#', d: 0 },
+      { key: 'ca', head: 'Ca²⁺<br><span class="u">mM</span>', d: 1 },
+      { key: 'mg', head: 'Mg²⁺<br><span class="u">mM</span>', d: 1 },
+      { key: 'ch', head: 'Ca²⁺<br>channels', d: 0 },
+      { key: 'n', head: 'sites<br><span class="u">N</span>', d: 0 },
+      { key: 'tox', head: 'toxin', show: r => r.tox },
+      { key: 'syt', head: 'synapto-<br>tagmin', show: r => r.syt },
+      { key: 'spikes', head: 'spikes', d: 0 },
+      { key: 'fails', head: 'failures', d: 0 },
+      { key: 'mean', head: 'mean<br><span class="u">pA</span>', d: 1 },
+      { key: 'q', head: 'mini, q<br><span class="u">pA</span>', d: 1 },
+      { key: 'm1', head: 'm<br><span class="u">mean ÷ q</span>', d: 2 },
+      { key: 'm2', head: 'm<br><span class="u">failures</span>', d: 2 },
+      { key: 'cv', head: 'CV', d: 2 },
+      { key: 'm3', head: 'm<br><span class="u">1 ÷ CV²</span>', d: 2 },
+      { key: 'late', head: 'late quanta<br><span class="u">per spike</span>', d: 2 },
+    ],
+  });
+  function finish() {
+    const st = stats(), cv = st.sd / st.mean;
+    log.add({ ca: REL.ca, mg: REL.mg, ch: REL.nch, n: Q.n, tox: TOX[REL.tox].name, syt: REL.syt ? 'present' : 'knocked out', spikes: st.n, fails: st.fails, mean: st.mean, q: qEst,
+      m1: st.mean / qEst, m2: st.fails ? Math.log(st.n / st.fails) : NaN, cv: st.mean > 0.2 * Q.q ? cv : NaN, m3: st.mean > 0.2 * Q.q ? 1 / (cv * cv) : NaN, late: late / st.n });
+  }
+  function setRec(on) { recording = on; $('qRun').textContent = on ? 'Stop' : 'Record'; }
+  function clear() { if (recording) setRec(false); amps = []; sweeps = []; late = 0; mini = null; draw(); }
+  $('qRun').addEventListener('click', () => { if (recording) return setRec(false), draw(); amps = []; sweeps = []; late = 0; setRec(true); });
+  $('qPred').addEventListener('click', () => { showPred = !showPred; $('qPred').setAttribute('aria-pressed', String(showPred)); draw(); });
+  bindRange('qN', v => v + ' sites', v => { Q.n = v; clear(); });
+  bindRange('qTrials', v => v + ' spikes', v => { Q.trials = v; clear(); });
+  REL.hooks.push(clear);
+  colorHooks.push(draw); window.addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
+  Frames.sim(() => recording, 'qRun');
+  function loop() {
+    if (recording) {
+      const per = Math.max(1, Math.ceil(Q.trials / 50));
+      for (let i = 0; i < per && amps.length < Q.trials; i++) trial();
+      if (amps.length >= Q.trials) { setRec(false); finish(); }
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  draw(); requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// ---------- the quantal release calculator ----------
+(() => {
+  const K = { ca: 2, mg: 1, ch: N_CH, n: 10, q: 10 };
+  function draw() {
+    const p = relP(K.ca, K.mg, K.ch), m = K.n * p, fail = Math.pow(1 - p, K.n);
+    // how many quanta: binomial dots, Poisson dashed
+    const ks = [], pb = [], pp = [];
+    let b = fail, po = Math.exp(-m);
+    for (let k = 0; k <= K.n; k++) { ks.push(k); pb.push(b); pp.push(po); b = p >= 1 ? 0 : b * (K.n - k) / (k + 1) * p / (1 - p); po = po * m / (k + 1); }
+    const ymax = Math.max(...pb, ...pp) * 1.15;
+    plot($('kDist'), { square: true, x: [-0.5, K.n + 0.5], y: [0, ymax], xlab: 'quanta released by one spike', ylab: 'chance',
+      xticks: ks.filter(k => K.n <= 10 || k % 2 === 0),
+      bars: ks.map((k, i) => ({ x: k, y: pb[i], color: C.accent })), lines: [{ x: ks, y: pp, color: C.muted, w: 1.3, dash: true }],
+      dots: ks.map((k, i) => ({ x: k, y: pb[i], color: k === 0 ? C.pos : C.accent })), labels: [{ x: 0, y: pb[0], text: 'failures', color: C.pos, align: 'left' }] });
+    // release against Ca²⁺
+    const xs = [], ys = [], lin = [], p2 = relP(2, K.mg, K.ch);
+    for (let i = 0; i <= 100; i++) { const c = i * 0.05; xs.push(c); ys.push(relP(c, K.mg, K.ch)); lin.push(p2 * c / 2); }
+    plot($('kCurve'), { square: true, x: [0, 5], y: [0, 1], xlab: 'extracellular Ca²⁺ (mM)', ylab: 'chance of release, p',
+      lines: [{ x: xs, y: lin, color: C.muted, w: 1.2, dash: true }, { x: xs, y: ys, color: C.accent, w: 2 }], dots: [{ x: K.ca, y: p, color: C.accent }], zoom: draw });
+    const f = caShare(K.ca, K.mg);
+    $('kM').textContent = fmt(m, 2);
+    $('kP').textContent = fmt(p, p < 0.1 ? 3 : 2);
+    $('kMean').textContent = fmt(m * K.q, 1) + ' pA';
+    $('kFail').textContent = fmt(100 * fail, fail < 0.1 ? 1 : 0) + '% of spikes';
+    $('kDouble').textContent = '×' + fmt(relP(2 * K.ca, K.mg, K.ch) / p, 1);
+    $('kFormula').innerHTML = `Ca²⁺ share f = (${fmt(K.ca, 1)}/1.1) / (1 + ${fmt(K.ca, 1)}/1.1 + ${fmt(K.mg, 1)}/3) = ${fmt(f, 3)}` +
+      `&nbsp; · &nbsp;p = 0.35 × (f / ${fmt(caShare(2, 1), 3)} × ${K.ch}/4)<sup>4</sup> = <b>${fmt(p, 3)}</b>${p >= 0.95 ? ' (capped)' : ''}` +
+      `<br>m = N × p = ${K.n} × ${fmt(p, 3)} = <b>${fmt(m, 2)}</b>&nbsp; · &nbsp;failures = (1 − p)<sup>N</sup> = <b>${fmt(fail, 3)}</b>` +
+      `&nbsp; · &nbsp;small-p shortcut e<sup>−m</sup> = ${fmt(Math.exp(-m), 3)}`;
+  }
+  bindRange('kCa', v => fmt(v, 1) + ' mM', v => { K.ca = v; draw(); });
+  bindRange('kMg', v => fmt(v, 1) + ' mM', v => { K.mg = v; draw(); });
+  bindRange('kCh', v => String(v), v => { K.ch = v; draw(); });
+  bindRange('kN', v => v + ' sites', v => { K.n = v; draw(); });
+  bindRange('kQ', v => v + ' pA', v => { K.q = v; draw(); });
+  colorHooks.push(draw); window.addEventListener('resize', draw);
+  window.CALC = { redraw: draw };
+  draw();
+})();
+</script>
+<script>
+// ---------- tabs, Start here and Try it buttons ----------
+(() => {
+  const $ = id => document.getElementById(id);
+  function showTab(tab) {
+    tab.parentElement.querySelectorAll('[role=tab]').forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (window.CALC) window.CALC.redraw();     // a chart drawn while hidden has no width
+  }
+  document.querySelectorAll('[role=tablist]').forEach(list => {
+    const tabs = Array.from(list.querySelectorAll('[role=tab]'));
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => showTab(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; showTab(n); n.focus(); }
+      });
+    });
+  });
+  // The buttons work through the page's own controls, so they do exactly what clicking those would do.
+  const set = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event('input')); };
+  const into = id => $(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const press = sel => { const b = document.querySelector(sel); if (b.getAttribute('aria-pressed') !== 'true') b.click(); };
+  function terminal(o) {
+    set('rCa', o.ca == null ? 2 : o.ca); set('rMg', o.mg == null ? 1 : o.mg); set('rCh', o.ch == null ? 4 : o.ch);
+    press(`[data-tox="${o.tox || 'none'}"]`); press(`[data-syt="${o.syt === 0 ? 0 : 1}"]`);
+  }
+  function machine(o) {
+    o = o || {}; terminal(o); set('mSpeed', o.speed == null ? 45 : o.speed);
+    showTab($('tab-mach')); into('mach-card'); $('mStim').click();
+  }
+  function record(o) {
+    o = o || {}; terminal(o); set('qN', 10); set('qTrials', 200);
+    showTab($('tab-q')); into('quanta-card');
+    if ($('qRun').textContent === 'Record') $('qRun').click();
+  }
+  const TRY = {
+    normal: () => machine(),
+    lowca: () => machine({ ca: 0.5 }),
+    highmg: () => machine({ mg: 6 }),
+    bota: () => machine({ tox: 'A' }),
+    botb: () => machine({ tox: 'B' }),
+    sytko: () => machine({ syt: 0, speed: 60 }),
+    katz: () => record({ ca: 0.7 }),
+    count: () => record(),
+    botrec: () => record({ tox: 'B' }),
+  };
+  document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => {
+    const [what, arg] = b.dataset.try.split(':');
+    if (what === 'calc') { showTab($(arg === 'ca' ? 'tab-kc' : 'tab-kd')); into('q-calc'); }
+    else TRY[what]();
+  }));
+})();
+</script>
+<!-- The floating bar of main controls, and fill-in boxes for every slider -->
+<script src="floatbar.js"></script>
+<script src="sliders.js"></script>
+</body>
+</html>

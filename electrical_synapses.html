@@ -219,10 +219,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 .charthead .seg button{font-size:12.5px;padding:3px 10px}
 canvas.chart{width:100%}
 .vrow b.sm{font-size:12.5px}
-/* "Your measurements": a row per step or spike, and a plot of two columns the student picks */
-.meas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 28px;align-items:start}
-@media (max-width:950px){.meas{grid-template-columns:1fr}}
-.meas .mhead{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+/* "Your measurements": a row per step or spike */
+.meas{display:flex;flex-direction:column;gap:14px}
+.meas .mhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .mtable{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .mtable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .mtable th,.mtable td{padding:4px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -231,11 +230,6 @@ canvas.chart{width:100%}
 .mtable td{font-family:var(--font-mono);font-size:12.5px}
 .mtable td.empty{color:var(--muted);text-align:left;font-family:var(--font-body);white-space:normal}
 .mtable tr:last-child td{border-bottom:0}
-.axpick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13.5px}
-.axpick label{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
-.axpick select{font:inherit;font-size:13.5px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);max-width:100%}
-.mplot{display:flex;flex-direction:column;gap:8px;min-width:0}
-.mplot canvas{max-width:440px}
 </style>
 </head>
 <body>
@@ -249,7 +243,7 @@ canvas.chart{width:100%}
 <p class="draftnote" id="draftnote"><b>DRAFT</b> · Not yet in the course. The simulations’ numbers have been checked in the browser and the references against Crossref. Still to check before students see it: the Part 2 terminal (a simplified model in the spirit of Graham and Redman 1994; its conductances are chosen to give plausible numbers, not measured), the typical values quoted in the theory (coupling coefficients, the size of the terminal depolarization), the medical examples, and what each paper is cited for (their DOIs are checked).</p>
 <header>
   <h1>Electrical synapses and presynaptic inhibition</h1>
-  <p>Two more ways neurons pass signals, each built from pieces you already know. At an <b>electrical synapse</b>, channels called gap junctions join the inside of one cell to the inside of the next. Current flows straight through them, as through a resistor, in either direction, with no transmitter and no delay. In <b>presynaptic inhibition</b>, a synapse onto another neuron’s axon terminal turns that terminal’s release down before it happens: the spike in the terminal is smaller, so less Ca²⁺ comes in, and because release follows Ca²⁺ so steeply (The Chemical Synapse lesson), a small cut in Ca²⁺ is a big cut in release.</p>
+  <p>Two more ways neurons pass signals, each built from pieces you already know. At an <b>electrical synapse</b>, channels called gap junctions join the cytoplasm of one cell to the cytoplasm of the next. Current flows straight through them, as through a resistor, in either direction, with no transmitter and no delay. In <b>presynaptic inhibition</b>, a synapse onto another neuron’s axon terminal turns that terminal’s release down before it happens: the spike in the terminal is smaller, so less Ca²⁺ comes in, and because release follows Ca²⁺ so steeply (The Chemical Synapse lesson), a small cut in Ca²⁺ is a big cut in release.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -262,6 +256,7 @@ canvas.chart{width:100%}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -286,7 +281,7 @@ canvas.chart{width:100%}
       <button type="button" role="tab" id="tab-cellslook" aria-controls="pane-cellslook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-cells" aria-labelledby="tab-cells">
-      <canvas id="cPic" aria-label="Two cells side by side, each with its membrane drawn as a circuit (capacitor, leak with its battery, voltage-gated Na⁺ and K⁺ channels), joined by the gap junction drawn as a resistor between their insides, with a current electrode in each"></canvas>
+      <canvas id="cPic" aria-label="Two cells side by side, each with its membrane drawn as a circuit (capacitor, leak with its battery, voltage-gated Na⁺ and K⁺ channels), joined by the gap junction drawn as a resistor between their cytoplasm, with a current electrode in each"></canvas>
       <div class="runbar">
         <button id="cStep" class="primary">Give step</button>
         <button id="cPlay" class="primary">Pause</button>
@@ -312,8 +307,8 @@ canvas.chart{width:100%}
     </div>
     <div class="help" role="tabpanel" id="pane-cellshelp" aria-labelledby="tab-cellshelp" hidden>
       <ul>
-        <li><b>The picture:</b> two cells side by side, each tinted by its voltage: blue below rest (−70 mV), red above. Inside each is its membrane as a circuit, as in Passive Properties: Time: the capacitor C, the leak conductance g<sub>L</sub> with its battery E<sub>L</sub>, and the voltage-gated Na⁺ and K⁺ channels (a variable resistor that darkens as they open, as in the Hodgkin–Huxley lesson). Each branch runs from the inside of the cell, through the membrane, to the outside.</li>
-        <li><b>The gap junction:</b> the channels (connexons) bridging the narrow gap between the cells, drawn together as one resistor, g<sub>c</sub>, between the two insides. The arrow above it is the current through it, I<sub>gap</sub> = g<sub>c</sub>(V<sub>1</sub> − V<sub>2</sub>): it points from the cell at the higher voltage to the lower, and its length shows its size.</li>
+        <li><b>The picture:</b> two cells side by side, each tinted by its voltage: blue below rest (−70 mV), red above. Drawn in each is its membrane as a circuit, as in Passive Properties: Time: the capacitor C, the leak conductance g<sub>L</sub> with its battery E<sub>L</sub>, and the voltage-gated Na⁺ and K⁺ channels (a variable resistor that darkens as they open, as in the Hodgkin–Huxley lesson). Each branch runs from the intracellular side, through the membrane, to the extracellular side.</li>
+        <li><b>The gap junction:</b> the channels (connexons) bridging the narrow gap between the cells, drawn together as one resistor, g<sub>c</sub>, between the two cells' cytoplasm. The arrow above it is the current through it, I<sub>gap</sub> = g<sub>c</sub>(V<sub>1</sub> − V<sub>2</sub>): it points from the cell at the higher voltage to the lower, and its length shows its size.</li>
         <li><b>Electrodes:</b> each cell has a current electrode at its outer end. <b>Give step</b> sends one 300 ms current step into the cell (or cells) chosen under Current step. The steady currents keep flowing for as long as they are set.</li>
         <li><b>Charts:</b> they scroll, with now at the right edge. Left: both cells on one scale. Right: a close up of one cell on a scale fitted to its trace, to see changes of a millivolt or less. The arrows on each axis zoom it.</li>
         <li><b>Readouts:</b> after each step, ΔV in each cell is measured from just before the step to its last 10 ms, once the voltages have stopped changing. Each step also adds a row to Your measurements, below.</li>
@@ -323,7 +318,7 @@ canvas.chart{width:100%}
     </div>
     <div class="help" role="tabpanel" id="pane-cellslook" aria-labelledby="tab-cellslook" hidden>
       <ul>
-        <li>Step cell 1 with the junction shut (g<sub>c</sub> = 0): cell 2 doesn’t move. Open it a little at a time and step again: cell 2 follows more and more, but never by more than cell 1. Plot the coupling coefficient against g<sub>c</sub> in Your measurements: it rises steeply, then levels off toward 1, as Ohm’s law says.</li>
+        <li>Step cell 1 with the junction shut (g<sub>c</sub> = 0): cell 2 doesn’t move. Open it a little at a time and step again: cell 2 follows more and more, but never by more than cell 1. Compare the coupling coefficient with g<sub>c</sub> in Your measurements: it rises steeply, then levels off toward 1, as Ohm’s law says.</li>
         <li>Give the step to both cells at once: they move together, no current crosses the junction (the arrow vanishes), and it is as if they weren’t coupled. A junction carries current only while the two voltages differ.</li>
         <li>Coupling costs the injected cell: with the junction open, the same step moves cell 1 less, because part of its current leaks on into cell 2.</li>
         <li>When cell 1 fires, compare the spike with the bump it makes in cell 2. The bump is a few per cent of the spike, while the slow part of the step crosses at the full coupling coefficient. The junction and cell 2’s capacitor make a low-pass filter.</li>
@@ -367,10 +362,6 @@ canvas.chart{width:100%}
 <section class="card meas" id="cells-meas" aria-labelledby="cLogTitle">
   <div class="mhead"><span class="sect-title" id="cLogTitle">Your measurements: one row per step</span><button type="button" id="cLogClear">Clear</button></div>
   <div class="mtable" id="cLogTable"></div>
-  <div class="mplot">
-    <div class="axpick"><label>X <select id="cLogX" aria-label="Column to plot across"></select></label><label>Y <select id="cLogY" aria-label="Column to plot up"></select></label></div>
-    <canvas id="cLogPlot" class="chart" aria-label="A plot of the two columns you chose, one dot per step"></canvas>
-  </div>
 </section>
 
 <!-- =================== Part 2: presynaptic inhibition =================== -->
@@ -383,7 +374,7 @@ canvas.chart{width:100%}
       <button type="button" role="tab" id="tab-termlook" aria-controls="pane-termlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-term" aria-labelledby="tab-term">
-      <canvas id="tPic" aria-label="An axon ending in its terminal above the next cell; another axon's GABA bouton sits on the terminal; the terminal's active zone has docked vesicles and Ca²⁺ channels"></canvas>
+      <canvas id="tPic" aria-label="An axon ending in its terminal above the downstream cell; another axon's GABA bouton sits on the terminal; the terminal's active zone has docked vesicles and Ca²⁺ channels"></canvas>
       <div class="runbar">
         <button id="tFire" class="primary">Fire spike</button>
         <button id="tPlay" class="primary">Pause</button>
@@ -401,15 +392,15 @@ canvas.chart{width:100%}
         <div class="chartcol"><p class="sect-title">Terminal: voltage</p><canvas id="tChV" class="chart" aria-label="Voltage of the terminal over time, with and without inhibition"></canvas></div>
         <div class="chartcol"><p class="sect-title">Terminal: Ca²⁺ current</p><canvas id="tChCa" class="chart" aria-label="Ca²⁺ current into the terminal over time, with and without inhibition"></canvas></div>
         <div class="chartcol"><p class="sect-title">Ca²⁺ that has entered, % of no inhibition</p><canvas id="tChCum" class="chart" aria-label="Running total of the Ca²⁺ that has entered the terminal, as a percentage of the total with no inhibition"></canvas></div>
-        <div class="chartcol"><p class="sect-title">Next cell: the EPSP</p><canvas id="tChE" class="chart" aria-label="Voltage of the next cell over time: the EPSP, with and without inhibition"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Downstream cell: the EPSP</p><canvas id="tChE" class="chart" aria-label="Voltage of the downstream cell over time: the EPSP, with and without inhibition"></canvas></div>
       </div>
       <p class="caption" id="tCap"></p>
     </div>
     <div class="help" role="tabpanel" id="pane-termhelp" aria-labelledby="tab-termhelp" hidden>
       <ul>
-        <li><b>The picture:</b> an axon (left) ends in its terminal, which makes a synapse onto the next cell (bottom). On top, another neuron’s axon ends on the terminal itself: an <em>axo-axonic</em> synapse, which releases GABA onto GABA<sub>A</sub> receptors (Cl⁻ channels) in the terminal’s membrane. Everything is tinted by its voltage, as in Part 1, and you can watch the spike come down the axon.</li>
+        <li><b>The picture:</b> an axon (left) ends in its terminal, which makes a synapse onto the downstream cell (bottom). On top, another neuron’s axon ends on the terminal itself: an <em>axo-axonic</em> synapse, which releases GABA onto GABA<sub>A</sub> receptors (Cl⁻ channels) in the terminal’s membrane. Everything is tinted by its voltage, as in Part 1, and you can watch the spike come down the axon.</li>
         <li><b>The active zone,</b> at the bottom of the terminal: docked vesicles full of transmitter, and between them the voltage-gated Ca²⁺ channels, which split open while the spike passes. Channels shut by autoreceptors are grey. Small dots are Ca²⁺ that has come in; fused vesicles empty their transmitter into the cleft. The number that fuse is the average for these settings (out of 10), not chance as in The Chemical Synapse.</li>
-        <li><b>The model:</b> the spike in the axon is the same every time (all-or-none, as in the Hodgkin–Huxley lesson). It charges the terminal through the thin branch leading into it, a conductance g<sub>ax</sub>: a resistor and the terminal’s capacitor, as in Passive Properties. The terminal has a few Na⁺ and K⁺ channels of its own that boost the spike, Ca²⁺ channels that open steeply with voltage, and the GABA<sub>A</sub> conductance with its battery E<sub>Cl</sub>. Release is the fourth power of the Ca²⁺ that enters, and the EPSP in the next cell is scaled by it.</li>
+        <li><b>The model:</b> the spike in the axon is the same every time (all-or-none, as in the Hodgkin–Huxley lesson). It charges the terminal through the thin branch leading into it, a conductance g<sub>ax</sub>: a resistor and the terminal’s capacitor, as in Passive Properties. The terminal has a few Na⁺ and K⁺ channels of its own that boost the spike, Ca²⁺ channels that open steeply with voltage, and the GABA<sub>A</sub> conductance with its battery E<sub>Cl</sub>. Release is the fourth power of the Ca²⁺ that enters, and the EPSP in the downstream cell is scaled by it.</li>
         <li><b>Charts:</b> grey is the same terminal with no inhibition and no autoreceptors; coloured is with the settings on the right; dashed is the spike in the axon. <b>Fire spike</b> replays the event in slow motion; moving a slider redraws it at once. Each Fire adds a row to Your measurements.</li>
         <li><b>Timing:</b> the whole event takes a few milliseconds, so it runs in slow motion: the speed is in milliseconds of terminal time per second of yours.</li>
       </ul>
@@ -418,7 +409,7 @@ canvas.chart{width:100%}
       <ul>
         <li>Before the spike: with E<sub>Cl</sub> above rest, the open Cl⁻ channels let Cl⁻ out and hold the terminal a few mV above rest. This primary afferent depolarization is how Eccles found presynaptic inhibition. Yet the spike that follows is smaller.</li>
         <li>Set E<sub>Cl</sub> to −70 mV, the terminal’s rest: no depolarization at all, and the spike still shrinks, because the open channels shunt the current that charges the terminal. Then try −45 mV: a larger depolarization inactivates more of the terminal’s Na⁺ channels, and the spike shrinks further.</li>
-        <li>Ca²⁺ entry falls by tens of per cent; release, its fourth power, falls far more. Fire at several strengths of the GABA<sub>A</sub> synapse and plot release against Ca²⁺ entry in Your measurements.</li>
+        <li>Ca²⁺ entry falls by tens of per cent; release, its fourth power, falls far more. Fire at several strengths of the GABA<sub>A</sub> synapse and compare release with Ca²⁺ entry in Your measurements.</li>
         <li>With a strong shunt and E<sub>Cl</sub> below rest, the terminal’s own Na⁺ channels can fail to fire: the spike then spreads into the terminal only passively, far smaller, and release all but stops.</li>
         <li>Autoreceptors leave the voltage alone: the spike is unchanged, only the Ca²⁺ current and release fall.</li>
       </ul>
@@ -432,7 +423,7 @@ canvas.chart{width:100%}
       <div class="vrow"><span>spike peak in the terminal</span><b id="tPeak">—</b></div>
       <div class="vrow"><span>Na⁺ channels available before the spike</span><b id="tNa">—</b></div>
       <div class="vrow"><span>Ca²⁺ entry</span><b id="tEntry">—</b></div>
-      <div class="vrow"><span>EPSP in the next cell</span><b id="tEpsp">—</b></div>
+      <div class="vrow"><span>EPSP in the downstream cell</span><b id="tEpsp">—</b></div>
     </div>
     <fieldset>
       <legend class="sect-title">The terminal</legend>
@@ -441,7 +432,7 @@ canvas.chart{width:100%}
         <div class="row wide2"><label for="tGG"><i class="dot cl"></i>g<sub>GABA</sub></label><input type="range" id="tGG" min="0" max="3" step="0.05" value="1.2"><output id="tGGo" for="tGG"></output>
           <span class="hint">Cl⁻ conductance on the terminal while the spike arrives; its leak is 0.3</span></div>
         <div class="row wide2"><label for="tECl">E<sub>Cl</sub></label><input type="range" id="tECl" min="-80" max="-40" step="1" value="-55"><output id="tEClo" for="tECl"></output>
-          <span class="hint">sensory terminals keep Cl⁻ high inside, so E<sub>Cl</sub> is above rest (−70 mV)</span></div>
+          <span class="hint">sensory terminals keep intracellular Cl⁻ high, so E<sub>Cl</sub> is above rest (−70 mV)</span></div>
       </div>
       <div class="sgroup">
         <span class="gtitle">Autoreceptors (metabotropic)</span>
@@ -454,10 +445,6 @@ canvas.chart{width:100%}
 <section class="card meas" id="term-meas" aria-labelledby="tLogTitle">
   <div class="mhead"><span class="sect-title" id="tLogTitle">Your measurements: one row per spike fired</span><button type="button" id="tLogClear">Clear</button></div>
   <div class="mtable" id="tLogTable"></div>
-  <div class="mplot">
-    <div class="axpick"><label>X <select id="tLogX" aria-label="Column to plot across"></select></label><label>Y <select id="tLogY" aria-label="Column to plot up"></select></label></div>
-    <canvas id="tLogPlot" class="chart" aria-label="A plot of the two columns you chose, one dot per spike fired"></canvas>
-  </div>
 </section>
 
 <section class="card units" id="units" aria-labelledby="unitsTitle">
@@ -466,7 +453,7 @@ canvas.chart{width:100%}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. A spike lasts about 1 ms; a step in Part 1 lasts 300 ms.</dd>
         <dt>%</dt><dd>Part 2 gives Ca²⁺ entry and release as a percentage of the same terminal with no inhibition.</dd>
       </dl>
@@ -502,18 +489,18 @@ canvas.chart{width:100%}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A gap junction is a patch of channels that joins the inside of one cell to the inside of the next. To the current it is just a resistor between the two cells: current flows through it from the cell at the higher voltage to the cell at the lower, in either direction, as Ohm’s law says.</p>
+      <p class="gist"><b>In plain words:</b> A gap junction is a patch of channels that joins the cytoplasm of one cell to the cytoplasm of the next. To the current it is just a resistor between the two cells: current flows through it from the cell at the higher voltage to the cell at the lower, in either direction, as Ohm’s law says.</p>
       <h3>Channels that join two cells</h3>
       <p>Each cell builds half a channel, a <em>connexon</em>: a ring of six connexin proteins. Where two cells come within a few nanometres of each other, their connexons line up and dock, making one pore that runs from cytoplasm to cytoplasm. It is wide enough for ions and small molecules such as ATP, cAMP and IP<sub>3</sub>. Hundreds of these channels cluster in a patch, the gap junction.</p>
       <p>Different cells use different connexins. Neurons use mainly connexin 36. Heart muscle uses connexin 43, which is how each beat spreads through the whole heart. Mutations in the connexin of Schwann cells (connexin 32) cause an inherited neuropathy, X-linked Charcot–Marie–Tooth disease, and mutations in connexin 26 of the inner ear are a common cause of inherited deafness.</p>
       <h3>Ohm’s law across the junction</h3>
-      <p>All the channels together are one conductance, g<sub>c</sub> (c for coupling), between the two insides. The current through it is the conductance times the voltage difference across it, the same Ohm’s law as for any channel, with the other cell’s voltage in place of a battery:</p>
+      <p>All the channels together are one conductance, g<sub>c</sub> (c for coupling), between the two cells' cytoplasm. The current through it is the conductance times the voltage difference across it, the same Ohm’s law as for any channel, with the other cell’s voltage in place of a battery:</p>
       <div class="eq">\[ I_\mathrm{gap} = g_c\,(V_1 - V_2) \]</div>
       <p>For example, with cell 1 at −85 mV, cell 2 at −75 mV and g<sub>c</sub> = 0.05 mS/cm², I<sub>gap</sub> = 0.05 × (−10) = −0.5 µA/cm²: the current flows from cell 2 into cell 1, pulling cell 2 down and cell 1 up.</p>
       <h3>The coupling coefficient</h3>
       <p>Pass a steady current into cell 1 and wait until the voltages stop changing. All the current that reaches cell 2 through the junction leaves through cell 2’s own membrane, whose conductance is its input conductance g<sub>in</sub>. The fraction of cell 1’s change that cell 2 sees is the <b>coupling coefficient</b>:</p>
       <div class="eq">\[ CC = \frac{\Delta V_2}{\Delta V_1} = \frac{g_c}{g_c + g_\mathrm{in}} \]</div>
-      <p>This is a voltage divider: the junction and cell 2’s membrane are two resistors in series between cell 1 and the outside, and cell 2 sits in between. With g<sub>c</sub> = 0.05 and g<sub>in</sub> = 0.1 mS/cm² (the simulation’s leak), CC = 0.05 / 0.15 = 0.33: when cell 1 moves 15 mV, cell 2 moves 5 mV. A wide-open junction makes CC approach 1, but never reach it. Between neurons in the brain the coupling is usually weak, often a few per cent.</p>
+      <p>This is a voltage divider: the junction and cell 2’s membrane are two resistors in series between cell 1 and the extracellular fluid, and cell 2 sits in between. With g<sub>c</sub> = 0.05 and g<sub>in</sub> = 0.1 mS/cm² (the simulation’s leak), CC = 0.05 / 0.15 = 0.33: when cell 1 moves 15 mV, cell 2 moves 5 mV. A wide-open junction makes CC approach 1, but never reach it. Between neurons in the brain the coupling is usually weak, often a few per cent.</p>
       <details class="fullderiv">
         <summary>Show the derivation</summary>
         <p>Once the voltages are steady, cell 2’s capacitor carries no current. So the current in through the junction equals the current out through cell 2’s membrane:</p>
@@ -562,7 +549,7 @@ canvas.chart{width:100%}
     <div class="deriv">
       <p class="gist"><b>In plain words:</b> A synapse onto an axon terminal can turn that terminal’s release down before it happens. The Cl⁻ channels it opens leak away the current that the arriving spike uses to charge the terminal, and the slight depolarization they cause inactivates some of the terminal’s Na⁺ channels. The spike in the terminal is smaller, fewer Ca²⁺ channels open, and because release follows Ca²⁺ so steeply, release falls a lot.</p>
       <h3>Where it happens</h3>
-      <p>The best-known case is in the spinal cord. Interneurons make GABA synapses on the terminals of sensory axons, such as the stretch-receptor axons that excite motor neurons in the knee-jerk reflex. These terminals keep Cl⁻ high inside, so E<sub>Cl</sub> sits above their resting voltage. When the GABA<sub>A</sub> channels open, Cl⁻ flows out and the terminal depolarizes by a few mV: <em>primary afferent depolarization</em>, or PAD. Eccles and colleagues found that the reflex was inhibited for as long as the sensory terminals stayed depolarized, while the motor neuron itself showed no IPSP.</p>
+      <p>The best-known case is in the spinal cord. Interneurons make GABA synapses on the terminals of sensory axons, such as the stretch-receptor axons that excite motor neurons in the knee-jerk reflex. These terminals keep intracellular Cl⁻ high, so E<sub>Cl</sub> sits above their resting voltage. When the GABA<sub>A</sub> channels open, Cl⁻ flows out and the terminal depolarizes by a few mV: <em>primary afferent depolarization</em>, or PAD. Eccles and colleagues found that the reflex was inhibited for as long as the sensory terminals stayed depolarized, while the motor neuron itself showed no IPSP.</p>
       <h3>Ohm’s law at the terminal</h3>
       <p>The spike in the axon charges the terminal through the branch leading into it, a conductance g<sub>ax</sub>. At each moment the terminal settles where its currents balance, so it is a weighted average of everything pulling on it, the same formula as the resting voltage with several batteries (the Membrane Potential lesson):</p>
       <div class="eq">\[ V_\text{term} \approx \frac{g_\mathrm{ax}V_\text{axon} + g_L E_L + g_\mathrm{GABA}E_\mathrm{Cl}}{g_\mathrm{ax} + g_L + g_\mathrm{GABA}} \]</div>
@@ -657,7 +644,7 @@ canvas.chart{width:100%}
         <div class="gr"><label for="kEntry">Ca²⁺ in</label><input type="range" id="kEntry" min="0" max="150" step="1" value="70"><output id="kEntryo" for="kEntry"></output></div>
         <span class="caption">the Ca²⁺ that enters per spike, as a percentage of normal</span>
         <div class="gr"><label for="kN">Power n</label><input type="range" id="kN" min="1" max="5" step="0.1" value="4"><output id="kNo" for="kN"></output></div>
-        <span class="caption">about 4 by Ca²⁺ outside; 2.5 to 4 measured against the Ca²⁺ that enters</span>
+        <span class="caption">about 4 by extracellular Ca²⁺; 2.5 to 4 measured against the Ca²⁺ that enters</span>
       </div>
     </div>
     <div class="calc-out">
@@ -807,13 +794,9 @@ const alpha2 = (t, t0, tr, td) => {   // a double exponential rising with tr and
   const tp = tr * td / (td - tr) * Math.log(td / tr);
   return (Math.exp(-d / td) - Math.exp(-d / tr)) / (Math.exp(-tp / td) - Math.exp(-tp / tr));
 };
-/* "Your measurements": a table with a row per measurement, and a plot of two of its columns that the student
-   picks (both start at Choose…; nothing is plotted until they do). cols: [{ key, head (HTML), opt (menu text),
-   lab (axis label, subscripts as g_c), d (decimals), text }] */
+/* "Your measurements": a table with a row per measurement. cols: [{ key, head (HTML), d (decimals), and show or text for a column of words }] */
 function makeLog(o) {
   const rows = [];
-  const menu = '<option value="">Choose…</option>' + o.cols.filter(c => c.opt).map(c => `<option value="${c.key}">${c.opt}</option>`).join('');
-  o.xsel.innerHTML = menu; o.ysel.innerHTML = menu;
   const cell = (c, r) => c.text ? r[c.key] : (r[c.key] == null || !isFinite(r[c.key]) ? '—' : fmt(r[c.key], c.d));
   function table() {
     o.table.innerHTML = `<table><thead><tr>${o.cols.map(c => `<th scope="col">${c.head}</th>`).join('')}</tr></thead><tbody>` +
@@ -821,20 +804,9 @@ function makeLog(o) {
                    : `<tr><td class="empty" colspan="${o.cols.length}">${o.empty}</td></tr>`) + '</tbody></table>';
     o.table.scrollTop = o.table.scrollHeight;
   }
-  function draw() {
-    const xc = o.cols.find(c => c.key === o.xsel.value), yc = o.cols.find(c => c.key === o.ysel.value);
-    const base = { square: true, x: [0, 1], y: [0, 1], noticks: true };
-    if (!xc || !yc) return chart(o.canvas, { ...base, prompt: 'Choose what goes on each axis' });
-    const pts = rows.filter(r => isFinite(r[xc.key]) && isFinite(r[yc.key]));
-    if (!pts.length) return chart(o.canvas, { ...base, xlab: xc.lab, ylab: yc.lab, prompt: rows.length ? 'No row has both of these' : o.emptyPlot });
-    chart(o.canvas, { square: true, x: fitRange(pts.map(r => r[xc.key])), y: fitRange(pts.map(r => r[yc.key])), xlab: xc.lab, ylab: yc.lab,
-      dots: pts.map((r, i) => ({ x: r[xc.key], y: r[yc.key], color: C.accent, ring: i === pts.length - 1 })) });
-  }
-  o.xsel.addEventListener('change', draw); o.ysel.addEventListener('change', draw);
-  o.clear.addEventListener('click', () => { rows.length = 0; table(); draw(); });
-  colorHooks.push(draw); window.addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
-  table(); draw();
-  return { add(r) { r.n = rows.length + 1; rows.push(r); table(); draw(); }, rows };
+  o.clear.addEventListener('click', () => { rows.length = 0; table(); });
+  table();
+  return { add(r) { r.n = rows.length + 1; rows.push(r); table(); }, rows };
 }
 // whether a card is on screen: a simulation off screen keeps running but doesn't draw
 function watchVisible(el, onChange) {
@@ -968,7 +940,7 @@ function arrowH(c, x0, x1, y, col, w = 3) {   // a horizontal arrow from x0 to x
     label('connexons', 480, 236, 'center', '11px ' + FONT_BODY, C.muted);
     // the outside: one ground line under both cells
     c.strokeStyle = C.muted; c.lineWidth = 1.2; c.setLineDash([5, 4]); line(30, GND, 930, GND); c.setLineDash([]);
-    label('outside', 30, GND + 9, 'left', '11px ' + FONT_BODY, C.muted);
+    label('extracellular', 30, GND + 9, 'left', '11px ' + FONT_BODY, C.muted);
     c.strokeStyle = C.ink; c.lineWidth = 1.6;
     for (let i = 0; i < 2; i++) {
       const L = LAY[i], [xc, xl, xg] = L.br;
@@ -1071,18 +1043,18 @@ function arrowH(c, x0, x1, y, col, w = 3) {   // a horizontal arrow from x0 to x
   window.addEventListener('resize', () => { dirty = true; });
   watchVisible($('cells-card'), v => { shown = v; dirty = true; });
 
-  const log = makeLog({ table: $('cLogTable'), xsel: $('cLogX'), ysel: $('cLogY'), canvas: $('cLogPlot'), clear: $('cLogClear'),
-    empty: 'Each step you give adds a row here.', emptyPlot: 'Give a step to add a point',
+  const log = makeLog({ table: $('cLogTable'), clear: $('cLogClear'),
+    empty: 'Each step you give adds a row here.',
     cols: [
       { key: 'n', head: '#', d: 0 },
       { key: 'into', head: 'Into', text: true },
-      { key: 'amp', head: 'Step<br><span class="u">µA/cm²</span>', opt: 'Step current (µA/cm²)', lab: 'step (µA/cm²)', d: 1 },
-      { key: 'gc', head: 'g<sub>c</sub><br><span class="u">mS/cm²</span>', opt: 'Junction conductance (mS/cm²)', lab: 'g_c (mS/cm²)', d: 3 },
-      { key: 'dV1', head: 'ΔV<sub>1</sub><br><span class="u">mV</span>', opt: 'ΔV₁, change in cell 1 (mV)', lab: 'ΔV_1 (mV)', d: 2 },
-      { key: 'dV2', head: 'ΔV<sub>2</sub><br><span class="u">mV</span>', opt: 'ΔV₂, change in cell 2 (mV)', lab: 'ΔV_2 (mV)', d: 2 },
-      { key: 'cc', head: 'Coupling<br>coefficient', opt: 'Coupling coefficient', lab: 'coupling coefficient', d: 3 },
-      { key: 's1', head: 'Spikes,<br>cell 1', opt: 'Spikes in cell 1', lab: 'spikes in cell 1', d: 0 },
-      { key: 's2', head: 'Spikes,<br>cell 2', opt: 'Spikes in cell 2', lab: 'spikes in cell 2', d: 0 },
+      { key: 'amp', head: 'Step<br><span class="u">µA/cm²</span>', d: 1 },
+      { key: 'gc', head: 'g<sub>c</sub><br><span class="u">mS/cm²</span>', d: 3 },
+      { key: 'dV1', head: 'ΔV<sub>1</sub><br><span class="u">mV</span>', d: 2 },
+      { key: 'dV2', head: 'ΔV<sub>2</sub><br><span class="u">mV</span>', d: 2 },
+      { key: 'cc', head: 'Coupling<br>coefficient', d: 3 },
+      { key: 's1', head: 'Spikes,<br>cell 1', d: 0 },
+      { key: 's2', head: 'Spikes,<br>cell 2', d: 0 },
     ] });
 
   // Newt: these two cells on the Breadboard simulator (per cm² of membrane: F, S, V, A), the junction as a link
@@ -1199,10 +1171,10 @@ function arrowH(c, x0, x1, y, col, w = 3) {   // a horizontal arrow from x0 to x
   function drawPic() {
     const c = pc, t = tr, k = atT(t), Vt = t <= TSIM ? cur.V[k] : cur.V[NREC - 1];
     c.clearRect(0, 0, PW, PH); c.fillStyle = C.bath; c.fillRect(0, 0, PW, PH);
-    // the next cell, below the cleft, tinted by its voltage (the EPSP)
+    // the downstream cell, below the cleft, tinted by its voltage (the EPSP)
     const Ve = epspAt(t), post = new Path2D(); post.roundRect(300, CLEFT, 400, 110, 24);
     c.fillStyle = tintV(Ve, TM.EL, 10); c.fill(post); bilayer(c, post);
-    label('Next cell   ' + fmt(Ve, 2) + ' mV', 320, 300, 'left', '600 13px ' + FONT_BODY);
+    label('Downstream cell   ' + fmt(Ve, 2) + ' mV', 320, 300, 'left', '600 13px ' + FONT_BODY);
     // the terminal, then the axon in slices so the spike can be seen running along it
     c.fillStyle = tintV(Vt); c.fill(TERM);
     for (let x = 0; x < 334; x += 12) { c.fillStyle = tintV(vAx(t + (330 - x) / 330)); c.fillRect(x, 132, 13, 34); }
@@ -1302,18 +1274,18 @@ function arrowH(c, x0, x1, y, col, w = 3) {   // a horizontal arrow from x0 to x
   window.addEventListener('resize', () => { dirty = true; });
   watchVisible($('term-card'), v => { shown = v; dirty = true; });
 
-  const log = makeLog({ table: $('tLogTable'), xsel: $('tLogX'), ysel: $('tLogY'), canvas: $('tLogPlot'), clear: $('tLogClear'),
-    empty: 'Each spike you fire adds a row here.', emptyPlot: 'Fire a spike to add a point',
+  const log = makeLog({ table: $('tLogTable'), clear: $('tLogClear'),
+    empty: 'Each spike you fire adds a row here.',
     cols: [
       { key: 'n', head: '#', d: 0 },
-      { key: 'gG', head: 'g<sub>GABA</sub><br><span class="u">mS/cm²</span>', opt: 'GABA-A conductance (mS/cm²)', lab: 'g_GABA (mS/cm²)', d: 2 },
-      { key: 'ecl', head: 'E<sub>Cl</sub><br><span class="u">mV</span>', opt: 'Cl⁻ reversal potential (mV)', lab: 'E_Cl (mV)', d: 0 },
-      { key: 'closed', head: 'Ca²⁺ channels<br>shut, %', opt: 'Ca²⁺ channels shut (%)', lab: 'Ca²⁺ channels shut (%)', d: 0 },
-      { key: 'vpre', head: 'V before<br><span class="u">mV</span>', opt: 'Terminal before the spike (mV)', lab: 'V before the spike (mV)', d: 1 },
-      { key: 'peak', head: 'Spike peak<br><span class="u">mV</span>', opt: 'Spike peak in the terminal (mV)', lab: 'spike peak (mV)', d: 1 },
-      { key: 'ca', head: 'Ca²⁺ entry<br><span class="u">%</span>', opt: 'Ca²⁺ entry (%)', lab: 'Ca²⁺ entry (%)', d: 1 },
-      { key: 'rel', head: 'Release<br><span class="u">%</span>', opt: 'Release (%)', lab: 'release (%)', d: 1 },
-      { key: 'epsp', head: 'EPSP<br><span class="u">mV</span>', opt: 'EPSP in the next cell (mV)', lab: 'EPSP (mV)', d: 2 },
+      { key: 'gG', head: 'g<sub>GABA</sub><br><span class="u">mS/cm²</span>', d: 2 },
+      { key: 'ecl', head: 'E<sub>Cl</sub><br><span class="u">mV</span>', d: 0 },
+      { key: 'closed', head: 'Ca²⁺ channels<br>shut, %', d: 0 },
+      { key: 'vpre', head: 'V before<br><span class="u">mV</span>', d: 1 },
+      { key: 'peak', head: 'Spike peak<br><span class="u">mV</span>', d: 1 },
+      { key: 'ca', head: 'Ca²⁺ entry<br><span class="u">%</span>', d: 1 },
+      { key: 'rel', head: 'Release<br><span class="u">%</span>', d: 1 },
+      { key: 'epsp', head: 'EPSP<br><span class="u">mV</span>', d: 2 },
     ] });
 
   let last = performance.now();

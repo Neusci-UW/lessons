@@ -1,0 +1,119 @@
+/* Flashcards for a lesson: a "Flashcards" button that floats at the top right while the page scrolls, and
+opens a small panel with one card at a time.
+
+A page loads its cards, then this file:
+  <script src="cards/membrane_potential.js"></script>
+  <script src="flashcards.js"></script>
+The cards file sets window.FLASHCARDS = { deck, title, cards: [{ id, q, a }] }; q and a are HTML.
+
+Click the card (or press Space) to turn it over, then mark it "Got it" or "Again". "Again" sends the card to
+the back of the pile, so it comes round once more; "Got it" takes it out. The cards a student has got are
+kept in the browser (localStorage, by deck and card id), so the pile is the same after a reload. */
+(() => {
+  const data = window.FLASHCARDS;
+  if (!data || !data.cards || !data.cards.length) return;
+  const KEY = 'flashcards:' + data.deck;
+
+  const css = document.createElement('style');
+  css.textContent = `
+    .fc-open{position:fixed;top:14px;right:20px;z-index:45;display:flex;align-items:center;gap:7px;padding:7px 12px;font:500 13px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+    .fc-open:hover{border-color:var(--accent)}
+    .fc-open[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+    .fc-open .fc-n{font:12px var(--font-mono);opacity:.8}
+    .fc-panel{position:fixed;top:56px;right:20px;z-index:45;width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;gap:10px;padding:12px;font:14px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+    .fc-head{display:flex;align-items:baseline;gap:8px}
+    .fc-head b{font-weight:600;flex:1}
+    .fc-head span{font:12px var(--font-mono);color:var(--muted)}
+    .fc-bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+    .fc-bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+    .fc-card{display:flex;flex-direction:column;gap:8px;min-height:190px;max-height:min(46vh,340px);overflow:auto;padding:14px;text-align:left;font:inherit;color:inherit;line-height:1.45;background:var(--bg);border:1px solid var(--line);border-radius:9px;cursor:pointer}
+    .fc-card:hover{border-color:var(--accent)}
+    .fc-card.back{background:var(--surface);border-color:var(--accent)}
+    .fc-side{font:500 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    .fc-text{margin:auto 0;font-size:15px}
+    .fc-card.back .fc-text{font-size:14px}
+    .fc-row{display:flex;gap:8px}
+    .fc-row button{flex:1;padding:7px 10px;font:500 13px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+    .fc-row button:hover{border-color:var(--accent)}
+    .fc-row .fc-got{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+    .fc-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+    .fc-foot button{padding:0;font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline}
+    .fc-done{margin:auto;text-align:center}
+    @media print{.fc-open,.fc-panel{display:none}}`;
+  document.head.appendChild(css);
+
+  // the cards already got, by id
+  let got = new Set();
+  try { got = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* no storage: start fresh */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch (e) { /* ignore */ } };
+
+  const total = data.cards.length;
+  let pile = [], flipped = false;
+  const deal = () => { pile = data.cards.filter(c => !got.has(c.id)); flipped = false; };
+  const shuffle = () => {
+    for (let i = pile.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pile[i], pile[j]] = [pile[j], pile[i]]; }
+    flipped = false;
+  };
+
+  const open = document.createElement('button');
+  open.type = 'button'; open.className = 'fc-open'; open.setAttribute('aria-expanded', 'false'); open.setAttribute('aria-controls', 'fcPanel');
+  open.innerHTML = 'Flashcards <span class="fc-n"></span>';
+  const panel = document.createElement('section');
+  panel.className = 'fc-panel'; panel.id = 'fcPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Flashcards: ' + data.title);
+  panel.innerHTML = `
+    <div class="fc-head"><b></b><span class="fc-count"></span></div>
+    <div class="fc-bar"><i></i></div>
+    <button type="button" class="fc-card" aria-live="polite"></button>
+    <div class="fc-row">
+      <button type="button" class="fc-again">Again</button>
+      <button type="button" class="fc-got">Got it</button>
+    </div>
+    <div class="fc-foot"><span class="fc-hint"></span><span><button type="button" class="fc-shuffle">Shuffle</button> · <button type="button" class="fc-restart">Start over</button></span></div>`;
+  document.body.append(open, panel);
+  const $ = s => panel.querySelector(s);
+  $('.fc-head b').textContent = data.title;
+
+  function show() {
+    const done = total - pile.length, card = pile[0], el = $('.fc-card');
+    open.querySelector('.fc-n').textContent = done + '/' + total;
+    $('.fc-count').textContent = done + ' of ' + total + ' got';
+    $('.fc-bar i').style.width = (100 * done / total) + '%';
+    $('.fc-row').hidden = !card || !flipped;
+    $('.fc-shuffle').disabled = pile.length < 2;
+    el.classList.toggle('back', !!card && flipped);
+    el.disabled = !card;
+    if (!card) {
+      el.innerHTML = '<div class="fc-done"><b>All ' + total + ' cards got.</b><br>Start over to go through them again.</div>';
+      $('.fc-hint').textContent = '';
+      return;
+    }
+    el.innerHTML = '<span class="fc-side">' + (flipped ? 'Answer' : 'Question') + '</span><div class="fc-text">' + (flipped ? card.a : card.q) + '</div>';
+    el.scrollTop = 0;
+    $('.fc-hint').textContent = flipped ? 'Did you know it?' : 'Click the card to turn it over';
+  }
+  function mark(known) {
+    const card = pile.shift();
+    if (!card) return;
+    if (known) { got.add(card.id); save(); } else pile.push(card);
+    flipped = false; show();
+  }
+  $('.fc-card').addEventListener('click', () => { flipped = !flipped; show(); });
+  $('.fc-again').addEventListener('click', () => { mark(false); $('.fc-card').focus(); });
+  $('.fc-got').addEventListener('click', () => { mark(true); $('.fc-card').focus(); });
+  $('.fc-shuffle').addEventListener('click', () => { shuffle(); show(); });
+  $('.fc-restart').addEventListener('click', () => { got.clear(); save(); deal(); show(); });
+  function toggle(on) {
+    panel.hidden = !on;
+    open.setAttribute('aria-expanded', String(on));
+    if (on) $('.fc-card').focus(); else open.focus();
+  }
+  open.addEventListener('click', () => toggle(panel.hidden));
+  // keys while the panel has focus: 1 = Again, 2 = Got it (once turned over), Esc closes; Space turns the card (it is a button)
+  panel.addEventListener('keydown', e => {
+    if (e.key === 'Escape') toggle(false);
+    else if (flipped && e.key === '1') mark(false);
+    else if (flipped && e.key === '2') mark(true);
+  });
+
+  deal(); show();
+})();

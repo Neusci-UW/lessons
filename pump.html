@@ -87,7 +87,7 @@ header p{margin:0;color:var(--muted);max-width:90ch}
 .gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
 .gion:first-child{border-top:0;padding-top:0}
 .gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
-.gr{display:grid;grid-template-columns:64px minmax(0,1fr) 116px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gr{display:grid;grid-template-columns:84px minmax(0,1fr) 116px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .gr input[type=range]{width:100%;accent-color:var(--accent)}
 .gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .calc{display:flex;flex-direction:column;gap:12px}
@@ -185,10 +185,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
   <label for="fbSpeed" class="runlab">Speed</label><input type="range" id="fbSpeed" data-copy="pSpeed"><output for="fbSpeed"></output>
 </div>
 <div class="wrap">
-<p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the cell picture and the circuit beside it are new and were not mocked up first; the model’s round numbers (pump current at rest 0.62 µA/cm², Na⁺ per spike 0.15 µC/cm², Cl⁻ conductance half of K⁺’s, an outside bath that never changes) and its pump formula (borrowed from a heart-cell model) want a physiologist’s eye; and the text has not yet been read by a teacher. The references and their DOIs were checked.</p>
+<p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the cell picture and the circuit beside it are new and were not mocked up first; the model’s round numbers (pump current at rest 0.62 µA/cm², Na⁺ per spike 0.15 µC/cm², Cl⁻ conductance half of K⁺’s, an extracellular bath that never changes) and its pump formula (borrowed from a heart-cell model) want a physiologist’s eye; and the text has not yet been read by a teacher. The references and their DOIs were checked.</p>
 <header>
   <h1>The Na⁺/K⁺ pump: keeping the batteries charged</h1>
-  <p>The Membrane Potential lesson held the concentrations fixed: K⁺ high inside, Na⁺ high outside, and those differences are the batteries E<sub>K</sub> and E<sub>Na</sub>. But at rest Na⁺ leaks in and K⁺ leaks out all the time, and every spike lets in more. Left alone, the differences would run down and the batteries would go flat. The Na⁺/K⁺ pump (the Na⁺/K⁺-ATPase) keeps them charged: for every ATP it splits, it pushes 3 Na⁺ out and brings 2 K⁺ in. On this page the concentrations are free to change, and time runs in minutes.</p>
+  <p>The Membrane Potential lesson held the concentrations fixed: high intracellular K⁺, high extracellular Na⁺, and those differences are the batteries E<sub>K</sub> and E<sub>Na</sub>. But at rest Na⁺ leaks in and K⁺ leaks out all the time, and every spike lets in more. Left alone, the differences would run down and the batteries would go flat. The Na⁺/K⁺ pump (the Na⁺/K⁺-ATPase) keeps them charged: for every ATP it splits, it pushes 3 Na⁺ out and brings 2 K⁺ in. On this page the concentrations are free to change, and time runs in minutes.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -202,16 +202,17 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
     <li><button class="chip" data-try="rest">1 · At rest</button> Leak in, pump out, exactly balanced: nothing changes. Yet in the Na⁺ traffic chart ions flow in and out all the time.</li>
-    <li><button class="chip" data-try="ouabain">2 · Block the pump</button> Ouabain at 1 minute. V jumps about 10 mV at once (the pump’s own current is gone), then creeps up over an hour as Na⁺ builds up inside, K⁺ leaks away and the batteries E<sub>Na</sub> and E<sub>K</sub> shrink.</li>
+    <li><button class="chip" data-try="ouabain">2 · Block the pump</button> Ouabain at 1 minute. V jumps about 10 mV at once (the pump’s own current is gone), then creeps up over an hour as intracellular Na⁺ builds up, K⁺ leaks away and the batteries E<sub>Na</sub> and E<sub>K</sub> shrink.</li>
     <li><button class="chip" data-try="burst">3 · A burst of spikes</button> 4,000 spikes at 50 Hz from 1 minute load the cell with Na⁺. The pump speeds up to clear it, and the cell sits about 7 mV more negative for many minutes.</li>
     <li><button class="chip" data-try="small">4 · A small cell, or a thin axon</button> Ouabain again, in a cell of 1 µm radius instead of 10 µm: the same leak per square centimetre, but a tenth of the volume behind it, so it runs down ten times faster.</li>
-    <li><button class="chip" data-try="hyperk">5 · High K⁺ outside</button> [K⁺]<sub>o</sub> from 4 to 8 mM at 1 minute, as in hyperkalemia. E<sub>K</sub> rises and the cell depolarizes at once, to about −57 mV.</li>
+    <li><button class="chip" data-try="hyperk">5 · High extracellular K⁺</button> [K⁺]<sub>o</sub> from 4 to 8 mM at 1 minute, as in hyperkalemia. E<sub>K</sub> rises and the cell depolarizes at once, to about −57 mV.</li>
     <li><button class="chip" data-try="swell">6 · Let Cl⁻ in: the cell swells</button> Cl⁻ can cross now, and ouabain at 1 minute. Cl⁻ follows the Na⁺ in, water follows by osmosis, and the cell slowly swells, as brain cells do in a stroke.</li>
   </ol>
 </section>
@@ -227,7 +228,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
     </div>
     <div class="stage" role="tabpanel" id="pane-cell" aria-labelledby="tab-cell">
       <div class="cgrid">
-        <canvas id="cell" aria-label="A cell body in a bath: Na⁺, K⁺ and Cl⁻ ions inside and outside, leak channels and pumps in the membrane, with ions passing through"></canvas>
+        <canvas id="cell" aria-label="A cell body in a bath: intracellular and extracellular Na⁺, K⁺ and Cl⁻ ions, leak channels and pumps in the membrane, with ions passing through"></canvas>
         <canvas id="circ" aria-label="The membrane as a circuit: Na⁺, K⁺ and Cl⁻ branches, each a conductance with its battery, the pump as a current source, and a voltmeter"></canvas>
       </div>
       <div class="runbar">
@@ -253,7 +254,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
         <span><i class="sw ouab"></i>ouabain on a pump</span>
       </div>
       <div class="cgrid">
-        <div class="chartcol"><p class="sect-title">Concentrations inside the cell</p><canvas id="cConc" aria-label="Na⁺, K⁺ and Cl⁻ concentrations inside the cell over time"></canvas><div class="legend" id="legConc"></div></div>
+        <div class="chartcol"><p class="sect-title">Intracellular concentrations</p><canvas id="cConc" aria-label="Intracellular Na⁺, K⁺ and Cl⁻ concentrations over time"></canvas><div class="legend" id="legConc"></div></div>
         <div class="chartcol">
           <div class="charthead"><p class="sect-title">The batteries and the membrane potential</p>
             <div class="btns" role="group" aria-label="Voltage range"><button type="button" class="chip" data-vr="all" aria-pressed="true">All</button><button type="button" class="chip" data-vr="rest" aria-pressed="false">Near rest</button></div></div>
@@ -269,11 +270,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
           <canvas id="cXY" aria-label="One quantity against another, for every moment since Reset"></canvas>
         </div>
       </div>
-      <p class="caption">One spherical cell body at 37 °C, with Na⁺ and K⁺ leak channels, Cl⁻ channels you can open, and pumps. The outside is a big, stirred bath whose concentrations never change. At each moment V is found from the balance of currents, as in the Membrane Potential lesson, with the pump’s current added; then the currents move ions and change the concentrations.</p>
+      <p class="caption">One spherical cell body at 37 °C, with Na⁺ and K⁺ leak channels, Cl⁻ channels you can open, and pumps. The extracellular fluid is a big, stirred bath whose concentrations never change. At each moment V is found from the balance of currents, as in the Membrane Potential lesson, with the pump’s current added; then the currents move ions and change the concentrations.</p>
     </div>
     <div class="help" role="tabpanel" id="pane-help" aria-labelledby="tab-help" hidden>
       <ul>
-        <li><b>The picture:</b> a cell body (the circle) in a big bath. Each small dot is an ion, coloured as in the key, drawn at a density that follows its concentration: crowded K⁺ inside; crowded Na⁺ and Cl⁻ outside. Count the Na⁺ dots inside when the pump is blocked. When Cl⁻ can cross, the circle’s size shows the cell’s volume.</li>
+        <li><b>The picture:</b> a cell body (the circle) in a big bath. Each small dot is an ion, coloured as in the key, drawn at a density that follows its concentration: crowded intracellular K⁺; crowded extracellular Na⁺ and Cl⁻. Count the intracellular Na⁺ dots when the pump is blocked. When Cl⁻ can cross, the circle’s size shows the cell’s volume.</li>
         <li><b>In the membrane:</b> leak channels (a pair of bars in their ion’s colour) let ions through on their own, always downhill. The pumps (teal blocks) push 3 Na⁺ out and bring 2 K⁺ in at each cycle, using one ATP; they light up as they cycle. Grey channels are closed: the Cl⁻ channels until you let Cl⁻ cross, and the pair at the bottom, the spike’s own voltage-gated Na⁺ and K⁺ channels, except during a burst. A dark diamond on a pump is ouabain blocking it.</li>
         <li><b>Moving dots</b> show the traffic: how often they go follows the real currents, but the real numbers are millions of times larger, so this is a sample, not a count.</li>
         <li><b>The circuit:</b> the same membrane as in the Membrane Potential lesson. Each leak is a resistor (conductance g) with its battery (E); the pump is a current source, which pushes its current whatever the voltage. The arrows show each branch’s current right now, pointing up when positive charge flows into the cell, with its size in µA/cm². The gauge beside each battery shows how charged it still is compared with the start. The capacitor is left out: it charges in milliseconds, far faster than anything here.</li>
@@ -281,17 +282,17 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
         <li><b>Charts:</b> they show the last 5 to 120 minutes (<b>Show</b>), newest at the right. Grey shading marks time when the pump was partly or fully blocked, orange a burst of spikes; dotted lines mark when you changed something. <b>Near rest</b> zooms the voltage chart to −100…−40 mV.</li>
         <li><b>Traffic:</b> the Na⁺ view shows Na⁺ coming in (through the leaks, and with spikes during a burst) and Na⁺ being pumped out, as currents in µA/cm². Where the two lines meet, [Na⁺]<sub>i</sub> holds steady; where they part, it changes. The Pump view is the pump’s net current, which is also its rate of using ATP (one ATP per net charge).</li>
         <li><b>Plot your run:</b> choose what goes across and what goes up. The chart then shows every moment since Reset, one against the other, with a dot for now.</li>
-        <li><b>Left out:</b> the spikes themselves (during a burst V is the voltage between spikes), K⁺ piling up just outside the cell, other transporters (the Na⁺/Ca²⁺ exchanger, the Cl⁻ pumps of mature neurons) and Ca²⁺.</li>
+        <li><b>Left out:</b> the spikes themselves (during a burst V is the voltage between spikes), extracellular K⁺ piling up next to the cell, other transporters (the Na⁺/Ca²⁺ exchanger, the Cl⁻ pumps of mature neurons) and Ca²⁺.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-look" aria-labelledby="tab-look" hidden>
       <ul>
         <li><b>At rest nothing changes, but nothing stops.</b> In the Na⁺ traffic chart the inflow and the outflow lie on top of each other: a balance kept up with ATP, not an equilibrium.</li>
         <li><b>Block the pump and watch two things happen at two speeds.</b> At once, V jumps about 10 mV: the pump’s own outward current is gone. Then, over tens of minutes, the concentrations run down. E<sub>Na</sub> falls first, because [Na⁺]<sub>i</sub> starts small, so each millimole that leaks in is a big fraction of it.</li>
-        <li><b>Wash the ouabain out</b> after 20 minutes (Pump working back to 100 %). With all that Na⁺ inside, the pump now runs faster than at rest, and V drops below −70 mV while it catches up.</li>
-        <li><b>After a burst,</b> plot the pump current (up) against [Na⁺]<sub>i</sub> (across): the pump speeds up with Na⁺ inside, but less and less, as it saturates.</li>
+        <li><b>Wash the ouabain out</b> after 20 minutes (Pump working back to 100 %). With all that intracellular Na⁺, the pump now runs faster than at rest, and V drops below −70 mV while it catches up.</li>
+        <li><b>After a burst,</b> plot the pump current (up) against [Na⁺]<sub>i</sub> (across): the pump speeds up with intracellular Na⁺, but less and less, as it saturates.</li>
         <li><b>Make the cell smaller.</b> Everything happens faster, because each square centimetre of leaky membrane has less volume behind it.</li>
-        <li><b>Change K⁺ outside.</b> More K⁺ depolarizes at once (E<sub>K</sub> moves up). Less K⁺ hyperpolarizes, but the pump slows (it needs K⁺ outside to bind), so Na⁺ slowly builds up inside.</li>
+        <li><b>Change extracellular K⁺.</b> More K⁺ depolarizes at once (E<sub>K</sub> moves up). Less K⁺ hyperpolarizes, but the pump slows (it needs extracellular K⁺ to bind), so intracellular Na⁺ slowly builds up.</li>
         <li><b>Let Cl⁻ cross.</b> The pump’s own share of the voltage shrinks, and so does the hyperpolarization after a burst: Cl⁻ short-circuits the pump’s current. Block the pump and the cell swells.</li>
       </ul>
     </div>
@@ -323,8 +324,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
           <span class="hint">each spike lets in 0.15 µC/cm² of Na⁺, and lets out as much K⁺; fire with the button by Play</span></div>
       </div>
       <div class="sgroup">
-        <span class="gtitle">Outside and in</span>
-        <div class="row"><label for="pKo"><i class="dot k"></i>[K⁺] outside</label><input type="range" id="pKo" min="1" max="12" step="0.1" value="4"><output id="pKoo" for="pKo"></output>
+        <span class="gtitle">Bath and cell</span>
+        <div class="row"><label for="pKo"><i class="dot k"></i>Extracellular [K⁺]</label><input type="range" id="pKo" min="1" max="12" step="0.1" value="4"><output id="pKoo" for="pKo"></output>
           <span class="hint">blood plasma has about 3.5–5 mM</span></div>
         <div class="row"><label for="pR">Cell radius</label><input type="range" id="pR" min="0" max="1000" step="1" value="732"><output id="pRo" for="pR"></output>
           <span class="hint">a sphere; a thin axon behaves like a small one</span></div>
@@ -340,8 +341,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mM</dt><dd>millimolar, for concentration (millimoles per litre). Inside a neuron, about 12 mM Na⁺ and 140 mM K⁺; outside, about 145 mM Na⁺ and 4 mM K⁺.</dd>
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mM</dt><dd>millimolar, for concentration (millimoles per litre). Intracellular, in a neuron: about 12 mM Na⁺ and 140 mM K⁺; extracellular: about 145 mM Na⁺ and 4 mM K⁺.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>min, s</dt><dd>minutes and seconds. Concentrations change over minutes; a spike lasts a millisecond.</dd>
         <dt>µm</dt><dd>micrometres, for size. A neuron’s cell body is about 10–30 µm across; a thin unmyelinated axon is well under 1 µm.</dd>
       </dl>
@@ -399,7 +400,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each cycle pushes three positive charges out and brings two back, so one net positive charge leaves. The pump is therefore a small, steady outward current. That current alone makes the inside a few millivolts more negative, but the pump’s bigger job is indirect: keeping the batteries E<sub>Na</sub> and E<sub>K</sub> where they are.</p>
+      <p class="gist"><b>In plain words:</b> Each cycle pushes three positive charges out and brings two back, so one net positive charge leaves. The pump is therefore a small, steady outward current. That current alone makes the intracellular side a few millivolts more negative, but the pump’s bigger job is indirect: keeping the batteries E<sub>Na</sub> and E<sub>K</sub> where they are.</p>
       <h3>Add it to the balance of currents</h3>
       <p>At a steady voltage all the currents across the membrane add to zero (otherwise the membrane’s capacitor would keep charging). With the pump’s current included:</p>
       <div class="eq">\[ g_\text{Na}(V - E_\text{Na}) + g_\text{K}(V - E_\text{K}) + I_\text{pump} = 0 \]</div>
@@ -408,7 +409,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <p>This is the chord-conductance equation from the Membrane Potential lesson with one more term. The first part is an average of the two batteries, each weighted by its conductance; the pump subtracts I<sub>pump</sub> divided by the total conductance, which is just Ohm’s law, V = I/g.</p>
       <div class="worked"><b>Worked number.</b> The total conductance is 0.0136 + 0.0497 = 0.0633 mS/cm². The pump’s share is 0.62 / 0.0633 = 9.8 mV. Without the pump, V would be (0.0136 × 66.5 + 0.0497 × (−94.9)) / 0.0633 = −60.2 mV; with it, −70.0 mV.</div>
       <h3>Why it is smaller in real neurons</h3>
-      <p>Any other open channel adds to the total conductance and so shrinks the pump’s share. Cl⁻ channels are the main ones: tick <b>Let Cl⁻ cross</b> and the share drops from 9.8 to 7.0 mV. Rang and Ritchie saw this directly in thin nerve fibres: the hyperpolarization after a burst grew from a few millivolts to about 20 mV when they replaced the Cl⁻ outside with large anions that cannot cross. In most neurons the pump’s direct share of the resting voltage is a few millivolts.</p>
+      <p>Any other open channel adds to the total conductance and so shrinks the pump’s share. Cl⁻ channels are the main ones: tick <b>Let Cl⁻ cross</b> and the share drops from 9.8 to 7.0 mV. Rang and Ritchie saw this directly in thin nerve fibres: the hyperpolarization after a burst grew from a few millivolts to about 20 mV when they replaced the extracellular Cl⁻ with large anions that cannot cross. In most neurons the pump’s direct share of the resting voltage is a few millivolts.</p>
       <details class="fullderiv"><summary>Show why the share is about 10 mV, whatever the pump’s size</summary>
         <p>With only Na⁺ and K⁺ leaks, the steady state says g<sub>K</sub>(V − E<sub>K</sub>) = 2P and g<sub>Na</sub>(E<sub>Na</sub> − V) = 3P. So</p>
         <div class="eq">\[ \frac{P}{g_\text{Na} + g_\text{K}} = \frac{1}{\dfrac{3}{E_\text{Na} - V} + \dfrac{2}{V - E_\text{K}}} = \frac{1}{\dfrac{3}{136.5} + \dfrac{2}{24.9}} = 9.8\ \text{mV} \]</div>
@@ -434,10 +435,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <h3>Small cells run down faster</h3>
       <p>The leak is set per square centimetre of membrane; the amount of Na⁺ and K⁺ is set by the volume behind it. A sphere has 3/r cm² of membrane per cm³, so a cell of radius 1 µm has ten times the membrane per volume of one of radius 10 µm, and runs down ten times faster. Thin unmyelinated axons (C fibres, 1 µm across or less) and fine dendrites depend on their pumps minute by minute.</p>
       <h3>Why the cell swells</h3>
-      <p>Without the pump, Na⁺ in and K⁺ out swap roughly one for one, so the number of particles inside hardly changes and no water moves. But once V rises above E<sub>Cl</sub>, Cl⁻ starts to flow in, and each Cl⁻ brings a positive ion with it to keep the charges balanced. More particles inside means water follows by osmosis, and the cell swells. So the pump has a quieter second job: by throwing Na⁺ back out as fast as it leaks in, it makes the membrane behave as if Na⁺ could not cross, and that keeps the cell’s volume steady. This is Tosteson and Hoffman’s “pump–leak” idea.</p>
+      <p>Without the pump, Na⁺ in and K⁺ out swap roughly one for one, so the number of intracellular particles hardly changes and no water moves. But once V rises above E<sub>Cl</sub>, Cl⁻ starts to flow in, and each Cl⁻ brings a positive ion with it to keep the charges balanced. More intracellular particles means water follows by osmosis, and the cell swells. So the pump has a quieter second job: by throwing Na⁺ back out as fast as it leaks in, it makes the membrane behave as if Na⁺ could not cross, and that keeps the cell’s volume steady. This is Tosteson and Hoffman’s “pump–leak” idea.</p>
       <details class="fullderiv"><summary>Show the osmotic bookkeeping</summary>
-        <p>Water crosses the membrane quickly, so the cell keeps the total concentration of particles inside equal to the outside, here 298 mM. Inside at rest: 12 Na⁺ + 140 K⁺ + 8.7 Cl⁻ + 137 of large anions (proteins, phosphates) that are trapped inside = 298 mM. The trapped anions carry about −1 charge each, balancing the 152 − 8.7 = 143 mM of extra positive charge.</p>
-        <div class="eq">\[ \text{Vol} = \frac{\text{total amount of particles inside}}{298\ \text{mM}} \]</div>
+        <p>Water crosses the membrane quickly, so the cell keeps the total intracellular concentration of particles equal to the extracellular one, here 298 mM. Intracellular at rest: 12 Na⁺ + 140 K⁺ + 8.7 Cl⁻ + 137 of large anions (proteins, phosphates) that are trapped in the cell = 298 mM. The trapped anions carry about −1 charge each, balancing the 152 − 8.7 = 143 mM of extra positive charge.</p>
+        <div class="eq">\[ \text{Vol} = \frac{\text{total amount of intracellular particles}}{298\ \text{mM}} \]</div>
         <p>When the pump stops and Cl⁻ can cross, Na⁺ and Cl⁻ come in, the amount of particles grows, and so does the volume: in the simulation, by about 7 % in an hour and 25 % in two. With nothing to stop it, the trapped anions would keep drawing ions and water in (the Donnan effect) until the cell was several times its size.</p>
       </details>
     </div>
@@ -451,20 +452,20 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every spike lets a little Na⁺ in and a little K⁺ out. One spike changes almost nothing, but thousands add up. The extra Na⁺ inside speeds up the pump, and the faster pump, being electrogenic, makes the cell more negative until it has cleared the Na⁺: a hyperpolarization that lasts minutes.</p>
+      <p class="gist"><b>In plain words:</b> Every spike lets a little Na⁺ in and a little K⁺ out. One spike changes almost nothing, but thousands add up. The extra intracellular Na⁺ speeds up the pump, and the faster pump, being electrogenic, makes the cell more negative until it has cleared the Na⁺: a hyperpolarization that lasts minutes.</p>
       <h3>How much Na⁺ one spike lets in</h3>
       <p>The membrane is a capacitor of about 1 µF/cm². To swing it by about 100 mV takes 1 µF/cm² × 0.1 V = 0.1 µC/cm² of charge, the least Na⁺ a spike could let in. Real spikes let in more, because some Na⁺ channels are still open while the K⁺ channels open and let charge back out; Carter and Bean measured how much more in several kinds of neuron (from about a quarter more in pyramidal cells to more in fast-spiking ones). This simulation uses 0.15 µC/cm², and the same amount of K⁺ leaves.</p>
       <div class="worked"><b>Worked number.</b> In a cell of radius 10 µm, 0.15 µC/cm² changes [Na⁺]<sub>i</sub> by 0.15 × 0.031 = 0.0047 mM. One spike: nothing. A burst of 4,000 spikes: 19 mM, taking [Na⁺]<sub>i</sub> from 12 mM to about 29 mM (the pump clears some during the 80 seconds of the burst).</div>
       <h3>The pump speeds up</h3>
-      <p>The pump’s rate rises with the Na⁺ inside and the K⁺ outside, each saturating, like an enzyme with its substrate:</p>
+      <p>The pump’s rate rises with the intracellular Na⁺ and the extracellular K⁺, each saturating, like an enzyme with its substrate:</p>
       <div class="eq">\[ I_\text{pump} = I_\text{max}\cdot\frac{1}{1 + \left(10\ \text{mM}/[\text{Na}^+]_i\right)^{1.5}}\cdot\frac{[\text{K}^+]_o}{[\text{K}^+]_o + 1.5\ \text{mM}} \]</div>
-      <p>At rest (12 mM Na⁺ inside, 4 mM K⁺ outside) it runs at 41 % of its top speed, I<sub>max</sub> = 1.5 µA/cm². At 29 mM it runs at 60 %: half again as fast. Plot the pump current against [Na⁺]<sub>i</sub> after a burst to see the curve.</p>
+      <p>At rest (12 mM intracellular Na⁺, 4 mM extracellular K⁺) it runs at 41 % of its top speed, I<sub>max</sub> = 1.5 µA/cm². At 29 mM it runs at 60 %: half again as fast. Plot the pump current against [Na⁺]<sub>i</sub> after a burst to see the curve.</p>
       <h3>The post-tetanic hyperpolarization</h3>
-      <p>The extra pump current, about 0.29 µA/cm², pushes V down by about 0.29 / 0.0633 = 4.6 mV (Ohm’s law again). The rest of the 7 mV comes from the batteries: E<sub>Na</sub> has shrunk, which pulls V down, more than the slightly shrunken E<sub>K</sub> pushes it up. Then, as the pump clears the Na⁺, everything returns over many minutes. In thin fibres, with far less volume per cm², it returns within a few minutes, and Rang and Ritchie found it needs K⁺ outside and is abolished by ouabain: it is the pump’s doing.</p>
+      <p>The extra pump current, about 0.29 µA/cm², pushes V down by about 0.29 / 0.0633 = 4.6 mV (Ohm’s law again). The rest of the 7 mV comes from the batteries: E<sub>Na</sub> has shrunk, which pulls V down, more than the slightly shrunken E<sub>K</sub> pushes it up. Then, as the pump clears the Na⁺, everything returns over many minutes. In thin fibres, with far less volume per cm², it returns within a few minutes, and Rang and Ritchie found it needs extracellular K⁺ and is abolished by ouabain: it is the pump’s doing.</p>
       <details class="fullderiv"><summary>Show where the 7 mV comes from</summary>
         <p>At the lowest point, [Na⁺]<sub>i</sub> ≈ 29 mM and [K⁺]<sub>i</sub> ≈ 123 mM, so E<sub>Na</sub> = 26.7 ln(145/29) = +43.0 mV and E<sub>K</sub> = 26.7 ln(4/123) = −91.5 mV, and I<sub>pump</sub> = 0.91 µA/cm². Change each term of V = (g<sub>Na</sub>E<sub>Na</sub> + g<sub>K</sub>E<sub>K</sub> − I<sub>pump</sub>)/(g<sub>Na</sub> + g<sub>K</sub>) in turn:</p>
         <div class="eq">\[ \Delta V = \underbrace{\tfrac{0.0136}{0.0633}(-23.5)}_{E_\text{Na}\ \text{smaller}:\ -5.1} + \underbrace{\tfrac{0.0497}{0.0633}(+3.5)}_{E_\text{K}\ \text{smaller}:\ +2.7} \underbrace{-\ \tfrac{0.29}{0.0633}}_{\text{faster pump}:\ -4.6} \approx -7.0\ \text{mV} \]</div>
-        <p>In a real nerve, the K⁺ that leaves during the burst also piles up just outside the fibres, which pushes the other way; this simulation’s bath is big and stirred, so that is left out.</p>
+        <p>In a real nerve, the K⁺ that leaves during the burst also piles up in the extracellular fluid around the fibres, which pushes the other way; this simulation’s bath is big and stirred, so that is left out.</p>
       </details>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
@@ -485,8 +486,8 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <h3>Digoxin</h3>
       <p>Digoxin, from the foxglove plant, partly blocks the heart’s pumps. [Na⁺]<sub>i</sub> rises a little, so the Na⁺/Ca²⁺ exchanger, which uses the Na⁺ gradient to push Ca²⁺ out, removes less Ca²⁺; more Ca²⁺ is stored, and each beat is stronger. Too much digoxin and the cells depolarize, causing arrhythmias, and K⁺ builds up in the blood because the pumps everywhere take up less of it.</p>
       <h3>Potassium in the blood</h3>
-      <p>Hyperkalemia (high K⁺ outside) raises E<sub>K</sub> and depolarizes nerve and heart cells, at first making them more excitable, then less as their Na⁺ channels inactivate (the Action Potential lesson). Hypokalemia does the reverse and also slows the pump, which needs K⁺ outside to bind.</p>
-      <div class="worked"><b>Worked number.</b> Doubling [K⁺]<sub>o</sub> from 4 to 8 mM moves E<sub>K</sub> by 26.7 × ln 2 = 18.5 mV, from −94.9 to −76.4 mV. V jumps to about −57 mV at once. The pump speeds up a little (it binds K⁺ outside better), lowers [Na⁺]<sub>i</sub> from 12 to 9 mM over the next quarter of an hour, and V drifts up a few more millivolts.</div>
+      <p>Hyperkalemia (high extracellular K⁺) raises E<sub>K</sub> and depolarizes nerve and heart cells, at first making them more excitable, then less as their Na⁺ channels inactivate (the Action Potential lesson). Hypokalemia does the reverse and also slows the pump, which needs extracellular K⁺ to bind.</p>
+      <div class="worked"><b>Worked number.</b> Doubling [K⁺]<sub>o</sub> from 4 to 8 mM moves E<sub>K</sub> by 26.7 × ln 2 = 18.5 mV, from −94.9 to −76.4 mV. V jumps to about −57 mV at once. The pump speeds up a little (it binds extracellular K⁺ better), lowers [Na⁺]<sub>i</sub> from 12 to 9 mM over the next quarter of an hour, and V drifts up a few more millivolts.</div>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
       <p><button class="chip" data-try="hyperk">[K⁺]<sub>o</sub> 8 mM</button> Depolarized at once.</p>
@@ -501,15 +502,15 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <h3>Where these ideas come from</h3>
       <p>The original papers behind this lesson, oldest first.</p>
       <ol class="reflist">
-        <li><b>Boyle PJ, Conway EJ (1941).</b> Potassium accumulation in muscle and associated changes. <i>Journal of Physiology</i> 100:1–63. <a href="https://doi.org/10.1113/jphysiol.1941.sp003922" target="_blank" rel="noopener">doi:10.1113/jphysiol.1941.sp003922</a><br><span class="why">K⁺ and Cl⁻ cross the membrane, trapped anions inside do not: how concentrations, voltage and the cell’s volume are tied together. Muscle swells when K⁺ outside is raised.</span></li>
-        <li><b>Hodgkin AL, Keynes RD (1955).</b> Active transport of cations in giant axons from <i>Sepia</i> and <i>Loligo</i>. <i>Journal of Physiology</i> 128:28–60. <a href="https://doi.org/10.1113/jphysiol.1955.sp005290" target="_blank" rel="noopener">doi:10.1113/jphysiol.1955.sp005290</a><br><span class="why">With radioactive Na⁺: axons pump Na⁺ out against its gradient, using metabolic energy, coupled to K⁺ uptake from outside.</span></li>
+        <li><b>Boyle PJ, Conway EJ (1941).</b> Potassium accumulation in muscle and associated changes. <i>Journal of Physiology</i> 100:1–63. <a href="https://doi.org/10.1113/jphysiol.1941.sp003922" target="_blank" rel="noopener">doi:10.1113/jphysiol.1941.sp003922</a><br><span class="why">K⁺ and Cl⁻ cross the membrane, trapped intracellular anions do not: how concentrations, voltage and the cell’s volume are tied together. Muscle swells when extracellular K⁺ is raised.</span></li>
+        <li><b>Hodgkin AL, Keynes RD (1955).</b> Active transport of cations in giant axons from <i>Sepia</i> and <i>Loligo</i>. <i>Journal of Physiology</i> 128:28–60. <a href="https://doi.org/10.1113/jphysiol.1955.sp005290" target="_blank" rel="noopener">doi:10.1113/jphysiol.1955.sp005290</a><br><span class="why">With radioactive Na⁺: axons pump Na⁺ out against its gradient, using metabolic energy, coupled to uptake of extracellular K⁺.</span></li>
         <li><b>Skou JC (1957).</b> The influence of some cations on an adenosine triphosphatase from peripheral nerves. <i>Biochimica et Biophysica Acta</i> 23:394–401. <a href="https://doi.org/10.1016/0006-3002(57)90343-8" target="_blank" rel="noopener">doi:10.1016/0006-3002(57)90343-8</a><br><span class="why">The enzyme itself: an ATPase in nerve membranes that needs both Na⁺ and K⁺. Nobel Prize, 1997.</span></li>
         <li><b>Post RL, Jolly PC (1957).</b> The linkage of sodium, potassium, and ammonium active transport across the human erythrocyte membrane. <i>Biochimica et Biophysica Acta</i> 25:118–128. <a href="https://doi.org/10.1016/0006-3002(57)90426-2" target="_blank" rel="noopener">doi:10.1016/0006-3002(57)90426-2</a><br><span class="why">3 Na⁺ out for every 2 K⁺ in.</span></li>
         <li><b>Tosteson DC, Hoffman JF (1960).</b> Regulation of cell volume by active cation transport in high and low potassium sheep red cells. <i>Journal of General Physiology</i> 44:169–194. <a href="https://doi.org/10.1085/jgp.44.1.169" target="_blank" rel="noopener">doi:10.1085/jgp.44.1.169</a><br><span class="why">The pump–leak idea: the pump keeps the cell’s volume steady by balancing the leaks.</span></li>
         <li><b>Mullins LJ, Noda K (1963).</b> The influence of sodium-free solutions on the membrane potential of frog muscle fibers. <i>Journal of General Physiology</i> 47:117–132. <a href="https://doi.org/10.1085/jgp.47.1.117" target="_blank" rel="noopener">doi:10.1085/jgp.47.1.117</a><br><span class="why">The resting voltage with a 3 : 2 pump: the factor r = 3/2 in the Goldman–Hodgkin–Katz equation.</span></li>
-        <li><b>Rang HP, Ritchie JM (1968).</b> On the electrogenic sodium pump in mammalian non-myelinated nerve fibres and its activation by various external cations. <i>Journal of Physiology</i> 196:183–221. <a href="https://doi.org/10.1113/jphysiol.1968.sp008502" target="_blank" rel="noopener">doi:10.1113/jphysiol.1968.sp008502</a><br><span class="why">The hyperpolarization after a burst is the electrogenic pump: it needs K⁺ outside, it fades over 1–3 minutes, and Cl⁻ short-circuits it.</span></li>
+        <li><b>Rang HP, Ritchie JM (1968).</b> On the electrogenic sodium pump in mammalian non-myelinated nerve fibres and its activation by various external cations. <i>Journal of Physiology</i> 196:183–221. <a href="https://doi.org/10.1113/jphysiol.1968.sp008502" target="_blank" rel="noopener">doi:10.1113/jphysiol.1968.sp008502</a><br><span class="why">The hyperpolarization after a burst is the electrogenic pump: it needs extracellular K⁺, it fades over 1–3 minutes, and Cl⁻ short-circuits it.</span></li>
         <li><b>Thomas RC (1972).</b> Electrogenic sodium pump in nerve and muscle cells. <i>Physiological Reviews</i> 52:563–594. <a href="https://doi.org/10.1152/physrev.1972.52.3.563" target="_blank" rel="noopener">doi:10.1152/physrev.1972.52.3.563</a><br><span class="why">A review of the evidence that the pump makes a current of its own and moves the voltage directly.</span></li>
-        <li><b>Luo CH, Rudy Y (1994).</b> A dynamic model of the cardiac ventricular action potential. I. Simulations of ionic currents and concentration changes. <i>Circulation Research</i> 74:1071–1096. <a href="https://doi.org/10.1161/01.RES.74.6.1071" target="_blank" rel="noopener">doi:10.1161/01.RES.74.6.1071</a><br><span class="why">The form of the pump’s dependence on Na⁺ inside and K⁺ outside used here (without its small voltage dependence), from a model of heart cells.</span></li>
+        <li><b>Luo CH, Rudy Y (1994).</b> A dynamic model of the cardiac ventricular action potential. I. Simulations of ionic currents and concentration changes. <i>Circulation Research</i> 74:1071–1096. <a href="https://doi.org/10.1161/01.RES.74.6.1071" target="_blank" rel="noopener">doi:10.1161/01.RES.74.6.1071</a><br><span class="why">The form of the pump’s dependence on intracellular Na⁺ and extracellular K⁺ used here (without its small voltage dependence), from a model of heart cells.</span></li>
         <li><b>Attwell D, Laughlin SB (2001).</b> An energy budget for signaling in the grey matter of the brain. <i>Journal of Cerebral Blood Flow and Metabolism</i> 21:1133–1145. <a href="https://doi.org/10.1097/00004647-200110000-00001" target="_blank" rel="noopener">doi:10.1097/00004647-200110000-00001</a><br><span class="why">Most of the brain’s signalling energy goes to pumping out the Na⁺ that spikes and synapses let in.</span></li>
         <li><b>Liang D, Bhatta S, Gerzanich V, Simard JM (2007).</b> Cytotoxic edema: mechanisms of pathological cell swelling. <i>Neurosurgical Focus</i> 22(5):E2. <a href="https://doi.org/10.3171/foc.2007.22.5.3" target="_blank" rel="noopener">doi:10.3171/foc.2007.22.5.3</a><br><span class="why">How cells swell when ATP runs out in a stroke: Na⁺, Cl⁻ and water flow in.</span></li>
         <li><b>Carter BC, Bean BP (2009).</b> Sodium entry during action potentials of mammalian neurons: incomplete inactivation and reduced metabolic efficiency in fast-spiking neurons. <i>Neuron</i> 64:898–909. <a href="https://doi.org/10.1016/j.neuron.2009.12.011" target="_blank" rel="noopener">doi:10.1016/j.neuron.2009.12.011</a><br><span class="why">How much Na⁺ a spike really lets in, compared with the least it could.</span></li>
@@ -527,14 +528,14 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
     <div class="gsliders">
       <div class="gion">
         <div class="gh"><i class="dot na"></i> Na⁺</div>
-        <div class="gr"><label for="kNai">inside</label><input type="range" id="kNai" min="3" max="150" step="0.5" value="12"><output id="kNaio" for="kNai"></output></div>
-        <div class="gr"><label for="kNao">outside</label><input type="range" id="kNao" min="100" max="160" step="1" value="145"><output id="kNaoo" for="kNao"></output></div>
+        <div class="gr"><label for="kNai">intracellular</label><input type="range" id="kNai" min="3" max="150" step="0.5" value="12"><output id="kNaio" for="kNai"></output></div>
+        <div class="gr"><label for="kNao">extracellular</label><input type="range" id="kNao" min="100" max="160" step="1" value="145"><output id="kNaoo" for="kNao"></output></div>
         <div class="gr"><label for="kGNa">g<sub>Na</sub></label><input type="range" id="kGNa" min="0.002" max="0.05" step="0.0002" value="0.0136"><output id="kGNao" for="kGNa"></output></div>
       </div>
       <div class="gion">
         <div class="gh"><i class="dot k"></i> K⁺</div>
-        <div class="gr"><label for="kKi">inside</label><input type="range" id="kKi" min="5" max="160" step="1" value="140"><output id="kKio" for="kKi"></output></div>
-        <div class="gr"><label for="kKo">outside</label><input type="range" id="kKo" min="1" max="15" step="0.1" value="4"><output id="kKoo" for="kKo"></output></div>
+        <div class="gr"><label for="kKi">intracellular</label><input type="range" id="kKi" min="5" max="160" step="1" value="140"><output id="kKio" for="kKi"></output></div>
+        <div class="gr"><label for="kKo">extracellular</label><input type="range" id="kKo" min="1" max="15" step="0.1" value="4"><output id="kKoo" for="kKo"></output></div>
         <div class="gr"><label for="kGK">g<sub>K</sub></label><input type="range" id="kGK" min="0.01" max="0.2" step="0.0005" value="0.0497"><output id="kGKo" for="kGK"></output></div>
       </div>
       <div class="gion">
@@ -855,8 +856,8 @@ function drawCell() {
     c.fill(); c.stroke();
   }
   c.font = '12px ' + FONT; c.fillStyle = C.muted; c.textAlign = 'left'; c.textBaseline = 'top';
-  c.fillText('outside: a big bath', 10, 8);
-  c.textAlign = 'center'; c.fillText('inside the cell', cx, cy - 8);
+  c.fillText('extracellular: a big bath', 10, 8);
+  c.textAlign = 'center'; c.fillText('intracellular', cx, cy - 8);
   c.textAlign = 'left'; c.textBaseline = 'bottom';
   if (P.cl || Math.abs(S.w - 1) > 0.001) c.fillText(`volume ${num(S.w * 100, 0)} % of the start`, 10, H - 8);
   c.textAlign = 'right'; c.fillText('spike channels', cx + R * Math.cos(1.85) - 18, cy + R * Math.sin(1.85) + 18 > H - 4 ? H - 4 : cy + R * Math.sin(1.85) + 18);
@@ -871,7 +872,7 @@ function drawCirc() {
   c.fillText('Currents now, in µA/cm²: arrows point up when + charge flows in', 10, 8);
   c.strokeStyle = C.ink; c.lineWidth = 1.6;
   c.beginPath(); c.moveTo(x0 - 20, top); c.lineTo(vmX, top); c.moveTo(x0 - 20, bot); c.lineTo(vmX, bot); c.stroke();
-  c.fillStyle = C.muted; c.font = '12px ' + FONT; c.textBaseline = 'bottom'; c.fillText('inside', 10, top - 4); c.textBaseline = 'top'; c.fillText('outside', 10, bot + 5);
+  c.fillStyle = C.muted; c.font = '12px ' + FONT; c.textBaseline = 'bottom'; c.fillText('intracellular', 10, top - 4); c.textBaseline = 'top'; c.fillText('extracellular', 10, bot + 5);
   const leak = (x, ion, gl, El, E, E0, I, off) => {
     const col = off ? C.line : C[ion], wire = off ? C.line : C.ink, r0 = top + 18, r1 = r0 + 48, by = r1 + 50;
     c.strokeStyle = wire; c.lineWidth = 1.6; c.setLineDash(off ? [4, 4] : []);

@@ -7,7 +7,7 @@ and shows the pages on its Lessons tabs.
 
 | Page | What it covers |
 |---|---|
-| `index.html` | Landing page: a clickable map of a neuron (each part: what it does, its rule, which lessons cover it) and the lessons in the course’s order |
+| `index.html` | Landing page: a clickable map of a neuron (each part: what it does, its rule, which lessons cover it) and the lessons in the course’s order, each with its steps on the map |
 | `course.html` | Choose lessons: tick which lessons are in the course and drag them into order; saves `course.js` |
 | `membrane_potential.html` | Exploring the membrane potential: ions crossing a membrane one by one, Q = C·V, Nernst, chord conductance and GHK, with a GHK calculator |
 | `rc_membrane.html` | Passive properties: time. Charging a membrane: the membrane as an RC circuit, then the same thing ion by ion, with an RC calculator |
@@ -27,6 +27,7 @@ full, self-contained lesson page; its DRAFT banner lists what still needs checki
 | `pump.html` | The Na⁺/K⁺ pump: concentrations free to change over minutes; ouabain, a burst of spikes, cell size, hyperkalemia |
 | `firing.html` | Firing rate and patterns: the f–I curve, the refractory ceiling, adaptation by the M current, regular- and fast-spiking cells |
 | `extracellular.html` | Recording from outside: the triphasic extracellular spike, and a nerve’s compound action potential (Aα, Aβ, Aδ, C), local anaesthetics, demyelination |
+| `vesicle_release.html` | The pre-synapse: one vesicle at its release site (SNAREs zipping, synaptotagmin and Ca²⁺, botulinum and tetanus toxins, NSF), then quantal release recorded spike by spike (failures, minis, m = N·p measured three ways), with a quantal release calculator. In the course, marked DRAFT |
 | `nmj.html` | The neuromuscular junction: quanta, mEPPs, the safety factor; myasthenia gravis, Lambert–Eaton, botulinum, curare, neostigmine |
 | `electrical_synapses.html` | Gap junctions (coupling coefficient, spikelets, synchrony) and presynaptic inhibition and autoreceptors (release ∝ [Ca²⁺]⁴) |
 | `neuromodulation.html` | Metabotropic receptors: fast GABA<sub>A</sub> vs slow GABA<sub>B</sub>/GIRK inhibition, and acetylcholine closing M channels |
@@ -45,10 +46,12 @@ then go to http://localhost:8000/ for the list of lessons.
 ## Files
 
 - `course.js`: the course: every lesson page in order and whether students see it (`window.COURSE = [...]`, plain JSON between the brackets). `index.html`, `course.html` and Newt’s Lessons tabs all read it.
+- `neuronmap.js`: the neuron map's six parts and which lessons cover each, in one list. The landing page's map lists a part's lessons from it, and a lesson page that loads it right after `</header>` shows a strip under its opening text: a small neuron with the lesson's parts lit, the six steps, and a line for each of its parts saying what the lesson gives it (the lines are in this file, beside the list). Each part and step opens the map at that part (`index.html#dend`); in Newt that shows the Overview tab. At the foot of the page it adds "Follow the signal": the part the signal comes from before the lesson's parts and the part it goes to after them, each with the course's lessons that cover it (names and numbers from `course.js`). A new lesson page: add it to the list in this file. A lesson that covers several parts can tag its sections with theirs (`data-steps="dend soma ais"`; the file's header gives the two forms), as Summation and Synapse do on their numbered parts and theory tabs.
 - `breadboard.js`: inside Newt, a "Build on breadboard" button beside a simulation that rebuilds its circuit on the Breadboard simulator with the cell's own values (mV, µF, ms), or, with `scale: 'breadboard'` (the RC circuit), scaled to parts you could buy and volts (Newt's `lessoncircuit.py`). A page loads it in `<head>` and calls `NewtBreadboard.add(element, () => circuit)`, the circuit as compartments (a capacitor and up to four conductance-plus-battery branches each), axial links, injected currents and synapses the Stimulator opens; the file's header gives the format. Voltage-gated channels become potentiometers set to how open they are at that moment. In a plain browser the button doesn't appear.
 - `floatbar.js`: a bar of the main controls (run, pause, speed) that floats in the corner while the page scrolls. Its buttons and slider are copies of the page's own, named with `data-copy`.
+- `flashcards.js`: a "Flashcards" button that floats at the top right and opens one card at a time (turn it over, then "Got it" or "Again"; cards got are kept in the browser). A page loads its cards from `cards/` (`window.FLASHCARDS = {...}`), then this file. On trial in `membrane_potential.html`.
 - `frames.js`: caps every requestAnimationFrame loop at 30 frames a second, and stops them while all the page's simulations are paused and nobody is touching the page. Each page loads it first (in `<head>`) and registers each simulation with `Frames.sim(() => running, 'playButtonId')`. Simulations start paused and pause themselves after 60 s without a click, key, slider move or scroll.
-- `membrane.js`: a slice of membrane drawn as a cartoon (`MemSlice.draw`), to sit under a page's circuit with each channel under its branch: gates are the pore narrowing, ions pass through each pore at the rate of its current, and the bilayer carries the capacitor's charge. Used by the Hodgkin–Huxley, synapse, passive space and plasticity pages.
+- `membrane.js`: a slice of membrane drawn as a cartoon (`MemSlice.draw`), to sit under a page's circuit with each channel under its branch: gates are the pore narrowing, ions pass through each pore at the rate of its current, and the bilayer carries the capacitor's charge. Used by the membrane potential, Hodgkin–Huxley, synapse, passive space and plasticity pages.
 - `sliders.js`: fill-in boxes for every slider: click a slider's readout and type a value. Each page loads it last.
 - `lesson.js`: the lesson system. A page that sets `window.LESSON_ADAPTER` and loads it
   can show questions, and lock or hide parts of the page until they are answered.

@@ -171,10 +171,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.nsteps li{transition:none}}
 .chartcol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .kchart{max-width:470px}
-/* Your measurements: a row per train, and a plot of two columns the student picks */
-.meas{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,440px);gap:14px 28px;align-items:start}
-@media (max-width:950px){.meas{grid-template-columns:1fr}}
-.meas .mhead{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+/* Your measurements: a row per train */
+.meas{display:flex;flex-direction:column;gap:14px}
+.meas .mhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
 .mtable{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .mtable table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .mtable th,.mtable td{padding:4px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -182,9 +181,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 .mtable th .u{font-weight:400;font-size:11px}
 .mtable td{font-family:var(--font-mono);font-size:12.5px}
 .mtable td.empty{color:var(--muted);text-align:left;font-family:var(--font-body);white-space:normal}
-.mplot{display:flex;flex-direction:column;gap:6px;min-width:0}
-.axpick{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
-.axpick select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;margin-left:6px;max-width:220px}
 </style>
 </head>
 <body>
@@ -211,6 +207,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -257,7 +254,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <span><i class="dot na"></i>Na⁺</span>
         <span><i class="dot k"></i>K⁺</span>
         <span><i class="dot cl"></i>Cl⁻</span>
-        <span><i class="dot a"></i>A⁻ (proteins, inside)</span>
+        <span><i class="dot a"></i>A⁻ (proteins, intracellular)</span>
         <span><i class="dot ache"></i>acetylcholinesterase</span>
         <span><i class="dot syn"></i>ACh receptor</span>
         <span><i class="dot neg"></i>at rest</span><span><i class="dot pos"></i>depolarized</span>
@@ -292,13 +289,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>In the terminal:</b> the circles along the lower membrane are vesicles docked at the active zones, each full of ACh, with the yellow Ca²⁺ channels between them; the channels split open as the impulse passes. The vesicles higher up are the reserve, which refills empty docking sites. A grey, faded vesicle is at a site that botulinum toxin has stopped. A grey Ca²⁺ channel with a Y beside it has been taken out by a Lambert–Eaton antibody.</li>
         <li><b>In the cleft:</b> the dashed line is the basal lamina, a mesh that holds acetylcholinesterase (green, drawn with an open mouth); each enzyme splits ACh into acetate and choline. Grey ones are blocked by neostigmine. The small pink dots are free ACh.</li>
         <li><b>On the end-plate:</b> the ACh receptors (teal) sit on the crests of the folds, right under the active zones. Closed they are solid; open they split, with ACh bound on top. A grey receptor with a dark cap is blocked by curare, and a Y on a receptor is a myasthenia gravis antibody; gaps along the crests are receptors the antibodies have already removed. Deep in the folds are the muscle's own Na⁺ channels (orange), which fire the muscle action potential once the end-plate reaches threshold.</li>
-        <li><b>Ions:</b> as in the Membrane Potential lesson, each small dot is one ion in its key colour: K⁺ and A⁻ inside both cells, Na⁺, Cl⁻ and Ca²⁺ outside. Ions cross a membrane only through a channel, so watch Na⁺ pour in through each open receptor while a little K⁺ leaks out.</li>
+        <li><b>Ions:</b> as in the Membrane Potential lesson, each small dot is one ion in its key colour: K⁺ and A⁻ in the intracellular space of both cells, Na⁺, Cl⁻ and Ca²⁺ in the extracellular space. Ions cross a membrane only through a channel, so watch Na⁺ pour in through each open receptor while a little K⁺ leaks out.</li>
         <li><b>Time:</b> a real junction does all of this in about two milliseconds, so release and the rise of the EPP run in slow motion; the speed is in milliseconds of junction time per second of yours. The tail of each EPP and the wait between impulses are run faster, and the note in the corner of the picture says which part you are watching.</li>
         <li><b>End-plate voltage:</b> one sweep per impulse, each starting when the impulse reaches the terminal, drawn on top of the others as on an oscilloscope; the newest is darkest. A sweep that shoots up past 0 mV is a muscle action potential. The dashed line is what the newest EPP would have done on its own, if the muscle's Na⁺ channels were blocked (in the lab, with µ-conotoxin).</li>
         <li><b>EPP size:</b> the peak of each EPP alone — how far it lifts the end-plate above rest — against the rise needed to reach threshold (dashed). A point above the line fires the fibre.</li>
         <li><b>The whole muscle:</b> a muscle has hundreds of fibres, each with its own junction and its own margin. An electrode on the skin records all their action potentials together, the <b>compound muscle action potential</b> (CMAP), so its size counts how many fibres fired. The chart shows one wave per impulse, as on a clinic's machine. The fibre in the picture is a typical one, from the middle of the range.</li>
         <li><b>Miniature EPPs:</b> three seconds of the end-plate at rest. Each blip is one vesicle released on its own. How big they are tells you about the receptors; how often they come tells you about the release machinery.</li>
-        <li><b>Your measurements:</b> under the junction, each train that runs to the end adds a row: its settings, and what came out (quanta, the size of one quantum, the safety factor, how many impulses fired the fibre, the whole muscle's response). Choose any two columns to plot one against the other.</li>
+        <li><b>Your measurements:</b> under the junction, each train that runs to the end adds a row: its settings, and what came out (quanta, the size of one quantum, the safety factor, how many impulses fired the fibre, the whole muscle's response).</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-nlook" aria-labelledby="tab-nlook" hidden>
@@ -309,7 +306,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>In Lambert–Eaton, release goes as about the fourth power of Ca²⁺ entry (the Chemical Synapse lesson), so losing 30% of the Ca²⁺ entry cuts release to about a quarter (0.7⁴ ≈ 0.24). At 50 Hz, watch the quanta per impulse climb.</li>
         <li>With neostigmine, the ACh dots linger in the cleft, the receptors stay open longer and the EPP lasts longer. Try it on a healthy junction too: the EPP grows, though a healthy junction never needed the help.</li>
         <li>Set the release probability to 0.5 and stimulate at 50 Hz: the docked vesicles run out within a few impulses. Set it to 0.05 and release grows instead. Which way it goes depends on where p starts.</li>
-        <li>How many receptors can a junction lose and still fire on every impulse of a 3 Hz train? Run trains with several receptor levels, then plot two columns of your measurements that answer it. Does the safety factor have to stay above 1, or above something bigger?</li>
+        <li>How many receptors can a junction lose and still fire on every impulse of a 3 Hz train? Run trains with several receptor levels, then read the answer off your measurements. Does the safety factor have to stay above 1, or above something bigger?</li>
       </ul>
     </div>
   </section>
@@ -358,11 +355,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <section class="card meas" id="nmj-meas" aria-labelledby="nLogTitle">
   <div class="mhead"><span class="sect-title" id="nLogTitle">Your measurements: one row per train</span><button type="button" id="nLogClear">Clear</button></div>
   <div class="mtable" id="nLogTable"></div>
-  <div class="mplot">
-    <div class="axpick"><label>X <select id="nLogX" aria-label="Column to plot across"></select></label><label>Y <select id="nLogY" aria-label="Column to plot up"></select></label></div>
-    <canvas id="nLogPlot" aria-label="A plot of the two columns you chose, one dot per train"></canvas>
-    <p class="caption">Each train that runs to the end adds a row. Choose a column for each axis to plot one against the other.</p>
-  </div>
 </section>
 
 <section class="card units" id="units" aria-labelledby="unitsTitle">
@@ -371,7 +363,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage, the inside measured against the outside. The muscle fibre rests near −85 mV and fires when the end-plate reaches about −65 mV.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage, intracellular measured against extracellular. The muscle fibre rests near −85 mV and fires when the end-plate reaches about −65 mV.</dd>
         <dt>ms</dt><dd>milliseconds, for time. ACh is released, acts and is split within about two milliseconds; a muscle action potential lasts about three.</dd>
         <dt>Hz</dt><dd>impulses per second. 3 Hz is one impulse every 333 ms; 50 Hz, one every 20 ms.</dd>
         <dt>quanta</dt><dd>a count, not a unit: how many vesicles one impulse releases (the quantal content, m), or how many it takes to reach threshold.</dd>
@@ -419,7 +411,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>The channel passes both Na⁺ and K⁺, so its battery sits between E<sub>Na</sub> (about +60 mV) and E<sub>K</sub> (about −95 mV), a little below 0 mV. Takeuchi and Takeuchi measured it by holding the end-plate at different voltages and finding where the current reversed. At rest the driving force is large: V − E<sub>ACh</sub> = −85 − (−5) = −80 mV. If the open receptors come to 4 µS at the peak, the current is 4 µS × (−80 mV) = −320 nA, flowing into the fibre. (Negative means inward, the way electrophysiologists count it.)</p>
       <details class="fullderiv">
         <summary>Show where E<sub>ACh</sub> ≈ −5 mV comes from</summary>
-        <p>Inside the channel, Na⁺ and K⁺ are two conductances side by side, each pulling toward its own battery. The channel passes no net current where the two cancel:</p>
+        <p>In the channel, Na⁺ and K⁺ are two conductances side by side, each pulling toward its own battery. The channel passes no net current where the two cancel:</p>
         <div class="eq">\[ g_\mathrm{Na}\,(E_\mathrm{ACh} - E_\mathrm{Na}) + g_\mathrm{K}\,(E_\mathrm{ACh} - E_\mathrm{K}) = 0 \quad\Rightarrow\quad E_\mathrm{ACh} = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
         <p>which is the conductance-weighted average, the same chord-conductance equation as in the Membrane Potential lesson. With E<sub>Na</sub> = +60 mV, E<sub>K</sub> = −95 mV and g<sub>Na</sub> about 1.4 times g<sub>K</sub>: E<sub>ACh</sub> = (1.4 × 60 − 95) / 2.4 ≈ −5 mV.</p>
       </details>
@@ -442,9 +434,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="deriv">
       <p class="gist"><b>In plain words:</b> Even at rest a vesicle fuses now and then by itself and makes a blip of about a millivolt, a miniature EPP. The EPP is just many of those at once: a whole number of packets, the quanta. How big the packets are, and how many come out, tells you where a sick junction's problem is.</p>
       <h3>Miniature EPPs</h3>
-      <p>Fatt and Katz, recording from inside a frog muscle fibre at its end-plate, saw small depolarizations arriving at random, about one a second, each a fraction of a millivolt, with the same shape as the EPP. Curare made them smaller and neostigmine made them bigger and longer, so they came from ACh acting on the receptors. Each is the ACh of one vesicle, a few thousand molecules: one <b>quantum</b>, of size q.</p>
+      <p>Fatt and Katz, recording with an intracellular electrode in a frog muscle fibre at its end-plate, saw small depolarizations arriving at random, about one a second, each a fraction of a millivolt, with the same shape as the EPP. Curare made them smaller and neostigmine made them bigger and longer, so they came from ACh acting on the receptors. Each is the ACh of one vesicle, a few thousand molecules: one <b>quantum</b>, of size q.</p>
       <h3>The EPP is built from quanta</h3>
-      <p>Del Castillo and Katz lowered the Ca²⁺ outside until an impulse released only a few quanta. The EPPs then came in steps the size of one mEPP: 0, q, 2q, 3q… An impulse releases a whole number of quanta, the <b>quantal content</b>, m. If the terminal has n release sites and each releases with probability p,</p>
+      <p>Del Castillo and Katz lowered the extracellular Ca²⁺ until an impulse released only a few quanta. The EPPs then came in steps the size of one mEPP: 0, q, 2q, 3q… An impulse releases a whole number of quanta, the <b>quantal content</b>, m. If the terminal has n release sites and each releases with probability p,</p>
       <div class="eq">\[ m = n\,p, \qquad \text{EPP} \approx m \times q \quad (\text{while the EPP is small}) \]</div>
       <p>In the simulation n = 300 and p = 0.2, so m = 300 × 0.2 = 60 quanta per impulse, and one quantum makes a miniature EPP of about 1.2 mV. Rat end-plates release about 50 to 80 quanta per impulse (Wood and Slater), a frog's a few hundred.</p>
       <h3>Before the cleft, or after it?</h3>
@@ -555,7 +547,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A clinician cannot record from one end-plate, but can stimulate a nerve through the skin and record the whole muscle's response, the compound muscle action potential: the muscle's version of the nerve's compound action potential in the Recording from Outside lesson. Its size counts how many fibres fired. In myasthenia gravis it shrinks during a slow 3 Hz train (a decrement); in Lambert–Eaton syndrome it starts small and grows with fast stimulation or after a brief hard contraction (an increment).</p>
+      <p class="gist"><b>In plain words:</b> A clinician cannot record from one end-plate, but can stimulate a nerve through the skin and record the whole muscle's response, the compound muscle action potential: the muscle's version of the nerve's compound action potential in the Extracellular Recording lesson. Its size counts how many fibres fired. In myasthenia gravis it shrinks during a slow 3 Hz train (a decrement); in Lambert–Eaton syndrome it starts small and grows with fast stimulation or after a brief hard contraction (an increment).</p>
       <h3>One fibre is all-or-none; the muscle is not</h3>
       <p>Each fibre either fires or fails, but the fibres of one muscle are not identical: some end-plates have more receptors or release more quanta than others. In the simulation each fibre's quanta × quantal size varies around the typical fibre's by about 30%. When the junctions are weak, the fibres with the least margin fail first, so the whole muscle's response falls away one fibre at a time.</p>
       <h3>Repetitive nerve stimulation</h3>
@@ -580,7 +572,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Where these ideas come from</h3>
       <p>The papers behind this lesson, oldest first.</p>
       <ol class="reflist">
-        <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intra-cellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a><br><span class="why">The EPP recorded from inside a muscle fibre, held below threshold with curare.</span></li>
+        <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intra-cellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a><br><span class="why">The EPP in an intracellular recording from a muscle fibre, held below threshold with curare.</span></li>
         <li><b>Fatt P, Katz B (1952).</b> Spontaneous subthreshold activity at motor nerve endings. <i>Journal of Physiology</i> 117:109–128. <a href="https://doi.org/10.1113/jphysiol.1952.sp004735" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004735</a><br><span class="why">The miniature EPPs: single packets of ACh released at random at rest.</span></li>
         <li><b>del Castillo J, Katz B (1954).</b> Quantal components of the end-plate potential. <i>Journal of Physiology</i> 124:560–573. <a href="https://doi.org/10.1113/jphysiol.1954.sp005129" target="_blank" rel="noopener">doi:10.1113/jphysiol.1954.sp005129</a><br><span class="why">The EPP is made of whole numbers of miniature-sized quanta: m = n·p.</span></li>
         <li><b>Martin AR (1955).</b> A further study of the statistical composition of the end-plate potential. <i>Journal of Physiology</i> 130:114–122. <a href="https://doi.org/10.1113/jphysiol.1955.sp005397" target="_blank" rel="noopener">doi:10.1113/jphysiol.1955.sp005397</a><br><span class="why">The correction for nonlinear summation: why a big EPP is less than m × q.</span></li>
@@ -755,19 +747,9 @@ function chipGroup(attr, onPick) {
   const bs = document.querySelectorAll(`[data-${attr}]`);
   bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.dataset[attr]); }));
 }
-// an axis range that fits the data, with a little room at each end
-function fitRange(v) {
-  let a = Math.min(...v), b = Math.max(...v);
-  if (b - a < 1e-9) { const d = Math.abs(a) * 0.1 || 1; a -= d; b += d; }
-  const pad = (b - a) * 0.08; return [a - pad, b + pad];
-}
-/* "Your measurements": a table with a row per measurement, and a plot of two of its columns that the student
-   picks (both start at Choose…; nothing is plotted until they do). cols: [{ key, head (HTML), opt (menu text),
-   lab (axis label, subscripts as m_1), d (decimals), show (row → HTML, for the table only) }] */
+/* "Your measurements": a table with a row per measurement. cols: [{ key, head (HTML), d (decimals), and show or text for a column of words }] */
 function makeLog(o) {
   const rows = [];
-  const menu = '<option value="">Choose…</option>' + o.cols.filter(c => c.opt).map(c => `<option value="${c.key}">${c.opt}</option>`).join('');
-  o.xsel.innerHTML = menu; o.ysel.innerHTML = menu;
   const cell = (c, r) => c.show ? c.show(r) : (r[c.key] == null || !isFinite(r[c.key]) ? '—' : fmt(r[c.key], c.d));
   function table() {
     o.table.innerHTML = `<table><thead><tr>${o.cols.map(c => `<th scope="col">${c.head}</th>`).join('')}</tr></thead><tbody>` +
@@ -775,20 +757,9 @@ function makeLog(o) {
                    : `<tr><td class="empty" colspan="${o.cols.length}">${o.empty}</td></tr>`) + '</tbody></table>';
     o.table.scrollTop = o.table.scrollHeight;
   }
-  function draw() {
-    const xc = o.cols.find(c => c.key === o.xsel.value), yc = o.cols.find(c => c.key === o.ysel.value);
-    const base = { square: true, x: [0, 1], y: [0, 1] };
-    if (!xc || !yc) return plot(o.canvas, { ...base, prompt: 'Choose what goes on each axis' });
-    const pts = rows.filter(r => isFinite(r[xc.key]) && isFinite(r[yc.key]));
-    if (!pts.length) return plot(o.canvas, { ...base, xlab: xc.lab, ylab: yc.lab, prompt: rows.length ? 'No row has both of these' : o.emptyPlot });
-    plot(o.canvas, { square: true, x: fitRange(pts.map(r => r[xc.key])), y: fitRange(pts.map(r => r[yc.key])), xlab: xc.lab, ylab: yc.lab,
-      dots: pts.map((r, i) => ({ x: r[xc.key], y: r[yc.key], color: C.accent, r: i === pts.length - 1 ? 6 : 4.5 })) });
-  }
-  o.xsel.addEventListener('change', draw); o.ysel.addEventListener('change', draw);
-  o.clear.addEventListener('click', () => { rows.length = 0; table(); draw(); });
-  colorHooks.push(draw); window.addEventListener('resize', draw); if (document.fonts) document.fonts.ready.then(draw);
-  table(); draw();
-  return { add(r) { r.row = rows.length + 1; rows.push(r); table(); draw(); }, rows };
+  o.clear.addEventListener('click', () => { rows.length = 0; table(); });
+  table();
+  return { add(r) { r.row = rows.length + 1; rows.push(r); table(); }, rows };
 }
 // a seeded random generator, so the picture and the miniature EPPs don't jump about on every redraw
 function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
@@ -924,26 +895,25 @@ buildPlan();
   const run = { T: Infinity, active: false, selfPause: false, logged: true };
 
   // ---------- your measurements: a row for each train that runs to the end ----------
-  const LOG = makeLog({ table: $('nLogTable'), xsel: $('nLogX'), ysel: $('nLogY'), canvas: $('nLogPlot'), clear: $('nLogClear'),
+  const LOG = makeLog({ table: $('nLogTable'), clear: $('nLogClear'),
     empty: 'No trains yet. Press Stimulate, or a Start-here button, and let the train run to the end.',
-    emptyPlot: 'Run a train to the end first',
     cols: [
       { key: 'row', head: '#', d: 0 },
-      { key: 'f', head: 'rate<br><span class="u">Hz</span>', opt: 'stimulus rate (Hz)', lab: 'stimulus rate (Hz)', d: 0 },
-      { key: 'rec', head: 'receptors<br><span class="u">% left</span>', opt: 'receptors left (%)', lab: 'receptors left (%)', d: 0 },
-      { key: 'cur', head: 'curare<br><span class="u">% blocked</span>', opt: 'curare (% of receptors blocked)', lab: 'curare (% blocked)', d: 0 },
-      { key: 'ache', head: 'esterase<br><span class="u">% working</span>', opt: 'esterase working (%)', lab: 'esterase working (%)', d: 0 },
-      { key: 'p', head: 'release<br>p', opt: 'release probability p', lab: 'release probability p', d: 3 },
-      { key: 'sites', head: 'release sites<br><span class="u">% working</span>', opt: 'release sites working (%)', lab: 'release sites working (%)', d: 0 },
-      { key: 'q', head: 'one quantum<br><span class="u">mEPP, mV</span>', opt: 'one quantum, the mEPP (mV)', lab: 'mEPP (mV)', d: 2 },
-      { key: 'm1', head: 'quanta,<br>1st impulse', opt: 'quanta released by the 1st impulse', lab: 'quanta, 1st impulse', d: 0 },
-      { key: 'mL', head: 'quanta,<br>last impulse', opt: 'quanta released by the last impulse', lab: 'quanta, last impulse', d: 0 },
-      { key: 'need', head: 'quanta<br>needed', opt: 'quanta needed to reach threshold', lab: 'quanta needed', d: 1 },
-      { key: 'sf', head: 'safety factor<br><span class="u">1st impulse</span>', opt: 'safety factor, 1st impulse', lab: 'safety factor', d: 2 },
-      { key: 'epp1', head: 'EPP alone, 1st<br><span class="u">mV above rest</span>', opt: 'EPP alone, 1st impulse (mV)', lab: 'EPP alone, 1st impulse (mV)', d: 1 },
-      { key: 'fired', head: 'impulses<br>that fired', opt: 'impulses that fired the fibre', lab: 'impulses that fired', show: r => `${r.fired} of ${r.imp}` },
-      { key: 'mus1', head: 'muscle, 1st<br><span class="u">% of fibres</span>', opt: 'whole muscle, 1st impulse (% of fibres)', lab: 'fibres firing, 1st impulse (%)', d: 0 },
-      { key: 'musD', head: 'muscle, last<br><span class="u">vs 1st</span>', opt: 'whole muscle, last vs 1st (% change)', lab: 'whole muscle, last vs 1st (% change)',
+      { key: 'f', head: 'rate<br><span class="u">Hz</span>', d: 0 },
+      { key: 'rec', head: 'receptors<br><span class="u">% left</span>', d: 0 },
+      { key: 'cur', head: 'curare<br><span class="u">% blocked</span>', d: 0 },
+      { key: 'ache', head: 'esterase<br><span class="u">% working</span>', d: 0 },
+      { key: 'p', head: 'release<br>p', d: 3 },
+      { key: 'sites', head: 'release sites<br><span class="u">% working</span>', d: 0 },
+      { key: 'q', head: 'one quantum<br><span class="u">mEPP, mV</span>', d: 2 },
+      { key: 'm1', head: 'quanta,<br>1st impulse', d: 0 },
+      { key: 'mL', head: 'quanta,<br>last impulse', d: 0 },
+      { key: 'need', head: 'quanta<br>needed', d: 1 },
+      { key: 'sf', head: 'safety factor<br><span class="u">1st impulse</span>', d: 2 },
+      { key: 'epp1', head: 'EPP alone, 1st<br><span class="u">mV above rest</span>', d: 1 },
+      { key: 'fired', head: 'impulses<br>that fired', show: r => `${r.fired} of ${r.imp}` },
+      { key: 'mus1', head: 'muscle, 1st<br><span class="u">% of fibres</span>', d: 0 },
+      { key: 'musD', head: 'muscle, last<br><span class="u">vs 1st</span>',
         show: r => isFinite(r.musD) ? fmtSigned(r.musD, 0, '%') : '—' },
     ] });
   function logRun() {

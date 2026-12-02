@@ -243,6 +243,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -287,7 +288,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-p1help" aria-labelledby="tab-p1help" hidden>
       <ul>
-        <li><b>The drawing:</b> the soma on the left, a dendrite running right, and two spines on it, each under its own presynaptic terminal (Pre). Each spine is a head on a thin neck. Inside colour shows the voltage: pale at rest, red when depolarized.</li>
+        <li><b>The drawing:</b> the soma on the left, a dendrite running right, and two spines on it, each under its own presynaptic terminal (Pre). Each spine is a head on a thin neck. The fill colour shows the voltage: pale at rest, red when depolarized.</li>
         <li><b>The model:</b> four pieces of membrane, each a resistor and capacitor as in lesson 2 (head A, head B, the dendrite, the soma), joined by resistors: each neck, and the dendrite on its way to the soma. Synapse A's AMPA receptors work as in lesson 6; it also has NMDA receptors, the subject of Part 2.</li>
         <li><b>Left chart:</b> the voltage at the three recording sites. <b>Right chart:</b> the same three, each divided by its own peak, so you can compare when they peak and how long they last whatever their size.</li>
       </ul>
@@ -385,7 +386,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>The experiment:</b> a small test pulse every 30 s measures the EPSP for 10 minutes (the baseline). Then synapse A gets one induction protocol (chosen on the right) while the test pulses stop. Then the test pulses run for another hour. Spine B gets the test pulses throughout but no protocol: it is the control.</li>
         <li><b>Middle chart:</b> each dot is one test EPSP, as a percentage of its size at the very start (after Reset). The shaded band is the protocol.</li>
         <li><b>Left chart:</b> Ca²⁺ in head A over the first seconds of the protocol, against the CaMKII and calcineurin levels. <b>Right chart:</b> the test EPSP at the soma before the protocol (grey) and an hour after (red).</li>
-        <li><b>The picture:</b> during the protocol, each pulse releases a puff of glutamate, Ca²⁺ floods in through the NMDA receptors, and labels show which enzyme it has switched on. Afterwards, AMPA receptors move one by one from a store inside the head into the membrane (LTP) or back into it (LTD), and the head grows or shrinks. The dashed outline is its size at the start.</li>
+        <li><b>The picture:</b> during the protocol, each pulse releases a puff of glutamate, Ca²⁺ floods in through the NMDA receptors, and labels show which enzyme it has switched on. Afterwards, AMPA receptors move one by one from an intracellular store in the head into the membrane (LTP) or back into it (LTD), and the head grows or shrinks. The dashed outline is its size at the start.</li>
         <li><b>Time-lapse:</b> both spines at four moments, as two-photon imaging of a single spine shows them: the receptors change within minutes, and the head keeps growing (or shrinking) for longer. Spine B is the control.</li>
         <li>Time is compressed: the hour plays in a few seconds. Each run starts from where the last one left the synapse; Reset puts it back to the start.</li>
       </ul>
@@ -558,7 +559,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="gr"><label for="kV">V</label><input type="range" id="kV" min="-100" max="40" step="1" value="-70"><output id="kVo" for="kV"></output></div>
         <div class="gr"><label for="kMg">[Mg²⁺]</label><input type="range" id="kMg" min="0" max="2" step="0.1" value="1"><output id="kMgo" for="kMg"></output></div>
         <div class="gr"><label for="kG">g<sub>NMDA</sub></label><input type="range" id="kG" min="0.1" max="5" step="0.1" value="1"><output id="kGo" for="kG"></output></div>
-        <span class="caption">g<sub>NMDA</sub> is the conductance with every receptor open and unplugged; [Mg²⁺] is outside the cell (about 1 mM in the body)</span>
+        <span class="caption">g<sub>NMDA</sub> is the conductance with every receptor open and unplugged; [Mg²⁺] is the extracellular concentration (about 1 mM in the body)</span>
       </div>
     </div>
     <div class="calc-out">
@@ -1057,7 +1058,7 @@ $('setApv').addEventListener('change', e => { SET.apv = e.target.checked; setCha
     const a = rel ? sOf(NORM_A, 0.2, 2, s) : 0, nm = rel && !SET.apv ? sOf(NORM_N, 3, 60, s) : 0, B = SET.mg ? mgFree(V, 1) : 1;
     const step = tt >= memT ? tt - memT : 0; memT = tt;
     memO = MemSlice.step(memO, [a * (0 - V) * 0.08, nm * B * (130 - V) * 0.05, -(V - E_L) * 0.3].map(v => v * step), 6);
-    MemSlice.draw(mc, MW, MH, C, { where: 'spine head A', cap: { x: 130, q: (V + 0) / 5 }, ions: MIONS, channels: [
+    MemSlice.draw(mc, MW, MH, C, { where: 'spine head A', cap: { x: 130, q: (V + 0) / 5 }, ions: MIONS, sides: ['extracellular', 'intracellular'], channels: [
       { x: 330, ion: 'na', col: C.na, o: memO[0], act: Math.min(1, a * 1.5), open: Math.min(1, a * 3), ligand: rel && s > 0 ? Math.exp(-s / 15) * 2 : 0, label: 'AMPA receptor' },
       { x: 520, ion: 'ca', col: C.ca, o: memO[1], act: Math.min(1, nm * 1.5), open: Math.min(1, nm * B * 4), ligand: nm * 2, plug: SET.mg ? 1 - B : null,
         block: SET.apv ? 'APV' : '', label: 'NMDA receptor', sub: SET.mg ? 'Mg²⁺ block ' + Math.round(100 * (1 - B)) + ' %' : 'no Mg²⁺' },

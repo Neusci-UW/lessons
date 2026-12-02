@@ -185,13 +185,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <p class="draftnote"><b>DRAFT</b> · Not yet in the course (switch it on in the course list). Still to check: the K⁺ added per spike (0.05 mM) and the clearing time constants (10 s by diffusion, 1.5 s by astrocytes) are round teaching numbers, not fitted to one experiment; the astrocyte network is taken to have as much K⁺-channel membrane near the neurons as far away; the slow tail of glutamate in the cleft (5 µM for 2 ms with transporters, 50 µM for 30 ms without) is assumed, not computed from diffusion; and AMPA receptors’ need for two glutamates is a simplification of Destexhe, Mainen and Sejnowski’s one-step binding.</p>
 <header>
   <h1>Glia: the other cells</h1>
-  <p>About half the cells in the brain aren’t neurons. These glial cells don’t fire action potentials, but neurons couldn’t keep signalling without them. Astrocytes clean up after every spike and every synapse: they soak up the K⁺ that firing leaves outside the cells, and they pull glutamate out of the synaptic cleft. Oligodendrocytes and Schwann cells wrap axons in myelin, which speeds the spike along them (The Action Potential Travels). Microglia are the brain’s immune cells. This lesson simulates the astrocytes’ two clean-up jobs, with the Nernst and GHK equations from Membrane Potential and the receptors from The Chemical Synapse.</p>
+  <p>About half the cells in the brain aren’t neurons. These glial cells don’t fire action potentials, but neurons couldn’t keep signalling without them. Astrocytes clean up after every spike and every synapse: they soak up the extracellular K⁺ that firing leaves behind, and they pull glutamate out of the synaptic cleft. Oligodendrocytes and Schwann cells wrap axons in myelin, which speeds the spike along them (The Action Potential Travels). Microglia are the brain’s immune cells. This lesson simulates the astrocytes’ two clean-up jobs, with the Nernst and GHK equations from Membrane Potential and the receptors from The Chemical Synapse.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>explain why firing raises [K⁺] outside the cells far more than it lowers [K⁺] inside, and estimate how high it climbs with steady firing</li>
-        <li>predict with the Nernst and GHK equations how a rise in [K⁺] outside moves E<sub>K</sub> and the neurons’ resting voltage toward threshold</li>
+        <li>explain why firing raises extracellular [K⁺] far more than it lowers intracellular [K⁺], and estimate how high it climbs with steady firing</li>
+        <li>predict with the Nernst and GHK equations how a rise in extracellular [K⁺] moves E<sub>K</sub> and the neurons’ resting voltage toward threshold</li>
         <li>explain spatial buffering with Ohm’s law: K⁺ flows into the astrocyte network where it has piled up and out where it is normal</li>
         <li>explain why glutamate must be cleared within milliseconds, and why blocking its transporters prolongs NMDA currents much more than AMPA currents</li>
         <li>name the main kinds of glia, what each does, and a disease in which each goes wrong</li>
@@ -199,24 +199,25 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
-    <li><button class="chip" data-gtry="normal">1 · Ten seconds of firing</button> The neurons fire at 20 Hz for 10 s. [K⁺] outside rises by about a millimolar and levels off, the neurons depolarize a little, and K⁺ streams through the astrocytes to the blood vessel.</li>
+    <li><button class="chip" data-gtry="normal">1 · Ten seconds of firing</button> The neurons fire at 20 Hz for 10 s. Extracellular [K⁺] rises by about a millimolar and levels off, the neurons depolarize a little, and K⁺ streams through the astrocytes to the blood vessel.</li>
     <li><button class="chip" data-gtry="noglia">2 · Without the astrocytes</button> The same firing with the astrocytes’ K⁺ uptake switched off. Only slow diffusion removes the K⁺: it keeps piling up, to about 9 mM, and the neurons move much closer to threshold. The first run stays on the charts, faded, to compare.</li>
-    <li><button class="chip" data-gtry="seizure">3 · Fire harder</button> 50 Hz with no astrocyte uptake: [K⁺] outside climbs past 12 mM, about where neurons start firing by themselves and seizures begin.</li>
+    <li><button class="chip" data-gtry="seizure">3 · Fire harder</button> 50 Hz with no astrocyte uptake: extracellular [K⁺] climbs past 12 mM, about where neurons start firing by themselves and seizures begin.</li>
     <li><button class="chip" data-gtry="glu">4 · One release of glutamate</button> In Part 2: one vesicle empties into the cleft. Glutamate spreads out of the cleft within a millisecond and the transporters on the astrocyte wrapped around the synapse catch it.</li>
     <li><button class="chip" data-gtry="tboa">5 · Block the transporters</button> With the blocker TBOA, glutamate lingers and escapes toward the next synapse. AMPA receptors, which need a lot of glutamate, hardly notice; NMDA receptors, which respond to very little, stay open much longer.</li>
   </ol>
 </section>
 
 <!-- =================== Part 1: K⁺ outside =================== -->
-<h3 class="part">1 · Firing leaves K⁺ outside, and astrocytes carry it away</h3>
+<h3 class="part">1 · Firing adds extracellular K⁺, and astrocytes carry it away</h3>
 <div class="top stacked">
   <section class="card stage" id="k-card">
-    <div class="tabs" role="tablist" aria-label="K⁺ outside">
+    <div class="tabs" role="tablist" aria-label="Extracellular K⁺">
       <button type="button" role="tab" id="tab-k" aria-controls="pane-k" aria-selected="true">Simulation</button>
       <button type="button" role="tab" id="tab-khelp" aria-controls="pane-khelp" aria-selected="false" tabindex="-1">How to read</button>
       <button type="button" role="tab" id="tab-klook" aria-controls="pane-klook" aria-selected="false" tabindex="-1">What to look for</button>
@@ -238,7 +239,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <span><i class="dot vessel"></i>blood vessel</span>
       </div>
       <div class="cgrid">
-        <div class="chartcol"><p class="sect-title">[K⁺] outside, near the firing neurons</p><canvas id="kKC" aria-label="Potassium concentration outside the cells over time"></canvas>
+        <div class="chartcol"><p class="sect-title">Extracellular [K⁺], near the firing neurons</p><canvas id="kKC" aria-label="Extracellular potassium concentration over time"></canvas>
           <div class="legend"><span><i class="ln" style="background:var(--k)"></i>this run</span><span><i class="ln faint" style="background:var(--k)"></i><span id="kPrevLab">earlier run</span></span></div></div>
         <div class="chartcol"><p class="sect-title">Resting voltage of a neuron and an astrocyte</p><canvas id="kVC" aria-label="Resting voltage of a neuron and of the astrocyte network over time, with the astrocyte's E_K near the neurons"></canvas>
           <div class="legend"><span><i class="ln" style="background:var(--accent)"></i>neuron (GHK)</span><span><i class="ln" style="background:var(--astro)"></i>astrocyte</span><span><i class="ln dash" style="color:var(--astro)"></i>astrocyte’s E<sub>K</sub> near the neurons</span><span><i class="ln faint" style="background:var(--accent)"></i>neuron, earlier run</span></div></div>
@@ -248,7 +249,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="help" role="tabpanel" id="pane-khelp" aria-labelledby="tab-khelp" hidden>
       <ul>
         <li><b>The picture:</b> on the left, the cell bodies of neurons packed close together, as they are in the brain, with the narrow space between them (tinted). Each neuron is tinted by its resting voltage: blue at rest, redder as it depolarizes. While they fire, a red ring flickers round them. On the right, astrocytes (green), joined to each other by gap junctions (the small bars across their processes); the last one ends in an endfoot on a blood vessel.</li>
-        <li><b>K⁺ dots:</b> each purple dot is K⁺ outside the cells. Their number in the tinted area is in proportion to [K⁺]<sub>o</sub> there (6 dots per mM; really there are billions of ions). The dots on the right are the K⁺ far away, which stays at 3 mM. When K⁺ is removed, a dot either enters an astrocyte process and travels through the network to the blood vessel (uptake by astrocytes), or drifts out of the tinted area (diffusion).</li>
+        <li><b>K⁺ dots:</b> each purple dot is extracellular K⁺. Their number in the tinted area is in proportion to [K⁺]<sub>o</sub> there (6 dots per mM; really there are billions of ions). The dots on the right are the K⁺ far away, which stays at 3 mM. When K⁺ is removed, a dot either enters an astrocyte process and travels through the network to the blood vessel (uptake by astrocytes), or drifts out of the tinted area (diffusion).</li>
         <li><b>Charts:</b> time since <b>New run</b>. The neurons fire during the shaded stretch, from 5 s. The faded lines are the run before, kept for comparison until <b>Clear</b>.</li>
         <li><b>Resting voltage:</b> the voltage between spikes, not the spikes themselves. The neuron’s is from the GHK equation (Membrane Potential), with P<sub>Na</sub>/P<sub>K</sub> = 0.05. The astrocyte’s is the voltage of the whole network, which sits between the E<sub>K</sub> near the firing neurons (dashed) and the E<sub>K</sub> far away; the gap between it and the dashed line is the push that drives K⁺ in.</li>
         <li><b>Timing:</b> the speed is in seconds of brain time per second of yours. Move the sliders while it runs: they act at once.</li>
@@ -266,7 +267,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </section>
   <aside class="card panel wide">
     <div class="vbox">
-      <span class="sect-title">[K⁺] outside, now</span>
+      <span class="sect-title">Extracellular [K⁺], now</span>
       <span class="vnum" id="kKnum">—</span>
       <div class="vrow"><span>neuron’s E<sub>K</sub></span><b id="kEK">—</b></div>
       <div class="vrow"><span>neuron’s resting voltage</span><b id="kVn">—</b></div>
@@ -280,7 +281,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="sgroup">
         <span class="gtitle">Neurons</span>
         <div class="row"><label for="kRate"><i class="dot pos"></i>Firing rate</label><input type="range" id="kRate" min="0" max="60" step="1" value="20"><output id="kRateo" for="kRate"></output>
-          <span class="hint">each spike adds 0.05 mM of K⁺ outside</span></div>
+          <span class="hint">each spike adds 0.05 mM of extracellular K⁺</span></div>
         <div class="row"><label for="kDur">Firing lasts</label><input type="range" id="kDur" min="1" max="40" step="1" value="10"><output id="kDuro" for="kDur"></output></div>
       </div>
       <div class="sgroup">
@@ -302,7 +303,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <button type="button" role="tab" id="tab-glook" aria-controls="pane-glook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-g" aria-labelledby="tab-g">
-      <canvas id="gPic" aria-label="A synapse wrapped by an astrocyte process: the axon terminal above, the spine below with AMPA and NMDA receptors, glutamate in the cleft, transporters on the astrocyte, and a neighbouring synapse outside a gap in the wrap"></canvas>
+      <canvas id="gPic" aria-label="A synapse wrapped by an astrocyte process: the axon terminal above, the spine below with AMPA and NMDA receptors, glutamate in the cleft, transporters on the astrocyte, and a neighbouring synapse beyond a gap in the wrap"></canvas>
       <div class="runbar">
         <button id="gFire" class="primary">Release</button>
         <button id="gPlay" class="primary">Play</button>
@@ -329,7 +330,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-ghelp" aria-labelledby="tab-ghelp" hidden>
       <ul>
-        <li><b>The picture:</b> the axon’s terminal (Pre) at the top with its vesicles, the spine of the next cell (Post) below, and the synaptic cleft between them. Around them, in green, a process of an astrocyte wraps the synapse; the small marks on its inside are glutamate transporters (grey with a dark plug when TBOA blocks them). A gap in the wrap on the right leads to the tissue outside and a neighbouring synapse. Not to scale: the real cleft is about 20 nm wide and the synapse about 0.3 µm across.</li>
+        <li><b>The picture:</b> the axon’s terminal (Pre) at the top with its vesicles, the spine of the downstream cell (Post) below, and the synaptic cleft between them. Around them, in green, a process of an astrocyte wraps the synapse; the small marks on the side facing the synapse are glutamate transporters (grey with a dark plug when TBOA blocks them). A gap in the wrap on the right leads to the surrounding tissue and a neighbouring synapse. Not to scale: the real cleft is about 20 nm wide and the synapse about 0.3 µm across.</li>
         <li><b>Glutamate dots:</b> a sample of the molecules (one vesicle holds a few thousand). A transporter that takes one in flashes. The dots show where glutamate goes; the charts show the model’s concentration in the cleft.</li>
         <li><b>Receptors:</b> orange AMPA and gold NMDA receptors on the spine. Each kind glows brighter the more of its receptors are open; full glow is the peak with the transporters working. NMDA receptors also need Mg²⁺ out of the way to pass current (The Chemical Synapse, Spines and Plasticity); here we count only whether glutamate holds them open.</li>
         <li><b>Charts:</b> glutamate on a log scale (each gridline ten times the one below), and the percentage of each kind of receptor open. The NMDA chart covers ten times as long, 500 ms. The faded lines are the release before, kept until <b>Clear</b>.</li>
@@ -372,7 +373,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Concentrations</p>
       <dl class="unitlist">
-        <dt>mM</dt><dd>millimolar. K⁺ is about 140 mM inside a neuron and 3 mM outside; glutamate in the cleft peaks at about 1 mM.</dd>
+        <dt>mM</dt><dd>millimolar. Intracellular K⁺ in a neuron is about 140 mM and extracellular K⁺ about 3 mM; glutamate in the cleft peaks at about 1 mM.</dd>
         <dt>µM</dt><dd>micromolar, a thousandth of a mM. The glutamate left after the cleft empties: a few µM with transporters, tens without. NMDA receptors respond to a few µM.</dd>
         <dt>mol/cm²</dt><dd>moles per square centimetre of membrane: the K⁺ that crosses each patch of membrane in one spike, about 10<sup>−12</sup>.</dd>
       </dl>
@@ -380,7 +381,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Voltage and time</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts. V is the inside measured relative to the outside. E<sub>K</sub> moves 18.5 mV each time [K⁺] outside doubles (at body temperature).</dd>
+        <dt>mV</dt><dd>millivolts. V is intracellular measured relative to extracellular. E<sub>K</sub> moves 18.5 mV each time extracellular [K⁺] doubles (at body temperature).</dd>
         <dt>s, ms</dt><dd>seconds for K⁺ (it builds up and clears over seconds); milliseconds for glutamate (gone from the cleft in about 1 ms) and its receptors (AMPA a few ms, NMDA hundreds).</dd>
         <dt>Hz</dt><dd>spikes per second, for the firing rate.</dd>
         <dt>τ</dt><dd>a time constant: the time to get about two-thirds (63 %) of the way to where something is heading, as in Passive Properties: Time.</dd>
@@ -393,7 +394,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <section class="card theory" id="gliatheory">
   <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
   <div class="tabs" role="tablist" aria-label="Theory">
-    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">K⁺ outside</button>
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">Extracellular K⁺</button>
     <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Spatial buffering</button>
     <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Clearing glutamate</button>
     <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">The other glia</button>
@@ -402,10 +403,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every spike lets a little K⁺ out of the neuron. Inside the cell that is a drop in the ocean. Outside, in the thin film of fluid between brain cells, it adds up fast. More K⁺ outside makes E<sub>K</sub> less negative, so the neurons sit closer to threshold.</p>
-      <h3>A drop inside, a flood outside</h3>
-      <p>To bring the voltage back down after a spike, K⁺ has to leave the cell: at least enough charge to swing the membrane’s capacitor back by about 100 mV. That is about 10<sup>−12</sup> mol of K⁺ for each cm² of membrane. For a thin axon 1 µm across, this lowers [K⁺] inside by about 0.04 mM, out of 140 mM: nothing.</p>
-      <p>The same K⁺ goes into a much smaller space. Brain cells are packed so closely that the fluid between them is only about a fifth of the tissue (Nicholson and Syková), so the space around that axon is a quarter of its own volume. The K⁺ raises [K⁺]<sub>o</sub> by about 0.17 mM, four times as much as it lowered [K⁺] inside, and on top of only 3 mM: a 6 % rise from a single spike if every fibre nearby fires. The simulation uses 0.05 mM per spike, as if about a third of them fire each time.</p>
+      <p class="gist"><b>In plain words:</b> Every spike lets a little K⁺ out of the neuron. For the intracellular K⁺ that is a drop in the ocean. In the extracellular space, the thin film of fluid between brain cells, it adds up fast. More extracellular K⁺ makes E<sub>K</sub> less negative, so the neurons sit closer to threshold.</p>
+      <h3>An intracellular drop, an extracellular flood</h3>
+      <p>To bring the voltage back down after a spike, K⁺ has to leave the cell: at least enough charge to swing the membrane’s capacitor back by about 100 mV. That is about 10<sup>−12</sup> mol of K⁺ for each cm² of membrane. For a thin axon 1 µm across, this lowers intracellular [K⁺] by about 0.04 mM, out of 140 mM: nothing.</p>
+      <p>The same K⁺ goes into a much smaller space. Brain cells are packed so closely that the fluid between them is only about a fifth of the tissue (Nicholson and Syková), so the space around that axon is a quarter of its own volume. The K⁺ raises [K⁺]<sub>o</sub> by about 0.17 mM, four times as much as it lowered intracellular [K⁺], and on top of only 3 mM: a 6 % rise from a single spike if every fibre nearby fires. The simulation uses 0.05 mM per spike, as if about a third of them fire each time.</p>
       <details class="fullderiv">
         <summary>Show the numbers</summary>
         <p>The charge to swing a membrane of capacitance 1 µF/cm² by 0.1 V, turned into moles of K⁺ with Faraday’s constant:</p>
@@ -414,16 +415,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \Delta[\mathrm{K^+}]_i = \frac{3.3\times10^{-20}\ \mathrm{mol}}{7.9\times10^{-16}\ \mathrm{L}} \approx 0.04\ \mathrm{mM}, \qquad \Delta[\mathrm{K^+}]_o = \frac{3.3\times10^{-20}\ \mathrm{mol}}{2.0\times10^{-16}\ \mathrm{L}} \approx 0.17\ \mathrm{mM} \]</div>
         <p>This is the least K⁺ a spike can move. Real spikes move somewhat more, because Na⁺ is still coming in while K⁺ starts going out. Thinner fibres have more membrane for their volume and move [K⁺]<sub>o</sub> even more.</p>
       </details>
-      <h3>Why more K⁺ outside depolarizes neurons</h3>
+      <h3>Why more extracellular K⁺ depolarizes neurons</h3>
       <p>This is the Nernst equation from Membrane Potential, working against you. At body temperature RT/F = 26.7 mV, so</p>
       <div class="eq">\[ E_\mathrm{K} = 26.7\ \mathrm{mV} \times \ln\frac{[\mathrm{K^+}]_o}{[\mathrm{K^+}]_i} \]</div>
-      <p>With 3 mM outside and 140 mM inside, E<sub>K</sub> = 26.7 × ln(3/140) = −103 mV. Double [K⁺]<sub>o</sub> to 6 mM and E<sub>K</sub> rises by 26.7 × ln 2 = 18.5 mV, to −84 mV. A neuron at rest is mostly a K⁺ electrode, so its resting voltage follows, by less: the GHK equation, with Na⁺ letting in a little current too (P<sub>Na</sub>/P<sub>K</sub> = 0.05),</p>
+      <p>With 3 mM extracellular and 140 mM intracellular, E<sub>K</sub> = 26.7 × ln(3/140) = −103 mV. Double [K⁺]<sub>o</sub> to 6 mM and E<sub>K</sub> rises by 26.7 × ln 2 = 18.5 mV, to −84 mV. A neuron at rest is mostly a K⁺ electrode, so its resting voltage follows, by less: the GHK equation, with Na⁺ letting in a little current too (P<sub>Na</sub>/P<sub>K</sub> = 0.05),</p>
       <div class="eq">\[ V_\text{rest} = 26.7\ \mathrm{mV} \times \ln\frac{[\mathrm{K^+}]_o + 0.05\,[\mathrm{Na^+}]_o}{[\mathrm{K^+}]_i + 0.05\,[\mathrm{Na^+}]_i} \]</div>
       <p>goes from −70 mV at 3 mM to −63 mV at 6 mM, and to −53 mV, past threshold, at 12 mM.</p>
       <h3>The ceiling, and what happens above it</h3>
       <p>Normal activity raises [K⁺]<sub>o</sub> by a millimolar or less. Even very strong stimulation rarely takes it above 10–12 mM (Heinemann and Lux called this the ceiling). Above it, neurons are depolarized enough to fire by themselves, every spike adds more K⁺, and the rise feeds itself: one of the things that turns brain activity into a seizure. In spreading depression, the slow wave behind the migraine aura, [K⁺]<sub>o</sub> reaches tens of millimolar and the cells stop firing altogether.</p>
       <details class="fullderiv">
-        <summary>Show the model of [K⁺] outside</summary>
+        <summary>Show the model of extracellular [K⁺]</summary>
         <p>Firing adds K⁺ at a rate f ΔK (f spikes per second, ΔK = 0.05 mM each). Diffusion away into the rest of the brain removes it with a slow time constant τ<sub>d</sub> = 10 s; astrocytes remove it with a faster one, τ<sub>a</sub> = 1.5 s (at 100 % uptake):</p>
         <div class="eq">\[ \frac{d[\mathrm{K^+}]_o}{dt} = f\,\Delta K \;-\; \frac{[\mathrm{K^+}]_o - 3\ \mathrm{mM}}{\tau_d} \;-\; \frac{[\mathrm{K^+}]_o - 3\ \mathrm{mM}}{\tau_a} \]</div>
         <p>It is a leaky bucket, the same as charging the membrane’s capacitor in Passive Properties: Time. With steady firing [K⁺]<sub>o</sub> settles where removal equals input, and gets there with the combined time constant τ:</p>
@@ -441,17 +442,17 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Astrocytes are leaky to K⁺ and almost nothing else, and they are joined into one big network. Where K⁺ piles up outside, it flows into the network; it flows back out wherever K⁺ is normal, or into the blood. The network works like a wire that carries the extra K⁺ away.</p>
+      <p class="gist"><b>In plain words:</b> Astrocytes are leaky to K⁺ and almost nothing else, and they are joined into one big network. Where extracellular K⁺ piles up, it flows into the network; it flows back out wherever K⁺ is normal, or into the blood. The network works like a wire that carries the extra K⁺ away.</p>
       <h3>A cell that is almost all K⁺ channels</h3>
       <p>An astrocyte’s membrane is packed with one kind of channel open at rest, the inward-rectifier K⁺ channel Kir4.1, and has almost no others. So its voltage sits close to E<sub>K</sub>, about −90 mV, and follows E<sub>K</sub> when [K⁺] around it changes. Orkand, Nicholls and Kuffler found exactly this: when nerve impulses raised the K⁺ around glial cells, the glia depolarized by the amount the Nernst equation predicts.</p>
       <h3>Ohm’s law at both ends</h3>
-      <p>Astrocytes are connected to their neighbours by gap junctions, channels that join one cell’s inside to the next (as in electrical synapses), so a whole network of them shares one voltage V. Its membrane near the firing neurons faces high [K⁺]<sub>o</sub>; its membrane far away faces normal 3 mM. Each patch passes a K⁺ current by Ohm’s law, conductance times driving force:</p>
+      <p>Astrocytes are connected to their neighbours by gap junctions, channels that join one cell’s cytoplasm to the next (as in electrical synapses), so a whole network of them shares one voltage V. Its membrane near the firing neurons faces high [K⁺]<sub>o</sub>; its membrane far away faces normal 3 mM. Each patch passes a K⁺ current by Ohm’s law, conductance times driving force:</p>
       <div class="eq">\[ I_\text{near} = g_\text{near}\,\bigl(V - E_\mathrm{K,near}\bigr), \qquad I_\text{far} = g_\text{far}\,\bigl(V - E_\mathrm{K,far}\bigr) \]</div>
       <p>Near the neurons E<sub>K</sub> has risen above V, so the current is negative: K⁺ flows <em>in</em>. Far away E<sub>K</sub> is still low, below V, so K⁺ flows <em>out</em>. The network settles where the two currents cancel, at the conductance-weighted average of the two batteries, the same chord-conductance formula as the resting voltage in Membrane Potential:</p>
       <div class="eq">\[ V = \frac{g_\text{near}E_\mathrm{K,near} + g_\text{far}E_\mathrm{K,far}}{g_\text{near} + g_\text{far}} \]</div>
-      <p><b>A worked number.</b> Take 100 mM K⁺ inside the astrocyte, [K⁺]<sub>o</sub> = 6 mM near the neurons and 3 mM far away, and equal conductances. E<sub>K,near</sub> = 26.7 × ln(6/100) = −75 mV and E<sub>K,far</sub> = 26.7 × ln(3/100) = −94 mV, so V = −84 mV. Near the neurons the driving force is −84 − (−75) = −9 mV, so K⁺ flows in; far away it is +9 mV, so the same K⁺ current flows out. In the simulation the astrocyte’s voltage is this V, and the dashed line is E<sub>K,near</sub>.</p>
+      <p><b>A worked number.</b> Take 100 mM intracellular K⁺ in the astrocyte, [K⁺]<sub>o</sub> = 6 mM near the neurons and 3 mM far away, and equal conductances. E<sub>K,near</sub> = 26.7 × ln(6/100) = −75 mV and E<sub>K,far</sub> = 26.7 × ln(3/100) = −94 mV, so V = −84 mV. Near the neurons the driving force is −84 − (−75) = −9 mV, so K⁺ flows in; far away it is +9 mV, so the same K⁺ current flows out. In the simulation the astrocyte’s voltage is this V, and the dashed line is E<sub>K,near</sub>.</p>
       <h3>Where the K⁺ goes</h3>
-      <p>The far end may be quiet tissue, or an astrocyte endfoot on a blood vessel. In the retina, Müller glial cells siphon K⁺ from the active layers to the fluid inside the eye (Newman and colleagues). Astrocytes also take up K⁺ with their Na⁺/K⁺ pumps and cotransporters, and in the end the neurons’ own Na⁺/K⁺ pumps take it all back.</p>
+      <p>The far end may be quiet tissue, or an astrocyte endfoot on a blood vessel. In the retina, Müller glial cells siphon K⁺ from the active layers to the fluid that fills the eye (Newman and colleagues). Astrocytes also take up K⁺ with their Na⁺/K⁺ pumps and cotransporters, and in the end the neurons’ own Na⁺/K⁺ pumps take it all back.</p>
       <h3>When it fails</h3>
       <p>People with mutations in the gene for Kir4.1 (KCNJ10) have EAST syndrome: epilepsy, ataxia (poor coordination), sensorineural deafness and a kidney salt-wasting tubulopathy, wherever Kir4.1 does its job. In mice whose glia lack Kir4.1, K⁺ released by activity is cleared more slowly. The simulation’s 0 % switches off all astrocyte uptake, which is more drastic than losing Kir4.1 alone.</p>
       <details class="fullderiv">
@@ -474,7 +475,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="deriv">
       <p class="gist"><b>In plain words:</b> Glutamate isn’t broken down in the cleft. It spreads out of the cleft within a millisecond, and transporters packed on the astrocyte wrapped around the synapse grab it before it can reach other synapses. That keeps each synapse’s message short and private. Block the transporters and a little glutamate lingers: too little for AMPA receptors, plenty for NMDA receptors.</p>
       <h3>Transporters, not enzymes</h3>
-      <p>Acetylcholine is split by an enzyme in the cleft (The Chemical Synapse). Glutamate is instead carried into cells by transporters, mostly two on astrocytes: EAAT1 (GLAST) and EAAT2 (GLT-1), which does most of the brain’s glutamate uptake. Each glutamate is carried in together with 3 Na⁺ and 1 H⁺ while 1 K⁺ goes out, so the Na⁺ gradient that the Na⁺/K⁺ pump maintains powers the uptake. Bergles and Jahr recorded these transporters’ currents in astrocytes every time a nearby synapse released glutamate. Inside the astrocyte glutamate becomes glutamine, which goes back to the neurons to be made into glutamate again.</p>
+      <p>Acetylcholine is split by an enzyme in the cleft (The Chemical Synapse). Glutamate is instead carried into cells by transporters, mostly two on astrocytes: EAAT1 (GLAST) and EAAT2 (GLT-1), which does most of the brain’s glutamate uptake. Each glutamate is carried in together with 3 Na⁺ and 1 H⁺ while 1 K⁺ goes out, so the Na⁺ gradient that the Na⁺/K⁺ pump maintains powers the uptake. Bergles and Jahr recorded these transporters’ currents in astrocytes every time a nearby synapse released glutamate. In the astrocyte, glutamate becomes glutamine, which goes back to the neurons to be made into glutamate again.</p>
       <h3>First diffusion, then capture</h3>
       <p>One vesicle raises glutamate in the cleft to about 1 mM, and diffusion out of the narrow cleft brings it down again with a time constant of about 1 ms (Clements and colleagues). What happens to it next is up to the transporters. There are so many of them around the synapse that they bind glutamate within a few milliseconds, before much of it can drift to the next synapse. In the simulation, the cleft’s glutamate falls with τ = 1 ms in every case; what the transporters change is the small tail that is left: about 5 µM for 2 ms with them, 50 µM for 30 ms without.</p>
       <h3>Why NMDA receptors notice and AMPA receptors don’t</h3>
@@ -531,7 +532,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>The papers behind this lesson, oldest first.</p>
       <ol class="reflist">
         <li><b>Orkand RK, Nicholls JG, Kuffler SW (1966).</b> Effect of nerve impulses on the membrane potential of glial cells in the central nervous system of amphibia. <i>Journal of Neurophysiology</i> 29:788–806. <a href="https://doi.org/10.1152/jn.1966.29.4.788" target="_blank" rel="noopener">doi:10.1152/jn.1966.29.4.788</a><br><span class="why">Glia depolarize as K⁺ builds up around them, following the Nernst equation for K⁺: their membrane is essentially a K⁺ electrode.</span></li>
-        <li><b>Heinemann U, Lux HD (1977).</b> Ceiling of stimulus induced rises in extracellular potassium concentration in the cerebral cortex of cat. <i>Brain Research</i> 120:231–249. <a href="https://doi.org/10.1016/0006-8993(77)90903-9" target="_blank" rel="noopener">doi:10.1016/0006-8993(77)90903-9</a><br><span class="why">However hard the cortex is stimulated, [K⁺] outside rarely goes above about 10–12 mM, except in seizures and spreading depression.</span></li>
+        <li><b>Heinemann U, Lux HD (1977).</b> Ceiling of stimulus induced rises in extracellular potassium concentration in the cerebral cortex of cat. <i>Brain Research</i> 120:231–249. <a href="https://doi.org/10.1016/0006-8993(77)90903-9" target="_blank" rel="noopener">doi:10.1016/0006-8993(77)90903-9</a><br><span class="why">However hard the cortex is stimulated, extracellular [K⁺] rarely goes above about 10–12 mM, except in seizures and spreading depression.</span></li>
         <li><b>Newman EA, Frambach DA, Odette LL (1984).</b> Control of extracellular potassium levels by retinal glial cell K⁺ siphoning. <i>Science</i> 225:1174–1175. <a href="https://doi.org/10.1126/science.6474173" target="_blank" rel="noopener">doi:10.1126/science.6474173</a><br><span class="why">Glial cells carry K⁺ from where it piles up to where it can be got rid of: K⁺ siphoning, a form of spatial buffering.</span></li>
         <li><b>Clements JD, Lester RAJ, Tong G, Jahr CE, Westbrook GL (1992).</b> The time course of glutamate in the synaptic cleft. <i>Science</i> 258:1498–1501. <a href="https://doi.org/10.1126/science.1359647" target="_blank" rel="noopener">doi:10.1126/science.1359647</a><br><span class="why">Glutamate in the cleft peaks at about 1 mM and falls with a time constant of about 1 ms: the fast part of the glutamate in the simulation.</span></li>
         <li><b>Destexhe A, Mainen ZF, Sejnowski TJ (1994).</b> Synthesis of models for excitable membranes, synaptic transmission and neuromodulation using a common kinetic formalism. <i>Journal of Computational Neuroscience</i> 1:195–230. <a href="https://doi.org/10.1007/BF00961734" target="_blank" rel="noopener">doi:10.1007/BF00961734</a><br><span class="why">The simple binding schemes for AMPA and NMDA receptors, fitted to synaptic currents; the binding and unbinding rates used here are from their Table 1.</span></li>
@@ -545,7 +546,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Kofuji P, Newman EA (2004).</b> Potassium buffering in the central nervous system. <i>Neuroscience</i> 129:1043–1054. <a href="https://doi.org/10.1016/j.neuroscience.2004.06.008" target="_blank" rel="noopener">doi:10.1016/j.neuroscience.2004.06.008</a><br><span class="why">Review: spatial buffering, Kir4.1 and the other ways glia take up K⁺.</span></li>
         <li><b>Azevedo FAC, Carvalho LRB, Grinberg LT, Farfel JM, Ferretti REL, Leite REP, Jacob Filho W, Lent R, Herculano-Houzel S (2009).</b> Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. <i>Journal of Comparative Neurology</i> 513:532–541. <a href="https://doi.org/10.1002/cne.21974" target="_blank" rel="noopener">doi:10.1002/cne.21974</a><br><span class="why">About 86 billion neurons and about as many other cells: glia are about half the brain’s cells.</span></li>
         <li><b>Bockenhauer D, Feather S, Stanescu HC, et al. (2009).</b> Epilepsy, ataxia, sensorineural deafness, tubulopathy, and KCNJ10 mutations. <i>New England Journal of Medicine</i> 360:1960–1970. <a href="https://doi.org/10.1056/NEJMoa0810276" target="_blank" rel="noopener">doi:10.1056/NEJMoa0810276</a><br><span class="why">EAST syndrome: what happens in people whose Kir4.1 channels don’t work.</span></li>
-        <li><b>Chever O, Djukic B, McCarthy KD, Amzica F (2010).</b> Implication of Kir4.1 channel in excess potassium clearance: an in vivo study on anesthetized glial-conditional Kir4.1 knock-out mice. <i>Journal of Neuroscience</i> 30:15769–15777. <a href="https://doi.org/10.1523/JNEUROSCI.2078-10.2010" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.2078-10.2010</a><br><span class="why">Without Kir4.1 in glia, the K⁺ that activity leaves outside is cleared more slowly.</span></li>
+        <li><b>Chever O, Djukic B, McCarthy KD, Amzica F (2010).</b> Implication of Kir4.1 channel in excess potassium clearance: an in vivo study on anesthetized glial-conditional Kir4.1 knock-out mice. <i>Journal of Neuroscience</i> 30:15769–15777. <a href="https://doi.org/10.1523/JNEUROSCI.2078-10.2010" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.2078-10.2010</a><br><span class="why">Without Kir4.1 in glia, the extracellular K⁺ that activity leaves behind is cleared more slowly.</span></li>
         <li><b>Ginhoux F, Greter M, Leboeuf M, et al. (2010).</b> Fate mapping analysis reveals that adult microglia derive from primitive macrophages. <i>Science</i> 330:841–845. <a href="https://doi.org/10.1126/science.1194637" target="_blank" rel="noopener">doi:10.1126/science.1194637</a><br><span class="why">Microglia come from the embryo’s yolk sac, not from nervous tissue.</span></li>
         <li><b>Schafer DP, Lehrman EK, Kautzman AG, et al. (2012).</b> Microglia sculpt postnatal neural circuits in an activity and complement-dependent manner. <i>Neuron</i> 74:691–705. <a href="https://doi.org/10.1016/j.neuron.2012.03.026" target="_blank" rel="noopener">doi:10.1016/j.neuron.2012.03.026</a><br><span class="why">Microglia engulf the less active synapses during development.</span></li>
       </ol>
@@ -555,16 +556,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <section class="card calc" id="k-calc">
   <div class="calc-head">
-    <span class="sect-title">[K⁺] outside calculator</span>
+    <span class="sect-title">Extracellular [K⁺] calculator</span>
   </div>
-  <p class="caption">How high does steady firing push [K⁺] outside the cells, and what does that do to E<sub>K</sub> and a neuron’s resting voltage? Set the firing, the clean-up and the neuron.</p>
+  <p class="caption">How high does steady firing push extracellular [K⁺], and what does that do to E<sub>K</sub> and a neuron’s resting voltage? Set the firing, the clean-up and the neuron.</p>
   <div class="calc-body">
     <div class="gsliders">
       <div class="gion">
         <div class="gh"><i class="dot pos"></i> Firing adds K⁺</div>
         <div class="gr"><label for="cF">rate f</label><input type="range" id="cF" min="0" max="100" step="1" value="20"><output id="cFo" for="cF"></output></div>
         <div class="gr"><label for="cDK">ΔK</label><input type="range" id="cDK" min="0.01" max="0.2" step="0.01" value="0.05"><output id="cDKo" for="cDK"></output></div>
-        <span class="caption">K⁺ added outside per spike</span>
+        <span class="caption">Extracellular K⁺ added per spike</span>
       </div>
       <div class="gion">
         <div class="gh"><i class="dot astro"></i> Clean-up takes it away</div>
@@ -585,16 +586,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="es"><span>E<sub>K</sub> <b id="cEK">—</b></span><span>neuron at rest <b id="cV">—</b></span><span><b id="cVerdict">—</b></span></div>
       <div class="gformula" id="cFormula" aria-live="polite"></div>
       <div class="tabs" role="tablist" aria-label="Calculator chart">
-        <button type="button" role="tab" id="tab-cvk" aria-controls="pane-cvk" aria-selected="true">Voltage vs [K⁺] outside</button>
+        <button type="button" role="tab" id="tab-cvk" aria-controls="pane-cvk" aria-selected="true">Voltage vs extracellular [K⁺]</button>
         <button type="button" role="tab" id="tab-chelp" aria-controls="pane-chelp" aria-selected="false" tabindex="-1">How to read</button>
       </div>
       <div class="stage" role="tabpanel" id="pane-cvk" aria-labelledby="tab-cvk">
-        <canvas id="cVK" aria-label="E_K and the neuron's resting voltage against the K+ concentration outside, on a log scale, with the threshold and the present value marked"></canvas>
+        <canvas id="cVK" aria-label="E_K and the neuron's resting voltage against the extracellular K+ concentration, on a log scale, with the threshold and the present value marked"></canvas>
         <div class="legend"><span><i class="ln" style="background:var(--k)"></i>E<sub>K</sub></span><span><i class="ln" style="background:var(--accent)"></i>neuron’s resting voltage (GHK)</span><span><i class="ln dash" style="color:var(--pos)"></i>about threshold</span></div>
       </div>
       <div class="help" role="tabpanel" id="pane-chelp" aria-labelledby="tab-chelp" hidden>
         <ul>
-          <li><b>The lines:</b> E<sub>K</sub> and the neuron’s resting voltage at every [K⁺] outside. The horizontal axis is logarithmic (each step along it multiplies [K⁺]<sub>o</sub>), so E<sub>K</sub> is a straight line, rising 18.5 mV each time [K⁺]<sub>o</sub> doubles. The resting voltage bends: at low [K⁺]<sub>o</sub> the Na⁺ term matters more and holds it up.</li>
+          <li><b>The lines:</b> E<sub>K</sub> and the neuron’s resting voltage at every extracellular [K⁺]. The horizontal axis is logarithmic (each step along it multiplies [K⁺]<sub>o</sub>), so E<sub>K</sub> is a straight line, rising 18.5 mV each time [K⁺]<sub>o</sub> doubles. The resting voltage bends: at low [K⁺]<sub>o</sub> the Na⁺ term matters more and holds it up.</li>
           <li><b>The dots</b> mark the [K⁺]<sub>o</sub> set above; the grey tick on the axis is rest, 3 mM. The dashed line is about where a neuron starts firing by itself.</li>
         </ul>
       </div>
@@ -919,7 +920,7 @@ readColors();
     $('kPrevLab').textContent = prev ? 'earlier run: ' + prev.label : 'earlier run (none yet)';
     const t = run.t;
     $('kCap').innerHTML = t < P.ON ? `Before the firing starts at 5 s: [K⁺]<sub>o</sub> is at its resting 3 mM.${playing ? '' : ' Press Play or New run.'}`
-      : firingAt(t) ? `The neurons fire at ${ctl.f} Hz. Each spike adds K⁺ outside; ${ctl.u > 0 ? `the astrocytes remove ${run.jA.toFixed(2)} mM/s and diffusion ${run.jD.toFixed(2)} mM/s.` : 'with no astrocyte uptake only diffusion removes it, ' + run.jD.toFixed(2) + ' mM/s.'} The neuron’s resting voltage is ${fmtS(vn)}, ${fmtS(vn - ghk(P.KR))} from rest.`
+      : firingAt(t) ? `The neurons fire at ${ctl.f} Hz. Each spike adds extracellular K⁺; ${ctl.u > 0 ? `the astrocytes remove ${run.jA.toFixed(2)} mM/s and diffusion ${run.jD.toFixed(2)} mM/s.` : 'with no astrocyte uptake only diffusion removes it, ' + run.jD.toFixed(2) + ' mM/s.'} The neuron’s resting voltage is ${fmtS(vn)}, ${fmtS(vn - ghk(P.KR))} from rest.`
       : run.done ? `Run over. [K⁺]<sub>o</sub> peaked at ${run.peak.toFixed(1)} mM, where the neuron’s resting voltage was ${fmtS(ghk(run.peak))}. Press New run to fire again; this run will stay, faded.`
       : `The firing has stopped; [K⁺]<sub>o</sub> is falling back to 3 mM${ctl.u > 0 ? '' : ', slowly, by diffusion alone'}.`;
   }

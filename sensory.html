@@ -210,6 +210,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -373,7 +374,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <dt>Hz</dt><dd>hertz, cycles per second, for vibration.</dd>
         <dt>spikes/s</dt><dd>firing rate: spikes per second. A touch fibre can fire a few hundred spikes a second at most.</dd>
         <dt>ms</dt><dd>milliseconds, for time. One spike lasts about 1 ms.</dd>
-        <dt>mV</dt><dd>millivolts, for voltage: inside relative to outside. The receptor potential is given as millivolts above rest.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage: intracellular relative to extracellular. The receptor potential is given as millivolts above rest.</dd>
       </dl>
     </div>
     <div>
@@ -504,7 +505,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Slowly adapting: the Merkel ending</h3>
       <p>The firing rate is highest at the start of the press and then settles to a lower, steady rate that lasts as long as the press. In a real Merkel ending two cells share the work: the nerve ending’s own Piezo2 channels give the burst at the start, and the Merkel cell, which has Piezo2 too, keeps the ending firing through the press. The model lumps both into one set of channels, some of which close again over a few hundred milliseconds.</p>
       <h3>Rapidly adapting: the Pacinian capsule</h3>
-      <p>The Pacinian corpuscle’s ending sits inside dozens of thin layers of capsule with fluid between them. Squeeze it slowly and the fluid has time to flow, the layers slide and settle, and the steady pressure is taken up by the outer layers; the core, with the ending, springs back almost to its rest shape. Only a quick change gets through to the core before the layers can settle. So the ending is squeezed when the press starts, again when it ends, and on every push of a vibration.</p>
+      <p>The Pacinian corpuscle’s ending sits within dozens of thin layers of capsule with fluid between them. Squeeze it slowly and the fluid has time to flow, the layers slide and settle, and the steady pressure is taken up by the outer layers; the core, with the ending, springs back almost to its rest shape. Only a quick change gets through to the core before the layers can settle. So the ending is squeezed when the press starts, again when it ends, and on every push of a vibration.</p>
       <p>Peel the capsule away and the bare ending’s receptor potential lasts through a steady press: the capsule does most of the adapting (Loewenstein and Mendelson, 1965). The node adds some adaptation of its own, which this model leaves out.</p>
       <details class="fullderiv">
         <summary>Show the model’s capsule</summary>

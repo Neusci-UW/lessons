@@ -225,6 +225,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -239,7 +240,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </section>
 
 <!-- =================== Part 2: the capacitor =================== -->
-<h3 class="part">1 · The membrane as a capacitor: why inputs add</h3>
+<h3 class="part">1 · The membrane as a capacitor: why inputs add <span class="ms-tags" data-steps="soma"></span></h3>
 <div class="top stacked">
   <section class="card stage" id="cap-card">
     <div class="tabs" role="tablist" aria-label="Capacitor">
@@ -276,7 +277,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-caphelp" aria-labelledby="tab-caphelp" hidden>
       <ul>
-        <li><b>The drawing:</b> the lipid bilayer in the middle, the inside of the cell on the left and the outside on the right. The marks along its two faces are the charge Q on the capacitor, one mark per 2 nC/cm². At rest the inside face carries negative charge and the outside positive: that is the resting voltage. Q = C·V, so more capacitance means more marks for the same voltage.</li>
+        <li><b>The drawing:</b> the lipid bilayer in the middle, the intracellular side on the left and the extracellular side on the right. The marks along its two faces are the charge Q on the capacitor, one mark per 2 nC/cm². At rest the intracellular face carries negative charge and the extracellular face positive: that is the resting voltage. Q = C·V, so more capacitance means more marks for the same voltage.</li>
         <li><b>Dots:</b> positive charge flowing, coloured by the channel it goes through. A synaptic input brings positive charge in; the leak channels let it flow back out. The charge that is in but not yet out sits on the capacitor and moves the voltage.</li>
         <li><b>Voltage chart:</b> the black line is V. Dashed grey is what you would get by adding up each input as if it came alone (a single input's curve, copied to each arrival time). Where black matches the dashed line, summation is simply addition. Dotted grey: rest. Dashed teal: threshold, about −64 mV, the voltage lesson 5's circuit needs to fire with the default leaks. This patch has no channels that open with voltage, so it never fires; the line shows how close the inputs get.</li>
       </ul>
@@ -319,7 +320,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </div>
 
 <!-- =================== Part 4: soma to axon =================== -->
-<h3 class="part">2 · The cell: from the dendrite to the axon initial segment</h3>
+<h3 class="part">2 · The cell: from the dendrite to the axon initial segment <span class="ms-tags" data-steps="dend soma ais"></span></h3>
 <div class="top stacked">
   <section class="card stage" id="ais-card">
     <div class="tabs" role="tablist" aria-label="Cell">
@@ -432,7 +433,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. Real spikes last a millisecond or two.</dd>
         <dt>mS/cm²</dt><dd>millisiemens per cm² of membrane, for conductance (1/resistance). Resting channels are a fraction of a mS/cm²; open gated Na⁺ channels reach tens or hundreds.</dd>
         <dt>µF/cm²</dt><dd>microfarads per cm², for capacitance. Real membranes are about 1.</dd>
@@ -457,6 +458,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
+      <div class="ms-where" data-steps="soma"></div>
       <p class="gist"><b>In plain words:</b> Each kind of open channel pulls the voltage toward its own target, and rest is where the pulls balance. A membrane with many open channels is leaky: the current from an input escapes through them, so each input moves the voltage less.</p>
       <h3>Each kind of channel is a resistor with a battery</h3>
       <p>From lessons 1 and 2: Ohm's law says current is conductance times voltage, and an ion channel's voltage is the <em>driving force</em>, how far the membrane voltage V is from that ion's Nernst potential E:</p>
@@ -488,6 +490,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
+      <div class="ms-where" data-steps="dend soma"></div>
       <p class="gist"><b>In plain words:</b> Each input puts a little charge on the membrane, which raises the voltage, and the charge then leaks away over a few milliseconds. If the next input arrives before the last has leaked away, they stack up: temporal summation. Inputs at different synapses charge the same membrane, so they add up too: spatial summation.</p>
       <h3>One input</h3>
       <p>A synapse opens channels that let in positive charge, a current I<sub>syn</sub>. As in lesson 2, that current has two places to go: onto the capacitor, which changes the voltage, or out through the resting channels, which does not. Together:</p>
@@ -501,7 +504,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>A large τ (large C, small g) means more summation. A short interval T means more too.</p>
 
       <h3>Spatial summation</h3>
-      <p>Inputs at different synapses add for a different reason: all their currents flow into the same membrane and charge the same capacitor. Ten synapses at once put ten times the charge on it. In a real cell that membrane is spread out, and a dendrite is a leaky cable, so an input far from the cell body arrives smaller. How far a voltage change spreads along a cable is its length constant λ (lesson 3), set by how leaky the wall is compared with how easily current flows down the inside.</p>
+      <p>Inputs at different synapses add for a different reason: all their currents flow into the same membrane and charge the same capacitor. Ten synapses at once put ten times the charge on it. In a real cell that membrane is spread out, and a dendrite is a leaky cable, so an input far from the cell body arrives smaller. How far a voltage change spreads along a cable is its length constant λ (lesson 3), set by how leaky the wall is compared with how easily current flows through the cytoplasm.</p>
 
       <h3>Shunting</h3>
       <p>An input that opens extra channels adds conductance. An inhibitory Cl⁻ synapse near the cell body, with a battery close to rest, does almost nothing by itself, but it adds conductance for the excitatory current to leak through. That is why inhibition near the cell body can veto the sum.</p>
@@ -521,6 +524,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
+      <div class="ms-where" data-steps="ais"></div>
       <p class="gist"><b>In plain words:</b> Inputs land on the dendrites and cell body, which cannot fire a spike themselves. Their sum spreads to the start of the axon, the initial segment, which is packed with Na⁺ channels. That is where the voltage first crosses threshold, so that is where the spike starts.</p>
       <h3>The cell adds up, the initial segment decides</h3>
       <p>A neuron receives its inputs on its dendrites and cell body, which have few of lesson 4's voltage-gated Na⁺ channels. Those inputs are only local voltage changes that spread along the cell as along lesson 3's cable: no spike. The sum flows to the axon's first stretch, the <b>axon hillock</b> and <b>axon initial segment</b> (AIS), the first 20 to 60 µm of axon. That is where the cell's output is decided.</p>

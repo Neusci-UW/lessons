@@ -226,13 +226,13 @@ button:disabled{opacity:.45;cursor:default}
 <div class="wrap">
 <header>
   <h1>From one cell to the next: the chemical synapse</h1>
-  <p>A spike (lesson 4) runs to the end of the axon, but it cannot jump to the next cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the next cell. Those channels are one more conductance with its own battery, so, exactly as in lessons 1 and 2, they pull the next cell's voltage toward that battery.</p>
+  <p>A spike (lesson 4) runs to the end of the axon, but it cannot jump to the downstream cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the downstream cell. Those channels are one more conductance with its own battery, so, exactly as in lessons 1 and 2, they pull the downstream cell's voltage toward that battery.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
         <li>put the steps in order, spike → Ca²⁺ entry → vesicle fusion → transmitter in the cleft → receptor channels open → current → voltage change, and say what blocks each one</li>
-        <li>explain why release depends so steeply on Ca²⁺ outside the cell, and why each spike releases a different number of vesicles</li>
+        <li>explain why release depends so steeply on extracellular Ca²⁺, and why each spike releases a different number of vesicles</li>
         <li>calculate a synaptic current with Ohm's law, I<sub>syn</sub> = g<sub>syn</sub>(V − E<sub>rev</sub>), and find the reversal potential of a channel that passes both Na⁺ and K⁺</li>
         <li>decide whether a synapse excites or inhibits from where its reversal potential sits compared with rest and threshold, not from the name of its transmitter</li>
         <li>explain how a synapse's signal is ended</li>
@@ -240,21 +240,22 @@ button:disabled{opacity:.45;cursor:default}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
-    <li><button class="chip" data-sytry="one">1 · One spike</button> Watch the spike open the Ca²⁺ channels, a few vesicles fuse, transmitter cross the cleft and AMPA channels open: a small EPSP in the next cell. Fire it again: a different number of vesicles each time.</li>
-    <li><button class="chip" data-sytry="noca">2 · No Ca²⁺ outside</button> The spike still arrives, but nothing is released.</li>
+    <li><button class="chip" data-sytry="one">1 · One spike</button> Watch the spike open the Ca²⁺ channels, a few vesicles fuse, transmitter cross the cleft and AMPA channels open: a small EPSP in the downstream cell. Fire it again: a different number of vesicles each time.</li>
+    <li><button class="chip" data-sytry="noca">2 · No extracellular Ca²⁺</button> The spike still arrives, but nothing is released.</li>
     <li><button class="chip" data-sytry="train">3 · Five spikes in a row</button> Ca²⁺ left over from one spike helps the next release more, until the ready vesicles run out.</li>
-    <li><button class="chip" data-sytry="gaba">4 · Make it inhibitory</button> A GABA<sub>A</sub> synapse opens Cl⁻ channels. Their battery is below rest, so the next cell moves down, away from threshold.</li>
-    <li><button class="chip" data-sytry="sweep">5 · Find E<sub>rev</sub></button> Hold the next cell at a range of voltages: the AMPA current shrinks to nothing at 0 mV and flips sign beyond it.</li>
+    <li><button class="chip" data-sytry="gaba">4 · Make it inhibitory</button> A GABA<sub>A</sub> synapse opens Cl⁻ channels. Their battery is below rest, so the downstream cell moves down, away from threshold.</li>
+    <li><button class="chip" data-sytry="sweep">5 · Find E<sub>rev</sub></button> Hold the downstream cell at a range of voltages: the AMPA current shrinks to nothing at 0 mV and flips sign beyond it.</li>
   </ol>
 </section>
 
 <!-- =================== Part 1: the synapse, ion by ion =================== -->
-<h3 class="part">1 · The synapse up close: spike, Ca²⁺, transmitter, channel</h3>
+<h3 class="part">1 · The synapse up close: spike, Ca²⁺, transmitter, channel <span class="ms-tags" data-steps="pre post"></span></h3>
 <div class="top stacked">
   <section class="card stage" id="syn-card">
     <div class="tabs" role="tablist" aria-label="Synapse">
@@ -286,25 +287,25 @@ button:disabled{opacity:.45;cursor:default}
         <span><i class="dot na"></i>Na⁺</span>
         <span><i class="dot k"></i>K⁺</span>
         <span><i class="dot cl"></i>Cl⁻</span>
-        <span><i class="dot a"></i>A⁻ (proteins, inside)</span>
+        <span><i class="dot a"></i>A⁻ (proteins, intracellular)</span>
         <span><i class="dot neg"></i>at rest</span><span><i class="dot pos"></i>depolarized</span>
       </div>
       <div class="cgrid even">
         <div class="chartcol"><p class="sect-title">Pre: voltage</p><canvas id="sPreC" aria-label="Voltage of the presynaptic terminal over time"></canvas></div>
         <div class="chartcol"><p class="sect-title">Pre: Ca²⁺ at the release sites, and each vesicle released</p><canvas id="sCaC" aria-label="Calcium concentration at the release sites over time, with a mark for each vesicle released"></canvas></div>
-        <div class="chartcol"><p class="sect-title">Post: synaptic current</p><canvas id="sIC" aria-label="Synaptic current in the next cell over time"></canvas></div>
-        <div class="chartcol"><p class="sect-title">Post: voltage (whole cell)</p><canvas id="sVC" aria-label="Voltage of the next cell over time"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Post: synaptic current</p><canvas id="sIC" aria-label="Synaptic current in the downstream cell over time"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Post: voltage (whole cell)</p><canvas id="sVC" aria-label="Voltage of the downstream cell over time"></canvas></div>
       </div>
       <p class="caption" id="sCap"></p>
     </div>
     <div class="help" role="tabpanel" id="pane-synhelp" aria-labelledby="tab-synhelp" hidden>
       <ul>
-        <li><b>The picture:</b> the end of the axon (the presynaptic terminal, labelled <b>Pre</b> everywhere on this page) at the top, the synaptic cleft in the middle, and a spine of the next cell's dendrite (the postsynaptic cell, labelled <b>Post</b>) at the bottom. Each part is tinted by its voltage: blue at rest, red when depolarized. You can watch the spike come down the axon as a red band.</li>
-        <li><b>Ions:</b> as in lesson 1, each small dot is one ion, coloured as in the Key. K⁺ and A⁻ fill the inside of both cells; Na⁺, Cl⁻ and Ca²⁺ fill the outside, the cleft included. Ions cross a membrane only through a channel.</li>
+        <li><b>The picture:</b> the end of the axon (the presynaptic terminal, labelled <b>Pre</b> everywhere on this page) at the top, the synaptic cleft in the middle, and a spine of the downstream cell's dendrite (the postsynaptic cell, labelled <b>Post</b>) at the bottom. Each part is tinted by its voltage: blue at rest, red when depolarized. You can watch the spike come down the axon as a red band.</li>
+        <li><b>Ions:</b> as in lesson 1, each small dot is one ion, coloured as in the Key. K⁺ and A⁻ fill the intracellular space of both cells; Na⁺, Cl⁻ and Ca²⁺ fill the extracellular space, the cleft included. Ions cross a membrane only through a channel.</li>
         <li><b>The steps under the picture:</b> the one lit is what is happening right now. In a train of spikes several happen at once, so it jumps about.</li>
         <li><b>On the terminal's lower membrane:</b> the yellow marks are voltage-gated Ca²⁺ channels; they split open while the spike passes. The circles above them are vesicles docked and ready to fuse, each full of transmitter. The vesicles farther up are the reserve, which refills empty docking sites.</li>
         <li><b>On the spine:</b> the receptors, which are channels. Closed they are solid; open they split, with transmitter bound on top (a larger pink dot with a light ring; the small pink dots above are free transmitter). Ions flowing through an open channel are shown as dots in their own colour. A slate-blue dot sitting in an NMDA channel is a Mg²⁺ ion plugging it.</li>
-        <li><b>Post: voltage (whole cell):</b> the next cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it).</li>
+        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it).</li>
         <li><b>Charts:</b> they scroll, showing the last stretch of time (its length is under each chart); the newest moment is at the right edge. The Ca²⁺ chart puts a pink tick at every vesicle that fuses. Current is negative when positive charge flows into the cell (inward), as electrophysiologists draw it.</li>
         <li><b>Timing:</b> a real synapse does all of this in about a millisecond, so the simulation runs in slow motion; the speed is in milliseconds of synapse time per second of yours.</li>
       </ul>
@@ -312,8 +313,8 @@ button:disabled{opacity:.45;cursor:default}
     <div class="help" role="tabpanel" id="pane-synlook" aria-labelledby="tab-synlook" hidden>
       <ul>
         <li>Fire one spike several times. The Ca²⁺ rise is the same each time, but the number of vesicles that fuse is not: each docked vesicle has the same chance of fusing, and chance decides. The EPSP comes in steps, one vesicle's worth (a quantum) each.</li>
-        <li>Halve Ca²⁺ outside, from 2 to 1 mM: release falls far more than half, because a vesicle needs several Ca²⁺ ions bound at once to fuse. Double it to 4 mM and nearly every docked vesicle goes.</li>
-        <li>Fire five spikes 10 ms apart. Early spikes release more and more (facilitation, from the Ca²⁺ left over); with high Ca²⁺ outside the docked vesicles run out and later spikes release less (depression).</li>
+        <li>Halve extracellular Ca²⁺, from 2 to 1 mM: release falls far more than half, because a vesicle needs several Ca²⁺ ions bound at once to fuse. Double it to 4 mM and nearly every docked vesicle goes.</li>
+        <li>Fire five spikes 10 ms apart. Early spikes release more and more (facilitation, from the Ca²⁺ left over); with high extracellular Ca²⁺ the docked vesicles run out and later spikes release less (depression).</li>
         <li>Slow the uptake of transmitter: it stays longer in the cleft, keeps binding receptors, and the current lasts longer. Block the receptors: everything before them still happens, but no current flows.</li>
       </ul>
     </div>
@@ -331,7 +332,7 @@ button:disabled{opacity:.45;cursor:default}
       <legend class="sect-title">The synapse</legend>
       <div class="sgroup">
         <span class="gtitle">Pre: terminal</span>
-        <div class="row wide2"><label for="sCa"><i class="dot ca"></i>Ca²⁺ outside</label><input type="range" id="sCa" min="0" max="4" step="0.1" value="2"><output id="sCao" for="sCa"></output>
+        <div class="row wide2"><label for="sCa"><i class="dot ca"></i>Extracellular Ca²⁺</label><input type="range" id="sCa" min="0" max="4" step="0.1" value="2"><output id="sCao" for="sCa"></output>
           <span class="hint">blood and brain fluid have about 1–2 mM</span></div>
         <div class="row wide2"><label for="sN">Spikes</label><input type="range" id="sN" min="1" max="6" step="1" value="1"><output id="sNo" for="sN"></output></div>
         <div class="row wide2"><label for="sDt">Interval</label><input type="range" id="sDt" min="3" max="100" step="1" value="10"><output id="sDto" for="sDt"></output></div>
@@ -355,7 +356,7 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 
 <!-- =================== Part 2: the synapse as a circuit =================== -->
-<h3 class="part">2 · The synapse as a circuit: a conductance with its own battery</h3>
+<h3 class="part">2 · The synapse as a circuit: a conductance with its own battery <span class="ms-tags" data-steps="post"></span></h3>
 <div class="top stacked">
   <section class="card stage" id="circ-card">
     <div class="tabs" role="tablist" aria-label="Circuit">
@@ -366,8 +367,8 @@ button:disabled{opacity:.45;cursor:default}
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
       <div class="cgrid even">
         <div class="ccol">
-          <canvas id="circ" aria-label="The next cell as a circuit: its capacitance, its resting conductance with the resting battery, and the synaptic conductance with its reversal battery"></canvas>
-          <canvas id="smem" aria-label="A slice of the next cell's membrane: the resting channels, the synaptic receptor and the clamp electrode, each under its branch, with ions passing through"></canvas>
+          <canvas id="circ" aria-label="The downstream cell as a circuit: its capacitance, its resting conductance with the resting battery, and the synaptic conductance with its reversal battery"></canvas>
+          <canvas id="smem" aria-label="A slice of the downstream cell's membrane: the resting channels, the synaptic receptor and the clamp electrode, each under its branch, with ions passing through"></canvas>
           <div class="runbar">
             <button id="cFire" class="primary">Fire spike</button>
             <button id="cPlay" class="primary">Pause</button>
@@ -386,7 +387,7 @@ button:disabled{opacity:.45;cursor:default}
           </div>
         </div>
         <div class="ccol">
-          <div class="chartcol"><p class="sect-title">Post: voltage (whole cell)</p><canvas id="cVC" aria-label="Voltage of the next cell over time"></canvas></div>
+          <div class="chartcol"><p class="sect-title">Post: voltage (whole cell)</p><canvas id="cVC" aria-label="Voltage of the downstream cell over time"></canvas></div>
           <div class="chartcol"><p class="sect-title">Post: synaptic current I<sub>syn</sub> = g<sub>syn</sub>(V − E<sub>rev</sub>)</p><canvas id="cIC" aria-label="Synaptic current over time"></canvas></div>
           <div class="chartcol"><p class="sect-title" id="cGTitle">Post: synaptic conductance g<sub>syn</sub></p><canvas id="cGC" aria-label="Synaptic conductance over time"></canvas></div>
         </div>
@@ -394,10 +395,10 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The circuit:</b> the next cell's membrane, as in lesson 2. The capacitor C stores charge; the resting conductance g<sub>rest</sub> with its battery E<sub>rest</sub> holds the cell at rest; the synapse adds a second conductance, g<sub>syn</sub>, with its own battery, the reversal potential E<sub>rev</sub>. The synaptic resistor darkens as more receptor channels open.</li>
+        <li><b>The circuit:</b> the downstream cell's membrane, as in lesson 2. The capacitor C stores charge; the resting conductance g<sub>rest</sub> with its battery E<sub>rest</sub> holds the cell at rest; the synapse adds a second conductance, g<sub>syn</sub>, with its own battery, the reversal potential E<sub>rev</sub>. The synaptic resistor darkens as more receptor channels open.</li>
         <li><b>Arrows:</b> the current through each branch, pointing up when positive charge flows into the cell. Their length shows the size.</li>
         <li><b>Voltage clamp:</b> an amplifier holds V fixed at the holding voltage by supplying whatever current the synapse lets through, so the synaptic current can be measured directly. What the voltage does when nothing holds it is in Part 1.</li>
-        <li><b>Post: voltage (whole cell):</b> the next cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it). For the same reason, a clamp at a real soma cannot fully hold a distant spine, so E<sub>rev</sub> measured that way comes out a little off.</li>
+        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it). For the same reason, a clamp at a real soma cannot fully hold a distant spine, so E<sub>rev</sub> measured that way comes out a little off.</li>
         <li><b>Charts:</b> in voltage clamp each Fire adds a trace, labelled with its command voltage V<sub>C</sub> (the holding voltage the amplifier imposes), until you press Clear. <b>Voltage-clamp sweep</b> does this for you: it steps the holding voltage from the <b>lowest</b> to the <b>highest V<sub>C</sub></b> in the <b>number of steps</b> you set, and fires once at each, so the family of currents builds up trace by trace. The dashed line on the voltage chart is E<sub>rev</sub>; the dotted line is rest.</li>
         <li><b>I–V chart</b> (under the circuit): one dot per Fire, at its holding voltage: the trace's largest current, marked on the current chart; Sweep fills in the curve, and the ring marks the trace running now. Where the dots cross zero is E<sub>rev</sub> (dashed): the channels open there but pass no net current. <b>I–V / V–I</b> swaps the axes.</li>
       </ul>
@@ -451,9 +452,9 @@ button:disabled{opacity:.45;cursor:default}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. Transmitter is released and cleared in about a millisecond; AMPA currents last a few ms.</dd>
-        <dt>mM, µM</dt><dd>millimolar and micromolar, for concentration. Ca²⁺ is about 2 mM outside a cell but only 0.1 µM inside at rest, 20 000 times less; near an open Ca²⁺ channel it briefly reaches tens of µM.</dd>
+        <dt>mM, µM</dt><dd>millimolar and micromolar, for concentration. Extracellular Ca²⁺ is about 2 mM, but intracellular Ca²⁺ is only 0.1 µM at rest, 20 000 times less; near an open Ca²⁺ channel it briefly reaches tens of µM.</dd>
       </dl>
     </div>
     <div>
@@ -481,32 +482,33 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
+      <div class="ms-where" data-steps="pre"></div>
       <p class="gist"><b>In plain words:</b> When the spike reaches the end of the axon, it opens Ca²⁺ channels. Ca²⁺ rushes in and makes vesicles, small bubbles full of transmitter, fuse with the membrane and empty into the gap. Chance decides how many: each spike releases a different number, and a little less Ca²⁺ means far less release.</p>
       <h3>Ca²⁺ is the trigger</h3>
-      <p>The membrane of the axon's terminal has voltage-gated Ca²⁺ channels, packed into the <em>active zone</em> right next to the docked vesicles. They open when the spike depolarizes the terminal. Ca²⁺ has a huge driving force into the cell: about 2 mM outside against 0.1 µM inside, so its Nernst potential is about +130 mV, and at any voltage the cell reaches Ca²⁺ flows in.</p>
+      <p>The membrane of the axon's terminal has voltage-gated Ca²⁺ channels, packed into the <em>active zone</em> right next to the docked vesicles. They open when the spike depolarizes the terminal. Ca²⁺ has a huge driving force into the cell: about 2 mM extracellular against 0.1 µM intracellular, so its Nernst potential is about +130 mV, and at any voltage the cell reaches Ca²⁺ flows in.</p>
       <div class="eq">\[ E_\mathrm{Ca} = \frac{RT}{2F}\ln\frac{[\mathrm{Ca^{2+}}]_\mathrm{out}}{[\mathrm{Ca^{2+}}]_\mathrm{in}} \approx 12.9\ \mathrm{mV} \times \ln\frac{2\ \mathrm{mM}}{0.0001\ \mathrm{mM}} \approx +128\ \mathrm{mV} \]</div>
       <p>The Ca²⁺ that comes in stays near the channel for well under a millisecond before it spreads out and is pumped away, so only vesicles docked right beside the channels are triggered. Ca²⁺ binds a sensor protein on each vesicle (synaptotagmin), which pulls the vesicle and the cell membranes together until they fuse and the transmitter spills into the cleft.</p>
       <h3>Why release is so steep</h3>
       <p>A vesicle fuses only when several Ca²⁺ ions, about four, are bound to its sensor at once. So the rate of release goes roughly as the fourth power of the Ca²⁺ concentration:</p>
       <div class="eq">\[ \text{release rate} \propto [\mathrm{Ca^{2+}}]^4 \]</div>
-      <p>Halve the Ca²⁺ and release falls by about 2<sup>4</sup> = 16 times. This is why Ca²⁺ outside the cell matters so much for transmission, and why a drug that blocks only some of the terminal's Ca²⁺ channels can stop a synapse almost completely.</p>
+      <p>Halve the Ca²⁺ and release falls by about 2<sup>4</sup> = 16 times. This is why extracellular Ca²⁺ matters so much for transmission, and why a drug that blocks only some of the terminal's Ca²⁺ channels can stop a synapse almost completely.</p>
       <h3>Quanta: release comes in packets</h3>
-      <p>Each vesicle holds a few thousand transmitter molecules, and a vesicle either fuses or does not. So the response of the next cell comes in steps of one vesicle's worth, a <em>quantum</em> of size q. Each of the n docked vesicles fuses with some probability p, so a spike releases on average n·p vesicles, and the average response is</p>
+      <p>Each vesicle holds a few thousand transmitter molecules, and a vesicle either fuses or does not. So the response of the downstream cell comes in steps of one vesicle's worth, a <em>quantum</em> of size q. Each of the n docked vesicles fuses with some probability p, so a spike releases on average n·p vesicles, and the average response is</p>
       <div class="eq">\[ \text{average response} = n \cdot p \cdot q \]</div>
       <p>The number released changes from spike to spike by chance, which is why the same spike gives EPSPs of different sizes, and sometimes none at all.</p>
       <details class="fullderiv">
         <summary>Show where the steps and failures come from</summary>
         <p>If each of the n docked vesicles fuses independently with probability p, the number that fuse, k, follows the binomial distribution:</p>
         <div class="eq">\[ P(k) = \binom{n}{k}\,p^k\,(1-p)^{n-k}, \qquad P(0) = (1-p)^n \]</div>
-        <p>With n = 10 and p = 0.3, P(0) = 0.7<sup>10</sup> ≈ 3%: about one spike in thirty releases nothing (a failure). Lower Ca²⁺ outside lowers p, and failures become common. Del Castillo and Katz used exactly this, at the frog neuromuscular junction in low Ca²⁺, to show that release is quantal.</p>
+        <p>With n = 10 and p = 0.3, P(0) = 0.7<sup>10</sup> ≈ 3%: about one spike in thirty releases nothing (a failure). Lowering extracellular Ca²⁺ lowers p, and failures become common. Del Castillo and Katz used exactly this, at the frog neuromuscular junction in low Ca²⁺, to show that release is quantal.</p>
       </details>
       <h3>Facilitation and depression</h3>
       <p>Some Ca²⁺ is still left in the terminal tens of milliseconds after a spike. A second spike soon after adds its Ca²⁺ on top, and because of the fourth power, a little extra Ca²⁺ raises release a lot: <em>facilitation</em>. But each fused vesicle leaves an empty docking site that takes a few hundred milliseconds to refill, so a fast train eventually runs out of ready vesicles: <em>depression</em>. Which wins depends on p: synapses with low p facilitate, synapses with high p depress.</p>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
-      <p><button class="chip" data-sytry="set:sCa:1">Ca²⁺ outside 1 mM</button> Half the Ca²⁺: many spikes release nothing.</p>
-      <p><button class="chip" data-sytry="set:sCa:4">Ca²⁺ outside 4 mM</button> Nearly every docked vesicle fuses.</p>
+      <p><button class="chip" data-sytry="set:sCa:1">Extracellular Ca²⁺ 1 mM</button> Half the Ca²⁺: many spikes release nothing.</p>
+      <p><button class="chip" data-sytry="set:sCa:4">Extracellular Ca²⁺ 4 mM</button> Nearly every docked vesicle fuses.</p>
       <p><button class="chip" data-sytry="train">Five spikes, 10 ms apart</button> Facilitation from the leftover Ca²⁺.</p>
       <p><button class="chip" data-sytry="deplete">Five spikes at 4 mM</button> High p: the ready vesicles run out, and later spikes release less.</p>
     </aside>
@@ -514,9 +516,10 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The receptors on the next cell are channels. When transmitter binds, they open and let particular ions through, and which ions they pass decides what they do to the cell.</p>
+      <div class="ms-where" data-steps="post"></div>
+      <p class="gist"><b>In plain words:</b> The receptors on the downstream cell are channels. When transmitter binds, they open and let particular ions through, and which ions they pass decides what they do to the cell.</p>
       <h3>Receptors that are channels</h3>
-      <p>The receptors in this lesson are <em>ionotropic</em>: the receptor is itself an ion channel, and binding transmitter opens it within a fraction of a millisecond. Other receptors are <em>metabotropic</em> (G-protein-coupled): binding starts a chain of reactions inside the cell that may open or close channels later, over tens of milliseconds to seconds. Most transmitters have both kinds.</p>
+      <p>The receptors in this lesson are <em>ionotropic</em>: the receptor is itself an ion channel, and binding transmitter opens it within a fraction of a millisecond. Other receptors are <em>metabotropic</em> (G-protein-coupled): binding starts a chain of intracellular reactions that may open or close channels later, over tens of milliseconds to seconds. Most transmitters have both kinds.</p>
       <table class="map">
         <tr><th>Receptor</th><th>Transmitter</th><th>Lets through</th><th>E<sub>rev</sub></th><th>Open for</th><th>Blocked by</th></tr>
         <tr><td>AMPA</td><td>glutamate</td><td>Na⁺ and K⁺</td><td>≈ 0 mV</td><td>a few ms</td><td>CNQX</td></tr>
@@ -530,19 +533,20 @@ button:disabled{opacity:.45;cursor:default}
     <aside class="try">
       <span class="sect-title">Try it</span>
       <p><button class="chip" data-sytry="srec:gaba">GABA<sub>A</sub> receptors</button> Cl⁻ channels: a small current at rest, outward.</p>
-      <p><button class="chip" data-sytry="block">Block the receptors</button> Release goes on as before; nothing happens in the next cell.</p>
+      <p><button class="chip" data-sytry="block">Block the receptors</button> Release goes on as before; nothing happens in the downstream cell.</p>
     </aside>
   </div>
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An open receptor channel is just another channel: it pulls the next cell's voltage toward its own target, its reversal potential. A channel that passes both Na⁺ and K⁺ has a target in between their two targets, about 0 mV.</p>
+      <div class="ms-where" data-steps="post"></div>
+      <p class="gist"><b>In plain words:</b> An open receptor channel is just another channel: it pulls the downstream cell's voltage toward its own target, its reversal potential. A channel that passes both Na⁺ and K⁺ has a target in between their two targets, about 0 mV.</p>
       <h3>Ohm's law again</h3>
       <p>An open receptor channel is a conductance like any other (lesson 1), and the current through it is the conductance times the driving force, the distance from the voltage to the channel's battery:</p>
       <div class="eq">\[ I_\mathrm{syn} = g_\mathrm{syn}(t)\,\bigl(V - E_\mathrm{rev}\bigr) \]</div>
       <p>The transmitter sets g<sub>syn</sub>(t): it rises as channels open and falls as they close. The battery E<sub>rev</sub>, the <em>reversal potential</em>, is set by which ions the channel lets through. At V = E<sub>rev</sub> the channel can be wide open and pass no net current; past it, the current reverses. That is how E<sub>rev</sub> is measured: voltage-clamp the cell at several voltages and find where the current changes sign.</p>
       <h3>A channel for two ions</h3>
-      <p>AMPA and nicotinic channels let through both Na⁺ (E<sub>Na</sub> ≈ +60 mV) and K⁺ (E<sub>K</sub> ≈ −90 mV). Inside the channel the two ions are two conductances side by side, each pulling toward its own battery, and the channel settles where their currents cancel: the conductance-weighted average, the same chord-conductance formula as for the resting voltage in lesson 1.</p>
+      <p>AMPA and nicotinic channels let through both Na⁺ (E<sub>Na</sub> ≈ +60 mV) and K⁺ (E<sub>K</sub> ≈ −90 mV). In the channel the two ions are two conductances side by side, each pulling toward its own battery, and the channel settles where their currents cancel: the conductance-weighted average, the same chord-conductance formula as for the resting voltage in lesson 1.</p>
       <div class="eq">\[ E_\mathrm{rev} = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
       <p>With g<sub>Na</sub> about 1.5 times g<sub>K</sub>, E<sub>rev</sub> = (1.5 × 60 − 90) / 2.5 = 0 mV. Use the calculator below to try other mixes.</p>
       <details class="fullderiv">
@@ -554,7 +558,7 @@ button:disabled{opacity:.45;cursor:default}
         <p>and divide. Below E<sub>rev</sub> more Na⁺ flows in than K⁺ flows out, a net inward current; above it the opposite.</p>
       </details>
       <h3>From current to voltage</h3>
-      <p>In the next cell, the synaptic current joins lesson 2's circuit: it either charges the capacitor, moving V, or leaks back out through the resting conductance.</p>
+      <p>In the downstream cell, the synaptic current joins lesson 2's circuit: it either charges the capacitor, moving V, or leaks back out through the resting conductance.</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g_\mathrm{rest}(V - E_\mathrm{rest}) \;-\; g_\mathrm{syn}(t)\,(V - E_\mathrm{rev}) \]</div>
       <p>So V moves from rest toward E<sub>rev</sub>, but only part of the way: g<sub>syn</sub> is small and brief, and the resting conductance pulls back. A single synapse typically moves V by well under a millivolt to a few millivolts. Summation (lesson 7) is how many of them add up.</p>
     </div>
@@ -568,6 +572,7 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
+      <div class="ms-where" data-steps="post"></div>
       <p class="gist"><b>In plain words:</b> Whether a synapse excites or inhibits depends on where its target voltage sits. A target above threshold pushes the cell toward firing; a target below threshold holds it back.</p>
       <h3>It is the battery that decides</h3>
       <p>A synapse pulls V toward its E<sub>rev</sub>. Whether that excites or inhibits depends on where E<sub>rev</sub> sits compared with the threshold for a spike (about −55 mV), not on the transmitter's name:</p>
@@ -576,17 +581,18 @@ button:disabled{opacity:.45;cursor:default}
         <li><b>E<sub>rev</sub> below rest</b> (GABA<sub>A</sub>, glycine in a mature neuron: about −80 mV): V is pulled down, away from threshold. An <em>inhibitory</em> postsynaptic potential, IPSP.</li>
         <li><b>E<sub>rev</sub> between rest and threshold</b>: V moves up a little, yet the synapse still inhibits. It cannot push V past its own E<sub>rev</sub>, which is below threshold, and while its channels are open the membrane is leakier, so excitatory currents leak away instead of charging the capacitor. This is <em>shunting inhibition</em>.</li>
       </ul>
-      <p>The same transmitter can do different things in different cells. Young neurons keep more Cl⁻ inside, so their E<sub>Cl</sub> is above rest and GABA depolarizes them; as they mature they start pumping Cl⁻ out and GABA becomes inhibitory.</p>
+      <p>The same transmitter can do different things in different cells. Young neurons keep more intracellular Cl⁻, so their E<sub>Cl</sub> is above rest and GABA depolarizes them; as they mature they start pumping Cl⁻ out and GABA becomes inhibitory.</p>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
-      <p><button class="chip" data-sytry="gaba">GABA<sub>A</sub>, unclamped</button> In Part 1: an IPSP, the next cell moves down toward −80 mV.</p>
+      <p><button class="chip" data-sytry="gaba">GABA<sub>A</sub>, unclamped</button> In Part 1: an IPSP, the downstream cell moves down toward −80 mV.</p>
       <p><button class="chip" data-sytry="shunt">E<sub>rev</sub> = −65 mV</button> The current reverses just above rest: inward below −65 mV, outward above it, so this synapse fights any push toward threshold (shunting).</p>
     </aside>
   </div>
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
+      <div class="ms-where" data-steps="pre post"></div>
       <p class="gist"><b>In plain words:</b> To be ready for the next signal, the transmitter has to be cleared from the gap: it drifts away, is pumped back into cells, or is broken down. Many drugs work by slowing this clean-up.</p>
       <h3>Clearing the cleft</h3>
       <p>For a synapse to signal the next spike, the transmitter from this one has to go. Three things remove it:</p>
@@ -611,10 +617,10 @@ button:disabled{opacity:.45;cursor:default}
       <h3>Where these ideas come from</h3>
       <p>The original papers behind this lesson, oldest first.</p>
       <ol class="reflist">
-        <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intracellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a><br><span class="why">The synaptic potential at the neuromuscular junction, recorded from inside the muscle fibre.</span></li>
+        <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intracellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a><br><span class="why">The synaptic potential at the neuromuscular junction, in an intracellular recording from the muscle fibre.</span></li>
         <li><b>del Castillo J, Katz B (1954).</b> Quantal components of the end-plate potential. <i>Journal of Physiology</i> 124:560–573. <a href="https://doi.org/10.1113/jphysiol.1954.sp005129" target="_blank" rel="noopener">doi:10.1113/jphysiol.1954.sp005129</a><br><span class="why">Release comes in packets of fixed size, with chance deciding how many: the quantal hypothesis and n·p·q.</span></li>
         <li><b>Takeuchi A, Takeuchi N (1960).</b> On the permeability of end-plate membrane during the action of transmitter. <i>Journal of Physiology</i> 154:52–67. <a href="https://doi.org/10.1113/jphysiol.1960.sp006564" target="_blank" rel="noopener">doi:10.1113/jphysiol.1960.sp006564</a><br><span class="why">Voltage clamp of the synaptic current: one channel type passing both Na⁺ and K⁺, reversing near 0 mV.</span></li>
-        <li><b>Katz B, Miledi R (1967).</b> The timing of calcium action during neuromuscular transmission. <i>Journal of Physiology</i> 189:535–544. <a href="https://doi.org/10.1113/jphysiol.1967.sp008183" target="_blank" rel="noopener">doi:10.1113/jphysiol.1967.sp008183</a><br><span class="why">Ca²⁺ must be present outside at the moment the spike arrives for transmitter to be released.</span></li>
+        <li><b>Katz B, Miledi R (1967).</b> The timing of calcium action during neuromuscular transmission. <i>Journal of Physiology</i> 189:535–544. <a href="https://doi.org/10.1113/jphysiol.1967.sp008183" target="_blank" rel="noopener">doi:10.1113/jphysiol.1967.sp008183</a><br><span class="why">Extracellular Ca²⁺ must be present at the moment the spike arrives for transmitter to be released.</span></li>
         <li><b>Dodge FA, Rahamimoff R (1967).</b> Co-operative action of calcium ions in transmitter release at the neuromuscular junction. <i>Journal of Physiology</i> 193:419–432. <a href="https://doi.org/10.1113/jphysiol.1967.sp008367" target="_blank" rel="noopener">doi:10.1113/jphysiol.1967.sp008367</a><br><span class="why">Release rises as about the fourth power of Ca²⁺: the steep dependence the simulation uses.</span></li>
       </ol>
     </div>
@@ -647,7 +653,7 @@ button:disabled{opacity:.45;cursor:default}
         <div class="gr"><label for="kG">g<sub>syn</sub></label><input type="range" id="kG" min="0" max="10" step="0.1" value="1"><output id="kGo" for="kG"></output></div>
       </div>
       <div class="gion">
-        <div class="gh">The next cell</div>
+        <div class="gh">The downstream cell</div>
         <div class="gr"><label for="kV">V</label><input type="range" id="kV" min="-100" max="40" step="1" value="-70"><output id="kVo" for="kV"></output></div>
         <div class="gr"><label for="kRest">Rest</label><input type="range" id="kRest" min="-90" max="-55" step="1" value="-70"><output id="kResto" for="kRest"></output></div>
         <div class="gr"><label for="kThr">Threshold</label><input type="range" id="kThr" min="-65" max="-35" step="1" value="-55"><output id="kThro" for="kThr"></output></div>
@@ -912,7 +918,7 @@ function drawClampCircuit(c, W, H, o) {
 // =====================================================================================
 // Shared numbers for both simulations. Units: mV, ms, nS, pA, pF (pA / pF = mV/ms).
 // =====================================================================================
-const E_REST = -70, C_CELL = 50;                       // the next cell: rest and capacitance
+const E_REST = -70, C_CELL = 50;                       // the downstream cell: rest and capacitance
 const fmtSpeed = v => (v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0)) + ' ms per s';
 const speedOf = v => 0.2 * Math.pow(500, v / 100);     // slider 0–100 → 0.2–100 ms of synapse time per second
 const fmtPA = (v, d = 1) => isFinite(v) ? (v >= 0 ? (v > 0 ? '+' : '') : '−') + Math.abs(v).toFixed(d) + ' pA' : '—';
@@ -946,7 +952,7 @@ function thin(xs, yss, max = 1400) {
 // at a rate ∝ Ca⁴/(Ca⁴ + Kd⁴) (Dodge & Rahamimoff), by chance; an empty site refills by chance (τ 150 ms).
 // Cleft: each vesicle adds one unit of transmitter, cleared with τ 1.2 ms / uptake speed.
 // Receptors: each one by chance, free → open at rate α·T, open → free at β.
-// Next cell: one compartment, C dV/dt = −g_rest(V − E_rest) − n_open·γ·(V − E_rev).
+// Downstream cell: one compartment, C dV/dt = −g_rest(V − E_rest) − n_open·γ·(V − E_rev).
 // =====================================================================================
 (() => {
   const SITES = 10, REFILL = 150, KD = 25, KMAX = 6, K_IN = 95, K_RES = 4, GAM = 0.025, G_REST = 2.5, DT = 0.01;
@@ -1123,17 +1129,17 @@ function thin(xs, yss, max = 1400) {
       c.save(); terminalPath(); c.clip(); c.globalAlpha = 0.5; c.fillStyle = g; c.fillRect(0, fy - 140, W, 160); c.restore();
     }
     bilayer(terminalPath);
-    // the spine of the next cell, with its postsynaptic density under the receptors
+    // the spine of the downstream cell, with its postsynaptic density under the receptors
     spinePath(); c.fillStyle = tint(S.V, E_REST, 12, 8); c.fill(); bilayer(spinePath);
     c.save(); c.globalAlpha = 0.35; c.fillStyle = C.memdark; c.fillRect(recX(0) - 10, CB + 5, recX(P.nR - 1) - recX(0) + 20, 7); c.restore();
     drawIons(frame);
     // labels
     c.font = '600 14px "IBM Plex Sans", sans-serif'; c.textAlign = 'left';
     label('axon', 530, 28); label('Pre: terminal', 728, 150); leader(724, 146, 702, 140);
-    label('outside the cells', 800, 22);
+    label('extracellular', 800, 22);
     label('active zone', 120, AZ - 2); leader(212, AZ - 6, 300, AZ - 4);
     label('synaptic cleft', 40, (CT + CB) / 2 + 4); leader(144, (CT + CB) / 2, 290, (CT + CB) / 2);
-    label('Post: spine', 700, 345); label('(the next cell)', 700, 362);
+    label('Post: spine', 700, 345); label('(the downstream cell)', 700, 362);
     // reserve vesicles
     reserve.forEach((v, i) => vesicle(v.x + 2 * Math.sin(frame / 60 + i), v.y + 2 * Math.cos(frame / 75 + i), 11, 0, 0.6));
     // docked vesicles: fusing ones open into the membrane over 1 ms; new ones drift down from the reserve over 3 ms
@@ -1234,10 +1240,10 @@ function thin(xs, yss, max = 1400) {
     $('sPeak').textContent = S.peak ? fmtSigned(S.peak, 2) : '—';
     const R = REC[P.rec], n = S.relCount;
     $('sCap').innerHTML = S.t - S.tFire < 1 ? '' :
-      P.cao === 0 ? 'With no Ca²⁺ outside, the spike opens the Ca²⁺ channels but nothing comes in, so no vesicle fuses.' :
+      P.cao === 0 ? 'With no extracellular Ca²⁺, the spike opens the Ca²⁺ channels but nothing comes in, so no vesicle fuses.' :
       n === 0 ? 'No vesicle fused this time: a failure. Fire again.' :
       P.block ? `${n} ${n === 1 ? 'vesicle' : 'vesicles'} released ${R.tx}, but ${R.blocker} sits on the receptors, so no channel opens.` :
-      `${n} ${n === 1 ? 'vesicle' : 'vesicles'} released ${R.tx}; the next cell's voltage moved by ${S.peak.toFixed(2)} mV at most, toward E<sub>rev</sub> = ${fmtSigned(R.E, 0)}.`;
+      `${n} ${n === 1 ? 'vesicle' : 'vesicles'} released ${R.tx}; the downstream cell's voltage moved by ${S.peak.toFixed(2)} mV at most, toward E<sub>rev</sub> = ${fmtSigned(R.E, 0)}.`;
   }
 
   // ---------- controls ----------
@@ -1293,12 +1299,12 @@ function thin(xs, yss, max = 1400) {
   let tr = null, overlays = [], tc = 0, playing = true, queue = [], wait = 0, sweeping = false;
   const SWP = { a: -100, b: 40, n: 8 };   // the sweep: lowest and highest V_C (mV), number of steps
   const recCol = () => C[PRESET[P.rec].col];
-  // Newt: the next cell and this synapse on the Breadboard simulator (in F, S, V, s),
+  // Newt: the downstream cell and this synapse on the Breadboard simulator (in F, S, V, s),
   // left free (current clamp), the synapse opened by the Stimulator once per spike
   NewtBreadboard.add($('cPlay'), () => {
     const tR = Math.min(PRESET[P.rec].tr, P.td * 0.5), tD = P.td;
     const tp = tR * tD / (tD - tR) * Math.log(tD / tR), norm = 1 / (Math.exp(-tp / tD) - Math.exp(-tp / tR));
-    return { title: 'the synapse as a conductance', compartments: [{ name: 'Next cell', C: C_CELL * 1e-12,
+    return { title: 'the synapse as a conductance', compartments: [{ name: 'Downstream cell', C: C_CELL * 1e-12,
       channels: [{ name: 'Synapse', g: P.g * 1e-9, E: P.E * 1e-3, gate: 'stim',
                    train: { n: P.n, interval: P.dt * 1e-3, width: norm * (tD - tR) * 1e-3 } },
                  { name: 'Rest', g: P.gr * 1e-9, E: E_REST * 1e-3 }] }] };
@@ -1370,10 +1376,10 @@ function thin(xs, yss, max = 1400) {
     const s = now(), Irest = P.gr * (s.V - E_REST), f1 = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
     drawClampCircuit(c, CW, CH, { V: s.V, capX: 80, capLabel: 'C ' + C_CELL + ' pF', Icap: 0, scale: 60, fmt: f1, units: 'g in nS, I in pA, + = outward',
       branches: [
-        { x: 220, col: C.ink, E: E_REST, Elabel: 'E_rest −70 mV', glabel: 'g_rest ' + P.gr + ' nS', I: Irest, Ilabel: 'I_rest' },
-        { x: 370, col: recCol(), E: P.E, Elabel: 'E_rev ' + fmtSigned(P.E, 0), variable: true, I: s.I, Ilabel: 'I_syn',
+        { x: 200, col: C.ink, E: E_REST, Elabel: 'E_rest −70 mV', glabel: 'g_rest ' + P.gr + ' nS', I: Irest, Ilabel: 'I_rest' },
+        { x: 345, col: recCol(), E: P.E, Elabel: 'E_rev ' + fmtSigned(P.E, 0), variable: true, I: s.I, Ilabel: 'I_syn',
           glabel: (closes() ? 'Δg ' : 'g_syn ') + (s.g < -0.005 ? '−' : '') + Math.abs(s.g).toFixed(2) + ' nS' } ],
-      amp: { x: 530, Vc: P.Vh, I: -(Irest + s.I) } });
+      amp: { x: 498, Vc: P.Vh, I: -(Irest + s.I) } });
     drawMem(s, Irest);
   }
   // ---------- the same membrane as a cartoon (membrane.js): each channel under its branch ----------
@@ -1388,10 +1394,10 @@ function thin(xs, yss, max = 1400) {
     const [rname, rion] = REC[P.rec], Iamp = -(Irest + s.I);
     const open = closes() ? Math.max(0, 1 + s.g / Math.max(1e-9, P.g)) : Math.min(1, s.g / Math.max(1e-9, P.g));
     if (playing && tr) memO = MemSlice.step(memO, [-Irest, (rion === 'cl' ? 1 : -1) * s.I, -Iamp].map(I => I / 60 * 240 * real));
-    MemSlice.draw(mc, MW, MH, C, { where: 'dendrite', cap: { x: 80, q: s.V / 4 }, ions: MIONS, channels: [
-      { x: 220, ion: 'ink', col: C.ink, o: memO[0], label: 'resting channels' },
-      { x: 370, ion: rion, col: recCol(), o: memO[1], act: open, open: Math.min(1, open * 3), ligand: closes() ? 0 : open * 3, label: rname },
-      { x: 530, kind: 'electrode', ion: 'pos', o: memO[2], label: 'clamp electrode', active: Math.abs(Iamp) > 1 } ] });
+    MemSlice.draw(mc, MW, MH, C, { where: 'dendrite', cap: { x: 80, q: s.V / 4 }, ions: MIONS, sides: ['extracellular', 'intracellular'], channels: [
+      { x: 200, ion: 'ink', col: C.ink, o: memO[0], label: 'resting channels' },
+      { x: 345, ion: rion, col: recCol(), o: memO[1], act: open, open: Math.min(1, open * 3), ligand: closes() ? 0 : open * 3, label: rname },
+      { x: 498, kind: 'electrode', ion: 'pos', o: memO[2], label: 'clamp electrode', active: Math.abs(Iamp) > 1 } ] });
   }
   // ---------- charts ----------
   const chs = { g: setupCanvas($('cGC'), CHW, 190), I: setupCanvas($('cIC'), CHW, 190), V: setupCanvas($('cVC'), CHW, 190) };

@@ -12,6 +12,7 @@
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
+<script src="membrane.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
 <style>
 /* Layout: lab-instrument page. Simulation with its settings under it on the left; charge profile and trace on the right; stacks on narrow screens. */
@@ -54,18 +55,19 @@ header p{margin:0;color:var(--muted);max-width:90ch}
 .introbox li::marker{color:var(--muted)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .steps .chip{margin-right:6px}
-/* The simulation, its tabbed settings panel and the two charts. Narrow: stacked, charts side by side. Wide:
-   two columns, simulation with the settings (Key, Ions, Model, then Start here and Units) under it | charts.
-   The simulation column is a little wider than the charts column (1.15 : 1), and the whole lab is capped at
-   1900 px so a very wide window doesn't blow the simulation up past the screen height. */
-.lab{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "side" "charts"}
+/* The simulation (with the charge chart under it, on its horizontal axis), the voltage trace and the tabbed
+   settings panel. Narrow: stacked in that order. Wide: two columns, simulation with the voltage trace under it |
+   the settings (Key, Ions, Model, then Start here and Units). The simulation column is a little wider than the
+   settings column (1.15 : 1), and the whole lab is capped at 1900 px so a very wide window doesn't blow the
+   simulation up past the screen height. */
+.lab{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "charts" "side"}
 #sim-stage{grid-area:stage}
 .sidecol{grid-area:side;display:flex;flex-direction:column;gap:20px;min-width:0}
 #sim-controls{display:flex;flex-direction:column;gap:14px}
-.charts{grid-area:charts;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.charts{grid-area:charts;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:820px){.charts{grid-template-columns:1fr}}
 @media (min-width:1200px){
-  .lab{grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);grid-template-areas:"stage charts" "side charts";
+  .lab{grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);grid-template-areas:"stage side" "charts side";grid-template-rows:auto 1fr;
        width:100%;max-width:1900px;margin:0 auto}
   .charts{grid-template-columns:1fr}
 }
@@ -77,6 +79,13 @@ fieldset.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1
 .stage{display:flex;flex-direction:column;gap:12px}
 canvas{display:block;width:100%;height:auto;border-radius:6px}
 #sim{cursor:grab;touch-action:none}
+/* the charge chart sits under the simulation on the same horizontal axis, set apart by a gap, its own frame and a
+   plain background: it counts the ions above, it is not more of their space */
+.simwin{display:flex;flex-direction:column;gap:8px}
+#sim-profile{display:flex;flex-direction:column;gap:10px}
+#sim-profile>.czoom:last-child{display:none}   /* its horizontal zoom is the simulation's */
+#sim-cartoon{display:flex;flex-direction:column;gap:8px}
+#sim-profile[hidden],#sim-cartoon[hidden]{display:none}
 #sim.dragging{cursor:grabbing}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .toolbar .spacer{flex:1}
@@ -241,6 +250,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .qtrack{position:relative;height:16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden}
 .qtrack::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--muted)}
 .qfill{position:absolute;top:0;bottom:0;width:0}
+.vsplit{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.vsplit b{color:var(--ink);font-family:var(--font-mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ion .val output{display:inline-block;min-width:2ch;text-align:right}
+.ion .unit{display:inline-block;min-width:4.7em}
 #qInBar{right:50%}
 #qOutBar{left:50%}
 .units{display:flex;flex-direction:column;gap:8px}
@@ -278,7 +291,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 <div class="wrap">
 <header>
   <h1>Exploring the membrane potential</h1>
-  <p>Why is the inside of a resting neuron about 70 mV below the outside? Watch that voltage build up from individual ions, then explain it with the equations below.</p>
+  <p>Why is the intracellular side of a resting neuron about 70 mV below the extracellular side? Watch that voltage build up from individual ions, then explain it with the equations below.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -290,6 +303,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <div class="lab">
@@ -309,34 +323,63 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <button class="chip" id="zOut" aria-label="Zoom out">−</button>
       <span class="spacer"></span>
       <span id="zoomLabel">1.0×</span>
-      <span>· scroll or double-click to zoom, drag to pan</span></div>
-    <div class="toolbar"><span id="patchInfo"></span><span>· zoom changes only the view; set how much membrane is simulated with Ion count</span>
+    </div>
+    <div class="simwin">
+    <div id="sim-cartoon">
+      <canvas id="cartoon" aria-label="Cartoon of a slice of the cell's membrane: the bilayer with its charge, and one leak channel each for K⁺, Na⁺ and Cl⁻"></canvas>
     </div>
     <canvas id="sim" aria-label="Particle simulation of ions on both sides of a membrane"></canvas>
+    <div id="sim-profile">
+      <canvas id="profile" aria-label="Net charge in each column of the simulation above, on the same horizontal axis"></canvas>
+      <div class="qbar" aria-label="Charge in each diffuse layer">
+        <span class="qlab"><span>Q<sub>in</sub></span> <b id="qInLab">—</b></span>
+        <div class="qtrack"><span class="qfill" id="qInBar"></span><span class="qfill" id="qOutBar"></span></div>
+        <span class="qlab"><b id="qOutLab">—</b> <span>Q<sub>out</sub></span></span>
+      </div>
+    </div>
+    </div>
     <div class="runbar">
       <button id="play" class="primary">Pause</button>
       <button id="reset">Reset ions</button>
       <label for="speed" class="runlab">Speed</label>
       <input type="range" id="speed" min="0" max="100" value="87">
       <output id="speedo" for="speed"></output>
-      <span class="runhint">Reset ions, Pause and Speed are in the bar at the bottom right. Slide Speed left for slow motion: below 1 step per frame, ions glide between steps.</span>
     </div>
     </div>
     <div class="help" role="tabpanel" id="pane-simhelp" aria-labelledby="tab-simhelp" hidden>
       <ul>
-        <li><b>Dots:</b> each one is a single ion; the Key tab below shows which colour is which. Intracellular (inside the cell) is on the left, extracellular on the right.</li>
+        <li><b>Dots:</b> each one is a single ion; the Key tab below shows which colour is which. Intracellular (within the cell) is on the left, extracellular on the right.</li>
         <li><b>Membrane:</b> the vertical band in the middle. Ions cross only through channels, each coloured by the ion it lets through.</li>
         <li><b>Rings:</b> an ion that has just crossed the membrane.</li>
-        <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the inside of the membrane and a red layer the outside: that is the charge Q that makes the voltage.</li>
-        <li><b>View:</b> zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
-        <li><b>Speed:</b> steps per frame. Slide it left to watch single ions cross.</li>
+        <li><b>Pump:</b> the wider protein with no pore through it (set Pump on the Ions tab; there are none to begin with). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. Choosing a preset takes the pumps away again.</li>
+        <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the intracellular face of the membrane and a red layer the extracellular face: that is the charge Q that makes the voltage.</li>
+        <li><b>View:</b> zoom with the View buttons (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
+        <li><b>Patch:</b> <span id="patchInfo"></span>. Ion count on the Model tab sets how much membrane is simulated.</li>
+        <li><b>Speed:</b> steps per frame. Reset ions, Pause and Speed are in the bar at the bottom right. Slide Speed left to watch single ions cross: below 1 step per frame, ions glide between steps.</li>
+      </ul>
+      <h4>Charge chart, under the simulation</h4>
+      <ul>
+        <li><b>Same axis:</b> the chart shares the simulation's horizontal axis, so each bar is the net charge of the ions in the column straight above it. The faint lines mark column edges in both (every fourth one until you zoom in); point at a column to light it up in both.</li>
+        <li><b>Scale:</b> the numbers along the bottom are the distance from the middle of the membrane, in px (the simulation's unit of distance). The scale is the simulation's too.</li>
+        <li><b>Bars:</b> net charge in the solution in each 16 px column, averaged over recent steps. Red is extra positive charge, blue extra negative. The hatched bar over the membrane is the charge held in the channels (mostly K⁺ near their inner end).</li>
+        <li><b>Ticks:</b> zoom in to 3× or more and each ion in view drops a faint line to a tick, + ions in the top row and − ions in the row under it. A bar is the + ticks minus the − ticks in its column, counted along the whole patch and averaged over recent steps, so it is steadier than the ticks.</li>
+        <li><b>Curves:</b> a smooth fit to each charge layer: highest against the membrane and falling off with distance. The scale bar at the bottom, λ (the Debye length), is how far it takes to fall to about a third. The shaded area under each curve equals the charge measured out to 3λ (dashed lines): that area is the layer's charge Q.</li>
+        <li><b>Q bar:</b> the two layers' charges side by side, intracellular to the left and extracellular to the right. At rest they are equal and opposite.</li>
+        <li><b>V<sub>m</sub> parts:</b> how much of the voltage falls across the inner charge layer, the membrane itself and the outer charge layer; the three add up to V<sub>m</sub>. Each layer's charge is the membrane's capacitance times the membrane's part: Q = C<sub>m</sub> × that part, with C<sub>m</sub> for the whole patch (Membrane C on the Model tab is per 100 px). Here the layers are drawn thick and take about half of V<sub>m</sub>; in a real cell the membrane's part is nearly all of it.<br><span class="vsplit">Right now: inner layer <b id="dIn">—</b> · membrane <b id="dMem">—</b> · outer layer <b id="dOut">—</b></span></li>
+      </ul>
+      <h4>Cartoon, above the simulation</h4>
+      <ul>
+        <li><b>Slice:</b> the strip at the top is the cell, and the picture under it is the small piece of its membrane that the simulation shows. The cartoon has extracellular above and intracellular below; the simulation shows the same piece turned on its side.</li>
+        <li><b>Signs:</b> the bilayer is the capacitor. Each sign stands for about 3 of the charges in the layer at that face: negative on the intracellular face and positive on the extracellular face at rest. More signs means more charge Q, and a bigger V<sub>m</sub>.</li>
+        <li><b>Channels:</b> one pore stands for all of that ion's leak channels (the number under it). Its dots move the way that ion's net flow goes, faster for a bigger current, and stand still when the ion is at its equilibrium potential. With 0 channels the pore is drawn closed.</li>
+        <li><b>Pump:</b> the Na⁺/K⁺ pump, faint while there are none. Na⁺ moves up and out on its left and K⁺ down and in on its right, at the rate the simulation's pumps are running, on the same scale as the channels' dots.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-simhow" aria-labelledby="tab-simhow" hidden>
       <ul>
-        <li><b>Random steps:</b> every ion takes small random steps (Brownian motion, the source of diffusion). Steps are smaller inside channels than in the open solution.</li>
+        <li><b>Random steps:</b> every ion takes small random steps (Brownian motion, the source of diffusion). Steps are smaller in channels than in the open solution.</li>
         <li><b>Drift in the field:</b> on top of the random steps, each ion is pushed by the charges around it (the electric field): positive ions drift toward negative regions, negative ions toward positive ones. The field is recomputed every step from the positions of all the ions, so every ion feels every other.</li>
-        <li><b>The membrane:</b> its oily core weakens electric fields far less than water does, so the same charge makes a much stronger field inside it. That is why most of the voltage drops across the membrane.</li>
+        <li><b>The membrane:</b> its oily core weakens electric fields far less than water does, so the same charge makes a much stronger field within it. That is why so much of the voltage drops across so thin a membrane: nearly all of it in a real cell, and about half here, where the charge layers are drawn thick.</li>
         <li><b>The charge layers:</b> extra charge is pulled toward the membrane by the opposite charge on the other side and spread out again by diffusion. The balance makes the thin layers; how thick they are is called the Debye length.</li>
         <li><b>No formulas in charge:</b> nothing in the code uses the Nernst or GHK equation to move ions. With one permeant ion the voltage still settles at its Nernst potential; with several, near the GHK value.</li>
         <li><b>The patch:</b> the simulated piece of membrane wraps top to bottom, as part of a much longer membrane. The Ion count slider sets its length; a longer patch averages over more ions, so the graphs are steadier.</li>
@@ -345,36 +388,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <div class="help" role="tabpanel" id="notes" aria-labelledby="tab-notes" hidden>
       <ul>
           <li>Fields only vary across the membrane (left to right). Ions do not collide, and there is no field along the membrane.</li>
-          <li>Both sides are infinite reservoirs: the far bulk on each side is held at fixed concentrations, the standard simplification for a real cell, where charging the membrane moves only about 1 ion in 100,000.</li><li>Real diffuse layers are about 1 nm thick. Here they are tens of pixels, so you can see them.</li>
+          <li>Both sides are infinite reservoirs: the far bulk on each side is held at fixed concentrations, the standard simplification for a real cell, where charging the membrane moves only about 1 ion in 100,000.</li><li>Real diffuse layers are about 1 nm thick. Here they are tens of pixels, so you can see them. Drawn that thick, they hold about half of V<sub>m</sub> (the line under the Charge chart shows the parts); in a real cell they hold 1 to 2% and the membrane holds the rest.</li>
           <li>All channels are leak channels, always open. There are no voltage-gated channels or action potentials here; each ion's permeability is its number of channels.</li>
-          <li>It is 2D. Ions crowd slightly at busy channel mouths and the charge layers carry a few mV, so GHK is a close but not exact match when several ions are permeant.</li>
+          <li>A pump here works about as fast as a channel: two of them carry out about as much Na⁺ as leaks in. A real pump is thousands of times slower than a channel, and cells make up for that with numbers. Here the reservoirs, not the pumps, hold the concentrations.</li>
+          <li>It is 2D. Ions crowd slightly at busy channel mouths, and part of V<sub>m</sub> falls across the charge layers and not the membrane, so GHK is a close but not exact match when several ions are permeant.</li>
         </ul>
     </div>
   </section>
   <div class="charts">
-    <section class="card stage" id="sim-profile">
-      <div class="tabs" role="tablist" aria-label="Charge chart">
-        <button type="button" role="tab" id="tab-prof" aria-controls="pane-prof" aria-selected="true">Charge</button>
-        <button type="button" role="tab" id="tab-profhelp" aria-controls="pane-profhelp" aria-selected="false" tabindex="-1">How to read</button>
-      </div>
-      <div class="stage" role="tabpanel" id="pane-prof" aria-labelledby="tab-prof">
-        <canvas id="profile" aria-label="Net charge per column across the simulation"></canvas>
-        <div class="qbar" aria-label="Charge in each diffuse layer">
-          <span class="qlab"><span>Q<sub>in</sub></span> <b id="qInLab">—</b></span>
-          <div class="qtrack"><span class="qfill" id="qInBar"></span><span class="qfill" id="qOutBar"></span></div>
-          <span class="qlab"><b id="qOutLab">—</b> <span>Q<sub>out</sub></span></span>
-        </div>
-        <p class="caption">Across the membrane. Bars: net charge. Curves and bar above: each layer's Q.</p>
-      </div>
-      <div class="help" role="tabpanel" id="pane-profhelp" aria-labelledby="tab-profhelp" hidden>
-        <ul>
-          <li><b>Bars:</b> net charge in the solution in each 16 px column, averaged over recent steps. Red is extra positive charge, blue extra negative. The hatched bar over the membrane is the charge held inside the channels (mostly K⁺ near their inner end).</li>
-          <li><b>Curves:</b> a smooth fit to each charge layer: highest against the membrane and falling off with distance. The scale bar at the bottom, λ (the Debye length), is how far it takes to fall to about a third. The shaded area under each curve equals the charge measured out to 3λ (dashed lines): that area is the layer's charge Q.</li>
-          <li><b>Q bar:</b> the two layers' charges side by side, inside to the left and outside to the right. At rest they are equal and opposite.</li>
-          <li><b>Tinted band:</b> the part of the box shown in the simulation view when you zoom in.</li>
-        </ul>
-      </div>
-    </section>
     <section class="card stage" id="sim-trace">
       <div class="tabs" role="tablist" aria-label="Trace">
         <button type="button" role="tab" id="tab-vm" aria-controls="pane-vm" aria-selected="true">Voltage</button>
@@ -382,12 +403,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <div class="stage" role="tabpanel" id="pane-vm" aria-labelledby="tab-vm">
         <canvas id="trace" aria-label="Voltage trace with Nernst and GHK reference lines"></canvas>
-        <p class="caption">Inside relative to outside, each point averaging 100 steps. Dashed: Nernst potentials. Dotted: GHK.</p>
       </div>
       <div class="help" role="tabpanel" id="pane-tracehelp" aria-labelledby="tab-tracehelp" hidden>
         <h4>Membrane potential</h4>
         <ul>
-          <li><b>Black line:</b> the membrane potential, inside relative to outside. Each point averages 100 steps; the chart shows the last 50,000.</li>
+          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 100 steps; the chart shows the last 50,000.</li>
           <li><b>Dashed lines:</b> each ion's Nernst potential, the voltage at which that ion alone would be at equilibrium.</li>
           <li><b>Dotted line:</b> the GHK prediction from the current channel numbers and concentrations.</li>
           <li>The trace settles between the dashed lines, nearest the ion with the most channels. The small wobble is noise from the limited number of ions.</li>
@@ -442,26 +462,27 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         </fieldset>
       </div>
       <fieldset>
-        <legend class="sect-title">Ions: conductance and concentrations</legend>
+        <legend class="sect-title">Ions: leak channels and concentrations</legend>
         <div class="ions3">
           <div class="ion">
-            <div class="l1"><label for="pK"><i class="dot k"></i>K⁺</label><input type="range" id="pK" min="0" max="600" step="1" value="300"><span class="val"><output id="pKo" for="pK"></output> <span class="unit">mS/cm²</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cKi" min="0.5" max="600" step="0.5" value="140" aria-label="K⁺ inside, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cKo" min="0.5" max="600" step="0.5" value="5" aria-label="K⁺ outside, mM"><span class="echip k" id="eK">E<sub>K</sub> —</span></div>
-            <div class="l3" id="nK"></div>
+            <div class="l1"><label for="pK"><i class="dot k"></i>K⁺</label><input type="range" id="pK" min="0" max="600" step="1" value="300"><span class="val"><output id="pKo" for="pK"></output> <span class="unit" id="pKu">channels</span></span></div>
+            <div class="l2"><span>mM</span><input type="number" id="cKi" min="0.5" max="600" step="0.5" value="140" aria-label="Intracellular K⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cKo" min="0.5" max="600" step="0.5" value="5" aria-label="Extracellular K⁺, mM"><span class="echip k" id="eK">E<sub>K</sub> —</span></div>
           </div>
           <div class="ion">
-            <div class="l1"><label for="pNa"><i class="dot na"></i>Na⁺</label><input type="range" id="pNa" min="0" max="600" step="1" value="12"><span class="val"><output id="pNao" for="pNa"></output> <span class="unit">mS/cm²</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cNai" min="0.5" max="600" step="0.5" value="14" aria-label="Na⁺ inside, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cNao" min="0.5" max="600" step="0.5" value="145" aria-label="Na⁺ outside, mM"><span class="echip na" id="eNa">E<sub>Na</sub> —</span></div>
-            <div class="l3" id="nNa"></div>
+            <div class="l1"><label for="pNa"><i class="dot na"></i>Na⁺</label><input type="range" id="pNa" min="0" max="600" step="1" value="12"><span class="val"><output id="pNao" for="pNa"></output> <span class="unit" id="pNau">channels</span></span></div>
+            <div class="l2"><span>mM</span><input type="number" id="cNai" min="0.5" max="600" step="0.5" value="14" aria-label="Intracellular Na⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cNao" min="0.5" max="600" step="0.5" value="145" aria-label="Extracellular Na⁺, mM"><span class="echip na" id="eNa">E<sub>Na</sub> —</span></div>
           </div>
           <div class="ion">
-            <div class="l1"><label for="pCl"><i class="dot cl"></i>Cl⁻</label><input type="range" id="pCl" min="0" max="600" step="1" value="100"><span class="val"><output id="pClo" for="pCl"></output> <span class="unit">mS/cm²</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cCli" min="0.5" max="600" step="0.5" value="10" aria-label="Cl⁻ inside, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cClo" min="0.5" max="600" step="0.5" value="110" aria-label="Cl⁻ outside, mM"><span class="echip cl" id="eCl">E<sub>Cl</sub> —</span></div>
-            <div class="l3" id="nCl"></div>
+            <div class="l1"><label for="pCl"><i class="dot cl"></i>Cl⁻</label><input type="range" id="pCl" min="0" max="600" step="1" value="100"><span class="val"><output id="pClo" for="pCl"></output> <span class="unit" id="pClu">channels</span></span></div>
+            <div class="l2"><span>mM</span><input type="number" id="cCli" min="0.5" max="600" step="0.5" value="10" aria-label="Intracellular Cl⁻, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cClo" min="0.5" max="600" step="0.5" value="110" aria-label="Extracellular Cl⁻, mM"><span class="echip cl" id="eCl">E<sub>Cl</sub> —</span></div>
+          </div>
+          <div class="ion">
+            <div class="l1"><label for="pump"><i class="dot" style="background:var(--accent)"></i>Pump</label><input type="range" id="pump" min="0" max="2" step="1" value="0" aria-label="Na⁺/K⁺ pumps"><span class="val"><output id="pumpo" for="pump"></output> <span class="unit" id="pumpu">pumps</span></span></div>
           </div>
         </div>
         <p class="caption" id="leakFull" hidden></p>
-        <p class="caption">Leak channels are always open, so each ion's permeability follows its conductance.</p>
+        <p class="caption">Each slider sets how many leak channels that ion has in the patch. The channels are all alike and always open, so an ion's permeability P is proportional to its channels. Its conductance is not: that also depends on its concentrations and on V<sub>m</sub>. Copy from simulation, in the calculator, shows the conductance these channels give.</p>
+        <p class="caption" id="simTemp"></p>
       </fieldset>
     </div>
     <div class="panel" role="tabpanel" id="pane-model" aria-labelledby="tab-model" hidden>
@@ -469,7 +490,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <legend class="sect-title">Model</legend>
         <div class="row"><label for="ionN">Ion count</label><input type="range" id="ionN" min="0" max="100" value="39"><output id="ionNo" for="ionN"></output>
           <span class="hint">how much membrane is simulated; more ions give steadier graphs but run slower</span></div>
-        <div class="row"><label for="qmv">Membrane C</label><input type="range" id="qmv" min="3" max="40" step="1" value="11"><output id="qmvo" for="qmv"></output>
+        <div class="row"><label for="qmv">Membrane C</label><input type="range" id="qmv" min="3" max="40" step="0.5" value="11"><output id="qmvo" for="qmv"></output>
           <span class="hint">capacitance per 100 px of membrane</span></div>
         <label class="check" for="tint"><input type="checkbox" id="tint">Show charge density map</label>
         <div class="row"><label for="blur">Charge blur σ</label><input type="range" id="blur" min="6" max="40" step="2" value="10"><output id="bluro" for="blur"></output>
@@ -493,10 +514,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <span class="sect-title" id="unitsTitle">Units</span>
     <div class="unitcols">
       <div>
-        <p class="unithead">Real units: sliders, calculator and theory</p>
+        <p class="unithead">Real units: concentrations, calculator and theory</p>
         <dl class="unitlist">
-          <dt>mV</dt><dd>millivolts, for voltage. V<sub>m</sub> is the inside measured relative to the outside, so a resting neuron sits near −70 mV.</dd>
-          <dt>mM</dt><dd>millimolar (millimoles per litre), for concentration. A typical cell has about 140 mM K⁺ inside and 5 mM outside.</dd>
+          <dt>mV</dt><dd>millivolts, for voltage. V<sub>m</sub> is the intracellular side measured relative to the extracellular side, so a resting neuron sits near −70 mV.</dd>
+          <dt>mM</dt><dd>millimolar (millimoles per litre), for concentration. A typical cell has about 140 mM intracellular K⁺ and 5 mM extracellular.</dd>
           <dt>mS/cm²</dt><dd>millisiemens per cm² of membrane, for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
           <dt>µF/cm²</dt><dd>microfarads per cm², for membrane capacitance, the charge stored per volt. Real membranes are about 1 µF/cm².</dd>
           <dt>nC/cm²</dt><dd>nanocoulombs per cm², for the charge on the membrane: Q (nC/cm²) = C<sub>m</sub> (µF/cm²) × V<sub>m</sub> (mV).</dd>
@@ -510,7 +531,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <dt>e</dt><dd>elementary charge, the charge of one K⁺ or Na⁺ ion (Cl⁻ carries −1 e); 1 e = 1.6 × 10⁻¹⁹ C. The charge chart and the Q bar count charge in ions this way.</dd>
           <dt>px</dt><dd>pixels, the simulation's unit of distance. It is not to scale: the Debye length is 40 px here but about 0.8 nm in a real cell, so the charge layers are drawn thick enough to see.</dd>
           <dt>steps</dt><dd>the simulation's unit of time: in each step every ion takes one random move. Steps are not tied to real seconds; the trace and the speed both count them.</dd>
-          <dt>e/mV</dt><dd>the simulation's membrane capacitance: extra charges, per 100 px of membrane, needed to change the voltage by 1 mV. The same idea as µF/cm², charge per volt per area, in simulation units.</dd>
+          <dt>channels</dt><dd>how many leak channels an ion has in the simulated patch. They are all alike, so an ion's permeability P is proportional to its channels.</dd>
+          <dt>e/mV</dt><dd>the simulation's membrane capacitance: extra charges, per 100 px of membrane, needed to change the voltage across the membrane itself by 1 mV. The same idea as µF/cm², charge per volt per area, in simulation units.</dd>
         </dl>
       </div>
     </div>
@@ -527,7 +549,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <summary>New to electricity? The six ideas these lessons use</summary>
     <dl class="defs">
       <dt>Charge</dt><dd>Ions carry electric charge: K⁺ and Na⁺ are positive, Cl⁻ is negative. Opposite charges attract and like charges repel.</dd>
-      <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. Measured in millivolts (mV). The membrane potential is the inside of the cell compared with the outside.</dd>
+      <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. Measured in millivolts (mV). The membrane potential is the intracellular side compared with the extracellular side.</dd>
       <dt>Current (I)</dt><dd>Charge on the move. In a cell, that means ions flowing through channels. Here, positive current means positive charge flowing out of the cell.</dd>
       <dt>Conductance (g)</dt><dd>How easily current flows. More open channels, more conductance. Resistance is the opposite, 1/g. Ohm's law ties them together: current = conductance × the voltage pushing it.</dd>
       <dt>Battery (E)</dt><dd>A steady source of voltage. Each ion's concentration difference across the membrane acts as one. Its voltage, the Nernst potential, is the membrane voltage at which that ion's flow stops overall: as many of its ions cross one way as the other.</dd>
@@ -555,11 +577,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-charge" aria-labelledby="tab-charge">
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> The cell's voltage comes from a tiny imbalance of charge: a few extra negative ions hugging the inside face of the membrane, and a few extra positive ions hugging the outside face. The membrane keeps the two layers apart, which makes it a capacitor. It takes remarkably few ions, about 1 in 100,000 of those inside, so making the voltage barely changes the concentrations.</p>
+          <p class="gist"><b>In plain words:</b> The cell's voltage comes from a tiny imbalance of charge: a few extra negative ions hugging the intracellular face of the membrane, and a few extra positive ions hugging the extracellular face. The membrane keeps the two layers apart, which makes it a capacitor. It takes remarkably few ions, about 1 in 100,000 of those in the cell, so making the voltage barely changes the concentrations.</p>
           <h3>The voltage is a charge separation</h3>
-          <p>A membrane potential means a little extra negative charge on the inside face of the membrane and an equal extra positive charge on the outside face. The membrane is a capacitor, and the charge \(Q\) on each side and the voltage are tied by its capacitance:</p>
+          <p>A membrane potential means a little extra negative charge on the intracellular face of the membrane and an equal extra positive charge on the extracellular face. The membrane is a capacitor, and the charge \(Q\) on each side and the voltage are tied by its capacitance:</p>
           <div class="eq">\[ Q = C_m\,V_m \]</div>
-          <p>Cell membranes have \(C_m \approx 1\ \mu\text{F/cm}^2\). At −70 mV that is about \(7\times10^{-8}\) C/cm², or \(4\times10^{11}\) ions per cm². In a cell body 30 µm across, that is about 1 in 100,000 of the ions inside, so setting up the voltage barely changes the concentrations.</p>
+          <p>Cell membranes have \(C_m \approx 1\ \mu\text{F/cm}^2\). At −70 mV that is about \(7\times10^{-8}\) C/cm², or \(4\times10^{11}\) ions per cm². In a cell body 30 µm across, that is about 1 in 100,000 of the ions in the cell, so setting up the voltage barely changes the concentrations.</p>
 
           <h3>Where the charge sits</h3>
           <p>Not on a metal plate. The extra ions are in the solution, pulled toward the membrane by the opposite charge across it and spread back out by diffusion. The balance gives a layer whose charge density falls off exponentially with distance \(x\) from the membrane, and \(Q\) is the area under it:</p>
@@ -568,6 +590,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
           <h3>What sets the capacitance</h3>
           <p>A capacitor stores more charge per volt when its plates are close together and the gap between them is easy to polarize: \(C = \varepsilon/d\). The membrane's oily core is about 4 nm thick with a low dielectric constant (about 2, against water's 80), which gives roughly 0.5–1 µF/cm². Each diffuse layer is also a capacitor, with a gap of \(\lambda_D\) filled with water, so its capacitance is about 100 times larger. The three sit in series, and the smallest capacitance takes most of the voltage: nearly all of \(V_m\) drops across the membrane itself.</p>
+          <p>The simulation is the exception. Its charge layers are drawn 40 px thick so you can see them, which makes each one's capacitance only about twice the membrane's, so together they take about half of \(V_m\). The line under the Charge chart shows the three parts, and \(Q\) is \(C_m\) times the membrane's part.</p>
 
           <details class="fullderiv">
             <summary>Show the derivation</summary>
@@ -601,7 +624,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <div class="eq">\[ C_m = \frac{\varepsilon_m}{d} \]</div>
             <p>A thin core with a small \(\varepsilon_m\) makes this the smallest of the three capacitances.</p>
 
-            <p>6. Put them in a row. From inside to outside, the voltage drops across the inner layer, then the membrane, then the outer layer. For capacitors in a row (in series), the inverses add:</p>
+            <p>6. Put them in a row. From intracellular to extracellular, the voltage drops across the inner layer, then the membrane, then the outer layer. For capacitors in a row (in series), the inverses add:</p>
             <div class="eq">\[ \frac{1}{C} = \frac{1}{C_m} + \frac{2}{C_D} \]</div>
             <p>With real numbers, \(C_m \approx 0.4\text{–}1\ \mu\text{F/cm}^2\) and \(C_D \approx 90\ \mu\text{F/cm}^2\). The layers' term is about 100 times smaller, so \(C \approx C_m\) and \(Q \approx C_m V_m\). That is why the textbook value of about 1 µF/cm² is the membrane's own capacitance.</p>
           </details>
@@ -619,8 +642,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
-          <p><button class="chip" data-try="cap:up">Double the capacitance</button> The layers fill with about twice the charge, but V<sub>m</sub> settles where it was.</p>
-          <p><button class="chip" data-try="cap:down">Halve the capacitance</button> Half the charge for the same voltage, and the layers thin out.</p>
+          <p><button class="chip" data-try="cap:up">Double the capacitance</button> V<sub>m</sub> settles where it was, with more charge in the layers. Not twice as much here: the simulation's thick charge layers are capacitors in series with the membrane, and they now take a bigger part of V<sub>m</sub>.</p>
+          <p><button class="chip" data-try="cap:down">Halve the capacitance</button> Less charge for the same voltage, and more of V<sub>m</sub> falls across the membrane itself.</p>
           <p><button class="chip" data-try="zoom">Zoom to membrane</button> In the simulation, the extra ions crowd against each face of the membrane.</p>
         </aside>
       </div>
@@ -678,7 +701,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <div class="deriv">
           <p class="gist"><b>In plain words:</b> GHK gives the same kind of answer as the chord formula, but works it out from the ions themselves: each kind drifts down its concentration difference and is pushed by the voltage. An ion counts for more when it crosses easily and when there is more of it. It is the formula to use when concentrations change, or for Ca²⁺.</p>
           <h3>Start from the ions, not the circuit</h3>
-          <p>GHK asks what each ion does inside the membrane. It diffuses down its concentration gradient and drifts in the electric field, which is exactly what the dots in the simulation do. Two assumptions make this solvable: the electric field is constant across the membrane, so the potential falls in a straight line from one face to the other, and each ion crosses independently, without binding or interacting with the others.</p>
+          <p>GHK asks what each ion does within the membrane. It diffuses down its concentration gradient and drifts in the electric field, which is exactly what the dots in the simulation do. Two assumptions make this solvable: the electric field is constant across the membrane, so the potential falls in a straight line from one face to the other, and each ion crosses independently, without binding or interacting with the others.</p>
 
           <h3>What comes out: a current for each ion</h3>
           <p>Solving gives each ion's current at any voltage, the GHK current equation, with \(u_s = z_s F V_m / RT\):</p>
@@ -688,14 +711,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <h3>Where they balance</h3>
           <p>Add the currents of all the ions and set the sum to zero. For ions with charge ±1 the exponential factors are the same for every ion, so \(V_m\) can be solved for exactly:</p>
           <div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o + P_\mathrm{Cl}[\mathrm{Cl}^-]_i}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i + P_\mathrm{Cl}[\mathrm{Cl}^-]_o}\right) \]</div>
-          <p>Cl⁻ appears with inside and outside swapped because its charge is negative. With only one ion permeant, everything else cancels and this is the Nernst equation.</p>
+          <p>Cl⁻ appears with intracellular and extracellular swapped because its charge is negative. With only one ion permeant, everything else cancels and this is the Nernst equation.</p>
 
           <details class="fullderiv">
             <summary>Show the full derivation</summary>
             <dl class="defs">
               <dt>\(R, T, F\)</dt><dd>gas constant, absolute temperature, Faraday constant; \(RT/F \approx 25.7\) mV at 25 °C</dd>
               <dt>\(z_s\)</dt><dd>valence of ion \(s\) (+1 for K⁺ and Na⁺, −1 for Cl⁻)</dd>
-              <dt>\(c_s(x)\)</dt><dd>concentration of ion \(s\) at depth \(x\) in the membrane, \(0 \le x \le d\), inside face at \(x=0\)</dd>
+              <dt>\(c_s(x)\)</dt><dd>concentration of ion \(s\) at depth \(x\) in the membrane, \(0 \le x \le d\), intracellular face at \(x=0\)</dd>
               <dt>\(D_s,\ \beta_s,\ d\)</dt><dd>diffusion coefficient in the membrane, membrane/water partition coefficient, membrane thickness</dd>
               <dt>\(P_s\)</dt><dd>permeability, \(P_s = D_s\beta_s/d\); only the ratios between ions matter for \(V_m\)</dd>
               <dt>\(J_s\)</dt><dd>flux of ion \(s\), positive outward (mol per area per time)</dd>
@@ -720,8 +743,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
-          <p><button class="chip" data-try="model:ghk">GHK model in the calculator</button> Drag [K⁺]ₒ up and watch the K⁺ curve: its bend flips as K⁺ outside overtakes K⁺ inside.</p>
-          <p><button class="chip" data-try="show:sim-profile">Charge profile</button> The charge sits in two thin layers, one on each face of the membrane, with none inside it. Between two such sheets the field is uniform, the constant field GHK assumes.</p>
+          <p><button class="chip" data-try="model:ghk">GHK model in the calculator</button> Drag [K⁺]ₒ up and watch the K⁺ curve: its bend flips as extracellular K⁺ overtakes intracellular K⁺.</p>
+          <p><button class="chip" data-try="show:sim-profile">Charge profile</button> The charge sits in two thin layers, one on each face of the membrane, with none within it. Between two such sheets the field is uniform, the constant field GHK assumes.</p>
           <p class="caption">In the simulation every channel is always open, so each ion's permeability is proportional to its number of channels. The simulation never uses the formula to move ions; it only draws the dotted GHK line on the trace.</p>
         </aside>
       </div>
@@ -753,7 +776,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           </div>
 
           <h3>Same answer, different things held fixed</h3>
-          <p>Take each ion's GHK current at the resting potential and divide by its driving force: that is its chord conductance, and the chord formula with those conductances gives exactly the GHK voltage. Both describe the same zero crossing. They part when something changes. Raise [K⁺]ₒ: GHK holds \(P_\mathrm{K}\) fixed, so the extra K⁺ outside also makes the K⁺ current larger, while the chord formula holds \(g_\mathrm{K}\) fixed and only moves \(E_\mathrm{K}\). For K⁺ and Na⁺ over normal ranges the difference is small, which is why the Hodgkin–Huxley model can use fixed conductances. For Ca²⁺, whose gradient is about 10,000-fold, the current is so curved that only GHK will do.</p>
+          <p>Take each ion's GHK current at the resting potential and divide by its driving force: that is its chord conductance, and the chord formula with those conductances gives exactly the GHK voltage. Both describe the same zero crossing. They part when something changes. Raise [K⁺]ₒ: GHK holds \(P_\mathrm{K}\) fixed, so the extra extracellular K⁺ also makes the K⁺ current larger, while the chord formula holds \(g_\mathrm{K}\) fixed and only moves \(E_\mathrm{K}\). For K⁺ and Na⁺ over normal ranges the difference is small, which is why the Hodgkin–Huxley model can use fixed conductances. For Ca²⁺, whose gradient is about 10,000-fold, the current is so curved that only GHK will do.</p>
         </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
@@ -849,7 +872,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             </ul>
             <h4>Charge vs voltage</h4>
             <ul>
-              <li><b>Line:</b> Q = C<sub>m</sub>V, the charge on the inside face of the membrane at each voltage. Its slope is C<sub>m</sub>.</li>
+              <li><b>Line:</b> Q = C<sub>m</sub>V, the charge on the intracellular face of the membrane at each voltage. Its slope is C<sub>m</sub>.</li>
               <li><b>Ring:</b> the resting potential and the charge it takes. <b>Dots:</b> each ion's Nernst potential on the same line.</li>
             </ul>
           </div>
@@ -889,7 +912,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   const SLOT = 36, H_REF = 100;   // channel spacing (room for the cartoon channels); capacitance is quoted per 100 px of membrane
   let H = Math.round(CH / SLOT) * SLOT; // simulated membrane length (periodic in y); follows the zoom
   const XIN = MX - MW, XOUT = MX + MW;
-  const KT = 25.7;                          // RT/F, mV
+  const rtfAt = T => 8.314462 * (T + 273.15) / 96485.33 * 1000;   // RT/F in mV at T °C
+  let simT = 37, KT = rtfAt(simT);          // the simulation's temperature and RT/F (mV): set by the defaults and by Send to simulation
   const Z = [1, 1, -1, -1];                 // K, Na, Cl, A
   const DIFF = [1.0, 1.0, 1.0, 0.4];      // relative diffusion by species (A⁻ slower)
   // Ions diffuse 24× faster in the bulk solutions than inside channels, so channel mouths stay close to bulk
@@ -898,9 +922,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   const Dx = new Float32Array(W + 1), dDx = new Float32Array(W + 1);
   const NAMES = ['K⁺', 'Na⁺', 'Cl⁻', 'A⁻'];
   const DEFAULTS = {   // mM and mS/cm²: K, Na, Cl (A⁻ fills in for neutrality)
-    mammal: { cin: [140, 14, 10], cout: [5, 145, 110], g: [0.30, 0.012, 0.10] },
+    mammal: { T: 37, cin: [140, 14, 10], cout: [5, 145, 110], g: [0.30, 0.012, 0.10] },
     // squid seawater also has Ca²⁺ and Mg²⁺; with monovalent ions only, outside Cl⁻ is capped at K⁺ + Na⁺ (460 mM)
-    squid: { cin: [400, 50, 52], cout: [20, 440, 460], g: [0.30, 0.009, 0.09] },
+    squid: { T: 6.3, cin: [400, 50, 52], cout: [20, 440, 460], g: [0.30, 0.009, 0.09] },
   };
   const MAXN = 50000;
   const RES_GAP = 220;                                  // reservoirs start just beyond the charge layers
@@ -936,13 +960,21 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // put an ion that is not in a channel back into open solution if it overlaps a wall
   function sanitize() {
     for (let i = 0; i < N; i++) {
-      if (pore[i] >= 0) continue;
+      if (pore[i] !== -1) continue;
       const s = sp[i], y = py[i];
       if (px[i] < MX) { const L = leftLimit(s, y); if (px[i] > L) px[i] = ox[i] = L - 0.3; }
       else { const R = rightLimit(s, y); if (px[i] < R) px[i] = ox[i] = R + 0.3; }
     }
   }
   let pores = [], slotPore = [], nLeak = [0,0,0], leakFull = false;
+  // Na⁺/K⁺ pumps: each takes a slot in the membrane. state 0: open to the inside, taking up Na⁺ (3 of them); state 1:
+  // open to the outside, taking up K⁺ (2). nb: ions held; t: steps left until a full pump turns over and lets them go
+  // on the other side. An ion a pump holds has pore = −2 − its pump, and does not move.
+  let pumps = [], slotPump = new Int8Array(0), nPump = 0, pumpWant = 0, pumpShort = false, pumpCycles = 0, pumpRate = 0;
+  // How far in front of itself a pump takes up K⁺ and Na⁺ (px), and the steps it takes to turn over. The reaches are set so
+  // that at the default settings two pumps carry out about as much Na⁺ as leaks in (about 0.6 cycles per 1000 steps,
+  // against a leak of about 2 Na⁺), which holds V_m some 6 to 10 mV more negative. K⁺ is scarce outside, so its reach is longer.
+  const PUMP_REACH = [60, 36], PUMP_TURN = 40;
   function buildChannels() {
     pores = []; slotPore = [];
     const n = Math.round(H / SLOT);
@@ -957,6 +989,16 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     items.sort((a, b) => a.f - b.f || a.s - b.s);
     const assign = new Array(n).fill(-1);
     items.forEach((it, k) => { assign[free[Math.floor((k + 0.5) * free.length / items.length)]] = it.s; });
+    // the pumps go in slots the channels leave empty, spread evenly among those (pumpWant: pumps per 900 px of membrane)
+    const empty = []; for (let i = 0; i < n; i++) if (assign[i] < 0) empty.push(i);
+    const wantP = Math.round(pumpWant * H / 900), np = Math.min(empty.length, wantP), ps = new Int8Array(n).fill(-1);
+    for (let j = 0; j < np; j++) ps[empty[Math.floor((j + 0.5) * empty.length / np)]] = j;
+    pumpShort = np < wantP;
+    if (np !== nPump || n !== slotPump.length || ps.some((v, i) => v !== slotPump[i])) {   // the pumps moved: they let go of what they hold
+      for (let i = 0; i < N; i++) if (pore[i] < -1) { px[i] = ox[i] = sp[i] === 1 ? XIN - BW - RAD[1] - 0.5 : XOUT + BW + RAD[0] + 0.5; pore[i] = -1; }
+      slotPump = ps; pumps = []; nPump = np;
+      for (let i = 0; i < n; i++) if (ps[i] >= 0) pumps[ps[i]] = { yc: (i + 0.5) * SLOT, slot: i, state: 0, nb: 0, t: 0 };
+    }
     for (let i = 0; i < n; i++) {
       const yc = (i + 0.5) * SLOT;
       if (assign[i] < 0) { slotPore.push(-1); continue; }
@@ -965,7 +1007,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     }
     nLeak = [0,0,0]; pores.forEach(p => nLeak[p.s]++);
     bodyAt = new Uint8Array(n);
-    for (let i = 0; i < n; i++) bodyAt[i] = slotPore[i] >= 0 ? 1 : 0;
+    for (let i = 0; i < n; i++) bodyAt[i] = slotPore[i] >= 0 || slotPump[i] >= 0 ? 1 : 0;
   }
   // after a layout change: ions inside a channel that is gone (or is now another ion's) step out to the nearer face
   function remapPores(oldSlot) {
@@ -980,15 +1022,27 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const oldSlot = new Int16Array(N);
     for (let i = 0; i < N; i++) oldSlot[i] = pore[i] >= 0 ? pores[pore[i]].slot : -1;
     buildChannels(); remapPores(oldSlot); sanitize();
-    ['nK', 'nNa', 'nCl'].forEach((id, s) => { const el = document.getElementById(id); if (el) el.textContent = `${nLeak[s]} leak channel${nLeak[s] === 1 ? '' : 's'} in this patch`; });
+    ['pK', 'pNa', 'pCl'].forEach((id, s) => {   // each slider's readout: that ion's channels in the patch
+      const o = document.getElementById(id + 'o'), u = document.getElementById(id + 'u');
+      if (o) o.textContent = nLeak[s];
+      if (u) u.textContent = nLeak[s] === 1 ? 'channel' : 'channels';
+    });
+    const po = document.getElementById('pumpo'), pu = document.getElementById('pumpu');
+    if (po) po.textContent = nPump;
+    if (pu) pu.textContent = nPump === 1 ? 'pump' : 'pumps';
     const lf = document.getElementById('leakFull');
-    if (lf) { lf.hidden = !leakFull; lf.textContent = leakFull ? 'The membrane is full: channel numbers are scaled down with their ratios kept.' : ''; }
+    if (lf) {
+      lf.hidden = !leakFull && !pumpShort;
+      lf.textContent = leakFull ? 'The membrane is full: channel numbers are scaled down with their ratios kept.'
+        : pumpShort ? `The channels leave room for only ${nPump} ${nPump === 1 ? 'pump' : 'pumps'}.` : '';
+    }
   }
 
   // ---------- state ----------
   let density = 0.5, stepLimited = 0;
   let V = 0, vAvg = 0, qin = 0, steps = 0, running = true, stepAcc = 0;
-  // Leak conductance (mS/cm²) sets the density of identical leak channels: 0.30 mS/cm² ↔ 18 per 1000 px.
+  // gLeak sets the density of identical leak channels: 0.30 ↔ 18 per 1000 px. The page shows channel counts, not
+  // these numbers: a channel's conductance depends on its ion's concentrations and on V_m (the calculator shows it).
   const G_PER_CH = 0.30 / 18;
   let gLeak = [0.30, 0.012, 0.10];
   let perm = gLeak.map(g => g / G_PER_CH);   // leak channels per 1000 px of membrane
@@ -1022,6 +1076,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const kWat = 1 / (lambda * lambda * cTot);
     for (let i = 0; i <= W; i++) kap[i] = (i >= XIN && i < XOUT) ? kMem : kWat;
   }
+  function setTemp(T) {
+    simT = T; KT = rtfAt(T); setKappa();
+    const el = document.getElementById('simTemp');
+    if (el) el.textContent = `Temperature ${+T.toFixed(1)} °C (RT/F = ${KT.toFixed(1)} mV). The defaults set it, and so does Send to simulation in the calculator.`;
+  }
   const aConc = c => Math.max(0, c[0] + c[1] - c[2]);         // impermeant anion for electroneutrality
   const MM_PER_RHO = 92500;                                     // mM per (ion / px²) at density 1
   const perPx2 = c => c * density / MM_PER_RHO;
@@ -1039,6 +1098,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   }
   function reset() {
     N = 0;
+    pumps.forEach(P => { P.state = 0; P.nb = 0; P.t = 0; }); pumpCycles = 0; pumpRate = 0;
     const inN = [0, 1, 2].map(s => Math.round(inCount(s))); inN.push(Math.max(0, inN[0] + inN[1] - inN[2]));
     setRadii();
     inN.forEach((n, s) => { for (let k = 0; k < n; k++) addParticle(s, 5 + Math.random() * (XIN - BW - 12), Math.random() * H); });
@@ -1059,7 +1119,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   function binAndField() {
     hist.fill(0);
     histSol.fill(0); poreQ = 0;
-    for (let i = 0; i < N; i++) { let b = px[i] | 0; if (b > W) b = W; hist[b] += Z[sp[i]]; if (pore[i] < 0) histSol[b] += Z[sp[i]]; else poreQ += Z[sp[i]]; }
+    for (let i = 0; i < N; i++) { let b = px[i] | 0; if (b > W) b = W; hist[b] += Z[sp[i]]; if (pore[i] === -1) histSol[b] += Z[sp[i]]; else poreQ += Z[sp[i]]; }
     computeField();
   }
   // voltage drop across the inner layer, the membrane and the outer layer (mV), from a field profile
@@ -1094,6 +1154,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     cIn.fill(0); cOut.fill(0); hist.fill(0); histSol.fill(0); let pq = 0;
     for (let i = 0; i < N; i++) {
       const s = sp[i], p = pore[i];
+      if (p < -1) {   // held in a pump: it stays where it is until the pump turns over
+        const xh = px[i]; hist[xh | 0] += Z[s]; pq += Z[s];
+        if (xh < MX) { q += Z[s]; cIn[s]++; } else cOut[s]++;
+        continue;
+      }
       const pr = p >= 0 ? pores[p] : null;
       const x = px[i];
       let xi = x | 0; if (xi > W) xi = W; if (xi < 0) xi = 0;
@@ -1129,17 +1194,45 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       }
       if (nx < 0) nx = -nx; else if (nx > W) nx = 2 * W - nx;
       if (pore[i] < 0) { if (ny < 0) ny += H; else if (ny >= H) ny -= H; }  // periodic membrane
+      if (nPump && pore[i] === -1 && (s === 1 ? nx < XIN && nx > XIN - PUMP_REACH[1] : s === 0 && nx > XOUT && nx < XOUT + PUMP_REACH[0])) {
+        // in front of a pump: it takes up Na⁺ from the inside while it is open that way, K⁺ from the outside while open that way
+        const k = slotPump[(ny / SLOT) | 0], P = k >= 0 ? pumps[k] : null;
+        if (P && !P.t && P.state === (s === 1 ? 0 : 1)) {
+          pore[i] = -2 - k;
+          ny = P.yc + (s === 1 ? (P.nb - 1) * 7 : (P.nb - 0.5) * 8); nx = s === 1 ? MX - 3.5 : MX + 3.5;
+          if (++P.nb === (s === 1 ? 3 : 2)) P.t = PUMP_TURN;
+        }
+      }
       px[i] = nx; py[i] = ny;
-      let b = nx | 0; if (b > W) b = W; hist[b] += Z[s]; if (pore[i] < 0) histSol[b] += Z[s]; else pq += Z[s];
+      let b = nx | 0; if (b > W) b = W; hist[b] += Z[s]; if (pore[i] === -1) histSol[b] += Z[s]; else pq += Z[s];
       if (nx < MX) { q += Z[s]; cIn[s]++; } else cOut[s]++;
     }
     qin = q; poreQ = pq; rngState = rs;
     steps++;
+    if (nPump) {
+      pumpRate *= 1 - 1 / 4000;   // cycles per step, averaged over about 4000 steps (the cartoon's pump runs at this rate)
+      for (let k = 0; k < nPump; k++) { const P = pumps[k]; if (P.t && --P.t === 0) pumpTurn(k); }
+    }
     if (steps % 25 === 0) clampBath();
     computeField();
     smoothProfiles(0.0005);
     sampleAcc++; vSum += V;
     if (sampleAcc >= SAMPLE) { const vm = vSum / SAMPLE; sampleAcc = 0; vSum = 0; trace.push(vm); if (trace.length > TRACE_LEN) trace.shift(); vAvg += (vm - vAvg) * 0.05; }
+  }
+
+  // A full pump turns over: the ions it holds are let go on the other side, and it now opens that way.
+  function pumpTurn(k) {
+    const P = pumps[k], out = P.state === 0;
+    let j = 0;
+    for (let i = 0; i < N; i++) if (pore[i] === -2 - k) {
+      const s = sp[i];
+      pore[i] = -1; side[i] = out ? 1 : -1;
+      px[i] = out ? XOUT + BW + RAD[s] + 1 + 3 * j : XIN - BW - RAD[s] - 1 - 3 * j;
+      py[i] = wrapY(P.yc + (j - (P.nb - 1) / 2) * 8); j++;
+      if (crossings.length < 200) crossings.push({ x: px[i], y: py[i], s, age: 0 });
+    }
+    P.state = out ? 1 : 0; P.nb = 0;
+    if (!out) { pumpCycles++; pumpRate += 1 / 4000; }   // 2 K⁺ let go inside: one cycle done
   }
 
   // Reservoir clamps: hold far-bulk composition fixed on each side using only charge-neutral moves
@@ -1205,20 +1298,28 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
   // ---------- drawing setup ----------
   const sim = document.getElementById('sim'), prof = document.getElementById('profile'), trc = document.getElementById('trace');
-  const PW = 640, PRH = 400, TW = 640, TH = 400;
+  const PW = 720, PRH = 236, TW = 760, TH = 300;   // the voltage trace is a time chart: wide and low, under the charge chart
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   sim.width = CW * dpr; sim.height = CH * dpr; prof.width = PW * dpr; prof.height = PRH * dpr; trc.width = TW * dpr; trc.height = TH * dpr;
   const ctx = sim.getContext('2d'), pctx = prof.getContext('2d'), tctx = trc.getContext('2d');
   pctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // the cartoon (membrane.js) above the simulation
+  const cart = document.getElementById('cartoon');
+  const CTW = 760, CTH = 320;
+  cart.width = CTW * dpr; cart.height = CTH * dpr;
+  const mctx = cart.getContext('2d');
+  mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+  const mixc = (a, b, t) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',')})`; };
+  window.mixc = mixc; window.fillSub = fillSub;   // membrane.js draws with the page's own
   let C = {};
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
     ['bg','surface','ink','muted','line','accent','k','na','cl','a','pos','neg','cyto','bath','mem','memdark'].forEach(n => C[n] = cs.getPropertyValue('--' + n).trim());
     C.sp = [C.k, C.na, C.cl, C.a];
-    const mixc = (a, b, t) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',')})`; };
     C.tint = C.sp.map(c => mixc(c, C.surface, 0.24));      // channel body fill
     C.lipid = mixc(C.mem, C.surface, 0.45);                  // bilayer core
+    C.pump = mixc(C.accent, C.surface, 0.3);                 // pump body fill
   }
   function rgb(hex) { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
@@ -1251,7 +1352,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     view.z *= f; clampView();
     view.cx = w.x - (lx - CW / 2) / dz(); clampView();
   }
-  sim.addEventListener('wheel', e => { e.preventDefault(); const p = localPos(e); zoomAt(p.x, p.y, e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
   sim.addEventListener('dblclick', e => { const p = localPos(e); zoomAt(p.x, p.y, e.shiftKey ? 0.5 : 2); });
   let drag = null;
   sim.addEventListener('pointerdown', e => { drag = { p: localPos(e), cx: view.cx, cy: view.cy }; sim.setPointerCapture(e.pointerId); sim.classList.add('dragging'); });
@@ -1264,6 +1364,19 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   document.getElementById('zMem').addEventListener('click', () => { view.z = 4; view.cx = MX; clampView(); });
   document.getElementById('zIn').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1.5));
   document.getElementById('zOut').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1 / 1.5));
+  // The charge chart under the simulation shares its horizontal axis. Faint guide lines at the column edges run
+  // through both, the column under the pointer is lit in both, and when zoomed in each ion in view drops a line
+  // to a tick at the top of the chart.
+  let hoverBin = -1;
+  const dropPos = [], dropNeg = [];   // canvas x, y of the + and − ions in view; drawSim fills them when zoomed in
+  const guideStep = () => { const w = BIN * dz(); return w >= 40 ? 1 : w >= 20 ? 2 : 4; };   // every column, or every 2nd or 4th while they are narrow
+  [sim, prof].forEach(cv => {
+    cv.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect(), wx = view.cx + ((e.clientX - r.left) / r.width - 0.5) * CW / dz();
+      hoverBin = wx >= 0 && wx < W ? Math.floor(wx / BIN) : -1;
+    });
+    cv.addEventListener('pointerleave', () => { hoverBin = -1; Frames.poke(); });
+  });
 
   // Resize the periodic patch: shrinking drops the strip beyond the new edge; growing tiles copies of the
   // current patch, so concentrations, charge layers and charge per length all carry over.
@@ -1310,7 +1423,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       let pick = -1;
       for (let t = 0; t < 300 && pick < 0; t++) {
         const i = Math.floor(Math.random() * N);
-        if (pore[i] >= 0 || Z[sp[i]] !== 1) continue;
+        if (pore[i] !== -1 || Z[sp[i]] !== 1) continue;
         if (fromIn ? (px[i] < XIN && px[i] > XIN - 160) : (px[i] > XOUT && px[i] < XOUT + 160)) pick = i;
       }
       if (pick < 0) break;
@@ -1403,6 +1516,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const k0 = Math.floor(y0 / H), k1 = Math.floor((y1 - 1e-6) / H);
     const lerp = frac < 1;
     const showSigns = z >= 3;
+    const gs = guideStep(); dropPos.length = dropNeg.length = 0;
     for (let k = k0; k <= k1; k++) {          // the patch is periodic: tile it to fill the view
       const off = k * H;
       ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * tx, dpr * (ty0 + off * z));
@@ -1410,6 +1524,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       ctx.fillStyle = C.cyto; ctx.fillRect(0, 0, MX, H);
       ctx.fillStyle = C.bath; ctx.fillRect(MX, 0, W - MX, H);
       if (tintOn) { ctx.imageSmoothingEnabled = true; ctx.drawImage(dCanvas, 0, 0, W, H); }
+      // the pointed-at column and the column guides: the charge chart below counts the ions column by column
+      {
+        const ya = Math.max(0, ly0), yb = Math.min(H, ly1);
+        if (hoverBin >= 0) { ctx.globalAlpha = 0.14; ctx.fillStyle = C.accent; ctx.fillRect(hoverBin * BIN, ya, BIN, yb - ya); ctx.globalAlpha = 1; }
+        ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.22; ctx.lineWidth = 2.2 / z; ctx.beginPath();
+        for (let b = Math.max(0, Math.ceil(x0 / (BIN * gs)) * gs); b <= NB && b * BIN <= x1; b += gs) { ctx.moveTo(b * BIN, ya); ctx.lineTo(b * BIN, yb); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
       // membrane
       // lipid bilayer: head groups on both faces, tails pointing into the core
       ctx.fillStyle = C.lipid; ctx.fillRect(XIN, 0, XOUT - XIN, H);
@@ -1425,6 +1547,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       ctx.beginPath();
       for (let y = yA; y < yB; y += 6) { ctx.moveTo(XIN + 4.5, y); ctx.arc(XIN + 2.2, y, 2.3, 0, 6.283); ctx.moveTo(XOUT + 0.1, y); ctx.arc(XOUT - 2.2, y, 2.3, 0, 6.283); }
       ctx.fill();
+      // Na⁺/K⁺ pumps: a body like a channel's but with no pore through it, and a mouth on the side it is open to
+      pumps.forEach(P => {
+        if (P.yc + BH < ly0 || P.yc - BH > ly1) return;
+        ctx.fillStyle = C.pump; ctx.strokeStyle = C.accent; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(XIN - BW, P.yc - BH / 2, XOUT - XIN + 2 * BW, BH, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = P.state ? C.bath : C.cyto;
+        ctx.beginPath(); ctx.arc(P.state ? XOUT + BW : XIN - BW, P.yc, 5.5, 0, 6.283); ctx.fill();
+      });
       // leak channels, textbook cartoon: body spanning the bilayer, open lumen, selectivity filter at the extracellular mouth
       pores.forEach(p => {
         if (p.yc + BH < ly0 || p.yc - BH > ly1) return;
@@ -1464,7 +1594,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           if (lerp) { let dy = py[i] - oy[i]; if (dy > H / 2) dy -= H; else if (dy < -H / 2) dy += H; y = oy[i] + dy * frac; }
           if (x < x0 - rad || x > x1 + rad || y < ly0 - rad || y > ly1 + rad) continue;
           ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.283);
-          if (showSigns) vis.push(x, y);
+          if (showSigns) { vis.push(x, y); (Z[s] > 0 ? dropPos : dropNeg).push(x * z + tx, (y + off) * z + ty0); }
         }
         ctx.fill(); ctx.stroke();
         if (showSigns && vis.length) {
@@ -1482,6 +1612,15 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (let k = crossings.length - 1; k >= 0; k--) { if (++crossings[k].age > 40) crossings.splice(k, 1); }
     // screen-space labels
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (dropPos.length || dropNeg.length) {   // zoomed in: each ion drops a faint line to its tick in the charge chart below
+      ctx.lineWidth = 1.8; ctx.globalAlpha = 0.16;
+      [[dropPos, C.pos], [dropNeg, C.neg]].forEach(([a, col]) => {
+        ctx.strokeStyle = col; ctx.beginPath();
+        for (let q = 0; q < a.length; q += 2) { ctx.moveTo(a[q], a[q + 1]); ctx.lineTo(a[q], CH); }
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
     ctx.font = '600 13px "IBM Plex Sans", sans-serif';
     const tag = (t, x, y, align, color) => { const w = ctx.measureText(t).width + 12; const bx = align === 'left' ? x - 6 : align === 'right' ? x - w + 6 : x - w / 2;
       ctx.globalAlpha = 0.88; ctx.fillStyle = C.surface; ctx.beginPath(); ctx.roundRect(bx, y - 15, w, 22, 4); ctx.fill(); ctx.globalAlpha = 1;
@@ -1508,39 +1647,63 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           const q = toScreen(XOUT + 22, p.yc + off); if (q.y < 36 || q.y > CH - 8 || q.x > CW - 90) return;
           tag(PORE_LABEL[p.s], q.x + 10, q.y + 4, 'left', C.sp[p.s]);
         });
+        pumps.forEach(P => {
+          const q = toScreen(XOUT + 22, P.yc + off); if (q.y < 36 || q.y > CH - 8 || q.x > CW - 90) return;
+          tag('Na⁺/K⁺ pump', q.x + 10, q.y + 4, 'left', C.accent);
+        });
       }
     }
     ctx.textAlign = 'left';
   }
 
   // ---------- charge profile ----------
-  // Fixed scales, about twice what the default settings reach (bars about 11 e, a layer about 27 e), so the default
-  // fills about half the chart. Larger settings can run off the edge; the scale never moves.
+  // Drawn under the simulation on the same horizontal axis: a world x is at the same place across both canvases, so
+  // each bar sits under the column of ions it counts. Fixed vertical scale, about twice what the default settings
+  // reach (bars about 11 e, a layer about 27 e), so the default fills about half the chart. Larger settings can run
+  // off the edge; the scale never moves.
   const R_SCALE = 10, qScale = 55; let rScale = R_SCALE;
-  const PT = 34, PB = 34, PL = 50, PR = 16;
-  let px0 = 0, px1 = W;   // the horizontal view after the zoom arrows
-  const psx = x => PL + (x - px0) / (px1 - px0) * (PW - PL - PR);
+  const PT = 30, PB = 24;   // top strip: the ion ticks when zoomed in; bottom strip: labels and the zoom arrows
+  const psx = x => ((x - view.cx) * dz() + CW / 2) * (PW / CW);
+  let profK = 1;            // canvas px per CSS px, to keep the bottom label clear of the zoom arrows
+  if (window.ResizeObserver) new ResizeObserver(() => { profK = PW / (prof.clientWidth || PW); }).observe(prof);
   ChartZoom.bind(prof, () => drawProfile());
   function drawProfile() {
-    const c = pctx, h = PRH - PT - PB, y0 = PT + h / 2;
+    const c = pctx, h = PRH - PT - PB, y0 = PT + h / 2, yB = PRH - PB, z = dz(), gs = guideStep();
     rScale = ChartZoom.y(prof, -R_SCALE, R_SCALE, 'mid')[1];   // the zoom arrows (chartzoom.js)
-    [px0, px1] = ChartZoom.x(prof, 0, W, 'mid');
+    const vx0 = view.cx - CW / (2 * z), vx1 = view.cx + CW / (2 * z);
+    // a plain chart background, not the solution's colours: this is a count of the ions above, not more of their space
     c.fillStyle = C.surface; c.fillRect(0, 0, PW, PRH);
-    // view window
-    const vx0 = view.cx - CW / (2 * dz()), vx1 = view.cx + CW / (2 * dz());
-    if (dz() > 1.01) { c.fillStyle = C.accent; c.globalAlpha = 0.08; c.fillRect(psx(vx0), PT, psx(vx1) - psx(vx0), h); c.globalAlpha = 0.5; c.strokeStyle = C.accent; c.lineWidth = 1; c.strokeRect(psx(vx0) + 0.5, PT + 0.5, psx(vx1) - psx(vx0) - 1, h - 1); c.globalAlpha = 1; }
-    c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(psx(XIN), PT, Math.max(3, psx(XOUT) - psx(XIN)), h); c.globalAlpha = 1;
-    // frame + zero line
-    c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(PL + 0.5, PT + 0.5, PW - PL - PR - 1, h - 1);
-    c.beginPath(); c.moveTo(PL, y0); c.lineTo(PW - PR, y0); c.stroke();
-    c.save(); c.beginPath(); c.rect(PL, 0, PW - PL - PR, PRH); c.clip();   // keep a zoomed-in view inside the frame
+    // the pointed-at column and the column guides, as in the simulation
+    if (hoverBin >= 0) { c.globalAlpha = 0.14; c.fillStyle = C.accent; c.fillRect(psx(hoverBin * BIN), 0, psx(BIN) - psx(0), yB); c.globalAlpha = 1; }
+    c.strokeStyle = C.muted; c.globalAlpha = 0.22; c.lineWidth = 1; c.beginPath();
+    for (let b = Math.max(0, Math.ceil(vx0 / (BIN * gs)) * gs); b <= NB && b * BIN <= vx1; b += gs) { const x = Math.round(psx(b * BIN)) + 0.5; c.moveTo(x, 0); c.lineTo(x, yB); }
+    c.stroke(); c.globalAlpha = 1;
+    // the membrane, carried down from the simulation, and the zero line
+    c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(psx(XIN), 0, Math.max(3, psx(XOUT) - psx(XIN)), yB); c.globalAlpha = 1;
+    c.strokeStyle = C.muted; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y0 + 0.5); c.lineTo(PW, y0 + 0.5); c.stroke(); c.globalAlpha = 1;
+    // zoomed in: the line each ion in view dropped (drawSim) ends in a tick here, + ions in the top row, − ions under it
+    const ticks = dropPos.length || dropNeg.length;
+    if (ticks) {
+      const k = PW / CW;
+      [[dropPos, C.pos, 4], [dropNeg, C.neg, 16]].forEach(([a, col, y]) => {
+        c.strokeStyle = col;
+        c.globalAlpha = 0.16; c.lineWidth = 0.8; c.beginPath();
+        for (let q = 0; q < a.length; q += 2) { c.moveTo(a[q] * k, 0); c.lineTo(a[q] * k, y); }
+        c.stroke();
+        c.globalAlpha = 0.9; c.lineWidth = 1.1; c.beginPath();
+        for (let q = 0; q < a.length; q += 2) { c.moveTo(a[q] * k, y); c.lineTo(a[q] * k, y + 10); }
+        c.stroke();
+      });
+      c.globalAlpha = 1;
+    }
+    c.save(); c.beginPath(); c.rect(0, PT, PW, h); c.clip();   // keep the bars and curves inside the plot
     // each diffuse layer's Q: the charge in the bins out to 3λ from the membrane face
     const nb = Math.ceil(3 * lambda / BIN), bIn = Math.floor((XIN - 1) / BIN), bOut = Math.floor(XOUT / BIN);
     let qi = 0, qo = 0;
     for (let k = 0; k < nb; k++) { if (bIn - k >= 0) qi += rhoSm[bIn - k]; if (bOut + k < NB) qo += rhoSm[bOut + k]; }
     const norm = BIN / (lambda * (1 - Math.exp(-3)));   // the exponential's height at the face, per bin, per unit Q
-    // bars, cut off at the frame if a setting pushes them past the fixed scale
-    for (let b = 0; b < NB; b++) {
+    // bars, cut off at the plot's edge if a setting pushes them past the fixed scale
+    for (let b = Math.max(0, Math.floor(vx0 / BIN)); b < Math.min(NB, Math.ceil(vx1 / BIN)); b++) {
       const r = rhoSm[b], bh = Math.max(-1, Math.min(1, r / rScale)) * (h / 2), xa = psx(b * BIN), xb = psx((b + 1) * BIN);
       c.fillStyle = r > 0 ? C.pos : C.neg;
       c.fillRect(xa + 0.75, r > 0 ? y0 - bh : y0, xb - xa - 1.5, Math.abs(bh));
@@ -1585,19 +1748,62 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       c.font = '11px "IBM Plex Sans", sans-serif'; c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText('λ', psx(XOUT + lambda) + 4, yb);
     }
     c.restore();
-    // axes
-    c.font = '11px "IBM Plex Mono", monospace'; c.textBaseline = 'middle';
-    c.textAlign = 'right';
-    c.fillStyle = C.pos; c.fillText('+' + (rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0)) + ' e', PL - 6, PT + 6);
-    c.fillStyle = C.muted; c.fillText('0 e', PL - 6, y0);
-    c.fillStyle = C.neg; c.fillText('−' + (rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0)) + ' e', PL - 6, PT + h - 6);
-    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.fillStyle = C.muted;
-    c.textAlign = 'left'; c.fillText('NET CHARGE', PL, 16);
-    c.font = '500 11.5px "IBM Plex Sans", sans-serif';
-    c.textAlign = 'left'; c.fillText('intracellular', PL, PRH - 14);
-    c.textAlign = 'center'; c.fillText('membrane', psx(MX), PRH - 14);
-    c.textAlign = 'right'; c.fillText('extracellular', PW - PR, PRH - 14);
-    c.textBaseline = 'alphabetic';
+    c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(0.5, 0.5, PW - 1, yB - 0.5);   // the chart's own frame
+    // labels, on plates so they read over the bars
+    c.font = '11px "IBM Plex Mono", monospace'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    const plate = (t, y, col, ph = 16) => {
+      c.globalAlpha = 0.82; c.fillStyle = C.surface; c.fillRect(2, y - ph / 2, c.measureText(t).width + 8, ph); c.globalAlpha = 1;
+      c.fillStyle = col; c.fillText(t, 6, y);
+    };
+    const rs = rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0);
+    plate('+' + rs + ' e', PT + 10, C.pos); plate('0 e', y0, C.muted); plate('−' + rs + ' e', yB - 10, C.neg);
+    if (ticks) { plate('+ ions', 9, C.pos, 12); plate('− ions', 21, C.neg, 12); }
+    // the title, top right
+    c.font = '600 11px "IBM Plex Sans", sans-serif';
+    {
+      const t = 'NET CHARGE IN EACH COLUMN', w = c.measureText(t).width;
+      c.globalAlpha = 0.82; c.fillStyle = C.surface; c.fillRect(PW - w - 14, PT + 2, w + 8, 16); c.globalAlpha = 1;
+      c.fillStyle = C.muted; c.fillText(t, PW - w - 10, PT + 10);
+    }
+    axisScale(c, yB, profK);
+  }
+  // the scale along the bottom of a chart on the simulation's axis, which is the simulation's too: distance from the
+  // middle of the membrane in px, at a step that suits the zoom (k: canvas px per CSS px)
+  function axisScale(c, yB, k) {
+    const z = dz(), vx0 = view.cx - CW / (2 * z), vx1 = view.cx + CW / (2 * z);
+    const stepX = [10, 20, 50, 100, 200, 500].find(v => v >= 178 / z) || 500;
+    c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = C.muted; c.strokeStyle = C.muted; c.lineWidth = 1;
+    c.beginPath();
+    for (let dd = Math.ceil((vx0 - MX) / stepX) * stepX; MX + dd <= vx1; dd += stepX) {
+      const x = psx(MX + dd);
+      c.moveTo(Math.round(x) + 0.5, yB); c.lineTo(Math.round(x) + 0.5, yB + 4);
+      if (x > 58 * k + 24 && x < PW - 26) c.fillText(dd === 0 ? '0 px' : (dd > 0 ? '+' : '−') + Math.abs(dd) + ' px', x, yB + 14);   // clear of the zoom arrows
+    }
+    c.stroke();
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+
+  // ---------- cartoon ----------
+  // membrane.js's slice of membrane, above the simulation: outside above, inside below. The signs on the bilayer follow
+  // the inner layer's charge (one sign per 3 e). Each pore's ions move at the rate of that ion's net flow through its
+  // channels at V_m (GHK, as the calculator's currents): up, out of the cell, for an outward flow.
+  const MIONS = MemSlice.ions(CTW), CART_X = [280, 380, 480], CART_PUMP = 590, PUMP_PX = 1300, CART_ION = ['k', 'na', 'cl'], CART_LAB = ['K⁺ leak', 'Na⁺ leak', 'Cl⁻ leak'];
+  let memO = [0, 0, 0, 0, 0], cartSeen = true;   // the three channels' ions, then the pump's Na⁺ and K⁺
+  if (window.IntersectionObserver) new IntersectionObserver(es => { cartSeen = es[es.length - 1].isIntersecting; }).observe(cart);
+  function drawCartoon(moving) {
+    if (!cartSeen) return;
+    if (moving) {
+      const cRef = Math.max(1, ...bulk.in, ...bulk.out);
+      const pm = pumpRate * PUMP_PX;   // the pump's ions per step, on the channels' scale: 3 Na⁺ up and out, 2 K⁺ down and in
+      memO = MemSlice.step(memO, [...[0, 1, 2].map(s => -nLeak[s] * unitI(KT, s, vAvg, bulk.in, bulk.out) / Zs[s] / cRef), -3 * pm, 2 * pm]);
+    }
+    const nb = Math.ceil(3 * lambda / BIN), bIn = Math.floor((XIN - 1) / BIN);
+    let qi = 0;
+    for (let k = 0; k < nb && bIn - k >= 0; k++) qi += rhoSm[bIn - k];
+    MemSlice.draw(mctx, CTW, CTH, C, { where: 'cell', cap: { x: 120, q: qi / 3 }, ions: MIONS, sides: ['extracellular', 'intracellular'],
+      channels: [...[0, 1, 2].map(s => ({ x: CART_X[s], kind: 'leak', col: C.sp[s], ion: CART_ION[s], o: memO[s], act: nLeak[s] ? 1 : 0, open: nLeak[s] ? 1 : 0,
+        label: CART_LAB[s], sub: nLeak[s] + (nLeak[s] === 1 ? ' channel' : ' channels') })),
+        { x: CART_PUMP, kind: 'pump', col: C.accent, o: memO[3], o2: memO[4], idle: !nPump, label: 'Na⁺/K⁺ pump', sub: nPump + (nPump === 1 ? ' pump' : ' pumps') }] });
   }
 
   // ---------- voltage trace ----------
@@ -1689,7 +1895,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     $o('barIn').style.width = (Math.abs(dIn) / tot * 100) + '%';
     $o('barMem').style.width = (Math.abs(dMem) / tot * 100) + '%';
     $o('barOut').style.width = (Math.abs(dOut) / tot * 100) + '%';
-    $o('dIn').textContent = fmtSigned(dIn); $o('dMem').textContent = fmtSigned(dMem); $o('dOut').textContent = fmtSigned(dOut);
+    const mv0 = v => { const r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' mV'; };   // whole mV: the parts of V_m, in How to read
+    $o('dIn').textContent = mv0(dIn); $o('dMem').textContent = mv0(dMem); $o('dOut').textContent = mv0(dOut);
   }
 
   const speedFromSlider = v => Math.pow(10, -1.7 + v * 0.04);
@@ -1708,12 +1915,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     ionTimer = setTimeout(() => { if (N > 0 && H > 0) setDomainHeight(ionsFromSlider(v) / (N / H)); }, 200);
   });
   const fmtG = g => g === 0 ? '0' : g < 0.1 ? g.toFixed(3) : g.toFixed(2);
-  ['pK', 'pNa', 'pCl'].forEach((id, s) => bindRange(id, v => fmtG(v / 1000), v => { gLeak[s] = v / 1000; perm[s] = gLeak[s] / G_PER_CH; relayoutChannels(); }));
+  ['pK', 'pNa', 'pCl'].forEach((id, s) => bindRange(id, () => nLeak[s], v => { gLeak[s] = v / 1000; perm[s] = gLeak[s] / G_PER_CH; relayoutChannels(); }));   // relayoutChannels writes the readout
+  bindRange('pump', () => nPump, v => { pumpWant = v; relayoutChannels(); });   // Na⁺/K⁺ pumps per 900 px of membrane (the default patch)
+  function setPumps(v) { const el = $('pump'); if (+el.value !== v) { el.value = v; el.dispatchEvent(new Event('input')); } }
   function setConductances(g) {
     ['pK', 'pNa', 'pCl'].forEach((id, s) => {
       $(id).value = Math.round(g[s] * 1000);
       const v = parseFloat($(id).value);              // as the slider clamps it
-      $(id + 'o').textContent = fmtG(v / 1000); gLeak[s] = v / 1000; perm[s] = gLeak[s] / G_PER_CH;
+      gLeak[s] = v / 1000; perm[s] = gLeak[s] / G_PER_CH;
     });
     relayoutChannels();
   }
@@ -1734,10 +1943,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   }
   cIds.flat().forEach(id => $(id).addEventListener('change', readConc));
   $('concApply').addEventListener('click', () => { readConc(); reset(); refreshAll(); });
-  function loadDefaults(d) { concIn = d.cin.slice(); concOut = d.cout.slice(); syncConcUI(); setConductances(d.g); reset(); refreshAll(); }
+  function loadDefaults(d) { concIn = d.cin.slice(); concOut = d.cout.slice(); setTemp(d.T); syncConcUI(); setPumps(0); setConductances(d.g); reset(); refreshAll(); }
   $('defMammal').addEventListener('click', () => loadDefaults(DEFAULTS.mammal));
   $('defSquid').addEventListener('click', () => loadDefaults(DEFAULTS.squid));
-  syncConcUI();
+  syncConcUI(); setTemp(simT);
   bindRange('qmv', v => (1 / v).toFixed(3) + ' e/mV', v => { qmv = v; setKappa(); computeField(); });
   $('tint').addEventListener('change', e => tintOn = e.target.checked);
   bindRange('blur', v => v + ' px', v => { blurSigma = v; allocDensity(true); });
@@ -1746,7 +1955,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
   const presets = { k: [300, 0, 0], rest: [300, 12, 100], na: [0, 300, 0], cl: [0, 0, 300], none: [0, 0, 0] };   // µS/cm²
   document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-    setConductances(presets[b.dataset.preset].map(v => v / 1000));
+    setPumps(0); setConductances(presets[b.dataset.preset].map(v => v / 1000));   // a preset is channels only
   }));
   const densBtns = document.querySelectorAll('[data-density]');
   function setDensityUI() { densBtns.forEach(b => b.setAttribute('aria-pressed', String(parseFloat(b.dataset.density) === density))); }
@@ -1771,7 +1980,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       { v: ghk(), c: C.accent, dash: [2, 3], w: 2, label: 'GHK', alpha: 1 },
     ];
   }
-  function refreshAll() { updateReadouts(); updateTable(); drawSim(1); drawProfile(); drawTrace(refs()); }
+  function refreshAll() { updateReadouts(); updateTable(); drawSim(1); drawProfile(); drawCartoon(false); drawTrace(refs()); }
 
   // ---------- GHK calculator ----------
   const gIds = ['gPK', 'gPNa', 'gPCl', 'gKi', 'gKo', 'gNai', 'gNao', 'gCli', 'gClo', 'gT'];
@@ -1933,7 +2142,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       qx.fillStyle = C.muted; qx.textAlign = 'right'; qx.fillText((q > 0 ? '+' : q < 0 ? '−' : '') + Math.abs(q), L_ - 6, ly(q));
     }
     qx.textAlign = 'center'; qx.fillText('V (mV)', L_ + pw / 2, QH - 8);
-    qx.save(); qx.translate(12, T_ + ph / 2); qx.rotate(-Math.PI / 2); qx.fillText('Q inside (nC/cm²)', 0, 0); qx.restore();
+    qx.save(); qx.translate(12, T_ + ph / 2); qx.rotate(-Math.PI / 2); qx.fillText('Q, intracellular face (nC/cm²)', 0, 0); qx.restore();
     qx.save(); qx.beginPath(); qx.rect(L_, T_, pw, ph); qx.clip();
     qx.strokeStyle = C.ink; qx.lineWidth = 2; qx.beginPath(); qx.moveTo(lx(VMIN_), ly(Cm * VMIN_)); qx.lineTo(lx(VMAX_), ly(Cm * VMAX_)); qx.stroke();
     qx.font = '600 11px "IBM Plex Sans", sans-serif';
@@ -1949,7 +2158,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       qx.fillStyle = C.accent; qx.textAlign = 'left';
       fillSub(qx, 'V_rest ' + fmtSigned(V_) + ', Q ' + (Q < 0 ? '−' : '+') + Math.abs(Q).toFixed(0) + ' nC/cm²', Math.min(lx(V_) + 10, GW - R_ - 210), Math.max(T_ + 10, ly(Q) - 14));
       const ions = Math.abs(Q) * 1e-9 / 1.602e-19;
-      cap = `Steady-state charge on the inside face of the membrane, Q = C<sub>m</sub>V<sub>m</sub>. The line's slope is C<sub>m</sub>; the ring is the resting potential, ${(Q < 0 ? '−' : '+') + Math.abs(Q).toFixed(0)} nC/cm², about ${(ions / 1e11).toFixed(1)} × 10¹¹ ${Q < 0 ? 'negative' : 'positive'} charges per cm². The dots are the charge each ion would hold the membrane at if it were the only one that could cross. Change C<sub>m</sub> and Q changes, but V<sub>m</sub> does not.`;
+      cap = `Steady-state charge on the intracellular face of the membrane, Q = C<sub>m</sub>V<sub>m</sub>. The line's slope is C<sub>m</sub>; the ring is the resting potential, ${(Q < 0 ? '−' : '+') + Math.abs(Q).toFixed(0)} nC/cm², about ${(ions / 1e11).toFixed(1)} × 10¹¹ ${Q < 0 ? 'negative' : 'positive'} charges per cm². The dots are the charge each ion would hold the membrane at if it were the only one that could cross. Change C<sub>m</sub> and Q changes, but V<sub>m</sub> does not.`;
     }
     qx.restore();
     $('gQCap').innerHTML = cap;
@@ -1998,7 +2207,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     { id: 'squid', name: 'Squid giant axon', T: 6.3, P: [1, 0.04, 0.45], ci: [400, 50, 52], co: [20, 440, 560],
       note: 'Measured concentrations and Hodgkin and Katz’s (1949) permeability ratios, at the temperature of their experiments. Recorded resting potential about −60 to −65 mV.' },
     { id: 'mammal', name: 'Mammalian neuron (textbook)', T: 37, P: [1, 0.04, 0.45], ci: DEFAULTS.mammal.cin, co: DEFAULTS.mammal.cout,
-      note: 'Textbook concentrations, the same as the simulation’s Mammal defaults, with the squid permeability ratios.' },
+      note: 'Textbook concentrations and temperature, the same as the simulation’s Mammal defaults, with the squid permeability ratios. The simulation holds whole channels, so its ratios differ a little: one Na⁺ channel among 16 K⁺ is 0.06, not 0.04, and its GHK line sits a few mV less negative than this. Copy from simulation shows its exact values.' },
     { id: 'l4', name: 'Layer 4 pyramidal neuron (rodent cortex)', T: 35, P: [1, 0.05, 0.1], ci: [140, 10, 6], co: [3, 145, 120],
       note: 'Typical neuron cytoplasm (low Cl⁻ in mature neurons) and cerebrospinal fluid; concentrations aren’t measured cell by cell. P ratios chosen to give the resting potential recorded in brain slices, about −65 to −70 mV, at slice temperature.' },
     { id: 'frog', name: 'Frog skeletal muscle', T: 20, P: [1, 0.01, 2], ci: [124, 10.4, 1.5], co: [2.25, 109, 77.5],
@@ -2006,7 +2215,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     { id: 'cardiac', name: 'Ventricular heart muscle cell (mammal)', T: 37, P: [1, 0.005, 0.01], ci: [140, 10, 30], co: [5.4, 140, 120],
       note: 'Typical concentrations. K⁺ channels (I_K1) dominate at rest; P ratios chosen to give the recorded resting potential, about −80 to −85 mV.' },
     { id: 'astro', name: 'Astrocyte', T: 37, P: [1, 0.01, 0.02], ci: [130, 15, 35], co: [3, 145, 120],
-      note: 'Typical concentrations; glia keep more Cl⁻ inside than neurons. Almost all their resting channels pass K⁺, so they sit close to E_K, about −80 to −90 mV.' },
+      note: 'Typical concentrations; glia keep more intracellular Cl⁻ than neurons. Almost all their resting channels pass K⁺, so they sit close to E_K, about −80 to −90 mV.' },
     { id: 'rbc', name: 'Human red blood cell', T: 37, P: [0.1, 0.05, 10], ci: [140, 12, 80], co: [4.5, 145, 110],
       note: 'Cl⁻ crosses far more easily than K⁺ or Na⁺ (through the anion exchanger), so the membrane sits near E_Cl, about −10 mV. Typical concentrations.' },
   ];
@@ -2028,7 +2237,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const ref = pK > 0 ? pK : Math.max(pNa, pCl, 1);
     setG('gPK', pK / ref); setG('gPNa', pNa / ref); setG('gPCl', pCl / ref);
     ['gKi', 'gNai', 'gCli'].forEach((id, k) => setG(id, concIn[k])); ['gKo', 'gNao', 'gClo'].forEach((id, k) => setG(id, concOut[k]));
-    setG('gT', 25); calcGHK('P'); markCustom();
+    setG('gT', simT); calcGHK('P'); markCustom();
   });
   $('gToSim').addEventListener('click', () => {
     if (gMode === 'chord') calcGHK('G');   // send the permeabilities that match the conductances shown
@@ -2038,6 +2247,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     // permeability ratios -> leak conductances, K⁺ (or the largest) at 0.30 mS/cm²
     const P = [num('gPK'), num('gPNa'), num('gPCl')], ref = P[0] > 0 ? P[0] : Math.max(P[1], P[2], 1e-9);
     setConductances(P.map(p => Math.min(0.6, p / ref * 0.30)));
+    setTemp(num('gT'));
     syncConcUI(); reset(); refreshAll();
     document.querySelector('.stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -2071,7 +2281,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     else if (what === 'show') into(arg);
     else if (what === 'cap') {   // the Membrane C slider is in mV per ion, the inverse of capacitance
       const q = $('qmv'), v = arg === 'up' ? +q.value / 2 : +q.value * 2;
-      q.value = Math.max(+q.min, Math.min(+q.max, Math.round(v))); q.dispatchEvent(new Event('input'));
+      q.value = Math.max(+q.min, Math.min(+q.max, Math.round(v * 2) / 2)); q.dispatchEvent(new Event('input'));
       setRunning(true); into('sim-profile');
     }
     else if (what === 'zoom') { showTab($('tab-sim')); $('zMem').click(); setRunning(true); into('sim-stage'); }
@@ -2095,16 +2305,18 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       simVm: { label: 'Simulation: V_m (averaged)', unit: 'mV', get: () => vAvg },
       simGHK: { label: 'Simulation: GHK prediction', unit: 'mV', get: () => { measureBulk(); return ghk() ?? NaN; } },
       simSteps: { label: 'Simulation: steps run', get: () => steps },
+      simPumpCycles: { label: 'Simulation: pump cycles', get: () => pumpCycles },
     },
     controls: {
       calcModel: { label: 'Calculator: model (ghk or chord)', get: () => gMode, set: v => setModel(v === 'chord' ? 'chord' : 'ghk') },
       gPK: calcControl('gPK', 'Calculator: P_K'), gPNa: calcControl('gPNa', 'Calculator: P_Na'), gPCl: calcControl('gPCl', 'Calculator: P_Cl'),
       gGK: calcControl('gGK', 'Calculator: G_K', 'mS/cm²'), gGNa: calcControl('gGNa', 'Calculator: G_Na', 'mS/cm²'), gGCl: calcControl('gGCl', 'Calculator: G_Cl', 'mS/cm²'),
-      gKi: calcControl('gKi', 'Calculator: [K⁺] inside', 'mM'), gKo: calcControl('gKo', 'Calculator: [K⁺] outside', 'mM'),
-      gNai: calcControl('gNai', 'Calculator: [Na⁺] inside', 'mM'), gNao: calcControl('gNao', 'Calculator: [Na⁺] outside', 'mM'),
-      gCli: calcControl('gCli', 'Calculator: [Cl⁻] inside', 'mM'), gClo: calcControl('gClo', 'Calculator: [Cl⁻] outside', 'mM'),
+      gKi: calcControl('gKi', 'Calculator: intracellular [K⁺]', 'mM'), gKo: calcControl('gKo', 'Calculator: extracellular [K⁺]', 'mM'),
+      gNai: calcControl('gNai', 'Calculator: intracellular [Na⁺]', 'mM'), gNao: calcControl('gNao', 'Calculator: extracellular [Na⁺]', 'mM'),
+      gCli: calcControl('gCli', 'Calculator: intracellular [Cl⁻]', 'mM'), gClo: calcControl('gClo', 'Calculator: extracellular [Cl⁻]', 'mM'),
       gT: calcControl('gT', 'Calculator: temperature', '°C'),
       gC: calcControl('gC', 'Calculator: membrane capacitance', 'µF/cm²'),
+      simPumps: { label: 'Simulation: Na⁺/K⁺ pumps', get: () => +$('pump').value, set: v => setPumps(Math.max(0, Math.min(2, Math.round(+v)))) },
       simRunning: { label: 'Simulation: running (1 or 0)', get: () => running ? 1 : 0, set: v => setRunning(!!+v) },
     },
     afterSet: () => { calcGHK(lessonSrc); lessonSrc = 'P'; markCustom(); },
@@ -2112,6 +2324,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       sim: { label: 'Simulation', sel: '#sim-stage' },
       simControls: { label: 'Simulation controls', sel: '#sim-controls' },
       profile: { label: 'Charge profile', sel: '#sim-profile' },
+      cartoon: { label: 'Membrane cartoon', sel: '#sim-cartoon' },
       trace: { label: 'Voltage trace', sel: '#sim-trace' },
       ghkIntro: { label: 'Membrane potential equations', sel: '#ghk-intro' },
       calc: { label: 'GHK calculator', sel: '#ghk-calc' },
@@ -2149,6 +2362,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     if (tintOn && ran) updateDensity(1 - Math.exp(-ran / densTau));
     drawSim(frac);
     drawProfile();
+    if (frame & 1) drawCartoon(running);   // every second frame is plenty for the cartoon
     if (frame++ % 6 === 0) { updateReadouts(); updateTable(); }
     drawTrace(refs());
     restMs += (performance.now() - t1 - restMs) * 0.1;
@@ -2163,6 +2377,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 <script src="lesson.js"></script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/membrane_potential.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 </body>
 </html>

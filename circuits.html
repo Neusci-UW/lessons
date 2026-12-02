@@ -201,6 +201,7 @@ table.sum tr.tot td{font-weight:600;border-bottom:0}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -260,7 +261,7 @@ table.sum tr.tot td{font-weight:600;border-bottom:0}
     </div>
     <div class="help" role="tabpanel" id="pane-rxhelp" aria-labelledby="tab-rxhelp" hidden>
       <ul>
-        <li><b>The picture:</b> a seated leg, seen from the side. The quadriceps runs along the top of the thigh and pulls on the kneecap and, through the patellar tendon, on the shin: it straightens the knee. The hamstrings run underneath and bend it. Inside the quadriceps is a muscle spindle, a stretch sensor, wrapped by the ending of an Ia fibre (green). The fibre’s cell body sits in the dorsal root ganglion, just outside the spinal cord; its axon enters the cord through the dorsal root. The cord is drawn in cross-section, back (dorsal) side up: grey matter in the butterfly shape, white matter around it.</li>
+        <li><b>The picture:</b> a seated leg, seen from the side. The quadriceps runs along the top of the thigh and pulls on the kneecap and, through the patellar tendon, on the shin: it straightens the knee. The hamstrings run underneath and bend it. Within the quadriceps is a muscle spindle, a stretch sensor, wrapped by the ending of an Ia fibre (green). The fibre’s cell body sits in the dorsal root ganglion, right beside the spinal cord; its axon enters the cord through the dorsal root. The cord is drawn in cross-section, back (dorsal) side up: grey matter in the butterfly shape, white matter around it.</li>
         <li><b>In the cord:</b> the Ia fibre ends on the quadriceps motor neuron (teal) and on an Ia inhibitory interneuron (purple), which ends on the hamstring motor neuron (orange). The motor neurons’ axons leave through the ventral root and run back down to their muscles. Each cell is coloured by its voltage, blue at rest and red when it fires.</li>
         <li><b>Dots</b> are spikes on their way, each moving at its fibre’s speed. Real reflexes use hundreds of Ia fibres and motor neurons at once; one of each is drawn, and the dots on the Ia fibre are the volley’s spikes, one after another.</li>
         <li><b>Time</b> runs from 20 ms before the tap to 200 ms after, slowed down (the Speed slider: 20 ms per s means 20 ms of the reflex take one second). <b>Tap the tendon</b> starts a new tap. Changing a slider recomputes the same tap at once, so you can compare settings while paused.</li>
@@ -392,9 +393,9 @@ table.sum tr.tot td{font-weight:600;border-bottom:0}
       </dl>
     </div>
     <div>
-      <p class="unithead">Inside the cells</p>
+      <p class="unithead">In the cells</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage, inside relative to outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage, intracellular relative to extracellular.</dd>
         <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current: the extra excitability current.</dd>
         <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance (1/resistance) of the leak and the synapses. mS/cm² × mV = µA/cm², Ohm’s law.</dd>
         <dt>twitches</dt><dd>force, in units of one twitch: the force that follows one motor neuron spike.</dd>
@@ -416,7 +417,7 @@ table.sum tr.tot td{font-weight:600;border-bottom:0}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Tapping the tendon below the kneecap stretches the quadriceps a little. Stretch sensors inside the muscle, the muscle spindles, fire their Ia fibres, the fastest sensory fibres in the body. In the spinal cord each Ia fibre makes an excitatory synapse straight onto the motor neurons of the same muscle: one synapse, so the reflex is called monosynaptic. The motor neurons fire, the quadriceps contracts, and the knee straightens.</p>
+      <p class="gist"><b>In plain words:</b> Tapping the tendon below the kneecap stretches the quadriceps a little. Stretch sensors in the muscle, the muscle spindles, fire their Ia fibres, the fastest sensory fibres in the body. In the spinal cord each Ia fibre makes an excitatory synapse straight onto the motor neurons of the same muscle: one synapse, so the reflex is called monosynaptic. The motor neurons fire, the quadriceps contracts, and the knee straightens.</p>
       <h3>The loop</h3>
       <ul>
         <li><b>Sensor:</b> the muscle spindle, a bundle of small muscle fibres lying alongside the ordinary ones, wrapped by the ending of an Ia fibre. Stretching it opens stretch-gated channels in the ending, and it fires.</li>
@@ -520,7 +521,7 @@ table.sum tr.tot td{font-weight:600;border-bottom:0}
       <div class="eq">\[ r_i = e_i - \sum_{j \ne i} k_{ij}\,r_j \]</div>
       <p>k<sub>ij</sub> says how strongly receptor j inhibits receptor i, larger for near neighbours. The inhibition is <i>recurrent</i>: it depends on the neighbours’ output, which is itself inhibited. In the simulation k<sub>ij</sub> falls off with distance, \(k_{ij} \propto e^{-|i-j|/s}\), with s the Reach, and the k<sub>ij</sub> of each receptor add up to K, the Inhibition slider. (Hartline and Ratliff also found each inhibition has a threshold, left out here.)</p>
       <h3>A worked number</h3>
-      <p>Deep inside an even field every receptor has the same light, so all fire at the same rate r, and the equation becomes r = e − K·r, so</p>
+      <p>Deep within an even field every receptor has the same light, so all fire at the same rate r, and the equation becomes r = e − K·r, so</p>
       <div class="eq">\[ r = \frac{e}{1 + K} \]</div>
       <p>With K = 0.6, a bright region (e = 60 spikes/s) fires at 60 ÷ 1.6 = 37.5 spikes/s, and a dark one (e = 20) at 12.5. Both are lower than without inhibition, but by the same factor, so the 3 : 1 ratio is kept. Near the edge the balance changes: the cell on the bright side gets less inhibition (some of its neighbours are dark) and fires more than 37.5; the cell on the dark side gets more and fires less than 12.5. With the defaults the simulation gives 45.5 and 4.5 spikes/s.</p>
       <h3>Mach bands, and elsewhere</h3>

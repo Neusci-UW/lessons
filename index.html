@@ -53,6 +53,11 @@ a.lesson .num{ grid-row:span 2; font-family:var(--font-mono); font-size:1.4rem; 
 a.lesson .name{ font-size:1.15rem; font-weight:600; }
 a.lesson .desc{ color:var(--muted); font-size:.95rem; }
 .draft{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.06em; color:var(--warm); border:1px solid var(--warm); border-radius:4px; padding:0 5px; margin-left:8px; vertical-align:middle; font-weight:500; }
+/* a lesson's steps on the neuron map; the one the map is showing is lit */
+a.lesson .parts{ grid-column:2; display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.pc{ font-size:.8rem; border:1px solid var(--line); background:var(--bg); color:var(--muted); border-radius:8px; padding:1px 8px; transition:background .15s, color .15s, border-color .15s; }
+.pc .n{ font-family:var(--font-mono); margin-right:5px; opacity:.75; }
+.pc.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 .foot{ margin-top:22px; font-size:.9rem; }
 .foot a{ color:var(--muted); }
 .foot a:hover{ color:var(--accent); }
@@ -80,6 +85,13 @@ a.lesson .desc{ color:var(--muted); font-size:.95rem; }
 .region.on .my{ fill:var(--accent-soft); stroke:var(--accent); }
 svg.has-sel .region:not(.on){ opacity:.5; }
 svg.has-sel .region:not(.on):hover{ opacity:.85; }
+/* the parts of the lesson being pointed at in the list */
+.region.hint .st{ stroke:var(--accent); }
+.region.hint .fl{ fill:var(--accent); }
+.region.hint .my{ fill:var(--accent-soft); stroke:var(--accent); }
+.region.hint .lbl.in{ fill:var(--on-accent); }
+svg.has-hint .region:not(.hint):not(.on){ opacity:.5; }
+svg.has-hint .region.hint{ opacity:1; }
 .lbl{ font-size:13px; font-weight:600; fill:var(--ink); cursor:pointer; }
 .lbl.on{ fill:var(--accent); }
 .lbl.in{ pointer-events:none; font-size:12px; }
@@ -173,7 +185,7 @@ body.hide-gaps .gaps{ display:none; }
         <circle class="o-fl" cx="197" cy="64" r="8"/>
         <path class="o-st" stroke-width="12" d="M938 22 C 918 90 914 150 916 190 C 918 240 926 290 940 330"/>
         <text class="o-tx" x="268" y="17">axon of another cell</text>
-        <text class="o-tx" x="996" y="304" text-anchor="end">next cell</text>
+        <text class="o-tx" x="996" y="304" text-anchor="end">downstream cell</text>
       </g>
 
       <!-- dendrites (drawn under the cell body) -->
@@ -265,14 +277,22 @@ body.hide-gaps .gaps{ display:none; }
 </main>
 
 <script src="course.js"></script>
+<script src="neuronmap.js"></script>
 <script>
 const COURSE = window.COURSE || [];
 const ON = COURSE.filter(c => c.on);
 const NUM = Object.fromEntries(ON.map((c, i) => [c.file, i + 1]));
 const TITLE = Object.fromEntries(COURSE.map(c => [c.file, c.title]));
 const pad = n => String(n).padStart(2, "0");
-document.getElementById("lessonList").innerHTML = ON.map((c, i) =>
-  `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span></a></li>`).join("");
+// Each lesson's steps on the map, from neuronmap.js (the lesson pages' strips show the same)
+const MAP_STEPS = window.NeuronMap.steps, MAP_PARTS = window.NeuronMap.parts;
+const stepChips = f => MAP_STEPS.filter(s => (MAP_PARTS[f] || []).includes(s.k))
+  .map(s => `<span class="pc" data-part="${s.k}"><span class="n">${s.n}</span>${s.name}</span>`).join("");
+const list = document.getElementById("lessonList");
+list.innerHTML = ON.map((c, i) => {
+  const chips = stepChips(c.file);
+  return `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span>${chips ? `<span class="parts" aria-label="On the neuron map">${chips}</span>` : ""}</a></li>`;
+}).join("");
 
 // ---------- voltage shapes for the small traces ----------
 const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
@@ -297,6 +317,7 @@ function aisStrong(){                       // summed input that crosses thresho
 }
 
 // ---------- the parts ----------
+// Which lessons cover each part is in neuronmap.js (the lesson pages' strips read it too).
 const R = {
   post: {
     n: 1, name: "Post-synapse", short: "Post-synapse",
@@ -312,7 +333,6 @@ const R = {
     rule: "Ohm’s law with a battery. The conductance g<sub>syn</sub> says how many channels are open; the battery E<sub>syn</sub> decides whether the synapse excites or inhibits.",
     players: ["<b>AMPA</b> receptors: Na⁺ and K⁺, fast excitation", "<b>NMDA</b> receptors: also Ca²⁺; need glutamate and depolarization (Mg²⁺ plug)", "<b>GABA<sub>A</sub></b> and <b>glycine</b> receptors: Cl⁻, inhibition", "<b>Metabotropic</b> receptors: act through G proteins, slowly"],
     nums: [["E<sub>AMPA</sub>", "≈ 0 mV"], ["E<sub>Cl</sub> (GABA<sub>A</sub>, glycine)", "≈ −75 mV"], ["AMPA current lasts", "≈ 2–5 ms"], ["NMDA current lasts", "≈ 50–100 ms"]],
-    lessons: ["synapse.html", "plasticity.html"],
     gaps: [["Metabotropic receptors and neuromodulation: dopamine, serotonin, ACh and GABA<sub>B</sub> acting through G proteins and second messengers, slow PSPs, GIRK channels. One paragraph in the synapse lesson today.", "neuromodulation.html"],
            ["Receptor desensitization, and drugs that act on receptors (benzodiazepines, ketamine, curare).", null]],
     plot: { t: [0, 20], v: [-66, -53], yt: [-65, -60, -55],
@@ -323,16 +343,15 @@ const R = {
     where: "The branches that collect inputs: thousands of synapses on a typical neuron.",
     job: "Collects inputs and carries them to the cell body, making them smaller and slower on the way.",
     steps: [
-      "Current from a synapse flows along the inside of the dendrite toward the cell body, from high voltage to low.",
+      "Current from a synapse flows through the cytoplasm of the dendrite toward the cell body, from high voltage to low.",
       "On the way, some leaks out through channels in the wall, and some charges the membrane’s capacitor.",
       "So an input far out arrives later, smaller and more spread out than one close to the cell body.",
       "Inputs that arrive close together in time or place add up. An inhibitory synapse on the path can cancel (shunt) them."
     ],
     eq: "λ = √(r<sub>m</sub> / r<sub>i</sub>) &nbsp;·&nbsp; τ = R<sub>m</sub>C<sub>m</sub>",
     rule: "Two constants set the spread. Every λ along the dendrite, a steady voltage change falls to 37%; τ sets how fast each patch charges. A leaky or thin dendrite has a short λ.",
-    players: ["<b>Leak channels</b>: the wall’s resistance r<sub>m</sub>", "<b>Membrane capacitance</b>: ≈ 1 µF/cm²", "<b>Cytoplasm</b>: the inside resistance r<sub>i</sub>", "<b>HCN</b> and voltage-gated <b>Na⁺/Ca²⁺</b> channels (active dendrites)"],
+    players: ["<b>Leak channels</b>: the wall’s resistance r<sub>m</sub>", "<b>Membrane capacitance</b>: ≈ 1 µF/cm²", "<b>Cytoplasm</b>: the intracellular resistance r<sub>i</sub>", "<b>HCN</b> and voltage-gated <b>Na⁺/Ca²⁺</b> channels (active dendrites)"],
     nums: [["Length constant λ", "≈ 0.2–1 mm"], ["Time constant τ", "≈ 10–30 ms"], ["Synapses per neuron", "≈ 1,000–10,000"]],
-    lessons: ["rc_membrane.html", "passive_space.html", "summation.html"],
     gaps: [["Active dendrites: dendritic Na⁺, Ca²⁺ and NMDA spikes, which make nearby inputs add up to more than their sum.", "active_dendrites.html"],
            ["HCN channels (I<sub>h</sub>), which shorten τ far out on the dendrite so distant inputs aren’t too slow.", "active_dendrites.html"],
            ["The back-propagating spike: only a trigger in the plasticity lesson, never shown travelling into the dendrite.", "active_dendrites.html"]],
@@ -354,7 +373,6 @@ const R = {
     rule: "The capacitor rule from lesson 2: the net current in sets how fast V rises. A big cell body has a big C, so it needs more current, for longer.",
     players: ["<b>Leak K⁺</b> and <b>Cl⁻</b> channels: set the resting voltage", "<b>Na⁺/K⁺ pump</b>: 3 Na⁺ out, 2 K⁺ in", "<b>Ca²⁺-activated K⁺</b> channels: the slow afterhyperpolarization", "<b>Nucleus</b> and ribosomes: new channels and receptors"],
     nums: [["Resting voltage", "≈ −65 to −70 mV"], ["Diameter", "≈ 10–30 µm"], ["Time constant τ", "≈ 10–30 ms"]],
-    lessons: ["membrane_potential.html", "rc_membrane.html", "summation.html"],
     gaps: [["The Na⁺/K⁺ pump and how the gradients are kept up: every lesson holds the concentrations fixed.", "pump.html"],
            ["Firing patterns: regular-spiking, fast-spiking and bursting cells, and spike-frequency adaptation.", "firing.html"],
            ["Glia: astrocytes buffering K⁺ and clearing glutamate around the cell.", "glia.html"]],
@@ -375,7 +393,6 @@ const R = {
     rule: "The tug of war from lesson 5. Below threshold, a small push up makes more current flow out; above it, more flows in, and the loop runs away.",
     players: ["<b>Na<sub>V</sub>1.6</b>: a Na⁺ channel that opens at lower voltages", "<b>K<sub>V</sub>1</b> and <b>K<sub>V</sub>7</b> K⁺ channels: set threshold and firing rate", "<b>Ankyrin-G</b>: the scaffold that gathers the channels here", "<b>Axo-axonic</b> synapses: inhibition right at the decision point"],
     nums: [["Length", "≈ 20–60 µm"], ["Threshold", "≈ −55 mV"], ["Refractory period", "≈ 1–2 ms"]],
-    lessons: ["action_potential.html", "hodgkin_huxley.html", "summation.html"],
     gaps: [["Rate coding: how a stronger input gives more spikes per second (the f–I curve), and why the refractory period caps it.", "firing.html"],
            ["Adaptation and bursting: M-current, Ca²⁺-activated K⁺ channels, T-type Ca²⁺ channels.", "firing.html"],
            ["Where inputs come from: sensory receptors turning a stimulus into a firing rate.", "sensory.html"]],
@@ -387,16 +404,15 @@ const R = {
     where: "The cable from the initial segment to the terminals: under a millimetre to about a metre long.",
     job: "Carries the spike to the terminals without letting it shrink.",
     steps: [
-      "Current from the spike flows ahead along the inside of the axon and charges the next patch of membrane.",
+      "Current from the spike flows ahead through the axon's cytoplasm and charges the next patch of membrane.",
       "When that patch reaches threshold it fires its own spike. Each patch is a fresh amplifier, so the spike arrives full size.",
       "Behind the spike the Na⁺ channels are inactivated (refractory), so it can only move forward.",
       "Myelin wraps the axon and cuts leak and capacitance; the spike jumps from node to node (saltatory conduction)."
     ],
     eq: "speed ∝ √d (bare) &nbsp;·&nbsp; speed ∝ d (myelinated)",
-    rule: "A wider axon has less resistance inside, so current spreads further ahead. With myelin, speed grows in proportion to diameter, so it wins for all but the thinnest axons.",
-    players: ["<b>Na<sub>V</sub></b> and <b>K<sub>V</sub></b> channels, packed at the nodes of Ranvier", "<b>Myelin</b>: oligodendrocytes (brain, spinal cord), Schwann cells (nerves)", "<b>Axoplasm</b>: the inside resistance", "<b>Motor proteins</b>: carry cargo to and from the terminals"],
+    rule: "A wider axon has less intracellular resistance, so current spreads further ahead. With myelin, speed grows in proportion to diameter, so it wins for all but the thinnest axons.",
+    players: ["<b>Na<sub>V</sub></b> and <b>K<sub>V</sub></b> channels, packed at the nodes of Ranvier", "<b>Myelin</b>: oligodendrocytes (brain, spinal cord), Schwann cells (nerves)", "<b>Axoplasm</b>: the intracellular resistance", "<b>Motor proteins</b>: carry cargo to and from the terminals"],
     nums: [["Pain (C) fibre, bare, 1 µm", "≈ 1 m/s"], ["Squid giant axon, bare, 0.5 mm", "≈ 20 m/s"], ["Motor axon, myelinated, 15 µm", "≈ 80 m/s"]],
-    lessons: ["passive_space.html", "action_potential.html", "hodgkin_huxley.html"],
     gaps: [["Extracellular recording and the compound action potential: what an electrode on a nerve actually picks up, which is what students record in lab.", "extracellular.html"],
            ["Demyelinating disease and conduction block (MS, Guillain–Barré) beyond a mention.", null]],
     plot: { t: [0, 8], v: [-80, 50], yt: [-65, 0, 40],
@@ -408,15 +424,14 @@ const R = {
     job: "Turns the spike back into a chemical message.",
     steps: [
       "The spike invades the terminal and opens voltage-gated Ca²⁺ channels.",
-      "Ca²⁺ rushes in (outside it is about 10,000 times higher) and within a fraction of a millisecond makes docked vesicles fuse with the membrane.",
+      "Ca²⁺ rushes in (extracellular Ca²⁺ is about 10,000 times higher) and within a fraction of a millisecond makes docked vesicles fuse with the membrane.",
       "Each vesicle releases one packet (quantum) of transmitter. Release is by chance: a spike releases a few of the docked vesicles, or none.",
       "Spikes close together leave Ca²⁺ behind and release more (facilitation), or use up vesicles and release less (depression). Vesicles are refilled and reused."
     ],
     eq: "release ∝ [Ca²⁺]⁴",
     rule: "About four Ca²⁺ ions must bind to trigger fusion, so release is steep: doubling the Ca²⁺ entry gives roughly 16 times the release.",
     players: ["Voltage-gated <b>Ca²⁺ channels</b> (N- and P/Q-type)", "<b>Synaptotagmin</b>: the Ca²⁺ sensor", "<b>SNARE</b> proteins: zip the vesicle to the membrane (botulinum toxin cuts them)", "<b>Transporters</b>: refill vesicles and clear the gap"],
-    nums: [["Synaptic delay", "≈ 0.5 ms"], ["Ca²⁺ inside, at rest", "≈ 0.1 µM"], ["Ca²⁺ near an open channel", "≈ 10–100 µM"]],
-    lessons: ["synapse.html"],
+    nums: [["Synaptic delay", "≈ 0.5 ms"], ["Intracellular Ca²⁺, at rest", "≈ 0.1 µM"], ["Ca²⁺ near an open channel", "≈ 10–100 µM"]],
     gaps: [["Electrical synapses (gap junctions): fast, two-way, no transmitter.", "electrical_synapses.html"],
            ["Presynaptic inhibition and autoreceptors.", "electrical_synapses.html"],
            ["The neuromuscular junction as its own case: end-plate potential, safety factor, myasthenia gravis, botulinum toxin.", "nmj.html"],
@@ -468,7 +483,7 @@ function intro(){
 
 function render(k){
   const r = R[k], i = ORDER.indexOf(k);
-  const links = [...new Set([...r.lessons, ...r.gaps.map(g => g[1]).filter(Boolean)])].filter(f => NUM[f]);
+  const links = window.NeuronMap.lessonsOf(k).filter(f => NUM[f]).sort((a, b) => NUM[a] - NUM[b]);
   const gaps = r.gaps.filter(g => !NUM[g[1]]);
   panel.innerHTML = `
     <div class="phead"><span class="num">${String(r.n).padStart(2, "0")}</span><h2>${r.name}</h2>
@@ -503,7 +518,46 @@ function select(k){
   svg.querySelectorAll(".lbl[data-r]").forEach(t => t.classList.toggle("on", t.dataset.r === current));
   seg.querySelectorAll("button[data-go]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === current)));
   current ? render(current) : intro();
+  markChips();
+  keepHash();
 }
+
+// The lesson list and the map point at each other: a lesson pointed at lights its parts on the
+// map, and the part showing (or pointed at) on the map lights its chip on each lesson that covers it.
+let overPart = null;
+function markChips(){
+  const k = overPart || current;
+  list.querySelectorAll(".pc").forEach(c => c.classList.toggle("on", c.dataset.part === k));
+}
+function hint(parts){
+  svg.classList.toggle("has-hint", parts.length > 0);
+  svg.querySelectorAll(".region").forEach(g => g.classList.toggle("hint", parts.includes(g.dataset.r)));
+}
+const rowParts = e => { const a = e.target.closest("a.lesson"); return a ? MAP_PARTS[a.getAttribute("href")] || [] : []; };
+list.addEventListener("mouseover", e => hint(rowParts(e)));
+list.addEventListener("mouseleave", () => hint([]));
+list.addEventListener("focusin", e => hint(rowParts(e)));
+list.addEventListener("focusout", () => hint([]));
+function pointAt(e){
+  const t = e && e.target.closest(".region, .lbl[data-r], [data-go]");
+  overPart = t ? t.dataset.r || t.dataset.go || null : null;
+  markChips();
+}
+
+// The part showing is in the address after # (index.html#dend), so a link can open the map at a part:
+// the strip on each lesson page does (neuronmap.js). A # that isn't a part is somebody else's; leave it.
+function keepHash(){
+  const h = location.hash.slice(1);
+  if (h === (current || "") || (h && !R[h])) return;
+  try { history.replaceState(null, "", current ? "#" + current : location.pathname + location.search); } catch (e) { /* not allowed here */ }
+}
+function fromHash(){
+  const k = location.hash.slice(1);
+  if (!R[k] || k === current) return;
+  select(k);
+  document.getElementById("mapH").scrollIntoView();
+}
+window.addEventListener("hashchange", fromHash);
 
 // follow-the-signal strip
 const seg = document.getElementById("seg");
@@ -511,6 +565,10 @@ seg.innerHTML = ORDER.map((k, i) => (i ? `<span class="arr">→</span>` : "") +
   `<button data-go="${k}" aria-pressed="false"><span class="n">${R[k].n}</span>${R[k].short}</button>`).join("") +
   `<span class="sp"></span><label><input type="checkbox" id="showGaps"> Show what the lessons don’t cover yet</label>`;
 
+for (const el of [svg, seg]){
+  el.addEventListener("mouseover", pointAt);
+  el.addEventListener("mouseleave", () => pointAt(null));
+}
 document.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
   if (go && go.dataset.go) return select(go.dataset.go);
@@ -529,7 +587,8 @@ document.addEventListener("keydown", e => {
 });
 document.getElementById("showGaps").addEventListener("change", e => document.body.classList.toggle("hide-gaps", !e.target.checked));
 
-select(null);
+fromHash();                 // index.html#dend opens at that part
+if (!current) select(null);
 </script>
 </body>
 </html>

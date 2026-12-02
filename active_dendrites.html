@@ -191,6 +191,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -334,7 +335,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="help" role="tabpanel" id="pane-synhelp" aria-labelledby="tab-synhelp" hidden>
       <ul>
         <li><b>The picture:</b> the same neuron, coloured from blue at rest to red at −15 mV. The teal dots are the inputs, synapses, filled while their receptors are open. <b>All on one branch:</b> every input on the top dendrite at the distance set (drawn a little apart, on one spot in the model). <b>One on each of several branches:</b> one input on each of that many dendrites, all at the same distance. Move them with the distance slider, or click on a dendrite.</li>
-        <li><b>Each input</b> is a synapse with 0.2 nS of AMPA receptors and 1.5 nS of NMDA receptors at its peak, with 1 mM Mg²⁺ outside. Untick <b>NMDA receptors</b> to block them, as the drug APV does. All the inputs fire together, 5 ms into the run.</li>
+        <li><b>Each input</b> is a synapse with 0.2 nS of AMPA receptors and 1.5 nS of NMDA receptors at its peak, with 1 mM extracellular Mg²⁺. Untick <b>NMDA receptors</b> to block them, as the drug APV does. All the inputs fire together, 5 ms into the run.</li>
         <li><b>TTX</b> is in the bath, as in the experiments: every Na⁺ channel is blocked, so the cell cannot fire and only the inputs show. The HCN channels and leak are working as usual.</li>
         <li><b>Fire</b> runs the number of inputs set. <b>Sweep</b> fires 1, 2, 3 … up to that number, one run after another. Play, Pause and Speed work as in part 1.</li>
         <li><b>At the inputs</b> and <b>At the cell body:</b> the change in voltage from rest, one line per run. A single Fire's line is coloured by where the inputs landed (magenta all on one branch, purple spread out; orange and green the same with APV). A sweep's lines go from blue (one input) to red (the most).</li>
@@ -464,7 +465,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <dt>mS/cm²</dt><dd>conductance per cm² of membrane: how densely a kind of channel is packed. ḡ (g-bar) is the most there can be, with every channel open.</dd>
         <dt>nS</dt><dd>nanosiemens: a synapse's conductance. 1 nS passes 1 pA for each mV of driving force (Ohm's law: pA = nS × mV).</dd>
         <dt>pA, nA</dt><dd>picoamps and nanoamps of current; 1 nA = 1000 pA.</dd>
-        <dt>mM</dt><dd>millimolar: the concentration of Mg²⁺ outside the cell, about 1 mM in the body.</dd>
+        <dt>mM</dt><dd>millimolar: the concentration of extracellular Mg²⁺, about 1 mM in the body.</dd>
         <dt>× the sum</dt><dd>an EPSP divided by the simple sum of its inputs: 1 means they simply add, more than 1 that the dendrite amplified them.</dd>
       </dl>
     </div>
@@ -527,7 +528,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> When the cell fires, its cell body's inside suddenly becomes about 90 mV more positive than the dendrites'. By Ohm's law current flows along the cytoplasm from high to low, out into the dendrites, and charges them. In a passive dendrite that is all, and a quick spike fades fast. With Na⁺ channels in the dendrite, each stretch the spike reaches opens its own Na⁺ channels and adds inward current, boosting the spike as it goes. Dendrites have fewer Na⁺ channels than an axon, so the spike is boosted, not fully rebuilt, and still shrinks with distance.</p>
+      <p class="gist"><b>In plain words:</b> When the cell fires, the intracellular voltage at its cell body suddenly becomes about 90 mV more positive than in the dendrites. By Ohm's law current flows along the cytoplasm from high to low, out into the dendrites, and charges them. In a passive dendrite that is all, and a quick spike fades fast. With Na⁺ channels in the dendrite, each stretch the spike reaches opens its own Na⁺ channels and adds inward current, boosting the spike as it goes. Dendrites have fewer Na⁺ channels than an axon, so the spike is boosted, not fully rebuilt, and still shrinks with distance.</p>
       <h3>Where it starts and where it goes</h3>
       <p>A spike starts in the axon initial segment, where Na⁺ channels are densest (Summation and the Spike Trigger Zone). It runs forward down the axon, and it also spreads backwards, through the cell body and out into the dendrites. Stuart and Sakmann showed this in 1994 by recording from the cell body and the apical dendrite of the same neuron at once: the spike reached the dendrite later and smaller, and TTX on the dendrite made it much smaller still.</p>
       <h3>A quick number</h3>
@@ -554,9 +555,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An NMDA receptor's pore is plugged by a Mg²⁺ ion at rest, and the plug falls out as the inside becomes more positive. One input on a branch depolarizes it only a little. Ten inputs on the same thin branch depolarize it a lot, which unplugs their NMDA receptors, which lets in more current, which depolarizes it more: positive feedback, like Na⁺ channels at threshold, but slower and local to the branch. Spread the same inputs over many branches and none of them depolarizes enough to start it.</p>
+      <p class="gist"><b>In plain words:</b> An NMDA receptor's pore is plugged by a Mg²⁺ ion at rest, and the plug falls out as the intracellular side becomes more positive. One input on a branch depolarizes it only a little. Ten inputs on the same thin branch depolarize it a lot, which unplugs their NMDA receptors, which lets in more current, which depolarizes it more: positive feedback, like Na⁺ channels at threshold, but slower and local to the branch. Spread the same inputs over many branches and none of them depolarizes enough to start it.</p>
       <h3>The Mg²⁺ block</h3>
-      <p>The share of NMDA receptors free of Mg²⁺ depends on the voltage and on the Mg²⁺ concentration outside. The page uses Jahr and Stevens' fit (V in mV):</p>
+      <p>The share of NMDA receptors free of Mg²⁺ depends on the voltage and on the extracellular Mg²⁺ concentration. The page uses Jahr and Stevens' fit (V in mV):</p>
       <div class="eq">\[ B(V) = \frac{1}{1 + \dfrac{[\text{Mg}^{2+}]}{3.57\ \text{mM}}\; e^{-0.062\,V}}, \qquad I_\text{NMDA} = \bar g_\text{NMDA}(t)\; B(V)\,(V - 0) \]</div>
       <p>The second part is Ohm's law: the receptor's battery is at 0 mV, and its conductance is the open receptors' conductance times the share that are unplugged.</p>
       <h3>A quick number</h3>
@@ -645,7 +646,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <section class="card calc" id="nmda-calc">
   <div class="calc-head"><span class="sect-title">NMDA receptor calculator</span></div>
-  <p class="caption">Set the voltage, the Mg²⁺ outside and how many NMDA receptors have glutamate bound, and see how many are free of Mg²⁺ and the current they pass. The curves redraw as you drag.</p>
+  <p class="caption">Set the voltage, the extracellular Mg²⁺ and how many NMDA receptors have glutamate bound, and see how many are free of Mg²⁺ and the current they pass. The curves redraw as you drag.</p>
   <div class="calc-body">
     <div class="gsliders">
       <div class="gion">
@@ -653,7 +654,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="gr"><label for="kV">V</label><input type="range" id="kV" min="-100" max="40" step="1" value="-70"><output id="kVo" for="kV"></output></div>
       </div>
       <div class="gion">
-        <div class="gh">Outside the cell</div>
+        <div class="gh">Extracellular</div>
         <div class="gr"><label for="kMg">[Mg²⁺]</label><input type="range" id="kMg" min="0" max="4" step="0.1" value="1"><output id="kMgo" for="kMg"></output></div>
       </div>
       <div class="gion">
@@ -683,7 +684,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </div>
 </section>
 
-<footer class="caption">Builds on Passive Properties: Space, The Hodgkin–Huxley Model, The Chemical Synapse and Summation and the Spike Trigger Zone; leads into Spines and Plasticity.</footer>
 </div>
 
 <script>

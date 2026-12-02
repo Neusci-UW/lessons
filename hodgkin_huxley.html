@@ -236,13 +236,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
     <li><button class="chip" data-hhtry="switch">1 · The switch, as in lesson 2</button> Open the Na⁺ channels by hand: the voltage climbs to a new steady value, V<sub>∞</sub>, and stays there until you close them.</li>
-    <li><button class="chip" data-hhtry="nav">2 · Let the voltage open them</button> Replace the switch with gates. A short pulse of current depolarizes the membrane (makes the inside less negative) and the Na⁺ channels open by themselves. Most then close again (inactivation), but the voltage gets stuck high.</li>
+    <li><button class="chip" data-hhtry="nav">2 · Let the voltage open them</button> Replace the switch with gates. A short pulse of current depolarizes the membrane (makes the intracellular side less negative) and the Na⁺ channels open by themselves. Most then close again (inactivation), but the voltage gets stuck high.</li>
     <li><button class="chip" data-hhtry="hh">3 · Add voltage-gated K⁺ channels</button> The complete active membrane, Hodgkin and Huxley's model: K⁺ channels open late and bring the voltage down fast. An action potential.</li>
     <li><button class="chip" data-hhtry="weak">4 · Too weak</button> A smaller pulse stops short of threshold: the voltage just leaks back, like lesson 2's RC circuit.</li>
     <li><button class="chip" data-hhtry="ttx">5 · Block the Na⁺ channels</button> With TTX, the pufferfish toxin that blocks the voltage-gated Na⁺ channels, even a large pulse only charges the capacitor.</li>
@@ -293,12 +294,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The drawing:</b> as in lesson 2, the bottom wire is the inside of the cell and the top wire the outside (ground). Each channel type is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
+        <li><b>The drawing:</b> as in lesson 2, the bottom wire is the intracellular side and the top wire the extracellular side (ground). Each channel type is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
         <li><b>Na⁺ channels on a switch:</b> lesson 2's circuit exactly: a fixed g<sub>Na</sub> that you switch in and out, and leak channels for K⁺, Na⁺ and Cl⁻ that are always open.</li>
         <li><b>Voltage-gated:</b> the switch is gone. The Na⁺ resistor has an arrow through it: its conductance is ḡ<sub>Na</sub>m³h, set by the gates, which follow the voltage. The K⁺ gated branch (Complete Active Membrane) is ḡ<sub>K</sub>n⁴. The three leak branches stay as in lesson 2. The bar beside each shows its g as a fraction of ḡ.</li>
         <li><b>The membrane slice:</b> under the circuit, the same membrane as a cartoon: a thin slice of the axon, opened out. Each channel sits under its branch. The gates are the channel’s own walls narrowing the pore: the m and n gates close its inner mouth, and Na⁺ inactivation (h) pinches it partway down; ions pass through each pore as fast as that branch’s current flows. The lipid bilayer itself is the capacitor, with its charge on either face.</li>
         <li><b>Electrode (left branch):</b> a current source, like a stimulating electrode in the cell. Stimulate sends one pulse of the size and length you set. Positive pulses push positive charge into the cell.</li>
-        <li><b>Dots:</b> moving positive charge, as in lesson 2. Current is positive when it flows from inside to outside.</li>
+        <li><b>Dots:</b> moving positive charge, as in lesson 2. Current is positive when it flows from intracellular to extracellular.</li>
         <li><b>Voltage chart:</b> shaded while the switch is closed or the pulse is on. Dashed lines: E<sub>K</sub> and E<sub>Na</sub>; dotted: rest; teal dashed: threshold (with gates) or V<sub>∞</sub> (with the switch).</li>
         <li><b>Under the hood:</b> Conductances shows g<sub>Na</sub> and g<sub>K</sub>. Currents shows the currents, outward positive: the stimulus, each ion's current and the capacitor's, I<sub>C</sub>. In the Complete Active Membrane each ion's line is its gated and leak channels together, and a dotted line, I<sub>total</sub>, adds every current up. Gates shows m, h and n between 0 and 1.</li>
       </ul>
@@ -481,7 +482,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <section class="card units" id="units" aria-labelledby="unitsTitle">
   <span class="sect-title" id="unitsTitle">Units</span>
   <dl class="unitlist">
-    <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+    <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
     <dt>ms</dt><dd>milliseconds, for time. A spike here lasts about a millisecond (the channels are Hodgkin and Huxley's, sped up to 25 °C, for the mammalian neuron; at the squid axon's 6.3 °C a spike lasts about 8× longer).</dd>
     <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward. 1000 µA/cm² is 1 mA/cm².</dd>
     <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance. Lesson 2's channels were around 1; open voltage-gated Na⁺ channels reach tens.</dd>
@@ -601,7 +602,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p><button class="chip" data-hhtry="nav">Without K⁺ gates</button> Inactivation shuts most Na⁺ channels, but V stays stuck high.</p>
       <p><button class="chip" data-hhtry="refr">Two pulses 0.8 ms apart</button> The second comes while h is still recovering: it fails. 1.5 ms apart it gives a smaller spike.</p>
       <p><button class="chip" data-hhtry="refriv">The curves after a spike</button> In the calculator, 0.5 ms after a spike: the Na⁺ dip is shallow and threshold is 20 mV higher. Drag the time slider to watch it come back.</p>
-      <p><button class="chip" data-hhtry="set:hENa:30">E<sub>Na</sub> = +30 mV</button> Less Na⁺ outside: the peak follows E<sub>Na</sub> down.</p>
+      <p><button class="chip" data-hhtry="set:hENa:30">E<sub>Na</sub> = +30 mV</button> Less extracellular Na⁺: the peak follows E<sub>Na</sub> down.</p>
     </aside>
   </div>
 
@@ -614,7 +615,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
       <h3>How the amplifier does it</h3>
       <p>The amplifier has two wires into the cell. One measures V. The amplifier compares it with the <b>command voltage</b> V<sub>C</sub> you set: if V is too low, it pushes positive charge in through the second wire; if too high, it pulls charge out. It does this so fast and so hard that V barely moves from V<sub>C</sub>. It is a thermostat for voltage: measure, compare, correct, all the time.</p>
-      <p>Hodgkin and Huxley did it in the squid giant axon, about half a millimetre across: wide enough to slide a fine silver wire along the inside, so the whole length of membrane they measured was held at the same voltage.</p>
+      <p>Hodgkin and Huxley did it in the squid giant axon, about half a millimetre across: wide enough to slide a fine silver wire through its cytoplasm, so the whole length of membrane they measured was held at the same voltage.</p>
 
       <h3>What you measure</h3>
       <p>Current into the membrane goes two places: onto the capacitor (that is what changes V) or out through the channels. With V held still nothing more goes onto the capacitor, so everything the amplifier supplies is going through the channels. As in lesson 2, each kind of channel follows Ohm's law: current = conductance × driving force.</p>
@@ -622,7 +623,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>The one exception is the instant of the step itself: moving V to its new value means putting charge on the capacitor, a brief spike of current that is over in microseconds. The simulation leaves it out.</p>
 
       <h3>Taking the current apart</h3>
-      <p>Step from rest to 0 mV: the current flows <em>in</em> for a fraction of a millisecond, then turns <em>out</em> and stays out. Two currents are adding up. Hodgkin and Huxley separated them by replacing most of the Na⁺ outside the axon with a larger ion that cannot pass through the channels: the early inward current shrank, so it is Na⁺, and what was left was K⁺. Today the same split is done with toxins: tetrodotoxin (TTX, from pufferfish) blocks the Na⁺ channels, tetraethylammonium (TEA) the K⁺ channels.</p>
+      <p>Step from rest to 0 mV: the current flows <em>in</em> for a fraction of a millisecond, then turns <em>out</em> and stays out. Two currents are adding up. Hodgkin and Huxley separated them by replacing most of the extracellular Na⁺ with a larger ion that cannot pass through the channels: the early inward current shrank, so it is Na⁺, and what was left was K⁺. Today the same split is done with toxins: tetrodotoxin (TTX, from pufferfish) blocks the Na⁺ channels, tetraethylammonium (TEA) the K⁺ channels.</p>
 
       <h3>From currents to gates</h3>
       <p>Divide each current by its driving force and you have the conductance, g = I / (V − E). Do it at many command voltages and two patterns appear. g<sub>Na</sub> switches on fast and then switches itself off even though V is still held (m opens, then h closes). g<sub>K</sub> switches on more slowly and stays on as long as V is held (n). How fast each rises, and where it ends up at each voltage, gave Hodgkin and Huxley every gate's τ and x<sub>∞</sub>.</p>
@@ -655,7 +656,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Where these ideas come from</h3>
       <p>The original papers behind this lesson, oldest first. Most are free to read through the DOI links.</p>
       <ol class="reflist">
-        <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The spike's peak follows the Na⁺ concentration outside: at the peak the membrane is mostly permeable to Na⁺.</span></li>
+        <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The spike's peak follows the extracellular Na⁺ concentration: at the peak the membrane is mostly permeable to Na⁺.</span></li>
         <li><b>Hodgkin AL, Huxley AF, Katz B (1952).</b> Measurement of current-voltage relations in the membrane of the giant axon of <i>Loligo</i>. <i>Journal of Physiology</i> 116:424–448. <a href="https://doi.org/10.1113/jphysiol.1952.sp004716" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004716</a><br><span class="why">The voltage clamp: holding the voltage still to measure the currents at each voltage.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The gates m, h and n, their rates, and a computed action potential. The channels on this page are theirs.</span></li>
         <li><b>Neher E, Sakmann B (1976).</b> Single-channel currents recorded from membrane of denervated frog muscle fibres. <i>Nature</i> 260:799–802. <a href="https://doi.org/10.1038/260799a0" target="_blank" rel="noopener">doi:10.1038/260799a0</a><br><span class="why">Single channels opening and closing: the gates are real molecules, each open or shut, and m, h and n are the fractions open.</span></li>
@@ -1250,7 +1251,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
         sub: key === 'na' && !sw_ ? `m ${s.m.toFixed(2)}  h ${s.h.toFixed(2)}` : key === 'k' ? `n ${s.n.toFixed(2)}` : '',
         block: key === 'na' && p.ttx && !sw_ ? 'TTX' : key === 'k' && p.tea ? 'TEA' : '' };
     });
-    MemSlice.draw(mc, MW, MH, C, { where: 'axon', cap: { x: XS[XS.length - 1], q: p.C * s.V / Q0 }, channels, ions: BGI });
+    MemSlice.draw(mc, MW, MH, C, { where: 'axon', cap: { x: XS[XS.length - 1], q: p.C * s.V / Q0 }, channels, ions: BGI, sides: ['extracellular', 'intracellular'] });
   }
 
   function advance(ms) {
@@ -1840,11 +1841,11 @@ function kTags(c, list) {
   // squid fits. ḡ, leak and C in mS/cm² and µF/cm².
   const CELLS = [
     { id: 'mammal', name: 'Typical mammalian neuron', T: 25, kShift: 10, hGNaM: 120, hGKM: 36, hGKL: 0.5, hGNaL: 0.06, hGCl: 0.1, hECl: -70, hENa: 60, hEK: -86, hC: 1,
-      note: 'K⁺ 140 inside, 5 outside; Na⁺ 14 inside, 145 outside. The values the rest of this page uses. Gates at 25 °C, with the K⁺ gate moved 10 mV more positive, as in mammalian neurons.' },
+      note: 'K⁺ 140 intracellular, 5 extracellular; Na⁺ 14 intracellular, 145 extracellular. The values the rest of this page uses. Gates at 25 °C, with the K⁺ gate moved 10 mV more positive, as in mammalian neurons.' },
     { id: 'squid', name: 'Squid giant axon', T: 6.3, kShift: 0, hGNaM: 120, hGKM: 36, hGKL: 0.3, hGNaL: 0.06, hGCl: 0.1, hECl: -70, hENa: 50, hEK: -77, hC: 1,
-      note: 'Where Hodgkin and Huxley measured these channels. Seawater outside is saltier than blood, but the K⁺ inside is higher still (400 vs 20 mM), so E_K is a little less negative and the cell rests higher. Gates at 6.3 °C, the temperature of the experiments, exactly as Hodgkin and Huxley fitted them: everything takes about 8× longer.' },
+      note: 'Where Hodgkin and Huxley measured these channels. The extracellular seawater is saltier than blood, but the intracellular K⁺ is higher still (400 vs 20 mM), so E_K is a little less negative and the cell rests higher. Gates at 6.3 °C, the temperature of the experiments, exactly as Hodgkin and Huxley fitted them: everything takes about 8× longer.' },
     { id: 'frog', name: 'Frog nerve fibre', T: 20, kShift: 0, hGNaM: 120, hGKM: 36, hGKL: 0.5, hGNaL: 0.085, hGCl: 0.1, hECl: -70, hENa: 61, hEK: -98, hC: 1,
-      note: 'In frog Ringer’s solution at room temperature: very little K⁺ outside (2.5 mM), so E_K is far more negative and the cell rests further from threshold. Gates at 20 °C, with Hodgkin and Huxley’s squid kinetics: about 1.7× slower than the mammalian neuron here.' },
+      note: 'In frog Ringer’s solution at room temperature: very little extracellular K⁺ (2.5 mM), so E_K is far more negative and the cell rests further from threshold. Gates at 20 °C, with Hodgkin and Huxley’s squid kinetics: about 1.7× slower than the mammalian neuron here.' },
   ];
   const CELL_IDS = ['hGNaM', 'hGKM', 'hGKL', 'hGNaL', 'hGCl', 'hECl', 'hENa', 'hEK', 'hC'];
   const cellSel = $('hhCell'), cellNote = $('hhCellNote');

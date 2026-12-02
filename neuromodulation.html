@@ -191,7 +191,7 @@ button:disabled{opacity:.45;cursor:default}
 <p class="draftnote"><b>DRAFT</b> · Not yet in the course. The simulation's numbers have been checked in the browser and the references against Crossref. Still to check by a person: the G-protein picture (new: each molecule drawn stands for many), the slow IPSP's timing against recordings, and the theory text and drug examples.</p>
 <header>
   <h1>Slow signals: metabotropic receptors and neuromodulation</h1>
-  <p>The receptors in the Chemical Synapse lesson are channels: transmitter binds and the pore opens within a millisecond. Many receptors aren’t channels at all. Transmitter binding switches on a <b>G protein</b> inside the cell, and only at the end of a short chain of proteins does a channel open or close, tens to hundreds of milliseconds later. These <b>metabotropic</b> receptors make slow synaptic potentials, and they are how dopamine, serotonin, noradrenaline and acetylcholine change the way a neuron answers everything else it hears.</p>
+  <p>The receptors in the Chemical Synapse lesson are channels: transmitter binds and the pore opens within a millisecond. Many receptors aren’t channels at all. Transmitter binding switches on an intracellular <b>G protein</b>, and only at the end of a short chain of proteins does a channel open or close, tens to hundreds of milliseconds later. These <b>metabotropic</b> receptors make slow synaptic potentials, and they are how dopamine, serotonin, noradrenaline and acetylcholine change the way a neuron answers everything else it hears.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -205,6 +205,7 @@ button:disabled{opacity:.45;cursor:default}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
@@ -229,7 +230,7 @@ button:disabled{opacity:.45;cursor:default}
       <button type="button" role="tab" id="tab-p1look" aria-controls="pane-p1look" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-p1" aria-labelledby="tab-p1">
-      <canvas id="pic1" aria-label="The inhibitory cell's terminal above the next cell's membrane, with a GABA-A receptor channel, a GABA-B receptor, a dozen G proteins inside the cell, and three GIRK potassium channels"></canvas>
+      <canvas id="pic1" aria-label="The inhibitory cell's terminal above the downstream cell's membrane, with a GABA-A receptor channel, a GABA-B receptor, a dozen intracellular G proteins, and three GIRK potassium channels"></canvas>
       <ol class="chain" id="chain" aria-label="The steps happening now">
         <li><b>1 · Release</b>Each spike releases GABA</li>
         <li><b>2 · GABA<sub>A</sub> opens</b>The channel opens at once: Cl⁻ in</li>
@@ -256,7 +257,7 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div class="cgrid">
         <div class="ccol">
-          <div class="chartcol"><p class="sect-title">Post: membrane potential</p><canvas id="cV" aria-label="The next cell's voltage over time, with the burst marked"></canvas>
+          <div class="chartcol"><p class="sect-title">Post: membrane potential</p><canvas id="cV" aria-label="The downstream cell's voltage over time, with the burst marked"></canvas>
             <div class="legend"><span><i class="line acc"></i>this run</span><span><i class="line ghost"></i>the run before, for comparison</span></div></div>
           <div class="chartcol"><p class="sect-title">Post: synaptic conductances</p><canvas id="cG" aria-label="The GABA-A conductance and the GIRK conductance over time"></canvas>
             <div class="legend"><span><i class="line cl"></i>GABA<sub>A</sub>: Cl⁻ channels</span><span><i class="line k"></i>GABA<sub>B</sub> → GIRK: K⁺ channels</span></div></div>
@@ -268,10 +269,10 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="help" role="tabpanel" id="pane-p1help" aria-labelledby="tab-p1help" hidden>
       <ul>
-        <li><b>The picture:</b> the axon terminal of an inhibitory cell (<b>Pre</b>) at the top left, and the membrane of the next cell across the middle, the outside above and the inside below. In the membrane, from the left: a <b>GABA<sub>A</sub> receptor</b>, which is a Cl⁻ channel; a <b>GABA<sub>B</sub> receptor</b>, which has no pore; a dozen <b>G proteins</b> waiting inside the cell; and three <b>GIRK</b> K⁺ channels. A real synapse has thousands of each: every molecule drawn stands for many.</li>
-        <li><b>A G protein</b> is drawn as its α subunit (the oval) next to its βγ pair (blue). A grey α holds GDP and is off. When GABA is bound, the GABA<sub>B</sub> receptor switches G proteins on: α swaps its GDP for GTP (gold) and lets go of βγ, which slides along the inside of the membrane to a GIRK channel. Each GIRK channel has four docking sites; the count under it says how many are filled, and it opens only when all four are. α turns its GTP back into GDP on its own, after a few hundred milliseconds; then βγ goes back to it and the channel shuts.</li>
+        <li><b>The picture:</b> the axon terminal of an inhibitory cell (<b>Pre</b>) at the top left, and the membrane of the downstream cell across the middle, extracellular above and intracellular below. In the membrane, from the left: a <b>GABA<sub>A</sub> receptor</b>, which is a Cl⁻ channel; a <b>GABA<sub>B</sub> receptor</b>, which has no pore; a dozen <b>G proteins</b> waiting on the intracellular side; and three <b>GIRK</b> K⁺ channels. A real synapse has thousands of each: every molecule drawn stands for many.</li>
+        <li><b>A G protein</b> is drawn as its α subunit (the oval) next to its βγ pair (blue). A grey α holds GDP and is off. When GABA is bound, the GABA<sub>B</sub> receptor switches G proteins on: α swaps its GDP for GTP (gold) and lets go of βγ, which slides along the intracellular face of the membrane to a GIRK channel. Each GIRK channel has four docking sites; the count under it says how many are filled, and it opens only when all four are. α turns its GTP back into GDP on its own, after a few hundred milliseconds; then βγ goes back to it and the channel shuts.</li>
         <li><b>The steps under the picture:</b> the ones lit are happening now. During a burst several are lit at once.</li>
-        <li><b>Post: membrane potential:</b> the next cell treated as one point, as in the Passive Properties lessons, with the Na⁺ and K⁺ channels of a cortical pyramidal cell so it can fire. The dashed lines are the two batteries the inhibition pulls toward: E<sub>Cl</sub> for GABA<sub>A</sub>, E<sub>K</sub> for GIRK. The faint grey trace is the previous run, so you can compare.</li>
+        <li><b>Post: membrane potential:</b> the downstream cell treated as one point, as in the Passive Properties lessons, with the Na⁺ and K⁺ channels of a cortical pyramidal cell so it can fire. The dashed lines are the two batteries the inhibition pulls toward: E<sub>Cl</sub> for GABA<sub>A</sub>, E<sub>K</sub> for GIRK. The faint grey trace is the previous run, so you can compare.</li>
         <li><b>The input:</b> one presynaptic spike here stands for many inhibitory axons firing together, as when an experimenter stimulates them with an electrode, so each IPSP is far bigger than one synapse alone would make.</li>
         <li><b>The cell:</b> <b>Held just below threshold</b> injects a steady current that holds V just under threshold, so both IPSPs show. <b>Firing steadily</b> injects a little more, so the cell fires a spike about every 18 ms, more than 50 a second. This cell has no M-type K⁺ channels (Part 2 adds them), so its firing doesn’t slow down.</li>
         <li><b>Post: synaptic conductances:</b> how many channels of each kind are open, as a conductance (the inverse of a resistance), in mS per cm² of membrane.</li>
@@ -374,7 +375,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="help" role="tabpanel" id="pane-p2help" aria-labelledby="tab-p2help" hidden>
       <ul>
         <li><b>Two cells:</b> the same pyramidal cell twice, given the same 800 ms current step, from 100 to 900 ms. The left one has no acetylcholine; on the right, acetylcholine has been on the cell long enough to close the fraction of M channels you set.</li>
-        <li><b>The pictures:</b> a patch of each cell’s membrane, outside above. On the left of each is a muscarinic (M<sub>1</sub>) receptor with its G protein, G<sub>q</sub>, and the enzyme it switches on, PLC. To the right are ten M-type K⁺ channels (K<sub>V</sub>7, also called KCNQ), each needing a lipid of the inner membrane, PIP<sub>2</sub> (orange), to open. With acetylcholine bound, G<sub>q</sub> turns PLC on, PLC cuts up PIP<sub>2</sub>, and channels left without it stay shut (grey). The ones that can still open do so with the voltage: the count under each picture says how many are open now.</li>
+        <li><b>The pictures:</b> a patch of each cell’s membrane, extracellular side above. On the left of each is a muscarinic (M<sub>1</sub>) receptor with its G protein, G<sub>q</sub>, and the enzyme it switches on, PLC. To the right are ten M-type K⁺ channels (K<sub>V</sub>7, also called KCNQ), each needing a lipid of the inner membrane, PIP<sub>2</sub> (orange), to open. With acetylcholine bound, G<sub>q</sub> turns PLC on, PLC cuts up PIP<sub>2</sub>, and channels left without it stay shut (grey). The ones that can still open do so with the voltage: the count under each picture says how many are open now.</li>
         <li><b>M channels</b> are voltage-gated K⁺ channels that open slowly, over a few hundred milliseconds, when the cell is depolarized and close again slowly at rest. At −70 mV only about 3% are open.</li>
         <li><b>Firing rate chart:</b> one point per interval between two spikes, at the time of the second spike: 1000 / (interval in ms) spikes per second. A falling line is adaptation.</li>
         <li><b>f–I chart:</b> each run adds a point for each cell, its spikes in the step per second, against the step’s size. <b>Measure the f–I curve</b> runs every step from 0 to 12 µA/cm² at once. Changing the acetylcholine starts a new curve for the cell on the right.</li>
@@ -420,7 +421,7 @@ button:disabled{opacity:.45;cursor:default}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. A GABA<sub>A</sub> IPSP lasts tens of ms; a GABA<sub>B</sub> one, hundreds.</dd>
         <dt>spikes/s</dt><dd>spikes per second (Hz), for firing rate. An interval of 25 ms between two spikes is 1000 / 25 = 40 spikes/s.</dd>
       </dl>
@@ -451,7 +452,7 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An ionotropic receptor is a channel with a transmitter switch: fast and brief, one receptor opening one pore. A metabotropic receptor is a switch with no pore. It turns on G proteins inside the cell, and they do the work: open or close channels, or start enzymes that make messengers like cAMP. It is slower and lasts longer, and it amplifies, because one receptor can switch on many G proteins.</p>
+      <p class="gist"><b>In plain words:</b> An ionotropic receptor is a channel with a transmitter switch: fast and brief, one receptor opening one pore. A metabotropic receptor is a switch with no pore. It turns on intracellular G proteins, and they do the work: open or close channels, or start enzymes that make messengers like cAMP. It is slower and lasts longer, and it amplifies, because one receptor can switch on many G proteins.</p>
       <h3>Most transmitters have both kinds</h3>
       <table class="map">
         <tr><th>Transmitter</th><th>Ionotropic (a channel)</th><th>Metabotropic (G-protein-coupled)</th></tr>
@@ -463,9 +464,9 @@ button:disabled{opacity:.45;cursor:default}
         <tr><td>Dopamine, noradrenaline, neuropeptides</td><td>none</td><td>D<sub>1</sub>–D<sub>5</sub>; α and β adrenergic; opioid (μ, δ, κ) and many more</td></tr>
       </table>
       <h3>The G-protein switch</h3>
-      <p>Every metabotropic receptor is one protein that crosses the membrane seven times. Its partner inside the cell is a G protein made of three parts, α, β and γ (β and γ stay together as βγ). The switch works in four steps:</p>
+      <p>Every metabotropic receptor is one protein that crosses the membrane seven times. Its intracellular partner is a G protein made of three parts, α, β and γ (β and γ stay together as βγ). The switch works in four steps:</p>
       <ol>
-        <li>Transmitter binds the receptor on the outside of the cell.</li>
+        <li>Transmitter binds the receptor on the extracellular side of the membrane.</li>
         <li>The receptor makes the α subunit let go of the GDP it holds and pick up GTP instead. That is the “on” switch.</li>
         <li>α·GTP and βγ come apart, and each can act on its own targets: channels, or enzymes.</li>
         <li>α slowly splits its GTP into GDP (it is an enzyme, a GTPase, with its own timer), joins βγ again, and the signal stops.</li>
@@ -904,7 +905,7 @@ function ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0,
     for (let i = 0; i < 7; i++) { g.fillStyle = mixc(C.nt, C.surface, .3); g.strokeStyle = C.memdark; g.lineWidth = 1; g.beginPath(); g.arc(112 + i * 37, 44, 11, 0, 7); g.fill(); g.stroke(); }
     g.font = '12px ' + SANS; g.fillStyle = C.muted; g.textBaseline = 'middle';
     fillSub(g, 'Pre: the inhibitory cell’s axon terminal', 225, 14, 'center');
-    g.textAlign = 'right'; g.fillText('outside', PW - 10, MT - 12); g.fillText('inside', PW - 10, MB + 14); g.textAlign = 'left';
+    g.textAlign = 'left'; g.fillText('extracellular', 10, MT - 12); g.fillText('intracellular', 10, MB + 14);   // at the left, clear of the GIRK channels
     // GABA released by each spike in the last 30 ms, spreading out across the cleft
     for (const s of R.pre) {
       const d = t - s; if (d < 0 || d >= 30) continue;
@@ -1108,7 +1109,7 @@ function ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0,
     }
     g.font = '12px ' + SANS; g.fillStyle = C.ink; g.textAlign = 'left';
     fillSub(g, `M channels (K_V7) open: ${nOpen} of ${NCH}`, 170 - 9, QH - 14, 'left');
-    g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText('outside', QW - 6, 12);
+    g.fillStyle = C.muted; g.textAlign = 'right'; g.fillText('extracellular', QW - 6, 12);
     return nOpen;
   }
 

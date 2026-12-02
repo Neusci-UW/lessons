@@ -12,9 +12,10 @@ offset the page advances by that branch's current (MemSlice.step).
     cap: { x, q } or [{ x, q, w, label }],   // the capacitor: where its charge is drawn, the charge in signs (+: inside positive)
     labels: [{ x, t, col, y }],      // extra labels, under the slice by default
     flows: [{ x0, x1, y, ion, o }],  // ions moving along, outside or in the cytoplasm
-    channels: [{ x, kind: 'leak' | 'gated' | 'ligand' | 'electrode', col, ion: 'na' | 'k' | 'cl' | 'pos' | ...,
+    channels: [{ x, kind: 'leak' | 'gated' | 'ligand' | 'electrode' | 'pump' (o, o2: its Na⁺ and K⁺; idle), col, ion: 'na' | 'k' | 'cl' | 'pos' | ...,
                  act, inact, open, o, label, sub, block, ligand, plug, active }],
     ions,                            // from MemSlice.ions(W): the loose ions drawn around the membrane
+    sides: ['extracellular', 'intracellular'],   // optional: the two sides' labels (these are the default)
   })
 Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
 */
@@ -52,8 +53,9 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
     // outside, inside and the bilayer, with gaps for the channels
     m.fillStyle = C.bath; m.fillRect(8, 62, W - 16, MT - 62);
     m.fillStyle = C.cyto; m.fillRect(8, MB, W - 16, H - 4 - MB);
-    ml('outside', W - 16, 80, C.muted, 'right', '600 12px "IBM Plex Sans", sans-serif');
-    ml('inside', W - 16, H - 14, C.muted, 'right', '600 12px "IBM Plex Sans", sans-serif');
+    const sides = o.sides || ['extracellular', 'intracellular'];
+    ml(sides[0], W - 16, 80, C.muted, 'right', '600 12px "IBM Plex Sans", sans-serif');
+    ml(sides[1], W - 16, H - 14, C.muted, 'right', '600 12px "IBM Plex Sans", sans-serif');
     m.fillStyle = C.mem; m.fillRect(8, MT, W - 16, MB - MT);
     m.strokeStyle = C.memdark; m.lineWidth = 1.2; m.beginPath();
     for (let x = 14; x < W - 10; x += 12) {
@@ -117,6 +119,17 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
         m.beginPath(); m.moveTo(x - 13, 62); m.lineTo(x - 3, 232); m.lineTo(x + 3, 232); m.lineTo(x + 13, 62); m.fill(); m.stroke();
         column(x, ch.ion, ch.o, 1, 70, 244);
         ml(ch.label, x, H - 14, ch.active ? C.accent : C.ink);
+        continue;
+      }
+      if (ch.kind === 'pump') {   // the Na⁺/K⁺ pump: no pore through it; Na⁺ is carried out on its left (o), K⁺ in on its right (o2)
+        if (!ch.idle) { column(x - 10, 'na', ch.o, 0); column(x + 10, 'k', ch.o2, 0); }
+        m.globalAlpha = ch.idle ? 0.45 : 1;
+        m.fillStyle = mixc(col, C.surface, 0.35); m.strokeStyle = col; m.lineWidth = 1.5;
+        m.beginPath(); m.roundRect(x - 24, WT, 48, WB - WT, 16); m.fill(); m.stroke();
+        ml('ATP', x, (WT + WB) / 2 + 4, col, 'center', '700 11px "IBM Plex Sans", sans-serif');
+        ml(ch.label, x, H - 14, col);
+        if (ch.sub) ml(ch.sub, x, H - 30, col, 'center', '500 11px "IBM Plex Mono", monospace');
+        m.globalAlpha = 1;
         continue;
       }
       column(x, ch.ion, ch.o, Math.min(1, ch.open ?? 1));

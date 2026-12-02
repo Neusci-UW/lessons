@@ -15,7 +15,7 @@
 <script src="chartzoom.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
 <style>
-/* Same look as membrane_potential.html: a circuit on top, the same thing done by ions below. */
+/* Same look as membrane_potential.html: the ions on top, the same thing as a circuit below. */
 :root{
   --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
   --k:#6b3fb8; --na:#d07a1f; --cl:#2e8b57; --a:#9aa29e;
@@ -211,7 +211,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Passive properties: time. Charging a membrane, as a circuit and ion by ion</h1>
-  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor, first as an electric circuit and then ion by ion, and explain it with the theory below. Lesson 3 joins these patches in a row, as in a dendrite or axon.</p>
+  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor, first ion by ion and then as an electric circuit, and explain it with the theory below. Lesson 3 joins these patches in a row, as in a dendrite or axon.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -223,139 +223,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
-<!-- =================== Part 1: the circuit =================== -->
 <h2 class="pagesec" id="simulation">Simulation</h2>
-<h3 class="part">1 · The circuit</h3>
-<div class="top stacked">
-  <section class="card stage" id="circ-card">
-    <div class="tabs" role="tablist" aria-label="Circuit">
-      <button type="button" role="tab" id="tab-circ" aria-controls="pane-circ" aria-selected="true">Circuit</button>
-      <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
-      <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
-    </div>
-    <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
-    <div class="btns" role="group" aria-label="Circuit">
-      <button class="chip" data-mode="inj" aria-pressed="true">Current injection</button>
-      <button class="chip" data-mode="bat" aria-pressed="false">Two batteries</button>
-      <button class="chip" data-mode="g" aria-pressed="false">Conductance change (Na⁺ channels)</button>
-      <button class="chip" data-mode="full" aria-pressed="false">Complete membrane</button>
-    </div>
-    <div class="cgrid">
-      <div class="ccol">
-        <canvas id="circ" aria-label="Circuit diagram with moving charges"></canvas>
-        <canvas id="cMem" aria-label="The same membrane as a slice: each branch's channels under it, ions passing through at the rate of its current, and the charge on the bilayer"></canvas>
-        <div class="runbar">
-          <button id="cSwitch" class="latch" aria-pressed="false"><span id="cSwitchLab">Current on</span></button>
-          <button id="cPlay" class="primary">Pause</button>
-          <button id="cSweep" title="One step after another, each from rest; every trace stays on the voltage chart">Sweep</button>
-          <label for="cSpeed" class="runlab">Speed</label>
-          <input type="range" id="cSpeed" min="0" max="100" value="40">
-          <output id="cSpeedo" for="cSpeed"></output>
-          <span class="swline">Sweep <span id="cSwWhat">the current</span> from <input type="number" id="cSwA" step="any" aria-label="Sweep from"> to <input type="number" id="cSwB" step="any" aria-label="Sweep to"> <span id="cSwUnit">µA/cm²</span> in <input type="number" id="cSwN" min="2" max="20" step="1" aria-label="Number of steps"> steps</span>
-        </div>
-        <div class="legend">
-          <span><i class="dot pos"></i>positive charge (conventional current)</span>
-          <span id="cLegNa"><i class="dot na"></i>through the Na⁺ branch</span>
-          <span id="cLegK"><i class="dot k"></i>through the K⁺ branch</span>
-          <span id="cLegCl"><i class="dot cl"></i>through the Cl⁻ branch</span>
-        </div>
-        <p class="caption"><b>Membrane potential:</b> shaded, switch closed. The voltage eases toward V<sub>∞</sub>, fast at first and then more slowly; τ, the time constant, is how long it takes to get about two-thirds of the way. When closing the switch opens channels, it adds conductance, so τ gets shorter; turning on an injected current adds none, so τ stays the same.</p>
-        <p class="caption"><b>Where the current goes:</b> <span id="cIcap"></span></p>
-      </div>
-      <div class="ccol">
-        <p class="sect-title">Membrane potential</p>
-        <canvas id="cVchart" aria-label="Voltage over time"></canvas>
-        <div class="charthead"><p class="sect-title">Where the current goes</p>
-          <div class="btns"><button class="chip" data-cview="i" aria-pressed="true">Currents</button><button class="chip" data-cview="q" aria-pressed="false">Charge moved</button></div></div>
-        <canvas id="cIchart" aria-label="Branch currents over time"></canvas>
-        <div class="charthead"><p class="sect-title">Settled voltage and current (V–I)</p>
-          <div class="btns" role="group" aria-label="Axes"><button class="chip" data-cvi="vi" aria-pressed="true">V–I</button><button class="chip" data-cvi="iv" aria-pressed="false">I–V</button><button class="chip" id="cVIClear">Clear</button></div></div>
-        <div class="btns" id="cVIKinds" role="group" aria-label="Which current"></div>
-        <canvas id="cVIchart" aria-label="One point each time the voltage settles: the chosen current against the voltage"></canvas>
-        <p class="caption" id="cVIcap"></p>
-      </div>
-    </div>
-    </div>
-    <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
-      <ul>
-        <li><b>The drawing:</b> the bottom wire is the inside of the cell (intracellular), the top wire the outside (extracellular, ground). In current injection the two wires are electrodes. With positive I<sub>inj</sub>, current flows out of the electrode inside the cell (the anode), across the membrane, and back into the electrode outside (the cathode); make I<sub>inj</sub> negative and they swap. Each ion channel is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
-        <li><b>Current injection</b> replaces the channels with a current source and one resistor, like an electrode pushing current into the cell.</li>
-        <li><b>Dots:</b> moving positive charge (conventional current), coloured by the branch it went through. Each dot carries the same charge as one + or − mark on the capacitor plates, so you can watch dots arriving at a plate turn into marks. Current is positive when it flows from inside to outside, the usual sign for membrane currents.</li>
-        <li><b>Membrane potential chart:</b> the black line is V; the shading marks when the switch is closed. The dotted line is V<sub>∞</sub>, where V is heading.</li>
-        <li><b>Where the current goes:</b> Currents shows each branch's current and the capacitor current I<sub>C</sub>. Charge moved shows the charge each one has carried since the switch last changed.</li>
-        <li><b>V–I:</b> one point each time the voltage settles: the chosen current against the settled voltage (V–I puts the current across, I–V the voltage). <b>Total I</b> is all the channels together; the other buttons pick one kind, an ion's channels or a branch. Points with the switch off are pale. A kind's dashed line is its battery, where its current is zero. Change a setting and let V settle again to add a point; Clear starts afresh.</li>
-      </ul>
-    </div>
-    <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
-      <ul>
-      <li>Close the switch (or open the Na⁺ channels). At first almost all the Na⁺ current goes into the capacitor: the plates fill, and in the particle model Na⁺ ions pile up as positive charge just inside the membrane.</li>
-      <li>As the voltage rises, the K⁺ branch carries more and more current outward and the Na⁺ branch less inward. V is moving away from E<sub>K</sub>, so K⁺ is pushed out harder, and closer to E<sub>Na</sub>, so Na⁺ is pushed in less.</li>
-      <li>Once the voltage stops changing, the capacitor current is zero. Current now goes all the way around: in through Na⁺, out through K⁺. The charge on the membrane is constant, yet ions keep crossing.</li>
-      <li>Open the switch again and the capacitor discharges through the K⁺ branch alone, more slowly, because there is less conductance.</li>
-    </ul>
-    </div>
-  </section>
-  <aside class="card panel wide">
-    <div class="vbox">
-      <span class="sect-title">Membrane potential</span>
-      <span class="vnum" id="cV">—</span>
-      <div class="vrow"><span>steady-state value V<sub>∞</sub></span><b id="cVinf">—</b></div>
-      <div class="vrow"><span>time constant τ = C / Σg</span><b id="cTau">—</b></div>
-      <div class="vrow"><span>capacitor current I<sub>C</sub></span><b id="cIC">—</b></div>
-      <div class="vrow"><span id="cIRlab">resistor current I<sub>R</sub></span><b id="cIR">—</b></div>
-      <div class="vrow"><span>charge on the capacitor</span><b id="cQ">—</b></div>
-    </div>
-    <fieldset>
-      <legend class="sect-title">Components</legend>
-      <!-- groups in circuit order, left to right: Na⁺ branch, K⁺ branch (or source and resistor), capacitor -->
-      <div class="sgroup" data-for="g">
-        <div class="row"><label for="cGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="cGNa" min="0.05" max="5" step="0.05" value="0.7"><output id="cGNao" for="cGNa"></output>
-          <span class="hint">conductance when the switch is closed (Na⁺ channels open)</span></div>
-        <div class="row"><label for="cENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cENa" min="0" max="90" step="1" value="60"><output id="cENao" for="cENa"></output></div>
-      </div>
-      <div class="sgroup" data-for="g">
-        <div class="row"><label for="cGK"><i class="dot k"></i>g<sub>K</sub></label><input type="range" id="cGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cGKo" for="cGK"></output></div>
-        <div class="row"><label for="cEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cEK" min="-110" max="0" step="1" value="-86"><output id="cEKo" for="cEK"></output></div>
-      </div>
-      <div class="sgroup" data-for="inj">
-        <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-60" max="60" step="1" value="20"><output id="cIo" for="cI"></output></div>
-        <div class="row"><label for="cGL">g (1/R)</label><input type="range" id="cGL" min="0.1" max="3" step="0.05" value="0.5"><output id="cGLo" for="cGL"></output></div>
-      </div>
-      <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1.4"><output id="cR1o" for="cR1"></output>
-          <span class="hint">battery 1 is connected only while the switch is closed</span></div>
-        <div class="row"><label for="cE1">E<sub>1</sub></label><input type="range" id="cE1" min="-110" max="90" step="1" value="60"><output id="cE1o" for="cE1"></output></div>
-      </div>
-      <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="2"><output id="cR2o" for="cR2"></output></div>
-        <div class="row"><label for="cE2">E<sub>2</sub></label><input type="range" id="cE2" min="-110" max="90" step="1" value="-86"><output id="cE2o" for="cE2"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="cMix" min="0" max="4" step="0.1" value="0.7"><output id="cMixo" for="cMix"></output>
-          <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same battery as its ion's leak</span></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="cFGNa" min="0" max="0.5" step="0.01" value="0.03"><output id="cFGNao" for="cFGNa"></output></div>
-        <div class="row"><label for="cFENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cFENa" min="0" max="90" step="1" value="60"><output id="cFENao" for="cFENa"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="cFGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cFGKo" for="cFGK"></output></div>
-        <div class="row"><label for="cFEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cFEK" min="-110" max="0" step="1" value="-86"><output id="cFEKo" for="cFEK"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="cFGCl" min="0" max="1" step="0.01" value="0.1"><output id="cFGClo" for="cFGCl"></output></div>
-        <div class="row"><label for="cFECl"><i class="dot cl"></i>E<sub>Cl</sub></label><input type="range" id="cFECl" min="-110" max="0" step="1" value="-70"><output id="cFEClo" for="cFECl"></output></div>
-      </div>
-      <div class="sgroup">
-        <div class="row"><label for="cC">C</label><input type="range" id="cC" min="0.2" max="3" step="0.1" value="1"><output id="cCo" for="cC"></output></div>
-      </div>
-    </fieldset>
-  </aside>
-</div>
-
-<!-- =================== Part 2: the ions =================== -->
-<h3 class="part">2 · The same thing, ion by ion</h3>
+<!-- =================== Part 1: the ions =================== -->
+<h3 class="part">1 · Ion by ion</h3>
 <div class="top stacked">
   <section class="card stage" id="ion-card">
     <div class="tabs" role="tablist" aria-label="Ion simulation">
@@ -414,11 +286,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
     <div class="help" role="tabpanel" id="pane-ionhelp" aria-labelledby="tab-ionhelp" hidden>
       <ul>
-        <li><b>Dots:</b> each one is a single ion: K⁺ purple, Na⁺ orange, and grey A⁻, anions too large to cross. Intracellular (inside the cell) is on the left.</li>
+        <li><b>Dots:</b> each one is a single ion: K⁺ purple, Na⁺ orange, and grey A⁻, anions too large to cross. The intracellular side is on the left.</li>
         <li><b>Channels:</b> K⁺ leak channels are always open. Na⁺ channels have a gate at the inner mouth, opened and closed by the switch.</li>
         <li><b>Membrane potential chart:</b> each point averages 100 steps. Dashed lines are E<sub>K</sub> and E<sub>Na</sub>; the dotted line is the GHK prediction for the channels as they are now.</li>
         <li><b>Where the ions go:</b> Currents counts ions crossing per 1000 steps, outward positive. Ions moved counts them since the switch last changed; "on membrane" is the net charge that has piled up.</li>
-        <li><b>Charge across the membrane:</b> lesson 1's charge chart. Bars are the net charge in the solution in each 16 px column, averaged over recent steps: red extra positive, blue extra negative. The hatched bar over the membrane is the charge held inside the channels. The curves are a smooth fit to each charge layer, highest against the membrane and falling off with distance (λ, the scale bar at the bottom, is how far it takes to fall to about a third); each shaded area equals that layer's charge Q, measured out to 3λ (dashed lines). The bar under the chart shows the two layers' Q side by side; at rest they are equal and opposite, the charge on the capacitor. Open the Na⁺ channels and watch Na⁺ build up as positive charge just inside the membrane.</li>
+        <li><b>Charge across the membrane:</b> lesson 1's charge chart. Bars are the net charge in the solution in each 16 px column, averaged over recent steps: red extra positive, blue extra negative. The hatched bar over the membrane is the charge held in the channels. The curves are a smooth fit to each charge layer, highest against the membrane and falling off with distance (λ, the scale bar at the bottom, is how far it takes to fall to about a third); each shaded area equals that layer's charge Q, measured out to 3λ (dashed lines). The bar under the chart shows the two layers' Q side by side; at rest they are equal and opposite, the charge on the capacitor. Open the Na⁺ channels and watch Na⁺ build up as positive charge at the intracellular face of the membrane.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-ioncav" aria-labelledby="tab-ioncav" hidden>
@@ -437,7 +309,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <span class="caption">averaged over the last 2,000 steps</span>
       <div class="vrow"><span>E<sub>K</sub> / E<sub>Na</sub></span><b id="pE">—</b></div>
       <div class="vrow"><span>GHK, Na⁺ closed / open</span><b id="pGHK">—</b></div>
-      <div class="vrow"><span>charge on the membrane (inside)</span><b id="pQ">—</b></div>
+      <div class="vrow"><span>charge on the membrane (intracellular face)</span><b id="pQ">—</b></div>
       <div class="vrow"><span>since the last change: Na⁺ in / K⁺ out</span><b id="pCum">—</b></div>
     </div>
     <fieldset>
@@ -470,13 +342,143 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </aside>
 </div>
 
+<!-- =================== Part 2: the circuit =================== -->
+<h3 class="part">2 · The same thing, as a circuit</h3>
+<div class="top stacked">
+  <section class="card stage" id="circ-card">
+    <div class="tabs" role="tablist" aria-label="Circuit">
+      <button type="button" role="tab" id="tab-circ" aria-controls="pane-circ" aria-selected="true">Circuit</button>
+      <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
+    <div class="btns" role="group" aria-label="Circuit">
+      <button class="chip" data-mode="inj" aria-pressed="true">Current injection</button>
+      <button class="chip" data-mode="bat" aria-pressed="false">Two batteries</button>
+      <button class="chip" data-mode="g" aria-pressed="false">Conductance change (Na⁺ channels)</button>
+      <button class="chip" data-mode="full" aria-pressed="false">Complete membrane</button>
+    </div>
+    <div class="cgrid">
+      <div class="ccol">
+        <canvas id="circ" aria-label="Circuit diagram with moving charges"></canvas>
+        <canvas id="cMem" aria-label="The same membrane as a slice: each branch's channels under it, ions passing through at the rate of its current, and the charge on the bilayer"></canvas>
+        <div class="runbar">
+          <button id="cSwitch" class="latch" aria-pressed="false"><span id="cSwitchLab">Current on</span></button>
+          <button id="cPlay" class="primary">Pause</button>
+          <button id="cSweep" title="One step after another, each from rest; every trace stays on the voltage chart">Sweep</button>
+          <label for="cSpeed" class="runlab">Speed</label>
+          <input type="range" id="cSpeed" min="0" max="100" value="40">
+          <output id="cSpeedo" for="cSpeed"></output>
+          <span class="swline">Sweep <span id="cSwWhat">the current</span> from <input type="number" id="cSwA" step="any" aria-label="Sweep from"> to <input type="number" id="cSwB" step="any" aria-label="Sweep to"> <span id="cSwUnit">µA/cm²</span> in <input type="number" id="cSwN" min="2" max="20" step="1" aria-label="Number of steps"> steps</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot pos"></i>positive charge (conventional current)</span>
+          <span id="cLegNa"><i class="dot na"></i>through the Na⁺ branch</span>
+          <span id="cLegK"><i class="dot k"></i>through the K⁺ branch</span>
+          <span id="cLegCl"><i class="dot cl"></i>through the Cl⁻ branch</span>
+        </div>
+        <p class="caption"><b>Membrane potential:</b> shaded, switch closed. The voltage eases toward V<sub>∞</sub>, fast at first and then more slowly; τ, the time constant, is how long it takes to get about two-thirds of the way. When closing the switch opens channels, it adds conductance, so τ gets shorter; turning on an injected current adds none, so τ stays the same.</p>
+        <p class="caption"><b>Where the current goes:</b> <span id="cIcap"></span></p>
+      </div>
+      <div class="ccol">
+        <p class="sect-title">Membrane potential</p>
+        <canvas id="cVchart" aria-label="Voltage over time"></canvas>
+        <div class="charthead"><p class="sect-title">Where the current goes</p>
+          <div class="btns"><button class="chip" data-cview="i" aria-pressed="true">Currents</button><button class="chip" data-cview="q" aria-pressed="false">Charge moved</button></div></div>
+        <canvas id="cIchart" aria-label="Branch currents over time"></canvas>
+        <div class="charthead"><p class="sect-title">Settled voltage and current (V–I)</p>
+          <div class="btns" role="group" aria-label="Axes"><button class="chip" data-cvi="vi" aria-pressed="true">V–I</button><button class="chip" data-cvi="iv" aria-pressed="false">I–V</button><button class="chip" id="cVIClear">Clear</button></div></div>
+        <div class="btns" id="cVIKinds" role="group" aria-label="Which current"></div>
+        <canvas id="cVIchart" aria-label="One point each time the voltage settles: the chosen current against the voltage"></canvas>
+        <p class="caption" id="cVIcap"></p>
+      </div>
+    </div>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
+      <ul>
+        <li><b>The drawing:</b> the bottom wire is the intracellular side of the membrane, the top wire the extracellular side (ground). In current injection the two wires are electrodes. With positive I<sub>inj</sub>, current flows out of the intracellular electrode (the anode), across the membrane, and back into the extracellular electrode (the cathode); make I<sub>inj</sub> negative and they swap. Each ion channel is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
+        <li><b>Current injection</b> replaces the channels with a current source and one resistor, like an electrode pushing current into the cell.</li>
+        <li><b>Dots:</b> moving positive charge (conventional current), coloured by the branch it went through. Each dot carries the same charge as one + or − mark on the capacitor plates, so you can watch dots arriving at a plate turn into marks. Current is positive when it flows from intracellular to extracellular, the usual sign for membrane currents.</li>
+        <li><b>Membrane potential chart:</b> the black line is V; the shading marks when the switch is closed. The dotted line is V<sub>∞</sub>, where V is heading.</li>
+        <li><b>Where the current goes:</b> Currents shows each branch's current and the capacitor current I<sub>C</sub>. Charge moved shows the charge each one has carried since the switch last changed.</li>
+        <li><b>V–I:</b> one point each time the voltage settles: the chosen current against the settled voltage (V–I puts the current across, I–V the voltage). <b>Total I</b> is all the channels together; the other buttons pick one kind, an ion's channels or a branch. Points with the switch off are pale. A kind's dashed line is its battery, where its current is zero. Change a setting and let V settle again to add a point; Clear starts afresh.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
+      <ul>
+      <li>Close the switch (or open the Na⁺ channels). At first almost all the Na⁺ current goes into the capacitor: the plates fill, and in the particle model Na⁺ ions pile up as positive charge at the intracellular face of the membrane.</li>
+      <li>As the voltage rises, the K⁺ branch carries more and more current outward and the Na⁺ branch less inward. V is moving away from E<sub>K</sub>, so K⁺ is pushed out harder, and closer to E<sub>Na</sub>, so Na⁺ is pushed in less.</li>
+      <li>Once the voltage stops changing, the capacitor current is zero. Current now goes all the way around: in through Na⁺, out through K⁺. The charge on the membrane is constant, yet ions keep crossing.</li>
+      <li>Open the switch again and the capacitor discharges through the K⁺ branch alone, more slowly, because there is less conductance.</li>
+    </ul>
+    </div>
+  </section>
+  <aside class="card panel wide">
+    <div class="vbox">
+      <span class="sect-title">Membrane potential</span>
+      <span class="vnum" id="cV">—</span>
+      <div class="vrow"><span>steady-state value V<sub>∞</sub></span><b id="cVinf">—</b></div>
+      <div class="vrow"><span>time constant τ = C / Σg</span><b id="cTau">—</b></div>
+      <div class="vrow"><span>capacitor current I<sub>C</sub></span><b id="cIC">—</b></div>
+      <div class="vrow"><span id="cIRlab">resistor current I<sub>R</sub></span><b id="cIR">—</b></div>
+      <div class="vrow"><span>charge on the capacitor</span><b id="cQ">—</b></div>
+    </div>
+    <fieldset>
+      <legend class="sect-title">Components</legend>
+      <!-- groups in circuit order, left to right: Na⁺ branch, K⁺ branch (or source and resistor), capacitor -->
+      <div class="sgroup" data-for="g">
+        <div class="row"><label for="cGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="cGNa" min="0.05" max="5" step="0.05" value="0.7"><output id="cGNao" for="cGNa"></output>
+          <span class="hint">conductance when the switch is closed (Na⁺ channels open)</span></div>
+        <div class="row"><label for="cENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cENa" min="0" max="90" step="1" value="60"><output id="cENao" for="cENa"></output></div>
+      </div>
+      <div class="sgroup" data-for="g">
+        <div class="row"><label for="cGK"><i class="dot k"></i>g<sub>K</sub></label><input type="range" id="cGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cGKo" for="cGK"></output></div>
+        <div class="row"><label for="cEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cEK" min="-110" max="0" step="1" value="-86"><output id="cEKo" for="cEK"></output></div>
+      </div>
+      <div class="sgroup" data-for="inj">
+        <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-5" max="5" step="0.1" value="2"><output id="cIo" for="cI"></output></div>
+        <div class="row"><label for="cRL">R</label><input type="range" id="cRL" min="0.2" max="10" step="0.1" value="2"><output id="cRLo" for="cRL"></output></div>
+      </div>
+      <div class="sgroup" data-for="bat">
+        <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1.4"><output id="cR1o" for="cR1"></output>
+          <span class="hint">battery 1 is connected only while the switch is closed</span></div>
+        <div class="row"><label for="cE1">E<sub>1</sub></label><input type="range" id="cE1" min="-9" max="9" step="0.5" value="9"><output id="cE1o" for="cE1"></output></div>
+      </div>
+      <div class="sgroup" data-for="bat">
+        <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="2"><output id="cR2o" for="cR2"></output></div>
+        <div class="row"><label for="cE2">E<sub>2</sub></label><input type="range" id="cE2" min="-9" max="9" step="0.5" value="-9"><output id="cE2o" for="cE2"></output></div>
+      </div>
+      <div class="sgroup" data-for="full">
+        <div class="row"><label for="cMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="cMix" min="0" max="4" step="0.1" value="0.7"><output id="cMixo" for="cMix"></output>
+          <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same battery as its ion's leak</span></div>
+      </div>
+      <div class="sgroup" data-for="full">
+        <div class="row"><label for="cFGNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="cFGNa" min="0" max="0.5" step="0.01" value="0.03"><output id="cFGNao" for="cFGNa"></output></div>
+        <div class="row"><label for="cFENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cFENa" min="0" max="90" step="1" value="60"><output id="cFENao" for="cFENa"></output></div>
+      </div>
+      <div class="sgroup" data-for="full">
+        <div class="row"><label for="cFGK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="cFGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cFGKo" for="cFGK"></output></div>
+        <div class="row"><label for="cFEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cFEK" min="-110" max="0" step="1" value="-86"><output id="cFEKo" for="cFEK"></output></div>
+      </div>
+      <div class="sgroup" data-for="full">
+        <div class="row"><label for="cFGCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="cFGCl" min="0" max="1" step="0.01" value="0.1"><output id="cFGClo" for="cFGCl"></output></div>
+        <div class="row"><label for="cFECl"><i class="dot cl"></i>E<sub>Cl</sub></label><input type="range" id="cFECl" min="-110" max="0" step="1" value="-70"><output id="cFEClo" for="cFECl"></output></div>
+      </div>
+      <div class="sgroup">
+        <div class="row"><label for="cC">C</label><input type="range" id="cC" min="0.2" max="3" step="0.1" value="1"><output id="cCo" for="cC"></output></div>
+      </div>
+    </fieldset>
+  </aside>
+</div>
+
+
 
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
-    <li><button class="chip" data-rctry="circ-open">1 · Open the Na⁺ channels</button> In the circuit, I<sub>C</sub> jumps, then falls to zero as V settles at V<sub>∞</sub>.</li>
-    <li><button class="chip" data-rctry="circ-charge">2 · Charge moved</button> The gap between Na⁺ in and K⁺ out is the charge stored on the capacitor.</li>
-    <li><button class="chip" data-rctry="ions-open">3 · The same, ion by ion</button> Open real Na⁺ channels: Na⁺ piles up just inside the membrane and the voltage follows.</li>
+    <li><button class="chip" data-rctry="ions-open">1 · Open the Na⁺ channels, ion by ion</button> Open real Na⁺ channels: Na⁺ piles up at the intracellular face of the membrane and the voltage follows.</li>
+    <li><button class="chip" data-rctry="circ-open">2 · The same, as a circuit</button> In the circuit, I<sub>C</sub> jumps, then falls to zero as V settles at V<sub>∞</sub>.</li>
+    <li><button class="chip" data-rctry="circ-charge">3 · Charge moved</button> The gap between Na⁺ in and K⁺ out is the charge stored on the capacitor.</li>
   </ol>
 </section>
 
@@ -486,7 +488,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">The circuit: real units</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is the inside measured relative to the outside.</dd>
+        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. The charts show the last 40 ms; the speed slider sets how many ms of model time pass per second.</dd>
         <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward.</dd>
         <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
@@ -494,6 +496,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <dt>nC/cm²</dt><dd>nanocoulombs per cm², for charge: Q (nC/cm²) = C (µF/cm²) × V (mV).</dd>
       </dl>
       <p class="caption">These fit together: µA/cm² divided by µF/cm² is mV/ms, and µF/cm² divided by mS/cm² is ms, so τ = C/Σg comes out in milliseconds.</p>
+      <p class="caption"><b>Current injection</b> and <b>Two batteries</b> are circuits you could build on a breadboard, so they use a breadboard's sizes: volts (V), milliamps (mA), kilohms (kΩ), microfarads (µF) and microcoulombs (µC). These fit together the same way: V divided by kΩ is mA, mA divided by µF is V/ms, and kΩ times µF is ms. The two membranes use a cell's sizes, a thousand times smaller in voltage.</p>
     </div>
     <div>
       <p class="unithead">The particle model: simulation units</p>
@@ -512,7 +515,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <summary>New to electricity? The six ideas these lessons use</summary>
   <dl class="defs">
     <dt>Charge</dt><dd>Ions carry electric charge: K⁺ and Na⁺ are positive, Cl⁻ is negative. Opposite charges attract and like charges repel.</dd>
-    <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. Measured in millivolts (mV). The membrane potential is the inside of the cell compared with the outside.</dd>
+    <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. Measured in millivolts (mV). The membrane potential is the intracellular side of the membrane compared with the extracellular side.</dd>
     <dt>Current (I)</dt><dd>Charge on the move. In a cell, that means ions flowing through channels. Here, positive current means positive charge flowing out of the cell.</dd>
     <dt>Conductance (g)</dt><dd>How easily current flows. More open channels, more conductance. Resistance is the opposite, 1/g. Ohm's law ties them together: current = conductance × the voltage pushing it.</dd>
     <dt>Battery (E)</dt><dd>A steady source of voltage. Each ion's concentration difference across the membrane acts as one. Its voltage, the Nernst potential, is the membrane voltage at which that ion's flow stops overall: as many of its ions cross one way as the other.</dd>
@@ -613,7 +616,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <thead><tr><th>Circuit</th><th>Membrane</th><th>In the particle model</th></tr></thead>
     <tbody>
       <tr><td>Capacitor C</td><td>Lipid bilayer, an insulator a few nm thick between two salt solutions</td><td>The thin layers of excess charge on the two faces of the membrane (red and blue in the density map)</td></tr>
-      <tr><td>Charge on the plates</td><td>A tiny excess of cations on one face, anions on the other</td><td>"Charge on the membrane": net charge of all the ions on the inside</td></tr>
+      <tr><td>Charge on the plates</td><td>A tiny excess of cations on one face, anions on the other</td><td>"Charge on the membrane": net charge of all the ions on the intracellular side</td></tr>
       <tr><td>Resistor g<sub>K</sub> with battery E<sub>K</sub></td><td>K⁺ leak channels; the K⁺ concentration gradient drives K⁺ out</td><td>Purple channels; purple ions crossing outward</td></tr>
       <tr><td>Switch, resistor g<sub>Na</sub>, battery E<sub>Na</sub></td><td>Gated Na⁺ channels opening; the Na⁺ gradient drives Na⁺ in</td><td>Orange channels with a gate on the inner mouth</td></tr>
       <tr><td>Capacitor current I<sub>C</sub> = C dV/dt</td><td>Ions that crossed but have not been matched by an opposite flow</td><td>Na⁺ in minus K⁺ out: the charge that piles up at the membrane</td></tr>
@@ -890,7 +893,9 @@ function chipGroup(attr, onPick) {
 // =====================================================================================
 // Part 1: the circuit. Two nodes (inside, outside) joined by parallel branches. Each
 // branch current is counted from inside to outside; the capacitor takes whatever the
-// others don't, I_C = −Σ I, and C dV/dt = I_C. Units: µF/cm², mS/cm², mV, ms, µA/cm².
+// others don't, I_C = −Σ I, and C dV/dt = I_C. The two membranes (g, full) are in a cell's units: µF/cm²,
+// mS/cm², mV, ms, µA/cm², nC/cm². Current injection and Two batteries are breadboard circuits, in a
+// breadboard's: µF, kΩ, V, ms, mA, µC. Both sets fit together the same way, so the arithmetic is shared.
 // =====================================================================================
 (() => {
   const cv = $('circ'), CWd = 780, CHd = 470, c = setupCanvas(cv, CWd, CHd);
@@ -898,9 +903,9 @@ function chipGroup(attr, onPick) {
   // Fixed axes, one per mode: about twice what the default settings reach, so the default fills about half the
   // chart; larger settings run off the edge. Charge since the switch keeps growing while current flows, so it is
   // sized for one 40 ms window after a change.
-  const V_RANGE = [-110, 90];
-  const I_RANGE = { g: [-200, 200], bat: [-200, 200], full: [-100, 100], inj: [-40, 40] };          // µA/cm²: the default Na⁺ step starts near 100; I_inj 20; the mixed step near 45
-  const Q_RANGE = { g: [-3500, 3500], bat: [-3500, 3500], full: [-1600, 1600], inj: [-1600, 1600] };    // nC/cm²: about 1,700 and 800 over one window
+  const V_RANGE = () => bb() ? [-10, 10] : [-110, 90];   // V on the breadboard (9 V batteries), mV in the membranes
+  const I_RANGE = { g: [-200, 200], bat: [-25, 25], full: [-100, 100], inj: [-4, 4] };          // µA/cm²: the default Na⁺ step starts near 100, the mixed step near 45. mA: battery 1 starts near 13; I_inj 2
+  const Q_RANGE = { g: [-3500, 3500], bat: [-250, 250], full: [-1600, 1600], inj: [-160, 160] };    // nC/cm²: about 1,700 and 800 over one window. µC: about 120 and 80
   const vc = setupCanvas($('cVchart'), CW, CH), ic = setupCanvas($('cIchart'), CW, CH);
   // TOP is the inside rail and BOT the outside (ground) rail. The circuit is drawn with the outside on top and the
   // inside at the bottom, so TOP sits low on the canvas and BOT high.
@@ -909,10 +914,14 @@ function chipGroup(attr, onPick) {
   // Na⁺, K⁺ and Cl⁻ leaks, then the capacitor
   const XF = { stem: 110, mNa: 60, mK: 160, Na: 300, K: 430, Cl: 560, cap: 670 }, FY = 290;
   const capX = () => mode === 'full' ? XF.cap : XS[2], meterX = () => mode === 'full' ? 750 : 740;
-  const SP = 20, Q0 = 4;                // dot spacing (px); charge per dot and per plate mark (nC/cm²)
-  const KPX = SP / Q0;                   // px a dot moves per nC/cm² of charge through its wire
+  const SP = 20, Q0 = 4;                // dot spacing (px); charge per dot and per plate mark in the membranes (nC/cm²)
+  const bb = () => mode === 'inj' || mode === 'bat';   // a breadboard circuit, not a membrane
+  const q0 = () => bb() ? 0.4 : Q0;     // charge per dot and mark: 0.4 µC on the breadboard
+  const kpx = () => SP / q0();           // px a dot moves per unit of charge through its wire
+  const U = () => bb() ? { V: ' V', I: ' mA', C: ' µF', Q: ' µC', R: ' kΩ' } : { V: ' mV', I: ' µA/cm²', C: ' µF/cm²', Q: ' nC/cm²', R: ' kΩ·cm²' };
+  const fV = (v, d = 1) => bb() ? fmtSigned(v, d + 1, ' V') : fmtSigned(v, d);   // volts get one more decimal than millivolts
   let mode = 'inj', sw = false, t = 0, V = 0, speed = 1;   // starts on current injection
-  const p = { C: 1, gL: 0.5, I: 20, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1.4, E1: 60, R2: 2, E2: -86,
+  const p = { C: 1, RL: 2, I: 2, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1.4, E1: 9, R2: 2, E2: -9,
               mNa: 0.35, mK: 0.35, fgNa: 0.03, fENa: 60, fgK: 0.5, fEK: -86, fgCl: 0.1, fECl: -70 };
   let cum = [], cumC = 0;                 // since the last switch: charge carried outward through each branch, and stored on C
   const hist = { t: [], V: [], iC: [], qC: [], on: [], i: [], q: [] };   // i and q: one array per branch
@@ -920,8 +929,8 @@ function chipGroup(attr, onPick) {
   let sampleAcc = 0, cview = 'i';
 
   function currents(v) {      // one per branch, inside → outside
-    if (mode === 'inj') return [sw ? -p.I : 0, p.gL * v];
-    if (mode === 'bat') return [sw ? (v - p.E1) / p.R1 : 0, (v - p.E2) / p.R2];   // R in kΩ·cm², so mV / kΩ·cm² = µA/cm²
+    if (mode === 'inj') return [sw ? -p.I : 0, v / p.RL];                           // V / kΩ = mA
+    if (mode === 'bat') return [sw ? (v - p.E1) / p.R1 : 0, (v - p.E2) / p.R2];
     if (mode === 'full') return [sw ? p.mNa * (v - p.fENa) : 0, sw ? p.mK * (v - p.fEK) : 0,   // the mixed channel's two parts
       p.fgNa * (v - p.fENa), p.fgK * (v - p.fEK), p.fgCl * (v - p.fECl)];                     // the leaks
     return [sw ? p.gNa * (v - p.ENa) : 0, p.gK * (v - p.EK)];
@@ -932,21 +941,21 @@ function chipGroup(attr, onPick) {
     return { G, Vinf: -I0 / G, tau: p.C / G };
   }
   const restV = () => steady().Vinf;   // called with the switch open
-  // Newt: this circuit as it's set now, on the Breadboard simulator (per cm², in F, S, V and A), scaled to
-  // breadboard parts and volts
+  // Newt: this circuit as it's set now, on the Breadboard simulator, in F, S, V and A. The two breadboard circuits
+  // are built with their values as they are; the membranes (per cm²) are scaled to breadboard parts and volts
   NewtBreadboard.add($('cPlay'), () => {
     const S = g => g * 1e-3, mv = e => e * 1e-3, C = p.C * 1e-6, ch = [];
-    if (mode === 'inj') return { title: 'the RC circuit', scale: 'breadboard', compartments: [{ name: 'Membrane', C,
-      channels: [{ name: 'R', g: S(p.gL) }], stim: { I: p.I * 1e-6 } }] };
-    if (mode === 'bat') ch.push({ name: 'Battery 1', g: 1e-3 / p.R1, E: mv(p.E1), switch: true, closed: sw },
-                                { name: 'Battery 2', g: 1e-3 / p.R2, E: mv(p.E2) });
+    if (mode === 'inj') return { title: 'the RC circuit', compartments: [{ name: 'Membrane', C,
+      channels: [{ name: 'R', g: 1e-3 / p.RL }], stim: { I: p.I * 1e-3 } }] };
+    if (mode === 'bat') ch.push({ name: 'Battery 1', g: 1e-3 / p.R1, E: p.E1, switch: true, closed: sw },
+                                { name: 'Battery 2', g: 1e-3 / p.R2, E: p.E2 });
     else if (mode === 'full') {
       const gm = p.mNa + p.mK;           // the mixed channel's two parts are one conductance and battery
       if (gm > 0) ch.push({ name: 'Mixed channel', g: S(gm), E: mv((p.mNa * p.fENa + p.mK * p.fEK) / gm), switch: true, closed: sw });
       ch.push({ name: 'Na⁺ leak', g: S(p.fgNa), E: mv(p.fENa) }, { name: 'K⁺ leak', g: S(p.fgK), E: mv(p.fEK) },
               { name: 'Cl⁻ leak', g: S(p.fgCl), E: mv(p.fECl) });
     } else ch.push({ name: 'Na⁺', g: S(p.gNa), E: mv(p.ENa), switch: true, closed: sw }, { name: 'K⁺', g: S(p.gK), E: mv(p.EK) });
-    return { title: 'the RC circuit', scale: 'breadboard', compartments: [{ name: 'Membrane', C, channels: ch }] };
+    return { title: 'the RC circuit', ...(bb() ? {} : { scale: 'breadboard' }), compartments: [{ name: 'Membrane', C, channels: ch }] };
   });
   function switchText() {
     const g = mode === 'g';
@@ -1021,9 +1030,9 @@ function chipGroup(attr, onPick) {
     memAcc(I, h);
   }
   function stepDots() {
-    const big = Math.max(...segs.map(s => Math.abs(s.q * KPX)));
+    const big = Math.max(...segs.map(s => Math.abs(s.q * kpx())));
     const k = big > MAXSTEP ? MAXSTEP / big : 1;
-    for (const s of segs) { s.o = ((s.o + s.q * KPX * k) % SP + SP) % SP; s.q = 0; }
+    for (const s of segs) { s.o = ((s.o + s.q * kpx() * k) % SP + SP) % SP; s.q = 0; }
     memStep();
   }
 
@@ -1065,7 +1074,7 @@ function chipGroup(attr, onPick) {
     c.strokeStyle = C.ink; c.lineWidth = 3;
     wire(x - 52, yc - 6, x + 52, yc - 6); wire(x - 52, yc + 6, x + 52, yc + 6);
     // charge on the plates: one mark per Q0
-    const q = p.C * V, n = Math.min(84, Math.round(Math.abs(q) / Q0));
+    const q = p.C * V, n = Math.min(84, Math.round(Math.abs(q) / q0()));
     const topCol = q >= 0 ? C.neg : C.pos, botCol = q >= 0 ? C.pos : C.neg;   // the bottom plate is the inside
     c.font = '700 12px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
     for (let k = 0; k < n; k++) {
@@ -1090,12 +1099,12 @@ function chipGroup(attr, onPick) {
   }
   function arrowLabel(x, I, name, col, y = MID - 118) {
     // a small arrow showing the direction of the branch current, and its value
-    const up = I > 0, a = Math.min(1, Math.abs(I) / 5);   // outward (positive) points up, to the outside
+    const up = I > 0, big = Math.abs(I) * Q0 / q0(), a = Math.min(1, big / 5);   // outward (positive) points up, to the outside
     c.globalAlpha = 0.25 + 0.75 * a; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2;
-    if (Math.abs(I) > 0.05) { c.beginPath(); c.moveTo(x + 18, y - 10 * (up ? -1 : 1)); c.lineTo(x + 18, y + 10 * (up ? -1 : 1)); c.stroke();
+    if (big > 0.05) { c.beginPath(); c.moveTo(x + 18, y - 10 * (up ? -1 : 1)); c.lineTo(x + 18, y + 10 * (up ? -1 : 1)); c.stroke();
       c.beginPath(); c.moveTo(x + 13, y + (up ? -4 : 4)); c.lineTo(x + 18, y + (up ? -11 : 11)); c.lineTo(x + 23, y + (up ? -4 : 4)); c.stroke(); }
     c.globalAlpha = 1;
-    label(name + ' ' + fmtSigned(I, 1, ''), x + 30, y + 4, col, 'left', '600 12.5px "IBM Plex Mono", monospace');
+    label(name + ' ' + fmtSigned(I, bb() ? 2 : 1, ''), x + 30, y + 4, col, 'left', '600 12.5px "IBM Plex Mono", monospace');
   }
   function draw() {
     c.fillStyle = C.surface; c.fillRect(0, 0, CWd, CHd);
@@ -1141,7 +1150,7 @@ function chipGroup(attr, onPick) {
     wire(xc, TOP, xm, TOP); wire(xc, BOT, xm, BOT); wire(xm, TOP, xm, MID - 22); wire(xm, MID + 22, xm, BOT); c.setLineDash([]);
     c.beginPath(); c.arc(xm, MID, 22, 0, 6.283); c.fillStyle = C.surface; c.fill(); c.stroke();
     label('V', xm, MID + 5, C.muted, 'center', '600 15px "IBM Plex Sans", sans-serif');
-    label(fmtSigned(V, 0), xm, MID - 32, C.ink, 'center', '600 13px "IBM Plex Mono", monospace');
+    label(fV(V, 0), xm, MID - 32, C.ink, 'center', '600 13px "IBM Plex Mono", monospace');
     dots();
     const I = currents(V), iC = -I.reduce((a, b) => a + b, 0);
     if (mode === 'g') {
@@ -1168,19 +1177,19 @@ function chipGroup(attr, onPick) {
       arrowLabel(XF.Na, I[2], 'I_Na,leak', C.na); arrowLabel(XF.K, I[3], 'I_K,leak', C.k); arrowLabel(XF.Cl, I[4], 'I_Cl', C.cl);
     } else if (mode === 'bat') {
       switchSym(XS[0], MID + 92, sw, C.ink); label(sw ? 'switch closed' : 'switch open', XS[0] + 30, MID + 96, C.ink);
-      resistor(XS[0], MID, C.ink); label(`R_1 ${p.R1.toFixed(1)} kΩ·cm²`, XS[0] + 26, MID + 4, C.ink);
-      battery(XS[0], MID - 72, p.E1, C.ink); label(`E_1 ${fmtSigned(p.E1, 0)}`, XS[0] + 30, MID - 67, C.ink);
-      resistor(XS[1], MID, C.ink); label(`R_2 ${p.R2.toFixed(1)} kΩ·cm²`, XS[1] + 26, MID + 4, C.ink);
-      battery(XS[1], MID - 72, p.E2, C.ink); label(`E_2 ${fmtSigned(p.E2, 0)}`, XS[1] + 30, MID - 67, C.ink);
+      resistor(XS[0], MID, C.ink); label(`R_1 ${p.R1.toFixed(1)} kΩ`, XS[0] + 26, MID + 4, C.ink);
+      battery(XS[0], MID - 72, p.E1, C.ink); label(`E_1 ${fV(p.E1, 0)}`, XS[0] + 30, MID - 67, C.ink);
+      resistor(XS[1], MID, C.ink); label(`R_2 ${p.R2.toFixed(1)} kΩ`, XS[1] + 26, MID + 4, C.ink);
+      battery(XS[1], MID - 72, p.E2, C.ink); label(`E_2 ${fV(p.E2, 0)}`, XS[1] + 30, MID - 67, C.ink);
       arrowLabel(XS[0], I[0], 'I_1', C.ink); arrowLabel(XS[1], I[1], 'I_2', C.ink);
     } else {
-      source(XS[0], MID); label(sw ? `I_inj ${fmtSigned(p.I, 0, '')}` : 'source off', XS[0] + 32, MID + 4, C.ink);
-      resistor(XS[1], MID, C.ink); label(`R = 1/g, g ${p.gL.toFixed(2)} mS/cm²`, XS[1] + 26, MID + 4, C.ink);
+      source(XS[0], MID); label(sw ? `I_inj ${fmtSigned(p.I, 1, ' mA')}` : 'source off', XS[0] + 32, MID + 4, C.ink);
+      resistor(XS[1], MID, C.ink); label(`R ${p.RL.toFixed(1)} kΩ`, XS[1] + 26, MID + 4, C.ink);
       arrowLabel(XS[0], I[0], 'I_src', C.ink); arrowLabel(XS[1], I[1], 'I_R', C.ink);
     }
-    capacitor(xc, MID); label(`C ${p.C.toFixed(1)} µF/cm²`, xc - (mode === 'full' ? 40 : 58), MID - 30, C.ink, mode === 'full' ? 'center' : 'right');
+    capacitor(xc, MID); label(`C ${p.C.toFixed(1)}${U().C}`, xc - (mode === 'full' ? 40 : 58), MID - 30, C.ink, mode === 'full' ? 'center' : 'right');
     arrowLabel(xc, iC, 'I_C', C.pos);
-    label('currents in µA/cm², + = outward', CWd - 12, CHd - 10, C.muted, 'right', '500 11.5px "IBM Plex Sans", sans-serif');
+    label(`currents in${U().I}, + = outward`, CWd - 12, CHd - 10, C.muted, 'right', '500 11.5px "IBM Plex Sans", sans-serif');
   }
   function drawCharts() {
     const { Vinf } = steady();
@@ -1195,12 +1204,12 @@ function chipGroup(attr, onPick) {
     if (swept) {   // every trace from the start of its own step
       const all = [...SWP.traces, ...(SWP.on && SWP.v != null ? [{ v: SWP.v, f: SWP.n > 1 ? SWP.k / (SWP.n - 1) : 1, V: hist.V, now: true }] : [])], R = swKind() === 'R';
       const N = Math.max(1, ...all.map(o => o.V.length)), xs = Array.from({ length: N }, (_, i) => (i + 1) * SAMPLE_MS);
-      drawChart(vc, { xs, x0: 0, x1: WIN, on: xs.map(x => x >= SW_ON && x < SW_OFF), w: CW, h: CH, key: 12, fixed: V_RANGE, refs: refs.filter(r => r.label !== 'V∞'),
+      drawChart(vc, { xs, x0: 0, x1: WIN, on: xs.map(x => x >= SW_ON && x < SW_OFF), w: CW, h: CH, key: 12, fixed: V_RANGE(), refs: refs.filter(r => r.label !== 'V∞'),
         series: all.map(o => ({ ys: o.V, n: o.V.length, color: sweepCol(o.f), width: o.now ? 2.6 : 1.8, label: (!R && o.v > 0 ? '+' : '') + o.v })),
-        ylabel: 'mV', xlabel: R ? 'time (ms); labels: R in kΩ·cm²' : 'time (ms); labels: current in µA/cm²' });
+        ylabel: U().V.trim(), xlabel: R ? `time (ms); labels: R in${U().R}` : `time (ms); labels: current in${U().I}` });
     } else
-    drawChart(vc, { xs: hist.t, x0: t - WIN, x1: t, pin: 'right', on: hist.on, w: CW, h: CH, key: 15, fixed: V_RANGE,
-      series: [{ ys: hist.V, color: C.ink, width: 2.4 }], refs, ylabel: 'mV', xlabel: `last ${WIN} ms` });
+    drawChart(vc, { xs: hist.t, x0: t - WIN, x1: t, pin: 'right', on: hist.on, w: CW, h: CH, key: 15, fixed: V_RANGE(),
+      series: [{ ys: hist.V, color: C.ink, width: 2.4 }], refs, ylabel: U().V.trim(), xlabel: `last ${WIN} ms` });
     // Conductance change: the two channel currents and I_C. Current injection: I_R, I_C and their sum,
     // which is the injected current (the source line itself is left out).
     const sum = (a, b) => a.map((v, k) => v + b[k]), neg = a => a.map(v => -v);
@@ -1228,20 +1237,21 @@ function chipGroup(attr, onPick) {
       : [{ ys: q1, color: C.ink, label: 'through R' }, { ys: hist.qC, color: C.pos, width: 2.6, label: 'on C' },
          { ys: sum(q1, hist.qC), color: C.accent, dash: [6, 4], label: 'R + C' }];
     if (cview === 'i') drawChart(ic, { xs: hist.t, ...xw, on: hist.on, w: CW, h: CH, key: 15, fixed: I_RANGE[mode],
-      series: iSeries, ylabel: 'µA/cm², outward +', xlabel: `last ${WIN} ms` });
+      series: iSeries, ylabel: `${U().I.trim()}, outward +`, xlabel: `last ${WIN} ms` });
     else drawChart(ic, { xs: hist.t, ...xw, on: hist.on, restart: true, w: CW, h: CH, key: 15, fixed: Q_RANGE[mode],
-      series: qSeries, ylabel: 'nC/cm² since the switch', xlabel: `last ${WIN} ms` });
+      series: qSeries, ylabel: `${U().Q.trim()} since the switch`, xlabel: `last ${WIN} ms` });
   }
   function readouts() {
     const { Vinf, tau } = steady(), I = currents(V);
-    $('cV').textContent = fmtSigned(V);
-    $('cVinf').textContent = fmtSigned(Vinf);
+    const d = bb() ? 2 : 1, u = U();
+    $('cV').textContent = fV(V);
+    $('cVinf').textContent = fV(Vinf);
     $('cTau').textContent = tau.toFixed(2) + ' ms';
-    $('cIC').textContent = fmtSigned(-I.reduce((a, b) => a + b, 0), 1, ' µA/cm²');
-    $('cIR').textContent = mode === 'inj' ? fmtSigned(I[1], 1, ' µA/cm²')
+    $('cIC').textContent = fmtSigned(-I.reduce((a, b) => a + b, 0), d, u.I);
+    $('cIR').textContent = mode === 'inj' ? fmtSigned(I[1], d, u.I)
       : mode === 'full' ? [I[0] + I[2], I[1] + I[3], I[4]].map(x => fmtSigned(x, 1, '')).join(' / ') + ' µA/cm²'
-      : fmtSigned(I[0], 1, '') + ' / ' + fmtSigned(I[1], 1, ' µA/cm²');
-    $('cQ').textContent = fmtSigned(p.C * V, 0, ' nC/cm²');
+      : fmtSigned(I[0], d, '') + ' / ' + fmtSigned(I[1], d, u.I);
+    $('cQ').textContent = fmtSigned(p.C * V, bb() ? 1 : 0, u.Q);
   }
   function captions() {
     $('cIRlab').innerHTML = mode === 'g' ? 'I<sub>Na</sub> / I<sub>K</sub>' : mode === 'full' ? 'I<sub>Na</sub> / I<sub>K</sub> / I<sub>Cl</sub> (mixed + leak)' : mode === 'bat' ? 'I<sub>1</sub> / I<sub>2</sub>' : 'resistor current I<sub>R</sub>';
@@ -1261,8 +1271,8 @@ function chipGroup(attr, onPick) {
         : 'Charge carried since the switch last changed, through R and onto C. Dashed: the two together, all the charge the source delivered. Once C stops filling, every new charge goes through R.');
     $('cLegNa').hidden = $('cLegK').hidden = mode !== 'g' && mode !== 'full';
     $('cLegCl').hidden = mode !== 'full';
-    $('rFromCirc').disabled = mode === 'full';   // the calculator has no Cl⁻ or mixed channel
-    $('rFromCirc').title = mode === 'full' ? 'The calculator has no complete-membrane mode' : '';
+    $('rFromCirc').disabled = mode !== 'g';   // the calculator works in a membrane's units, and has no Cl⁻ or mixed channel
+    $('rFromCirc').title = mode === 'full' ? 'The calculator has no complete-membrane mode' : bb() ? 'The calculator works in a membrane\'s units; this circuit is in a breadboard\'s' : '';
     document.querySelectorAll('[data-for]').forEach(r => r.hidden = r.dataset.for !== mode);
   }
   function reset() {
@@ -1292,17 +1302,18 @@ function chipGroup(attr, onPick) {
     if (memO.length !== chs.length) { memO = chs.map(() => Math.random() * MemSlice.SP); memQ = chs.map(() => 0); }
     chs.forEach(([, ks, anion], k) => { memQ[k] += (anion ? 1 : -1) * ks.reduce((a, i) => a + I[i], 0) * h; });
   }
-  function memStep() { memO = MemSlice.step(memO, memQ.map(q => q * KPX), MAXSTEP); memQ = memQ.map(() => 0); }
+  function memStep() { memO = MemSlice.step(memO, memQ.map(q => q * kpx()), MAXSTEP); memQ = memQ.map(() => 0); }
   function drawMem() {
     const chs = memChannels();
     if (memO.length !== chs.length) { memO = chs.map(() => Math.random() * MemSlice.SP); memQ = chs.map(() => 0); }
-    MemSlice.draw(mc, MW, MH, C, { where: 'cell', cap: { x: capX(), q: p.C * V / Q0 }, ions: MIONS, channels: chs.map(([ch], k) => ({ ...ch, o: memO[k] })) });
+    // the capacitor's label sits a line above the channels' labels, clear of 'intracellular' at the right
+    MemSlice.draw(mc, MW, MH, C, { where: 'cell', cap: { x: capX(), q: p.C * V / q0(), label: '' }, labels: [{ x: capX(), t: 'bilayer = capacitor', y: MH - 30, col: C.ink }], ions: MIONS, sides: ['extracellular', 'intracellular'], channels: chs.map(([ch], k) => ({ ...ch, o: memO[k] })) });
   }
 
   // ---------- sweep: one step after another, each from rest; the traces stay ----------
   // Current injection steps the current (current clamp). The other circuits step the resistance of the branch on the
   // switch (R_1, or 1/g of the Na⁺ or mixed channels), closing the switch once per step. On from SW_ON to SW_OFF ms.
-  const SWS = { I: { a: -20, b: 20, n: 6 }, R: { a: 0.5, b: 4, n: 6 } };
+  const SWS = { I: { a: -2, b: 2, n: 6 }, R: { a: 0.5, b: 4, n: 6 } };   // mA; kΩ or kΩ·cm²
   const swKind = () => mode === 'inj' ? 'I' : 'R';
   const SWP = { on: false, vals: [], traces: [], v: null, k: 0, n: 0, saved: null }, SW_ON = 2, SW_OFF = 24;
   function swApply(v) {
@@ -1332,9 +1343,9 @@ function chipGroup(attr, onPick) {
   function swFields() {   // the boxes beside Sweep: what is stepped, in which units
     const S = SWS[swKind()], R = swKind() === 'R';
     $('cSwWhat').innerHTML = mode === 'inj' ? 'the current' : mode === 'bat' ? 'R<sub>1</sub>' : mode === 'g' ? 'the Na⁺ channels\' R (1/g)' : 'the mixed channels\' R (1/g)';
-    $('cSwUnit').textContent = R ? 'kΩ·cm²' : 'µA/cm²';
+    $('cSwUnit').textContent = (R ? U().R : U().I).trim();
     $('cSwA').value = S.a; $('cSwB').value = S.b; $('cSwN').value = S.n;
-    for (const id of ['cSwA', 'cSwB']) { $(id).min = R ? 0.1 : -200; $(id).max = R ? 50 : 200; }
+    for (const id of ['cSwA', 'cSwB']) { $(id).min = R ? 0.1 : -20; $(id).max = R ? 50 : 20; $(id).step = R ? 'any' : 0.1; }
   }
   for (const [id, key] of [['cSwA', 'a'], ['cSwB', 'b'], ['cSwN', 'n']]) $(id).addEventListener('input', e => { const v = parseFloat(e.target.value);
     if (isFinite(v) && (key !== 'n' || v >= 2) && !(swKind() === 'R' && key !== 'n' && v <= 0)) SWS[swKind()][key] = v; });
@@ -1342,7 +1353,7 @@ function chipGroup(attr, onPick) {
 
 
   // ---------- V–I: one point each time the voltage settles ----------
-  // Each time V has settled (within 0.05 mV of V∞), the settled voltage and the currents there are kept, one point
+  // Each time V has settled (within 0.05 mV of V∞, or 5 mV on the breadboard), the settled voltage and the currents there are kept, one point
   // per state (switch and V∞). The buttons choose which current: all the channels together, or one kind (an ion's
   // channels, leak and switched together, or a branch). Points are grouped by the switch, since a switched kind's
   // conductance differs with it. Cleared when the circuit changes.
@@ -1354,7 +1365,7 @@ function chipGroup(attr, onPick) {
     full: [['total', 'Total I', 'ink'], ['Na', 'I_Na', 'na'], ['K', 'I_K', 'k'], ['Cl', 'I_Cl', 'cl']],
   };
   let viPts = new Map(), viLast = null, viKind = 'total', viAxes = 'vi';
-  function viKinds(v) {   // every kind of current at voltage v, µA/cm², outward +: the channels', not the source's
+  function viKinds(v) {   // every kind of current at voltage v, outward +: the channels', not the source's
     const I = currents(v), out = {};
     if (mode === 'inj') out.total = I[1];
     if (mode === 'bat') { out.b1 = I[0]; out.b2 = I[1]; out.total = I[0] + I[1]; }
@@ -1364,8 +1375,8 @@ function chipGroup(attr, onPick) {
   }
   function viRecord() {
     const { Vinf } = steady();
-    if (Math.abs(V - Vinf) > 0.05) return;
-    const key = (sw ? 1 : 0) + '|' + Vinf.toFixed(1);
+    if (Math.abs(V - Vinf) > (bb() ? 0.005 : 0.05)) return;
+    const key = (sw ? 1 : 0) + '|' + Vinf.toFixed(bb() ? 2 : 1);
     if (viPts.has(key)) return;
     viPts.set(key, { V: Vinf, sw, I: viKinds(Vinf) }); viLast = key;
   }
@@ -1390,25 +1401,26 @@ function chipGroup(attr, onPick) {
     };
     const groups = mode === 'inj' ? [grp(true)] : [grp(false), grp(true)], all = groups.flatMap(g => g.pts);
     drawVI(vic, VIW, VIH, { groups, vi: viAxes === 'vi', last: lastQ ? { V: lastQ.V, I: lastQ.I[viKind] } : null,
-      vR: fit(all.map(q => q.V).concat(E !== undefined ? [E] : []), 10, mode === 'inj'), iR: fit(all.map(q => q.I), 4), vLab: 'settled V (mV)', iLab: label + ' (µA/cm², outward +)',
-      refs: E !== undefined ? [{ V: E, col, label: 'E ' + fmtSigned(E, 0) }] : [] });
+      vR: fit(all.map(q => q.V).concat(E !== undefined ? [E] : []), bb() ? 1 : 10, mode === 'inj'), iR: fit(all.map(q => q.I), bb() ? 0.4 : 4), vLab: `settled V (${U().V.trim()})`, iLab: `${label} (${U().I.trim()}, outward +)`,
+      refs: E !== undefined ? [{ V: E, col, label: 'E ' + fV(E, 0) }] : [] });
     $('cVIcap').innerHTML = viKind !== 'total'
-      ? `Each kind of channel follows Ohm's law, I = g(V − E): its points lie on a straight line that crosses zero at its battery, E (dashed), with slope g. A switched kind has two lines, one for each position of the switch.`
-      : mode === 'inj' ? `At each settled point all the injected current leaves through the channels, so the points lie on a line through zero whose slope is the membrane's resistance, 1/g = ${(1 / p.gL).toFixed(1)} kΩ·cm². Turn the current on at different sizes to add points.`
-      : `Once V has settled, the channels' currents add up to zero, whatever the voltage: in goes as much as out, and every point sits at zero current. Choose a single kind of current to see how they balance.`;
+      ? (mode === 'bat' ? `Each branch follows Ohm's law, I = (V − E)/R: its points lie on a straight line that crosses zero at its battery, E (dashed), with slope 1/R. The switched branch has two lines, one for each position of the switch.`
+        : `Each kind of channel follows Ohm's law, I = g(V − E): its points lie on a straight line that crosses zero at its battery, E (dashed), with slope g. A switched kind has two lines, one for each position of the switch.`)
+      : mode === 'inj' ? `At each settled point all the injected current flows through the resistor, so the points lie on a line through zero whose slope is its resistance, R = ${p.RL.toFixed(1)} kΩ. Turn the current on at different sizes to add points.`
+      : `Once V has settled, the ${mode === 'bat' ? "branches'" : "channels'"} currents add up to zero, whatever the voltage: in goes as much as out, and every point sits at zero current. Choose a single kind of current to see how they balance.`;
   }
   chipGroup('cvi', a => { viAxes = a; drawVIc(); });
   $('cVIClear').addEventListener('click', () => { viPts = new Map(); viLast = null; drawVIc(); });
   window.RC_VI = { get pts() { return [...viPts.values()]; }, get sweeps() { return SWP; } };   // for tests
-  chipGroup('mode', m => { clearSweep(); mode = m; reset(); swFields(); captions(); viPts = new Map(); viLast = null; viButtons(); });
+  chipGroup('mode', m => { clearSweep(); mode = m; reset(); swFields(); captions(); $('cC').dispatchEvent(new Event('input')); viPts = new Map(); viLast = null; viButtons(); });
   chipGroup('cview', v => { cview = v; captions(); });
   $('cSwitch').addEventListener('click', () => { if (SWP.on || SWP.traces.length) { clearSweep(); reset(); } setSwitch(!sw); });
   $('cSweep').addEventListener('click', startSweep);
   const speedFrom = v => Math.pow(10, -1 + v * 0.02);   // ms of model time per second: 0.1 to 10
   bindRange('cSpeed', v => { const s = speedFrom(v); return (s < 1 ? s.toFixed(2) : s.toFixed(1)) + ' ms/s'; }, v => speed = speedFrom(v));
-  bindRange('cC', v => v.toFixed(1) + ' µF/cm²', v => p.C = v);
-  bindRange('cGL', v => v.toFixed(2) + ' mS/cm²', v => p.gL = v);
-  bindRange('cI', v => fmtSigned(v, 0, ' µA/cm²'), v => p.I = v);
+  bindRange('cC', v => v.toFixed(1) + U().C, v => p.C = v);
+  bindRange('cRL', v => v.toFixed(1) + ' kΩ', v => p.RL = v);
+  bindRange('cI', v => fmtSigned(v, 1, ' mA'), v => p.I = v);
   bindRange('cGK', v => v.toFixed(2) + ' mS/cm²', v => p.gK = v);
   bindRange('cEK', v => fmtSigned(v, 0), v => p.EK = v);
   bindRange('cGNa', v => v.toFixed(2) + ' mS/cm²', v => p.gNa = v);
@@ -1418,10 +1430,10 @@ function chipGroup(attr, onPick) {
   bindRange('cFGNa', mS, v => p.fgNa = v); bindRange('cFGK', mS, v => p.fgK = v); bindRange('cFGCl', mS, v => p.fgCl = v);
   bindRange('cFENa', v => fmtSigned(v, 0), v => p.fENa = v); bindRange('cFEK', v => fmtSigned(v, 0), v => p.fEK = v);
   bindRange('cFECl', v => fmtSigned(v, 0), v => p.fECl = v);
-  bindRange('cR1', v => v.toFixed(1) + ' kΩ·cm²', v => p.R1 = v);
-  bindRange('cE1', v => fmtSigned(v, 0), v => p.E1 = v);
-  bindRange('cR2', v => v.toFixed(1) + ' kΩ·cm²', v => p.R2 = v);
-  bindRange('cE2', v => fmtSigned(v, 0), v => p.E2 = v);
+  bindRange('cR1', v => v.toFixed(1) + ' kΩ', v => p.R1 = v);
+  bindRange('cE1', v => fmtSigned(v, 1, ' V'), v => p.E1 = v);
+  bindRange('cR2', v => v.toFixed(1) + ' kΩ', v => p.R2 = v);
+  bindRange('cE2', v => fmtSigned(v, 1, ' V'), v => p.E2 = v);
 
   // Pause / Play, as in the particle model: paused, time stands still but the page still redraws
   let running = true;
@@ -1774,7 +1786,7 @@ function chipGroup(attr, onPick) {
   $('zIn').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1.5));
   $('zOut').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1 / 1.5));
   clampView();
-  const chartW = 480, chartH = 360;      // charts sit beside the simulation, as in part 1; taller to match its height
+  const chartW = 480, chartH = 360;      // charts sit beside the simulation, as in the circuit part; taller to match its height
   // fixed axes, about twice what the defaults reach (Na⁺ open: currents up to 18 ions per 1000 steps, about 200 ions
   // moved over one chart window), so the default fills about half the chart
   const I_RANGE = [-35, 35], Q_RANGE = [-400, 400];
@@ -2200,18 +2212,13 @@ function chipGroup(attr, onPick) {
   $('rMode-inj').addEventListener('click', () => { setMode('inj'); $('rV0').value = 0; update(); });
   ids.forEach(id => $(id).addEventListener('input', update));
 
-  // to and from the circuit at the top of the page, through its own sliders
-  const pair = [['rGNa', 'cGNa'], ['rENa', 'cENa'], ['rGK', 'cGK'], ['rEK', 'cEK'], ['rI', 'cI'], ['rGL', 'cGL'], ['rC', 'cC']];
+  // to and from the circuit in part 2, through its own sliders
+  // (only the conductance-change circuit: the breadboard circuits are in other units)
+  const pair = [['rGNa', 'cGNa'], ['rENa', 'cENa'], ['rGK', 'cGK'], ['rEK', 'cEK'], ['rC', 'cC']];
   $('rFromCirc').addEventListener('click', () => {
-    const on = k => document.querySelector(`[data-mode="${k}"]`).getAttribute('aria-pressed') === 'true';
-    const m = on('g') || on('bat') ? 'g' : 'inj';
     pair.forEach(([r, c]) => $(r).value = $(c).value);
-    if (on('bat')) {   // the calculator has no two-battery mode: the same circuit, with g = 1/R
-      $('rGNa').value = 1 / +$('cR1').value; $('rENa').value = $('cE1').value;
-      $('rGK').value = 1 / +$('cR2').value; $('rEK').value = $('cE2').value;
-    }
-    setMode(m);
-    $('rV0').value = on('bat') ? $('cE2').value : m === 'g' ? $('cEK').value : 0;
+    setMode('g');
+    $('rV0').value = $('cEK').value;
     update();
   });
   $('rToCirc').addEventListener('click', () => {

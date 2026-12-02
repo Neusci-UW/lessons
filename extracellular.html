@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="frames.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recording from Outside: the Compound Action Potential</title>
+<title>Extracellular Recording: the Compound Action Potential</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -109,13 +109,6 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .readouts b{font-family:var(--font-mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .readouts .rlab{color:var(--ink);font-weight:600}
 .readouts.prev{opacity:.75}
-/* the measurements chart: a square plot, with its own axis choices */
-.mlog{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px 28px;align-items:start;padding-top:12px;border-top:1px solid var(--line)}
-@media (max-width:900px){.mlog{grid-template-columns:minmax(0,1fr)}}
-.mlog canvas{max-width:440px}
-.mctl{display:flex;flex-direction:column;gap:10px;font-size:14px}
-.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.mrow label.ax{font-weight:600;min-width:18px}
 select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);max-width:100%}
 .row{display:grid;grid-template-columns:92px minmax(0,1fr) 104px;align-items:center;gap:10px;font-size:14px}
 input[type=range]{width:100%;accent-color:var(--accent)}
@@ -170,13 +163,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the nerve's fibre counts, thresholds and anaesthetic doses (chosen to show the right order and timing, not measured), the advice for Newt's Record page against the lab handout, and the two new pictures and the measurement charts (new components, built from a mock-up that has not been approved yet).</p>
 <header>
-  <h1>Recording from outside: extracellular spikes and the compound action potential</h1>
-  <p>Every lesson so far put an electrode inside the cell. In the lab, in the clinic and in the brain, most recordings are made from outside: a wire beside a neuron, hooks under a nerve, pads on the skin over a muscle, discs on the scalp. Outside, you don't see the voltage across the membrane. You see the small voltage drops made by current flowing through the fluid around the cells, and that changes what a spike looks like. This is what you will record in the lab with Newt.</p>
+  <h1>Extracellular recording: spikes and the compound action potential</h1>
+  <p>Every lesson so far used an intracellular electrode, with its tip in the cell. In the lab, in the clinic and in the brain, most recordings are extracellular: a wire beside a neuron, hooks under a nerve, pads on the skin over a muscle, discs on the scalp. With an extracellular electrode, you don't see the voltage across the membrane. You see the small voltage drops made by current flowing through the fluid around the cells, and that changes what a spike looks like. This is what you will record in the lab with Newt.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>explain with Ohm's law why a spike recorded from outside is tiny (microvolts) and shaped like the current crossing the membrane, not like the voltage inside</li>
+        <li>explain with Ohm's law why an extracellular spike is tiny (microvolts) and shaped like the current crossing the membrane, not like the intracellular voltage</li>
         <li>explain why it shrinks with distance, so an electrode only hears the cells close to it, and the big ones best</li>
         <li>read a compound action potential: the sum of many fibres, with waves for the Aα, Aβ, Aδ and C groups arriving at their own speeds, and growing as a stronger shock recruits more fibres</li>
         <li>measure a conduction velocity from two latencies, and say why one latency is not enough</li>
@@ -185,14 +178,15 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </section>
   </div>
 </header>
+<script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
     <li class="gtitle">One axon</li>
-    <li><button class="chip" data-try="near">1 · An electrode beside an axon</button> The spike inside is about 100 mV. Outside, 50 µm away, it is a few hundred times smaller, and it has three phases: up, down, up.</li>
-    <li><button class="chip" data-try="far">2 · Move away</button> At 300 µm it is several times smaller and a little broader. Each finished sweep adds a point to Your measurements: plot size against distance.</li>
+    <li><button class="chip" data-try="near">1 · An electrode beside an axon</button> The intracellular spike is about 100 mV. The extracellular spike, 50 µm away, is a few hundred times smaller, and it has three phases: up, down, up.</li>
+    <li><button class="chip" data-try="far">2 · Move away</button> At 300 µm it is several times smaller and a little broader.</li>
     <li><button class="chip" data-try="thin">3 · A thin axon, with noise</button> An axon 1 µm wide, like a pain fibre, dips by only about 6 µV, no more than the noise of a real amplifier. You can hardly find it.</li>
     <li class="gtitle">A whole nerve</li>
     <li><button class="chip" data-try="weak">4 · A weak shock</button> Stimulate a mixed nerve gently. Only the biggest fibres fire, and you see one fast wave after the stimulus artefact.</li>
@@ -204,7 +198,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </section>
 
 <section class="card stage" id="ax-card">
-  <p class="sect-title">1 · One axon, from inside and outside</p>
+  <p class="sect-title">1 · One axon, intracellular and extracellular</p>
   <div class="tabs" role="tablist" aria-label="One axon">
     <button type="button" role="tab" id="tab-ax" aria-controls="pane-ax" aria-selected="true">One axon</button>
     <button type="button" role="tab" id="tab-axhelp" aria-controls="pane-axhelp" aria-selected="false" tabindex="-1">How to read</button>
@@ -212,7 +206,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <button type="button" role="tab" id="tab-axcav" aria-controls="pane-axcav" aria-selected="false" tabindex="-1">Caveats</button>
   </div>
   <div class="stage" role="tabpanel" id="pane-ax" aria-labelledby="tab-ax">
-    <canvas id="axPic" aria-label="An axon in fluid, coloured by its membrane potential, with a spike travelling along it past an electrode outside; arrows show current crossing the membrane"></canvas>
+    <canvas id="axPic" aria-label="An axon in fluid, coloured by its membrane potential, with a spike travelling along it past an extracellular electrode; arrows show current crossing the membrane"></canvas>
     <div class="runbar">
       <span class="ctl btns"><button id="axFire" class="primary">Fire a spike</button>
       <button id="axPlay">Pause</button></span>
@@ -227,23 +221,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <span class="ctl"><label for="s1D" class="runlab">Axon diameter</label>
       <input type="range" id="s1D" min="-0.301" max="1.301" step="0.001" value="1">
       <output id="s1Do" for="s1D"></output></span>
-      <span class="ctl btns"><span class="runlab">Outside</span>
-        <span class="seg" role="group" aria-label="Fluid outside the axon"><button type="button" data-fluid="saline" aria-pressed="false">Saline</button><button type="button" data-fluid="tissue" aria-pressed="true">Brain tissue</button></span></span>
+      <span class="ctl btns"><span class="runlab">Fluid</span>
+        <span class="seg" role="group" aria-label="Extracellular fluid"><button type="button" data-fluid="saline" aria-pressed="false">Saline</button><button type="button" data-fluid="tissue" aria-pressed="true">Brain tissue</button></span></span>
       <label class="check" for="s1Noise"><input type="checkbox" id="s1Noise">Amplifier noise</label>
     </div>
     <div class="legend">
-      <span><i class="dot" style="background:var(--neg)"></i>resting (inside negative)</span>
-      <span><i class="dot" style="background:var(--pos)"></i>depolarized (inside positive)</span>
+      <span><i class="dot" style="background:var(--neg)"></i>resting (intracellular side negative)</span>
+      <span><i class="dot" style="background:var(--pos)"></i>depolarized (intracellular side positive)</span>
       <span><i style="background:var(--cl)"></i>current leaving the axon</span>
       <span><i style="background:var(--na)"></i>current entering the axon</span>
     </div>
     <div class="chartrow">
       <div class="ccol">
-        <p class="sect-title">Inside: membrane potential under the electrode</p>
+        <p class="sect-title">Intracellular: membrane potential under the electrode</p>
         <canvas id="cvIn" aria-label="Membrane potential at the point of the axon nearest the electrode, against time"></canvas>
       </div>
       <div class="ccol">
-        <p class="sect-title">Outside: what the electrode records</p>
+        <p class="sect-title">Extracellular: what the electrode records</p>
         <canvas id="cvOut" aria-label="Extracellular potential at the electrode against time"></canvas>
         <div class="legend">
           <span><i style="background:var(--accent)"></i>extracellular potential</span>
@@ -253,34 +247,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
     </div>
     <div class="readouts" id="reads1"></div>
-    <div class="mlog">
-      <canvas id="m1cv" aria-label="Your measurements: one point per sweep, with the axes you choose"></canvas>
-      <div class="mctl">
-        <span class="sect-title">Your measurements</span>
-        <p class="caption">Every sweep that runs to the end adds a row: the settings and what the electrode recorded. Choose what goes on each axis.</p>
-        <div class="mrow"><label class="ax" for="m1y">Y</label><select id="m1y"></select><label class="check" for="m1ly"><input type="checkbox" id="m1ly">log scale</label></div>
-        <div class="mrow"><label class="ax" for="m1x">X</label><select id="m1x"></select><label class="check" for="m1lx"><input type="checkbox" id="m1lx">log scale</label></div>
-        <div class="mrow"><button type="button" id="m1clear">Clear</button><span class="caption" id="m1n"></span></div>
-      </div>
-    </div>
   </div>
   <div class="help" role="tabpanel" id="pane-axhelp" aria-labelledby="tab-axhelp" hidden>
     <ul>
-      <li><b>The picture:</b> a stretch of unmyelinated axon in fluid, coloured by the voltage inside it: blue at rest, red at the top of a spike. Press Fire a spike: a spike started off to the left travels to the right, past an electrode outside the axon. The picture is not to scale: the axon is drawn much wider than it is, and the electrode's distance is drawn on a squeezed scale so that 15 µm and 2 mm both fit.</li>
+      <li><b>The picture:</b> a stretch of unmyelinated axon in fluid, coloured by its membrane potential: blue at rest, red at the top of a spike. Press Fire a spike: a spike started off to the left travels to the right, past an extracellular electrode. The picture is not to scale: the axon is drawn much wider than it is, and the electrode's distance is drawn on a squeezed scale so that 15 µm and 2 mm both fit.</li>
       <li><b>The arrows</b> are the current crossing the membrane at each place, at this moment: green where it leaves the axon, orange where it enters. Ahead of the spike the membrane is being charged (current out, the capacitive current from Passive Properties: Time); in the spike Na⁺ rushes in; behind it K⁺ flows out.</li>
-      <li><b>Inside chart:</b> the membrane potential at the point of the axon nearest the electrode, as an electrode inside the axon would record it there.</li>
-      <li><b>Outside chart:</b> the voltage at the electrode, relative to a far-away reference electrode, in µV (millionths of a volt). The dashed line is the membrane current next to the electrode, outward up, scaled to the same height: the recording follows it. The faint line is the sweep before, for comparison; the axis fits the latest sweep.</li>
-      <li><b>Settings:</b> how far the electrode is from the middle of the axon; the axon's diameter (wider axons also conduct faster); the fluid outside (brain tissue resists current about four times more than saline); and amplifier noise, 5 µV rms, about what a good extracellular amplifier adds.</li>
+      <li><b>Intracellular chart:</b> the membrane potential at the point of the axon nearest the electrode, as an intracellular electrode would record it there.</li>
+      <li><b>Extracellular chart:</b> the voltage at the electrode, relative to a far-away reference electrode, in µV (millionths of a volt). The dashed line is the membrane current next to the electrode, outward up, scaled to the same height: the recording follows it. The faint line is the sweep before, for comparison; the axis fits the latest sweep.</li>
+      <li><b>Settings:</b> how far the electrode is from the middle of the axon; the axon's diameter (wider axons also conduct faster); the extracellular fluid (brain tissue resists current about four times more than saline); and amplifier noise, 5 µV rms, about what a good extracellular amplifier adds.</li>
       <li><b>Speed</b> sets how many ms of model time pass per second; each sweep is 8 ms.</li>
-      <li><b>Your measurements:</b> each finished sweep is one row. Pick a Y and an X to plot any two columns against each other; log scales turn a power law into a straight line.</li>
     </ul>
   </div>
   <div class="help" role="tabpanel" id="pane-axlook" aria-labelledby="tab-axlook" hidden>
     <ul>
-      <li>Compare the two charts during a spike. Inside: a single big bump, about 100 mV. Outside: three small phases, positive, negative, positive. Each phase comes when that kind of current is next to the electrode: out ahead of the spike, in at the spike, out behind it. The outside trace follows the dashed current line, not the voltage.</li>
-      <li>The big negative phase lines up with the steepest rise of the voltage inside, not with its peak.</li>
+      <li>Compare the two charts during a spike. Intracellular: a single big bump, about 100 mV. Extracellular: three small phases, positive, negative, positive. Each phase comes when that kind of current is next to the electrode: out ahead of the spike, in at the spike, out behind it. The extracellular trace follows the dashed current line, not the voltage.</li>
+      <li>The big negative phase lines up with the steepest rise of the intracellular voltage, not with its peak.</li>
       <li>Move the electrode away and fire again. Plot Peak-to-peak size against Electrode distance on log scales: a straight stretch means a power law. Close to the axon it falls slowly; beyond about a millimetre it falls far faster, because the currents going in and out cancel when seen from far away.</li>
-      <li>Try different diameters at the same distance. Wider axons carry more current and give bigger spikes outside. In the brain this is why recordings are dominated by big cells close to the electrode.</li>
+      <li>Try different diameters at the same distance. Wider axons carry more current and give bigger extracellular spikes. In the brain this is why recordings are dominated by big cells close to the electrode.</li>
       <li>Switch between saline and brain tissue. The same current gives about four times the voltage in tissue: Ohm's law, V = IR, with a bigger R.</li>
       <li>Turn on the noise and find the smallest axon whose spike you can still see. On Newt, Find action potentials sets its threshold as a number of noise SDs for the same reason.</li>
     </ul>
@@ -288,9 +271,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="help" role="tabpanel" id="pane-axcav" aria-labelledby="tab-axcav" hidden>
     <ul>
       <li>The spike is computed once, when the page opens, in a cable of membrane patches with the cortical Na⁺ and K⁺ channels of Traub and Miles (as Pospischil and colleagues used them), sped up three times to body temperature, with cytoplasm of 35 Ω·cm. A wider axon gets the same spike shape, travelling faster (speed grows with the square root of the diameter).</li>
-      <li>The outside voltage adds up the membrane current of every bit of a long, straight axon, each weighted by 1/distance, in a fluid that is the same everywhere (the line-source model of Clark and Plonsey). Real tissue is not uniform, and a real electrode is not a point: a big electrode averages over its surface and records less.</li>
+      <li>The extracellular voltage adds up the membrane current of every bit of a long, straight axon, each weighted by 1/distance, in a fluid that is the same everywhere (the line-source model of Clark and Plonsey). Real tissue is not uniform, and a real electrode is not a point: a big electrode averages over its surface and records less.</li>
       <li>A myelinated axon passes current only at its nodes, so the signal is lumpier along the axon and bigger near a node. Cell bodies and dendrites carry much more current than an axon; most spikes recorded in the brain come from cell bodies, at 50–500 µV.</li>
-      <li>This axon has no undershoot after its spike, so the third phase outside is small and long. Axons with an undershoot have a clearer third phase.</li>
+      <li>This axon has no undershoot after its spike, so the third extracellular phase is small and long. Axons with an undershoot have a clearer third phase.</li>
     </ul>
   </div>
 </section>
@@ -346,16 +329,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="readouts" id="reads2"></div>
     <div class="readouts prev" id="reads2p"></div>
-    <div class="mlog">
-      <canvas id="m2cv" aria-label="Your measurements: one point per sweep, with the axes you choose"></canvas>
-      <div class="mctl">
-        <span class="sect-title">Your measurements</span>
-        <p class="caption">Every sweep that runs to the end adds a row. In the lab you would read these off the Record page; here they are collected for you. Choose what goes on each axis.</p>
-        <div class="mrow"><label class="ax" for="m2y">Y</label><select id="m2y"></select><label class="check" for="m2ly"><input type="checkbox" id="m2ly">log scale</label></div>
-        <div class="mrow"><label class="ax" for="m2x">X</label><select id="m2x"></select><label class="check" for="m2lx"><input type="checkbox" id="m2lx">log scale</label></div>
-        <div class="mrow"><button type="button" id="m2clear">Clear</button><span class="caption" id="m2n"></span></div>
-      </div>
-    </div>
   </div>
   <div class="help" role="tabpanel" id="pane-nvhelp" aria-labelledby="tab-nvhelp" hidden>
     <ul>
@@ -368,7 +341,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </div>
   <div class="help" role="tabpanel" id="pane-nvlook" aria-labelledby="tab-nvlook" hidden>
     <ul>
-      <li>Raise the shock from below threshold in small steps and stimulate each time. Plot A wave size against Shock strength (log X): the CAP grows smoothly from nothing to a maximum as more fibres join, unlike the all-or-none spike of one fibre. In the lab this recruitment curve is one of the first things you measure.</li>
+      <li>Raise the shock from below threshold in small steps and stimulate each time. Note the A wave's size at each strength: the CAP grows smoothly from nothing to a maximum as more fibres join, unlike the all-or-none spike of one fibre. In the lab this recruitment curve is one of the first things you measure.</li>
       <li>Watch the dots. The fibres start together but arrive apart: a fast group as a tight bunch, a slow group spread out. That is why the slow waves are low and broad.</li>
       <li>Record at several distances with a strong shock and plot each group's latency against Recording distance. Each group lies on a straight line whose slope is 1/speed. The lines don't go through zero: the wave takes time to rise to its peak.</li>
       <li>The C fibres are the most numerous, yet their wave is tiny. Each thin fibre carries little current (it scales with the fibre's cross-section), and their slow, spread-out arrival smears the wave further.</li>
@@ -381,7 +354,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <ul>
       <li>The nerve has 740 fibres: 40 Aα, 80 Aβ, 120 Aδ and 500 C. A real nerve has thousands, with more C fibres than this. Their diameters are spread across each group's range.</li>
       <li>Speeds follow Hursh's rule for myelinated fibres (about 6 m/s per µm of diameter) and 1.7 m/s × √(diameter in µm) for C fibres. Each fibre's contribution is one fixed hump, with a size that grows with its cross-section (smaller for C fibres) and a width set by its type.</li>
-      <li>Threshold is inversely proportional to diameter: big fibres are easiest to fire from outside. Real thresholds also depend on where each fibre lies in the nerve.</li>
+      <li>Threshold is inversely proportional to diameter: big fibres are the easiest to fire with an extracellular shock. Real thresholds also depend on where each fibre lies in the nerve.</li>
       <li>Every spike starts the instant the shock lands. Real fibres take a fraction of a millisecond to reach threshold (the utilization time), one more reason to measure speed from two distances.</li>
       <li>The anaesthetic doses are illustrative. They follow the order found in recordings from single fibres: thin myelinated fibres first, C fibres among the last.</li>
       <li>The temperature is fixed. Cold nerves, like a frog's at room temperature, conduct several times more slowly than a warm mammal's.</li>
@@ -395,7 +368,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Same as before</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for the voltage inside relative to outside (the membrane potential).</dd>
+        <dt>mV</dt><dd>millivolts, for the intracellular voltage relative to extracellular (the membrane potential).</dd>
         <dt>ms</dt><dd>milliseconds, for time. Speed sets how many ms of model time pass per real second, so the fast events can be slowed down to watch.</dd>
         <dt>µm, mm</dt><dd>micrometres and millimetres, for diameters and distances.</dd>
         <dt>m/s</dt><dd>conduction velocity. 1 m/s is the same as 1 mm per ms, which makes latencies easy: 40 mm at 80 m/s takes 0.5 ms.</dd>
@@ -405,9 +378,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">New here</p>
       <dl class="unitlist">
-        <dt>µV</dt><dd>microvolts, a thousandth of a millivolt: the size of a spike recorded from outside.</dd>
+        <dt>µV</dt><dd>microvolts, a thousandth of a millivolt: the size of an extracellular spike.</dd>
         <dt>nA</dt><dd>nanoamps, for current crossing the membrane.</dd>
-        <dt>ρ</dt><dd>(rho) the resistivity of the fluid outside: about 70 Ω·cm for saline and 300 Ω·cm for brain tissue, where cells crowd the fluid into narrow gaps.</dd>
+        <dt>ρ</dt><dd>(rho) the resistivity of the extracellular fluid: about 70 Ω·cm for saline and 300 Ω·cm for brain tissue, where cells crowd the fluid into narrow gaps.</dd>
         <dt>× threshold</dt><dd>shock strength, in multiples of the smallest shock that fires the biggest fibres.</dd>
         <dt>%</dt><dd>the CAP's size, as a percentage of the full A wave recorded monophasically at 40 mm. In a lab chamber the full CAP is typically a few mV when the nerve is lifted out of the fluid.</dd>
         <dt>µV rms</dt><dd>root-mean-square: the typical size of the noise.</dd>
@@ -420,7 +393,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <section class="card theory" id="extheory">
   <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
   <div class="tabs" role="tablist" aria-label="Theory">
-    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">Outside, you see current</button>
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">Extracellular: you see current</button>
     <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Small, and smaller with distance</button>
     <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">The compound action potential</button>
     <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">Measuring conduction velocity</button>
@@ -431,7 +404,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The salty fluid around a cell is a resistor. Current that leaves the cell through its membrane has to flow through that fluid, and Ohm's law says a current through a resistor makes a voltage drop. An electrode outside measures that drop: big where current is crossing the membrane close by, tiny everywhere else.</p>
+      <p class="gist"><b>In plain words:</b> The salty fluid around a cell is a resistor. Current that leaves the cell through its membrane has to flow through that fluid, and Ohm's law says a current through a resistor makes a voltage drop. An extracellular electrode measures that drop: big where current is crossing the membrane close by, tiny everywhere else.</p>
       <h3>Ohm's law in a bath</h3>
       <p>Suppose a current I leaves a tiny patch of membrane and spreads out evenly in all directions through fluid of resistivity ρ. Think of the fluid as a set of nested shells around the patch. The current has to cross every shell, and the thin shells close in are small, so they resist most; far out the shells are huge and hardly resist at all. Adding up the shells from a distance r out to far away gives a resistance R = ρ/(4πr), and Ohm's law gives the voltage at distance r, compared with far away:</p>
       <div class="eq">\[ \phi = I\,R = \frac{\rho\, I}{4\pi r} \]</div>
@@ -440,36 +413,36 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>In this page's model, a spike on a 10 µm axon draws in about <b id="nI10">—</b> nA of Na⁺ current, along the short stretch where it is rising. If all of it went in at one point 50 µm from an electrode in brain tissue (ρ = 300 Ω·cm = 3 Ω·m):</p>
       <div class="eq">\[ R = \frac{3\ \Omega\,\mathrm{m}}{4\pi \times 50\times 10^{-6}\ \mathrm{m}} \approx 4.8\ \mathrm{k\Omega} \]</div>
       <p>and Ohm's law gives φ = I R ≈ <b id="nPhiPt">—</b> µV.</p>
-      <p>The model gives <b id="nPhi10">—</b> µV for the dip, smaller than this, for two reasons: the inward current is spread along about a millimetre of axon, much of it farther away than 50 µm, and the outward currents on either side make the fluid positive and cancel part of it. Either way: tens of nanoamps through a few kilohms makes a hundred or so microvolts, a few hundred times smaller than the 100 mV spike inside.</p>
+      <p>The model gives <b id="nPhi10">—</b> µV for the dip, smaller than this, for two reasons: the inward current is spread along about a millimetre of axon, much of it farther away than 50 µm, and the outward currents on either side make the fluid positive and cancel part of it. Either way: tens of nanoamps through a few kilohms makes a hundred or so microvolts, a few hundred times smaller than the 100 mV intracellular spike.</p>
       <h3>Why three phases</h3>
       <p>As a spike travels along an axon, three things happen at once along its length (The Action Potential Travels shows them on its currents chart):</p>
       <ul>
-        <li><b>Ahead of the spike</b> current flows out through the membrane: it has come along the inside of the axon from the spike and is charging the next patch's capacitor, the charging of Passive Properties: Time.</li>
+        <li><b>Ahead of the spike</b> current flows out through the membrane: it has come through the axon's cytoplasm from the spike and is charging the next patch's capacitor, the charging of Passive Properties: Time.</li>
         <li><b>At the spike</b> Na⁺ flows in.</li>
         <li><b>Behind the spike</b> K⁺ flows out as the membrane repolarizes.</li>
       </ul>
-      <p>An electrode beside the axon feels each of these in turn as the spike goes by: outward current (positive), then inward (negative, the biggest), then outward again (positive). That is the triphasic extracellular spike. Its shape follows the membrane current next to the electrode, the dashed line on the Outside chart, not the voltage inside.</p>
+      <p>An electrode beside the axon feels each of these in turn as the spike goes by: outward current (positive), then inward (negative, the biggest), then outward again (positive). That is the triphasic extracellular spike. Its shape follows the membrane current next to the electrode, the dashed line on the Extracellular chart, not the intracellular voltage.</p>
       <details class="fullderiv"><summary>Show the derivation</summary>
-        <p>The cable equation of Passive Properties: Space says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the voltage inside bends along the axon:</p>
+        <p>The cable equation of Passive Properties: Space says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the intracellular voltage bends along the axon:</p>
         <div class="eq">\[ i_\mathrm{m} = \frac{1}{r_\mathrm{i}}\,\frac{\partial^2 V}{\partial x^2}, \qquad r_\mathrm{i} = \frac{4\rho_\mathrm{i}}{\pi d^2} \]</div>
-        <p>where r<sub>i</sub> is the resistance of the cytoplasm per unit length, for an axon of diameter d and cytoplasm resistivity ρ<sub>i</sub>. (Current only leaves where the inside current changes, and by Ohm's law along the inside, the inside current is set by the slope of V.) For a spike travelling at speed θ without changing shape, V(x, t) = S(t − x/θ), where S(t) is the spike recorded at one place; so \( \partial^2 V/\partial x^2 = S''/\theta^2 \). Each bit of axon dx is a point source of current i<sub>m</sub> dx, and the potentials of point sources add up:</p>
+        <p>where r<sub>i</sub> is the resistance of the cytoplasm per unit length, for an axon of diameter d and cytoplasm resistivity ρ<sub>i</sub>. (Current only leaves where the current in the cytoplasm changes, and by Ohm's law along the cytoplasm, that current is set by the slope of V.) For a spike travelling at speed θ without changing shape, V(x, t) = S(t − x/θ), where S(t) is the spike recorded at one place; so \( \partial^2 V/\partial x^2 = S''/\theta^2 \). Each bit of axon dx is a point source of current i<sub>m</sub> dx, and the potentials of point sources add up:</p>
         <div class="eq">\[ \phi(t) = \frac{\rho}{4\pi}\int \frac{i_\mathrm{m}(x,t)}{\sqrt{x^2 + h^2}}\,dx = \frac{\rho\, d^2}{16\,\rho_\mathrm{i}\,\theta^2}\int \frac{S''(t - x/\theta)}{\sqrt{x^2 + h^2}}\,dx \]</div>
         <p>with h the electrode's distance from the axon. This is the sum the simulation does (the line-source model of Clark and Plonsey, 1968). Close to the axon, the 1/distance weighting is sharp and φ looks like S'', the second derivative of the spike in time: up as the voltage starts to curve upward, down at the steepest part of the rise, up again as the rise and fall slow. Farther away it blurs over a longer stretch of axon, and φ gets smaller and smoother.</p>
       </details>
     </div>
     <aside class="try">
       <p><b>Try it</b></p>
-      <p><button class="chip" data-try="near">Fire a spike</button> Watch the arrows pass under the electrode, and the outside trace follow the dashed current line.</p>
+      <p><button class="chip" data-try="near">Fire a spike</button> Watch the arrows pass under the electrode, and the extracellular trace follow the dashed current line.</p>
       <p><button class="chip" data-try="saline">Same axon in saline</button> Same current, a quarter of the resistivity: a quarter of the voltage.</p>
     </aside>
   </div>
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The spike's current goes round a loop: in through the membrane, along the inside, out through the membrane, and back through the fluid outside. The membrane resists far more than the fluid, so nearly all the voltage drop is across the membrane, and only a sliver is left in the fluid where an outside electrode can measure it. Move away and the sliver shrinks fast.</p>
+      <p class="gist"><b>In plain words:</b> The spike's current goes round a loop: in through the membrane, along the cytoplasm, out through the membrane, and back through the extracellular fluid. The membrane resists far more than the fluid, so nearly all the voltage drop is across the membrane, and only a sliver is left in the fluid where an extracellular electrode can measure it. Move away and the sliver shrinks fast.</p>
       <h3>A voltage divider</h3>
-      <p>Follow the current of one spike round its loop. The membrane is a big resistor (Passive Properties: Time); the cytoplasm inside is a smaller one; the fluid outside, with its huge cross-section, is the smallest of all. The same current flows through each part of a loop, so by Ohm's law each part takes a share of the voltage in proportion to its resistance. The fluid's share is tiny. That is why 100 mV inside becomes tens to hundreds of microvolts outside, and why outside recordings need amplifiers.</p>
-      <p>It also says how to get a bigger signal: make the outside path resist more. Brain tissue, with cells crowding the fluid into narrow gaps, has about four times the resistivity of saline, and gives four times the signal. In a nerve chamber, lifting the nerve out of the fluid into air or oil leaves only a thin film of fluid around it, and the CAP grows from microvolts to millivolts.</p>
+      <p>Follow the current of one spike round its loop. The membrane is a big resistor (Passive Properties: Time); the cytoplasm is a smaller one; the extracellular fluid, with its huge cross-section, is the smallest of all. The same current flows through each part of a loop, so by Ohm's law each part takes a share of the voltage in proportion to its resistance. The fluid's share is tiny. That is why 100 mV intracellular becomes tens to hundreds of microvolts extracellular, and why extracellular recordings need amplifiers.</p>
+      <p>It also says how to get a bigger signal: make the extracellular path resist more. Brain tissue, with cells crowding the fluid into narrow gaps, has about four times the resistivity of saline, and gives four times the signal. In a nerve chamber, lifting the nerve out of the fluid into air or oil leaves only a thin film of fluid around it, and the CAP grows from microvolts to millivolts.</p>
       <h3>Falling off with distance</h3>
       <p>Measured in this model on a 10 µm axon in brain tissue, the size of the extracellular spike (peak to peak) is <b id="nD50">—</b> µV at 50 µm, <b id="nD300">—</b> µV at 300 µm and <b id="nD1000">—</b> µV at 1 mm. It falls in three stages:</p>
       <ul>
@@ -495,7 +468,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="deriv">
       <p class="gist"><b>In plain words:</b> A nerve is a cable of thousands of axons. A shock fires some of them, and an electrode further along picks up the sum of all their small signals. Each axon's signal arrives after a delay set by its speed, so the sum comes in waves, fast fibres first. A stronger shock fires more fibres, so the sum grows: it is graded, not all or none.</p>
       <h3>Many fibres, added up</h3>
-      <p>Record from the outside of a whole nerve and each fibre that fires adds its own small extracellular signal. The fibre's signal arrives after a latency L/θ, its distance divided by its speed. The sum is the <b>compound action potential</b> (CAP). Erlanger and Gasser recorded it with the new cathode-ray oscilloscope in the 1920s and saw that it comes in separate waves, one for each group of fibre sizes:</p>
+      <p>Record from the surface of a whole nerve and each fibre that fires adds its own small extracellular signal. The fibre's signal arrives after a latency L/θ, its distance divided by its speed. The sum is the <b>compound action potential</b> (CAP). Erlanger and Gasser recorded it with the new cathode-ray oscilloscope in the 1920s and saw that it comes in separate waves, one for each group of fibre sizes:</p>
       <table class="map">
         <tr><th>Group</th><th>Diameter</th><th>Myelin</th><th>Speed</th><th>Carries</th></tr>
         <tr><td>Aα</td><td>12–20 µm</td><td>yes</td><td>70–120 m/s</td><td>motor axons to muscle, muscle spindle afferents</td></tr>
@@ -504,9 +477,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <tr><td>C</td><td>0.2–1.5 µm</td><td>no</td><td>0.5–2 m/s</td><td>dull, burning pain, warmth, itch</td></tr>
       </table>
       <h3>Graded by the shock</h3>
-      <p>A single fibre is all or none, but the CAP grows step by step with the shock, because a stronger shock reaches the threshold of more fibres. Big fibres have the lowest threshold to a shock from outside: the shock's current flows along the nerve, and a wide fibre, with its low internal resistance, takes in more of it. So the Aα wave appears first, then Aβ and Aδ, and the C wave needs a shock tens of times stronger. Once every fibre fires, a stronger shock adds nothing: the CAP is maximal.</p>
+      <p>A single fibre is all or none, but the CAP grows step by step with the shock, because a stronger shock reaches the threshold of more fibres. Big fibres have the lowest threshold to an extracellular shock: the shock's current flows along the nerve, and a wide fibre, with its low internal resistance, takes in more of it. So the Aα wave appears first, then Aβ and Aδ, and the C wave needs a shock tens of times stronger. Once every fibre fires, a stronger shock adds nothing: the CAP is maximal.</p>
       <h3>Why the slow waves are small</h3>
-      <p>A thin fibre carries little current, and the size of its signal outside grows with its cross-section (d²). And the further the waves travel, the more the fibres in a group, each with a slightly different speed, drift apart: a slow wave is smeared over a long time, so it is low and broad. This temporal dispersion grows with distance.</p>
+      <p>A thin fibre carries little current, and the size of its extracellular signal grows with its cross-section (d²). And the further the waves travel, the more the fibres in a group, each with a slightly different speed, drift apart: a slow wave is smeared over a long time, so it is low and broad. This temporal dispersion grows with distance.</p>
       <h3>Monophasic and biphasic</h3>
       <p>With two recording electrodes on an intact nerve, each spike passes under R<sub>1</sub> and then R<sub>2</sub>, and the amplifier records their difference: a hump one way and then the other, biphasic. Crushing or numbing the nerve under R<sub>2</sub> stops the spikes there and leaves only the first hump: monophasic, easier to read. If the electrodes are closer than the length of nerve a spike occupies (its speed × its duration, several centimetres for a warm Aα fibre), the two humps overlap and partly cancel.</p>
     </div>
@@ -530,7 +503,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <details class="fullderiv"><summary>Show it as a straight line</summary>
         <p>If the wave travels at θ after a fixed delay t<sub>0</sub>, its latency at distance L is</p>
         <div class="eq">\[ t = t_0 + \frac{L}{\theta} \]</div>
-        <p>a straight line against L with slope 1/θ and intercept t<sub>0</sub>. Two points fix the line; subtracting them removes t<sub>0</sub>. With more distances you can check that the points really lie on a line, which is what Your measurements will show if you plot a group's latency against Recording distance. The calculator below draws the line through your two points.</p>
+        <p>a straight line against L with slope 1/θ and intercept t<sub>0</sub>. Two points fix the line; subtracting them removes t<sub>0</sub>. With more distances you can check that the points really lie on a line. The calculator below draws the line through your two points.</p>
       </details>
     </div>
     <aside class="try">
@@ -543,7 +516,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="deriv">
       <p class="gist"><b>In plain words:</b> Local anaesthetics block Na⁺ channels, so spikes stop where the drug is. Thin myelinated fibres stop first, so sharp pain and cold go before touch and movement. Diseases that strip myelin slow the big fibres unevenly: their waves come late, spread out and small.</p>
       <h3>Local anaesthetics</h3>
-      <p>Lidocaine and its relatives get into the axon and plug its Na⁺ channels from the inside. Without the inward Na⁺ current there is nothing to regenerate the spike, which fades out by passive spread, as with TTX in The Action Potential Travels.</p>
+      <p>Lidocaine and its relatives get into the axon and plug its Na⁺ channels from the intracellular side. Without the inward Na⁺ current there is nothing to regenerate the spike, which fades out by passive spread, as with TTX in The Action Potential Travels.</p>
       <p>Which fibres go first? The textbook rule is that thin fibres are blocked first. Recordings from single fibres agree for myelinated fibres: Aδ before Aβ before Aα. A spike can jump over one or two blocked nodes of Ranvier, so it only stops where about three nodes in a row are blocked. Thin fibres have shorter internodes, so more of their nodes lie in the drug's path (Franz and Perry, 1974). But bare C fibres, the thinnest of all, turn out to be among the hardest to block (Gokin and colleagues, 2001). In the clinic cold and pinprick still go first, touch next and movement last, and that is the order the simulation shows.</p>
       <h3>Demyelination and axon loss</h3>
       <p>In demyelinating neuropathies, such as the commonest form of Guillain–Barré syndrome and chronic inflammatory demyelinating polyneuropathy (CIDP), the immune system strips myelin in patches. A damaged internode leaks current and charges slowly, so the spike slows, and where too much myelin is lost it stops (conduction block). Each fibre is hit differently, so a group's spikes arrive spread out (temporal dispersion). The CAP is late, wide and small.</p>
@@ -558,19 +531,19 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> On Newt's Record page you will see the same things as on this page: a stimulus artefact at time zero, then the CAP's waves, or the small up-down shapes of spikes recorded from outside. Measure latencies from the artefact, find threshold and the maximal CAP, and use two distances to get a speed.</p>
+      <p class="gist"><b>In plain words:</b> On Newt's Record page you will see the same things as on this page: a stimulus artefact at time zero, then the CAP's waves, or the small up-down shapes of extracellular spikes. Measure latencies from the artefact, find threshold and the maximal CAP, and use two distances to get a speed.</p>
       <h3>Recording a CAP</h3>
       <ul>
         <li><b>Each stimulus is a trial.</b> With the stimulator docked under Trials on the Record page, each shock starts a sweep. Make each trial long enough for the waves you want: a few ms for the A waves of a warm nerve, longer for a cold one or for C fibres.</li>
         <li><b>Time zero is the artefact.</b> The sharp blip at the start is the shock itself, picked up through the fluid. Measure each wave's latency from it. A bigger shock makes a bigger artefact; moving the recording electrodes farther from the stimulating ones makes it smaller.</li>
         <li><b>Sample fast enough.</b> An A wave can be over in half a millisecond. To see its shape you need a sample every 20–50 µs, a sampling rate of 20–50 kHz.</li>
-        <li><b>Find threshold, then the maximum.</b> Start with the shock too weak to give anything, and raise it in small steps. Note where a wave first appears and where it stops growing. Plotting the CAP's size against shock strength gives the recruitment curve, as in Your measurements above.</li>
+        <li><b>Find threshold, then the maximum.</b> Start with the shock too weak to give anything, and raise it in small steps. Note where a wave first appears and where it stops growing. Plotting the CAP's size against shock strength gives the recruitment curve.</li>
         <li><b>Get a speed from two distances.</b> Move the recording electrodes (or the stimulating ones) a measured distance along the nerve, record again, and use the calculator below. Measure the distances along the nerve, from the stimulating − electrode to the first recording electrode.</li>
         <li><b>Check it is the nerve.</b> A real CAP moves later when the recording electrodes move away from the stimulating ones; the artefact doesn't. Crushing the nerve between them abolishes the CAP but not the artefact.</li>
       </ul>
-      <h3>Recording spikes from outside</h3>
+      <h3>Recording extracellular spikes</h3>
       <ul>
-        <li>Spikes recorded from outside are small (tens to hundreds of µV) and brief, so set the input range and amplifier gain to suit, and watch the noise.</li>
+        <li>Extracellular spikes are small (tens to hundreds of µV) and brief, so set the input range and amplifier gain to suit, and watch the noise.</li>
         <li><b>Find action potentials</b> detects spikes when the trace crosses a threshold set as a number of noise SDs, and can require each spike to swing both ways, as real extracellular spikes do (artifacts often don't).</li>
         <li><b>Waveforms</b> shows the shape of the spikes found. With an extracellular recording this is the shape of the current crossing the membrane next to the electrode, not the membrane voltage, as this lesson's first part shows. Spikes of different shapes and sizes usually come from different cells, at different distances from the electrode.</li>
       </ul>
@@ -591,8 +564,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Gasser HS, Erlanger J (1929).</b> The rôle of fiber size in the establishment of a nerve block by pressure or cocaine. <i>American Journal of Physiology</i> 88:581–591. <a href="https://doi.org/10.1152/ajplegacy.1929.88.4.581" target="_blank" rel="noopener">doi:10.1152/ajplegacy.1929.88.4.581</a><br><span class="why">The origin of the rule that a local anaesthetic blocks small fibres first.</span></li>
         <li><b>Erlanger J, Gasser HS (1937).</b> <i>Electrical Signs of Nervous Activity.</i> University of Pennsylvania Press.<br><span class="why">Their lectures on the A, B and C fibres of peripheral nerve.</span></li>
         <li><b>Hursh JB (1939).</b> Conduction velocity and diameter of nerve fibers. <i>American Journal of Physiology</i> 127:131–139. <a href="https://doi.org/10.1152/ajplegacy.1939.127.1.131" target="_blank" rel="noopener">doi:10.1152/ajplegacy.1939.127.1.131</a><br><span class="why">About 6 m/s per µm of diameter in myelinated fibres, used for the nerve's A fibres here.</span></li>
-        <li><b>Clark J, Plonsey R (1968).</b> The extracellular potential field of the single active nerve fiber in a volume conductor. <i>Biophysical Journal</i> 8:842–864. <a href="https://doi.org/10.1016/S0006-3495(68)86524-5" target="_blank" rel="noopener">doi:10.1016/S0006-3495(68)86524-5</a><br><span class="why">The potential outside an active axon computed from its membrane current: the line-source sum this page uses.</span></li>
-        <li><b>Henze DA, Borhegyi Z, Csicsvari J, Mamiya A, Harris KD, Buzsáki G (2000).</b> Intracellular features predicted by extracellular recordings in the hippocampus in vivo. <i>Journal of Neurophysiology</i> 84:390–400. <a href="https://doi.org/10.1152/jn.2000.84.1.390" target="_blank" rel="noopener">doi:10.1152/jn.2000.84.1.390</a><br><span class="why">Recording the same neuron from inside and outside at once: the outside spike follows the current, and shrinks quickly with distance.</span></li>
+        <li><b>Clark J, Plonsey R (1968).</b> The extracellular potential field of the single active nerve fiber in a volume conductor. <i>Biophysical Journal</i> 8:842–864. <a href="https://doi.org/10.1016/S0006-3495(68)86524-5" target="_blank" rel="noopener">doi:10.1016/S0006-3495(68)86524-5</a><br><span class="why">The extracellular potential around an active axon, computed from its membrane current: the line-source sum this page uses.</span></li>
+        <li><b>Henze DA, Borhegyi Z, Csicsvari J, Mamiya A, Harris KD, Buzsáki G (2000).</b> Intracellular features predicted by extracellular recordings in the hippocampus in vivo. <i>Journal of Neurophysiology</i> 84:390–400. <a href="https://doi.org/10.1152/jn.2000.84.1.390" target="_blank" rel="noopener">doi:10.1152/jn.2000.84.1.390</a><br><span class="why">Intracellular and extracellular recordings from the same neuron at once: the extracellular spike follows the current, and shrinks quickly with distance.</span></li>
         <li><b>Gold C, Henze DA, Koch C, Buzsáki G (2006).</b> On the origin of the extracellular action potential waveform: a modeling study. <i>Journal of Neurophysiology</i> 95:3113–3128. <a href="https://doi.org/10.1152/jn.00979.2005" target="_blank" rel="noopener">doi:10.1152/jn.00979.2005</a><br><span class="why">The extracellular spike as the sum of membrane currents, and how its size and shape change with distance.</span></li>
         <li><b>Buzsáki G, Anastassiou CA, Koch C (2012).</b> The origin of extracellular fields and currents: EEG, ECoG, LFP and spikes. <i>Nature Reviews Neuroscience</i> 13:407–420. <a href="https://doi.org/10.1038/nrn3241" target="_blank" rel="noopener">doi:10.1038/nrn3241</a><br><span class="why">From single spikes to field potentials and the EEG: the same Ohm's law, many cells at once.</span></li>
         <li><b>Franz DN, Perry RS (1974).</b> Mechanisms for differential block among single myelinated and non-myelinated axons by procaine. <i>Journal of Physiology</i> 236:193–210. <a href="https://doi.org/10.1113/jphysiol.1974.sp010430" target="_blank" rel="noopener">doi:10.1113/jphysiol.1974.sp010430</a><br><span class="why">Small myelinated axons are blocked before large ones, because of how much of each axon's length the drug must cover; C fibres are no quicker to block than small myelinated ones.</span></li>
@@ -770,42 +743,7 @@ function plot(cv, s) {
 }
 // a seeded random number generator, so a page shows the same nerve every time
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-// fit an axis to the data: a little room on each side; on a log axis, only positive values
-function fitRange(vals, log) {
-  const v = vals.filter(x => isFinite(x) && (!log || x > 0));
-  if (!v.length) return null;
-  let lo = Math.min(...v), hi = Math.max(...v);
-  if (log) { if (hi / lo < 1.5) { lo /= 1.5; hi *= 1.5; } return [lo / 1.25, hi * 1.25]; }
-  const span = hi - lo || Math.abs(hi) * 0.4 || 1;
-  return [lo - 0.08 * span, hi + 0.08 * span];
-}
 
-// ---------- Your measurements: one row per finished sweep, plotted against the axes the student picks ----------
-function makeLog(pref, vars) {
-  const rows = [], cv = $(pref + 'cv'), xs = $(pref + 'x'), ys = $(pref + 'y'), lx = $(pref + 'lx'), ly = $(pref + 'ly');
-  const opts = '<option value="">Choose…</option>' + vars.map(v => `<option value="${v.key}">${v.label}</option>`).join('');
-  xs.innerHTML = opts; ys.innerHTML = opts;
-  let dirty = true;
-  const mark = () => { dirty = true; };
-  [xs, ys, lx, ly].forEach(el => el.addEventListener('change', mark));
-  $(pref + 'clear').addEventListener('click', () => { rows.length = 0; mark(); });
-  colorHooks.push(mark); window.addEventListener('resize', mark);
-  const lab = k => vars.find(v => v.key === k)?.label || '';
-  function draw() {
-    if (!cv.clientWidth) return;
-    dirty = false;
-    $(pref + 'n').textContent = rows.length ? `${rows.length} sweep${rows.length === 1 ? '' : 's'} recorded` : 'No sweeps yet';
-    const kx = xs.value, ky = ys.value;
-    const frame = msg => plot(cv, { square: true, x: [0, 1], y: [0, 1], xticks: [], yticks: [], xlab: kx ? lab(kx) : '', ylab: ky ? lab(ky) : '', msg });
-    if (!kx || !ky) return frame('Choose what goes on each axis');
-    const pts = rows.map(r => [r[kx], r[ky]]).filter(([x, y]) => isFinite(x) && isFinite(y) && (!lx.checked || x > 0) && (!ly.checked || y > 0));
-    if (!pts.length) return frame(rows.length ? 'Nothing to show on these scales' : 'Each finished sweep adds a point');
-    const xr = fitRange(pts.map(p => p[0]), lx.checked), yr = fitRange(pts.map(p => p[1]), ly.checked);
-    plot(cv, { square: true, x: xr, y: yr, xlog: lx.checked, ylog: ly.checked, xlab: lab(kx), ylab: lab(ky),
-      dots: pts.map((p, i) => ({ x: p[0], y: p[1], r: 4, ring: i === pts.length - 1 })) });
-  }
-  return { add(r) { rows.push(r); mark(); }, rows, draw: () => { if (dirty) draw(); }, mark };
-}
 
 // ---------- the travelling spike ----------
 /* Computed once: a spike travelling along a cable of membrane patches, 1 µm wide, with the cortical Na⁺ and K⁺ channels of
@@ -899,13 +837,9 @@ function compute1() {
   A1.trace = { phi, shown, ...summary1(phi), d: P1.d, h: P1.h, fluid: P1.fluid, theta: theta(P1.d) };
   A1.dirty = true;
 }
-const log1 = makeLog('m1', [
-  { key: 'h', label: 'Electrode distance (µm)' }, { key: 'd', label: 'Axon diameter (µm)' }, { key: 'rho', label: 'Fluid resistivity (Ω·cm)' },
-  { key: 'pp', label: 'Peak-to-peak size (µV)' }, { key: 'dip', label: 'Size of the dip (µV)' }, { key: 'theta', label: 'Conduction speed (m/s)' } ]);
 function finish1() {
   const tr = A1.trace;
   A1.last = { shown: tr.shown };
-  log1.add({ h: tr.h, d: tr.d, rho: FLUID[tr.fluid].rho * 100, pp: tr.pp, dip: -tr.neg, theta: tr.theta });
 }
 function fire1() { if (A1.last) A1.prev = A1.last; A1.seed++; noise1 = noiseFor(A1.seed); compute1(); A1.t = 0; A1.dirty = true; }
 
@@ -931,7 +865,7 @@ function drawAxon() {
   const yA = 140, ht = clamp(8 + 4 * Math.log2(P1.d / 0.5), 8, 30), top = yA - ht / 2, bot = yA + ht / 2;
   g.fillStyle = C.bath; g.fillRect(0, 0, W, H);
   g.font = '12px ' + getComputedStyle(root).getPropertyValue('--font-body'); g.fillStyle = C.muted; g.textBaseline = 'top';
-  g.fillText('Outside: ' + FLUID[P1.fluid].name, 10, 8);
+  g.fillText('Extracellular: ' + FLUID[P1.fluid].name, 10, 8);
   // the axon, coloured column by column by its voltage at this moment
   const t = A1.t, u0 = t - TC + SPIKE.tpk;
   for (let px = x0; px < x1; px += 2) {
@@ -978,9 +912,9 @@ function draw1() {
   if (A1.prev) lines.push({ x: TT1, y: A1.prev.shown, color: '--muted', w: 1.2, alpha: .45, full: true });
   lines.push({ x: TT1, y: Float64Array.from(IM, v => v * imScale), color: '--muted', w: 1.2, dash: true }, { x: TT1, y: tr.shown, color: '--accent', w: 1.8 });
   plot($('cvOut'), { h: 220, x: [0, T1], y: [ylo, yhi], ylab: 'µV', xlab: 'time (ms)', upto: A1.t, cursor: A1.t, lines, hlines: [{ y: 0, color: '--line' }] });
-  $('reads1').innerHTML = `<span>Spike inside <b>${fmt(VPK, 0)} mV</b></span>` +
-    `<span>Outside: up <b>+${fmt3(tr.pos1)}</b>, down <b>${fmt3(tr.neg)}</b>, up <b>+${fmt3(tr.pos2)} µV</b></span>` +
-    `<span>Peak to peak <b>${fmt3(tr.pp)} µV</b></span><span>About <b>1 : ${fmt(VPK * 1000 / Math.max(1e-9, tr.pp), 0)}</b> of the spike inside</span>` +
+  $('reads1').innerHTML = `<span>Intracellular spike <b>${fmt(VPK, 0)} mV</b></span>` +
+    `<span>Extracellular: up <b>+${fmt3(tr.pos1)}</b>, down <b>${fmt3(tr.neg)}</b>, up <b>+${fmt3(tr.pos2)} µV</b></span>` +
+    `<span>Peak to peak <b>${fmt3(tr.pp)} µV</b></span><span>About <b>1 : ${fmt(VPK * 1000 / Math.max(1e-9, tr.pp), 0)}</b> of the intracellular spike</span>` +
     `<span>Conduction speed <b>${fmt3(tr.theta)} m/s</b></span>` + (P1.noise ? `<span>Noise <b>${NOISE} µV rms</b></span>` : '');
 }
 
@@ -1045,12 +979,7 @@ function summary2(p) {
   return { fast, slow, lat, Apk, Cpk, art: artefact(p), p: { ...p } };
 }
 const A2 = { running: true, t: T2, speed: 2, trace: null, last: null, prev: null, dirty: true };
-const log2 = makeLog('m2', [
-  { key: 'stim', label: 'Shock strength (× threshold)' }, { key: 'L', label: 'Recording distance (mm)' },
-  { key: 'lido', label: 'Local anaesthetic (%)' }, { key: 'demy', label: 'Myelin damage (%)' },
-  { key: 'Apk', label: 'A wave size (%)' }, { key: 'Cpk', label: 'C wave size (%)' },
-  { key: 'lat0', label: 'Aα wave peak (ms)' }, { key: 'lat1', label: 'Aβ wave peak (ms)' }, { key: 'lat2', label: 'Aδ wave peak (ms)' }, { key: 'lat3', label: 'C wave peak (ms)' },
-  { key: 'n', label: 'Fibres firing' } ]);
+const log2 = { rows: [], add(r) { this.rows.push(r); } };     // finished sweeps, kept for the calculator's Fill buttons
 function compute2() { A2.trace = summary2(P2); A2.dirty = true; }
 function finish2() {
   const tr = A2.trace;
@@ -1160,10 +1089,9 @@ function loop(now) {
   step(A1, dtr, finish1); step(A2, dtr, finish2);
   if (A1.dirty) draw1();
   if (A2.dirty) draw2();
-  log1.draw(); log2.draw();
   requestAnimationFrame(loop);
 }
-const markAll = () => { A1.dirty = A2.dirty = true; log1.mark(); log2.mark(); drawCalc(); };
+const markAll = () => { A1.dirty = A2.dirty = true; drawCalc(); };
 colorHooks.push(markAll);
 window.addEventListener('resize', markAll);
 if (document.fonts) document.fonts.ready.then(markAll);
@@ -1237,7 +1165,7 @@ document.querySelectorAll('[data-kfill]').forEach(b => b.addEventListener('click
       t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
       $(t.getAttribute('aria-controls')).hidden = !on;
     });
-    A1.dirty = A2.dirty = true; log1.mark(); log2.mark(); drawCalc();
+    A1.dirty = A2.dirty = true; drawCalc();
   }
   document.querySelectorAll('[role=tablist]').forEach(list => {
     const tabs = [...list.querySelectorAll('[role=tab]')];
