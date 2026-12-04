@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="frames.js"></script>
+<script src="breadboard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Touch Bristle: a Lever, a Spring and a Spike</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
+<script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<style>
+/* Same look as the other lessons: a bristle and its neuron on top, the gating spring's curve below. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
+  --k:#6b3fb8; --na:#d07a1f; --cl:#23845a; --ea:#c0287a; --pos:#d1373f; --neg:#2861c8;
+  --mem:#cdbd92; --memdark:#a8946a; --warm:#b4582a; --chan:#9c7a12;
+  --skin:#efdcc8; --dermis:#f8efe6; --merkel:#cfd9ee; --lam:#b39f7c; --probe:#8b9590; --myelin:#ece3c0;
+  --font-body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+    --k:#a88cf2; --na:#f0a350; --cl:#5bc98b; --ea:#f477b7; --pos:#f0646b; --neg:#6b9cf2;
+    --mem:#6c6046; --memdark:#8d7d58; --warm:#e0915e; --chan:#e0bb5c;
+    --skin:#3b3027; --dermis:#251f1b; --merkel:#3a4763; --lam:#8f7f61; --probe:#6f7974; --myelin:#55503c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+  --k:#a88cf2; --na:#f0a350; --cl:#5bc98b; --ea:#f477b7; --pos:#f0646b; --neg:#6b9cf2;
+  --mem:#6c6046; --memdark:#8d7d58; --warm:#e0915e; --chan:#e0bb5c;
+  --skin:#3b3027; --dermis:#251f1b; --merkel:#3a4763; --lam:#8f7f61; --probe:#6f7974; --myelin:#55503c;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:90ch}
+.draftnote{border:1px dashed var(--warm);color:var(--warm);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--surface);max-width:110ch;margin:0}
+.draftnote b{font-family:var(--font-mono);font-weight:500;letter-spacing:.05em}
+.draftnote ul{margin:4px 0 0;padding-left:18px}
+.part{font-size:18px;font-weight:600;margin:4px 0 0;text-wrap:balance}
+.pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
+.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
+.introbox li::marker{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.steps .chip{margin-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+[role=tabpanel][hidden]{display:none}
+.tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
+@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
+.tabpane .deriv h3:first-child{margin-top:4px}
+.deriv.wide{max-width:none;grid-column:1 / -1}
+.theory{display:flex;flex-direction:column;gap:16px}
+.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
+.try p{margin:0}
+.try .chip{display:block;margin-bottom:4px;text-align:left}
+.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
+.help li{margin-bottom:8px}
+.help li::marker{color:var(--muted)}
+.fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
+.fullderiv[open] summary{margin-bottom:6px}
+.units{display:flex;flex-direction:column;gap:8px}
+.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
+.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
+.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.unitlist dt{font-family:var(--font-mono);font-weight:500}
+.unitlist dd{margin:0;color:var(--muted)}
+/* calculator, styled like the synaptic current calculator */
+.gsliders{display:flex;flex-direction:column}
+.gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.gion:first-child{border-top:0;padding-top:0}
+.gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.gr{display:grid;grid-template-columns:64px minmax(0,1fr) 112px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gr input[type=range]{width:100%;accent-color:var(--accent)}
+.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{display:flex;flex-direction:column;gap:12px}
+.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
+.gformula .res{font-size:14px;font-weight:600}
+.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
+.calc-out{display:flex;flex-direction:column;gap:12px}
+.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.calc .es{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.top.stacked{grid-template-columns:1fr}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+@media (max-width:900px){.cgrid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{display:flex;flex-direction:column;gap:12px}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px}
+.runbar output{font-family:var(--font-mono);font-size:13px;min-width:96px;font-variant-numeric:tabular-nums}
+.runlab{font-size:14px;font-weight:600}
+.runbar input[type=number]{width:68px;font:13px var(--font-mono);padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.na{background:var(--na)}.dot.pos{background:var(--pos)}.dot.neg{background:var(--neg)}.dot.chan{background:var(--chan)}
+.dot.acc{background:var(--accent)}.dot.ea{background:var(--ea)}.dot.k{background:var(--k)}
+.swatch{width:16px;height:3px;border-radius:2px;display:inline-block;flex:none}
+.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
+.panel{display:flex;flex-direction:column;gap:16px}
+.panel.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px 32px;align-items:start}
+.panel.wide fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 28px;align-items:start}
+.panel.wide legend{grid-column:1/-1}
+@media (max-width:820px){.panel.wide{grid-template-columns:1fr}}
+.sgroup{display:flex;flex-direction:column;gap:10px}
+.sgroup .gtitle{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+.vbox{display:flex;flex-direction:column;gap:2px}
+.vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.vrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vrow b{color:var(--ink);font-family:var(--font-mono);font-weight:500;white-space:nowrap}
+.vrow[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+legend{padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:14px}
+.row label{display:inline-flex;align-items:center;gap:7px}
+.row output{font-family:var(--font-mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .hint{grid-column:2 / 4;font-size:12px;color:var(--muted);margin-top:-6px}
+.row.dim{opacity:.5}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:8px;font-size:14px}
+.check.dim{opacity:.5}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);min-width:0;max-width:100%}
+.theory h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
+.deriv{max-width:72ch}
+.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
+.gist b{color:var(--accent);font-weight:600}
+.deriv p{margin:6px 0}
+.deriv ul{padding-left:20px}
+.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
+.mj-fail{display:none}
+.no-mathjax .mj-fail{display:block;color:var(--pos)}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
+.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.reflist .why{color:var(--muted);font-size:13.5px}
+.reflist a{color:var(--accent)}
+.chartcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+/* this page */
+.srgrid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:16px 32px;align-items:start}
+@media (max-width:900px){.srgrid{grid-template-columns:1fr}}
+.srside{display:flex;flex-direction:column;gap:12px}
+.axrow{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:10px;font-size:14px}
+.calcchart{max-width:480px}
+/* this page's own: the bristle picture */
+:root{--cut:#c8a97a;--bristle:#6b4a2b;--cell:#e6ebe3;--cyto:#edf0f6;--stim:#b97a00;--lymph:color-mix(in srgb,var(--k) 24%,var(--surface))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cut:#6e5a3c;--bristle:#c9a87a;--cell:#1d2623;--cyto:#161d27;--stim:#E69F00}}
+:root[data-theme="dark"]{--cut:#6e5a3c;--bristle:#c9a87a;--cell:#1d2623;--cyto:#161d27;--stim:#E69F00}
+#pic{display:block;width:100%;max-width:860px;margin:0 auto}
+#pic text{font-size:12px;fill:var(--muted);font-family:var(--font-body)}
+.sqchart{max-width:440px}
+</style>
+</head>
+<body>
+<div class="floatbar" role="group" aria-label="Simulation">
+  <button type="button" id="fbPush" data-copy="pPush" class="primary"></button>
+  <button type="button" id="fbPlay" data-copy="pPlay"></button>
+  <label for="fbSpeed" class="runlab">Speed</label><input type="range" id="fbSpeed" data-copy="pSpeed"><output for="fbSpeed"></output>
+</div>
+<div class="wrap">
+<div class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check before students see it:
+  <ul>
+    <li>The model is a cartoon with numbers chosen by hand, not fitted to recordings from fly bristles: the spring's force, the channels' conductance, and the speed and extent of adaptation are borrowed from the way hair cells are described.</li>
+    <li>The shaft is taken as perfectly stiff and the short arm as 2 µm, a round number. The push is on the tip only, toward the cuticle.</li>
+    <li>The dendrite's tip is drawn squeezed, its springs compressed. Whether the bristle neuron's springs are pushed or pulled open should be checked against current work on NOMPC.</li>
+    <li>Adaptation as a sliding set point is the hair cell's account, applied here to the bristle.</li>
+    <li>The references and their DOIs have not been checked.</li>
+    <li>The picture has had a mock-up review; the theory text has not been reviewed. There are no lesson questions or flashcards yet.</li>
+  </ul>
+</div>
+<header>
+  <h1>The touch bristle: a lever, a spring and a spike</h1>
+  <p>A fly feels a touch with its bristles. Each one is a stiff hair in a socket, with the tip of one sensory neuron’s dendrite pressed against its base. Push the bristle and, a fraction of a millisecond later, that neuron fires. Three simple machines do it: a <b>lever</b> that turns a visible push into a tiny, forceful one; a <b>spring</b> on each channel that turns that tiny movement into open channels; and the membrane you already know, which turns the current through those channels into spikes. In Newt you can then record from this neuron yourself, pushing the bristle with the Stimulator.</p>
+  <div class="intro">
+    <section class="introbox" aria-labelledby="goalsTitle">
+      <span class="sect-title" id="goalsTitle">You'll be able to</span>
+      <ul>
+        <li>work out how far a lever moves its short arm, and what it does to the force</li>
+        <li>explain how a spring on a channel turns a movement of nanometres into a fraction of channels open, and why that curve is S-shaped</li>
+        <li>calculate the receptor current and where the membrane potential settles with Ohm’s law</li>
+        <li>explain adaptation as the curve sliding along, and predict a burst followed by slower firing or silence</li>
+        <li>say what a hair cell in your ear has in common with a fly’s bristle</li>
+      </ul>
+    </section>
+  </div>
+</header>
+<script src="neuronmap.js"></script>
+
+<h2 class="pagesec" id="simulation">Simulation</h2>
+<section class="introbox" aria-labelledby="startTitle">
+  <span class="sect-title" id="startTitle">Start here</span>
+  <ol class="steps">
+    <li><button class="chip" data-try="push15">1 · Push 15 µm</button> 1.5 V to the actuator. Follow one push through all four charts.</li>
+    <li><button class="chip" data-try="small">2 · A light push</button> 5 µm. Channels open, the membrane potential moves. Does the neuron fire?</li>
+    <li><button class="chip" data-try="push30">3 · Push 30 µm</button> Twice as far as the first. Compare the start of the push with its end.</li>
+    <li><button class="chip" data-try="noadapt">4 · Adaptation off</button> The 15 µm push again. What has changed, and in which chart does the change start?</li>
+    <li><button class="chip" data-try="pull">5 · Draw the rod back</button> A negative voltage. Predict the trace before you press.</li>
+    <li><button class="chip" data-try="short">6 · A shorter bristle</button> The same 15 µm push on a 100 µm shaft.</li>
+  </ol>
+</section>
+
+<!-- =================== Part 1: the bristle, run in time =================== -->
+<h3 class="part">1 · Push the bristle: actuator, lever, dendrite tip, spikes</h3>
+<div class="top stacked">
+  <section class="card stage" id="br-card">
+    <div class="tabs" role="tablist" aria-label="Bristle">
+      <button type="button" role="tab" id="tab-br" aria-controls="pane-br" aria-selected="true">Bristle</button>
+      <button type="button" role="tab" id="tab-brhelp" aria-controls="pane-brhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-brlook" aria-controls="pane-brlook" aria-selected="false" tabindex="-1">What to look for</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-br" aria-labelledby="tab-br">
+      <svg id="pic" viewBox="0 0 640 430" role="img" aria-label="A linear actuator pushing a bristle in its socket, the sensory neuron under it, and an enlarged view of the dendrite's tip with its channels and gating springs">
+        <rect x="0" y="228" width="640" height="34" fill="var(--cell)"/>
+        <path d="M196 228C170 266 180 326 228 328C278 326 288 266 264 228Z" fill="var(--cell)" stroke="var(--line)" stroke-width="1.5"/>
+        <path d="M208 212H252V228C268 260 258 304 228 306C196 304 188 260 208 228Z" fill="var(--lymph)"/>
+        <path d="M0 208H208V228H0ZM252 208H640V228H252Z" fill="var(--cut)"/>
+        <rect x="198" y="201" width="11" height="8" rx="3" fill="var(--cut)"/><rect x="251" y="201" width="11" height="8" rx="3" fill="var(--cut)"/>
+        <path id="axon" d="M196 358C150 376 90 396 0 408" stroke="var(--accent)" stroke-width="4" fill="none"/>
+        <ellipse cx="214" cy="352" rx="22" ry="16" fill="var(--accent)"/>
+        <path d="M214 338C210 300 205 262 211 230" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <g transform="translate(230 215) rotate(35)"><path id="rod" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><rect id="act" x="-130" width="70" height="28" rx="4" fill="var(--surface)" stroke="var(--stim)" stroke-width="2"/></g>
+        <g id="shaft"><path id="shaftp" fill="var(--bristle)"/></g>
+        <circle cx="230" cy="215" r="2.5" fill="var(--surface)" stroke="var(--ink)"/>
+        <circle cx="212" cy="228" r="10" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/><path d="M222 230L360 262" stroke="var(--muted)" stroke-dasharray="3 3"/>
+        <text x="96" y="44">⚡ linear actuator</text><text x="222" y="120">bristle</text><text x="584" y="222" style="fill:var(--ink);font-size:11px">cuticle</text>
+        <text x="28" y="262">receptor lymph</text><text x="28" y="277">K⁺-rich, +40 mV</text><path d="M134 266H198" stroke="var(--muted)"/>
+        <text x="272" y="304">support cells</text><text x="244" y="358">sensory neuron</text><text x="30" y="382">axon, to the CNS</text>
+        <g transform="translate(360 246)">
+          <rect width="272" height="172" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+          <text x="10" y="16" style="font-size:11px">Dendrite tip, enlarged</text>
+          <rect id="cyto" x="10" width="190" fill="var(--cyto)"/>
+          <g id="springs" fill="none" stroke="var(--ink)" stroke-width="1.2"></g>
+          <g fill="var(--muted)"><rect x="10" y="136" width="190" height="6" rx="3"/><rect x="10" y="146" width="190" height="6" rx="3"/><rect x="10" y="156" width="190" height="6" rx="3"/></g>
+          <g id="mov">
+            <rect x="10" y="34" width="190" height="12" fill="var(--cut)"/><text x="16" y="43.5" style="font-size:9.5px;fill:var(--ink)">bristle's short arm</text>
+            <rect x="10" y="46" width="190" height="10" fill="var(--lymph)"/>
+            <rect x="10" y="56" width="190" height="4" fill="var(--ink)" opacity=".55"/>
+            <g id="chans"></g>
+            <text x="206" y="54" style="font-size:10px">lymph</text><text x="206" y="66" style="font-size:10px">membrane</text>
+          </g>
+          <text x="206" y="102" style="font-size:10px">gating spring</text><text x="206" y="152" style="font-size:10px">microtubules</text>
+        </g>
+      </svg>
+      <div class="runbar">
+        <button id="pPush" class="primary">Push</button>
+        <button id="pPlay" class="primary">Play</button>
+        <button id="pReset">Reset</button>
+        <label for="pSpeed" class="runlab">Speed</label>
+        <input type="range" id="pSpeed" min="10" max="800" step="10" value="100">
+        <output id="pSpeedo" for="pSpeed"></output>
+        <span id="newtSlot"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot k"></i>open channel, K⁺ entering the dendrite</span>
+        <span><i class="dot pos"></i>axon turning red: a spike on its way to the CNS</span>
+      </div>
+      <div class="cgrid">
+        <div class="chartcol"><p class="sect-title">Push at the bristle’s tip (µm)</p><canvas id="cD" aria-label="How far the rod has pushed the bristle's tip over time"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Channels open, p<sub>o</sub></p><canvas id="cP" aria-label="Fraction of the dendrite's channels open over time"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Receptor current, I<sub>R</sub> (pA)</p><canvas id="cI" aria-label="Receptor current over time"></canvas></div>
+        <div class="chartcol"><p class="sect-title">Membrane potential, V<sub>m</sub> (mV)</p><canvas id="cV" aria-label="The neuron's membrane potential over time, with its spikes"></canvas></div>
+      </div>
+    </div>
+    <div class="help" role="tabpanel" id="pane-brhelp" aria-labelledby="tab-brhelp" hidden>
+      <ul>
+        <li><b>The picture:</b> a slice through the cuticle. The bristle sits in a socket and turns about the small circle, its pivot. Its turn is drawn 4.8 times larger than it is, so that a 30 µm push on a 300 µm bristle brings it half way down to the cuticle. The part of it below the pivot is its short arm, drawn far longer than it is so you can see it; the box enlarges the place where the short arm meets the tip of the dendrite.</li>
+        <li><b>The actuator:</b> the box marked ⚡ drives a rod. The rod extends 10 µm for each volt and pushes the bristle’s tip; a negative voltage draws it back off the bristle.</li>
+        <li><b>The enlarged box:</b> the short arm presses the dendrite’s membrane toward the bundle of microtubules in its core. Each channel in the membrane is tied to the microtubules by a spring. A channel drawn split open, in purple, is open, and K⁺ from the lymph (the fluid around the dendrite’s tip) is passing through it. The six channels stand for a few hundred.</li>
+        <li><b>Charts:</b> one trial lasts 800 ms: 100 ms of rest, a 400 ms push (shaded), then 300 ms after the rod returns. The dashed line on the last chart is the threshold, −50 mV.</li>
+        <li><b>Speed:</b> milliseconds of the neuron’s time for each second of yours.</li>
+        <li><b>Controls:</b> any change runs the push again with the new setting.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-brlook" aria-labelledby="tab-brlook" hidden>
+      <ul>
+        <li>Compare the two ends of the lever in the readouts: micrometres at the tip, nanometres at the dendrite.</li>
+        <li>During a held push the first chart stays flat. Which of the other three stay flat, and which do not?</li>
+        <li>Find the smallest push that gives a spike, and the smallest that keeps the neuron firing to the end of the push. They are not the same push.</li>
+        <li>Watch the moment the rod returns. Where do the channels open, and the membrane potential, go compared with before the push?</li>
+        <li>Turn adaptation off and repeat. Then decide what adaptation is for.</li>
+        <li>Shorten the shaft, then the short arm. Which makes the bristle more sensitive to the same push?</li>
+      </ul>
+    </div>
+  </section>
+  <aside class="card panel wide">
+    <div class="vbox">
+      <span class="sect-title">Firing rate late in the push</span>
+      <span class="vnum" id="vRate">—</span>
+      <div class="vrow"><span>spikes in the first 50 ms of the push</span><b id="vEarly">—</b></div>
+      <div class="vrow"><span>rod has pushed</span><b id="vD">—</b></div>
+      <div class="vrow"><span>lever</span><b id="vLev">—</b></div>
+      <div class="vrow"><span>moved at the dendrite’s tip</span><b id="vX">—</b></div>
+      <div class="vrow"><span>channels open now</span><b id="vPo">—</b></div>
+      <div class="vrow"><span>receptor current now</span><b id="vI">—</b></div>
+    </div>
+    <fieldset>
+      <legend class="sect-title">The actuator, the bristle and the neuron</legend>
+      <div class="sgroup">
+        <span class="gtitle">Actuator</span>
+        <div class="row"><label for="pVolts">Voltage</label><input type="range" id="pVolts" min="-1" max="5" step="0.1" value="1.5"><output id="pVoltso" for="pVolts"></output>
+          <span class="hint">the rod extends 10 µm for each volt</span></div>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">Bristle</span>
+        <div class="row"><label for="pL">Shaft length</label><input type="range" id="pL" min="100" max="350" step="10" value="300"><output id="pLo" for="pL"></output>
+          <span class="hint">pivot to tip, where the rod pushes</span></div>
+        <div class="row"><label for="pA">Short arm</label><input type="range" id="pA" min="0.5" max="5" step="0.5" value="2"><output id="pAo" for="pA"></output>
+          <span class="hint">pivot to the dendrite’s tip</span></div>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">Neuron</span>
+        <label class="check" for="pAdapt"><input type="checkbox" id="pAdapt" checked>Adaptation</label>
+      </div>
+    </fieldset>
+  </aside>
+</div>
+
+<!-- =================== Part 2: the gating spring's curve =================== -->
+<h3 class="part">2 · The gating spring: how far, against how many channels open</h3>
+<section class="card stage" id="gs-card">
+  <div class="tabs" role="tablist" aria-label="Gating spring">
+    <button type="button" role="tab" id="tab-gs" aria-controls="pane-gs" aria-selected="true">Curve</button>
+    <button type="button" role="tab" id="tab-gshelp" aria-controls="pane-gshelp" aria-selected="false" tabindex="-1">How to read</button>
+  </div>
+  <div class="stage" role="tabpanel" id="pane-gs" aria-labelledby="tab-gs">
+    <div class="sqchart"><canvas id="cG" aria-label="Fraction of channels open against how far the dendrite's tip has been moved, with the bristle's present state as a dot"></canvas></div>
+  </div>
+  <div class="help" role="tabpanel" id="pane-gshelp" aria-labelledby="tab-gshelp" hidden>
+    <ul>
+      <li><b>Across:</b> how far the short arm has moved the dendrite’s tip, in nanometres. <b>Up:</b> the fraction of channels open.</li>
+      <li><b>The dashed curve:</b> the channels before any adaptation. <b>The solid curve:</b> the channels now. <b>The dot:</b> where the bristle is now, in the trial above.</li>
+      <li>Run a push in Part 1 and watch the dot and the solid curve together. The dot can only ever sit on the solid curve.</li>
+    </ul>
+  </div>
+</section>
+
+<h2 class="pagesec" id="theory-section">Theory</h2>
+<section class="card theory" id="brtheory">
+  <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
+  <div class="tabs" role="tablist" aria-label="Theory">
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">The lever</button>
+    <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">The gating spring</button>
+    <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Ohm’s law and the lymph</button>
+    <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">Adaptation and spikes</button>
+    <button type="button" role="tab" id="tab-th5" aria-controls="pane-th5" aria-selected="false" tabindex="-1">Your ear</button>
+    <button type="button" role="tab" id="tab-refs" aria-controls="pane-refs" aria-selected="false" tabindex="-1">References</button>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> A bristle is a seesaw with one very long side and one very short side. Push the long side a long way and the short side moves a tiny distance, but with great force. The neuron’s dendrite sits under the short side.</p>
+      <h3>A stiff hair on a pivot</h3>
+      <p>The shaft of a bristle is hollow cuticle, stiff enough that it does not bend under a light touch. It sits in a flexible socket and turns about it. The shaft carries on a little way past the pivot, and the tip of the sensory neuron’s dendrite is held against that short arm.</p>
+      <h3>Distance is divided</h3>
+      <p>When a stiff bar turns, every point on it moves in proportion to its distance from the pivot. Call the push at the tip D, the shaft’s length L, and the short arm’s length a. The short arm then moves</p>
+      <div class="eq">\[ x = D \times \frac{a}{L} \]</div>
+      <p><b>A worked number:</b> the actuator’s rod extends 10 µm per volt, so 1.5 V pushes the tip D = 15 µm. With L = 300 µm and a = 2 µm,</p>
+      <div class="eq">\[ x = 15\ \mathrm{\mu m} \times \frac{2}{300} = 0.1\ \mathrm{\mu m} = 100\ \mathrm{nm} \]</div>
+      <p>A push you could see under a dissecting microscope has become a movement about a hundredth of the width of the dendrite’s tip.</p>
+      <h3>Force is multiplied</h3>
+      <p>The lever does not lose the work you put in. Work is force times distance, so if the distance at the short arm is 150 times smaller, the force there is 150 times larger. A light touch on the bristle’s tip squeezes the dendrite hard. That is what the neuron needs: channels are moved by forces, and only over nanometres.</p>
+      <details class="fullderiv">
+        <summary>Show the derivation</summary>
+        <p>Let the bar turn by a small angle θ (in radians). A point at distance r from the pivot moves r·θ. So the tip moves D = L·θ and the short arm x = a·θ. Divide one by the other and θ cancels: x / D = a / L.</p>
+        <p>For the force, balance the turning effects (torques) about the pivot when the bar is still: F<sub>tip</sub>·L = F<sub>arm</sub>·a, so F<sub>arm</sub> = F<sub>tip</sub>·L / a. Multiply the two results: F<sub>arm</sub>·x = F<sub>tip</sub>·D. The work is the same at both ends.</p>
+      </details>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="push15">Push 15 µm</button> 100 nm at the dendrite.</p>
+      <p><button class="chip" data-try="short">A 100 µm shaft</button> The same push now moves the dendrite three times as far.</p>
+      <p><button class="chip" data-try="arm">A 0.5 µm short arm</button> A quarter of the movement. What happens to the spikes?</p>
+      <p><button class="chip" data-try="calc:v:1.5">The calculator at 1.5 V</button> The worked number.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> Each channel is tied to the cell’s skeleton by a tiny spring. Moving the membrane strains the spring, and a strained spring makes the channel more likely to be open. A little movement opens a few channels, more movement opens most of them, and after that there are none left to open.</p>
+      <h3>A channel opened directly by force</h3>
+      <p>The channels in the dendrite’s tip are not opened by a transmitter or by voltage. They are opened mechanically, which is why the neuron answers within a fraction of a millisecond: there is no chain of chemical steps to wait for. In the fly the channel is called NOMPC. It has a long coiled tail that reaches from the membrane to the bundle of microtubules in the dendrite’s core, and that tail is the spring.</p>
+      <h3>Open or shut is a matter of energy</h3>
+      <p>A single channel flickers between shut and open all the time, jostled by heat. What the spring changes is the odds. Moving the membrane by x puts energy into the spring, and that energy favours the open state. Each channel compares that energy with the energy of thermal jostling, kT:</p>
+      <div class="eq">\[ p_\mathrm{o} = \frac{1}{1 + e^{-z\,(x - x_{1/2})/kT}} \]</div>
+      <p>p<sub>o</sub> is the fraction of channels open, z is the force the spring puts on one channel for each nanometre of movement, and x<sub>1/2</sub> is the movement that opens half of them. Here z = 0.18 pN, kT = 4.1 pN·nm and x<sub>1/2</sub> = 60 nm.</p>
+      <p><b>A worked number:</b> at rest x = 0, so the exponent is +0.18 × 60 / 4.1 = 2.6, and p<sub>o</sub> = 1 / (1 + e<sup>2.6</sup>) ≈ 0.07. A few channels are open even with no push. With the 15 µm push, x = 100 nm, the exponent is −0.18 × 40 / 4.1 = −1.8, and p<sub>o</sub> = 1 / (1 + e<sup>−1.8</sup>) ≈ 0.85.</p>
+      <h3>Why the curve is S-shaped</h3>
+      <p>Far below x<sub>1/2</sub> nearly every channel is shut and far above it nearly every one is open; a channel cannot be more than open. The bristle is most sensitive in the steep middle, where a few nanometres change p<sub>o</sub> a lot. Every 23 nm (kT / z) multiplies the odds of being open by e, about 2.7.</p>
+      <details class="fullderiv">
+        <summary>Show the derivation</summary>
+        <p>For anything with two states that heat can flip between, the ratio of the time spent in each is set by their energy difference ΔE (the Boltzmann factor):</p>
+        <div class="eq">\[ \frac{p_\mathrm{open}}{p_\mathrm{shut}} = e^{-\Delta E/kT} \]</div>
+        <p>The spring makes ΔE fall in proportion to the movement: ΔE = −z (x − x<sub>1/2</sub>), which is zero when half are open. Since p<sub>shut</sub> = 1 − p<sub>open</sub>, solving for p<sub>open</sub> gives the equation above. The same curve describes a voltage-gated channel, with charge times voltage in place of force times distance.</p>
+      </details>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="small">Push 5 µm</button> 33 nm: still on the foot of the curve.</p>
+      <p><button class="chip" data-try="push15">Push 15 µm</button> 100 nm: most channels open, at first.</p>
+      <p><button class="chip" data-try="push50">Push 50 µm</button> Off the top of the curve. Is the first burst any faster than at 30 µm?</p>
+      <p><button class="chip" data-try="pull">Draw the rod back</button> Nothing pushes the dendrite, so nothing changes.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> An open channel is a path for current, and current through a path is set by Ohm’s law: the conductance times the driving force. The bristle sets the conductance. The cells around the dendrite set an unusually large driving force.</p>
+      <h3>The lymph is a battery</h3>
+      <p>The tip of the dendrite is not bathed in ordinary extracellular fluid. The support cells that built the bristle wall it off and pump K⁺ into the space around it. This fluid, the receptor lymph, is rich in K⁺ and sits at about +40 mV compared with the rest of the body. So the channels in the dendrite’s tip look out on +40 mV while the neuron’s cytoplasm is near −60 mV: a driving force of about 100 mV, carried in mostly by K⁺.</p>
+      <h3>Ohm’s law, once more</h3>
+      <div class="eq">\[ I_\mathrm{R} = g_\mathrm{R}\,(V_\mathrm{m} - E_\mathrm{lymph}), \qquad g_\mathrm{R} = g_\mathrm{max}\,p_\mathrm{o} \]</div>
+      <p>g<sub>max</sub> is the conductance with every channel open, 3 nS here, and E<sub>lymph</sub> = +40 mV. V<sub>m</sub> is below E<sub>lymph</sub>, so the current is inward and depolarizes the neuron. The rest of the membrane pulls back toward its own battery, and V<sub>m</sub> settles at the weighted average of the two, each battery weighted by its conductance:</p>
+      <div class="eq">\[ V_\mathrm{m} = \frac{g_\mathrm{rest}\,E_\mathrm{rest} + g_\mathrm{R}\,E_\mathrm{lymph}}{g_\mathrm{rest} + g_\mathrm{R}} \]</div>
+      <p><b>A worked number:</b> g<sub>rest</sub> = 5 nS and E<sub>rest</sub> = −65 mV. At rest p<sub>o</sub> = 0.07, so g<sub>R</sub> = 0.2 nS and</p>
+      <div class="eq">\[ V_\mathrm{m} = \frac{5 \times (-65) + 0.2 \times 40}{5 + 0.2} \approx -61\ \mathrm{mV} \]</div>
+      <p>The few channels open at rest already hold the neuron 4 mV above E<sub>rest</sub>, with a steady current of 0.2 nS × (−61 − 40) mV ≈ −20 pA. At the start of the 15 µm push p<sub>o</sub> = 0.85, g<sub>R</sub> = 2.6 nS, and V<sub>m</sub> heads for (−325 + 102) / 7.6 ≈ −29 mV. It never arrives: at −50 mV the neuron fires.</p>
+      <details class="fullderiv">
+        <summary>Show the derivation</summary>
+        <p>When V<sub>m</sub> has stopped changing no current is charging the membrane’s capacitance, so the two currents add to zero:</p>
+        <div class="eq">\[ g_\mathrm{rest}(V_\mathrm{m} - E_\mathrm{rest}) + g_\mathrm{R}(V_\mathrm{m} - E_\mathrm{lymph}) = 0 \]</div>
+        <p>Collect the terms with V<sub>m</sub> and divide by (g<sub>rest</sub> + g<sub>R</sub>). It is the same sum as for a synapse in The Chemical Synapse, with the lymph’s battery in place of the synapse’s.</p>
+      </details>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="small">Push 5 µm</button> A receptor current and a few millivolts. Does it reach −50 mV?</p>
+      <p><button class="chip" data-try="push15">Push 15 µm</button> Compare the current at the start and at the end of the push.</p>
+      <p><button class="chip" data-try="calc:v:0.5">The calculator at 0.5 V</button> Where V<sub>m</sub> settles, worked through.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> Hold the bristle still and the channels slowly close again, as if the neuron were getting used to the new position. It reports the push loudly when it happens and quietly, or not at all, while it lasts. Let go, and for a moment it is quieter than before.</p>
+      <h3>The curve slides along</h3>
+      <p>The springs do not stay strained. Over tens of milliseconds they relax toward the new position, which moves the whole S-shaped curve along the x axis. In the equation, x<sub>1/2</sub> grows by an amount x<sub>a</sub>:</p>
+      <div class="eq">\[ p_\mathrm{o} = \frac{1}{1 + e^{-z\,(x - x_\mathrm{a} - x_{1/2})/kT}} \]</div>
+      <p>Here x<sub>a</sub> moves 70% of the way to x, with a time constant of 30 ms. It never gets all the way, so a held push leaves a little extra current behind.</p>
+      <p><b>A worked number:</b> for the 15 µm push, x = 100 nm and x<sub>a</sub> ends at 70 nm. The exponent becomes +0.18 × 30 / 4.1 = 1.3 and p<sub>o</sub> falls from 0.85 to 0.21. Then g<sub>R</sub> = 0.63 nS and V<sub>m</sub> settles at (−325 + 25) / 5.63 ≈ −53 mV: below threshold. The neuron fires a burst and falls silent.</p>
+      <h3>From receptor potential to spikes</h3>
+      <p>The depolarization the channels produce is a receptor potential: graded, bigger for a bigger push, like the one in Sensory Receptors. It spreads down the dendrite to where the axon starts, and there the usual rule applies: above threshold the neuron fires, and the further above, the faster. A 30 µm push leaves p<sub>o</sub> at 0.5 after adaptation, V<sub>m</sub> heading for −41 mV, and the neuron firing steadily at about 100 spikes per second.</p>
+      <h3>Why adapt?</h3>
+      <p>Because the curve slides to wherever the bristle rests, its steep part is always near the present position. The neuron stays sensitive to a new small movement whether the bristle is standing free or already bent by a wing or a neighbour.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="push15">Push 15 µm</button> A burst, then silence. Watch Part 2 during it.</p>
+      <p><button class="chip" data-try="push30">Push 30 µm</button> A burst, then steady firing.</p>
+      <p><button class="chip" data-try="noadapt">Adaptation off, 15 µm</button> The neuron fires for the whole push.</p>
+      <p><button class="chip" data-try="curve">Show the curve</button> Part 2: the solid curve slides after each push.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> The hair cells in your inner ear work the same way as a fly’s bristle neuron: a lever, springs on channels, and a K⁺-rich fluid as the battery. Hearing and balance are this lesson at a smaller size and a higher speed.</p>
+      <h3>The same three parts</h3>
+      <table>
+        <thead><tr><th></th><th>Fly bristle</th><th>Hair cell in your ear</th></tr></thead>
+        <tbody>
+          <tr><td>Lever</td><td>the bristle’s shaft turning in its socket</td><td>the hair bundle: stiff rods (stereocilia) pivoting at their bases</td></tr>
+          <tr><td>Spring</td><td>each channel’s tail, tied to the microtubules</td><td>tip links: fine threads from each rod to its taller neighbour</td></tr>
+          <tr><td>Battery</td><td>receptor lymph: K⁺-rich, about +40 mV</td><td>endolymph: K⁺-rich, about +80 mV in the cochlea</td></tr>
+          <tr><td>Adaptation</td><td>the curve slides toward the held position</td><td>the same, by Ca²⁺ and a motor that resets the tip link’s tension</td></tr>
+          <tr><td>Output</td><td>the neuron itself fires spikes</td><td>no axon: a graded potential releases transmitter onto a nerve fibre</td></tr>
+        </tbody>
+      </table>
+      <h3>Why K⁺?</h3>
+      <p>Everywhere else in these lessons K⁺ leaves a cell when its channels open. It enters here because both the concentration and the voltage of the fluid are unusual: with as much K⁺ on the lymph side as in the cytoplasm there is no concentration gradient to push it out, and the lymph’s positive voltage pushes it in. Letting K⁺ carry the current means the sensory cell does not have to pump out Na⁺ after every stimulus; the support cells do the pumping instead.</p>
+      <h3>Direction matters</h3>
+      <p>A hair bundle bent toward its tallest rod opens channels; bent the other way it closes the few that were open at rest, and the cell hyperpolarizes. A fly’s bristle also answers best to one direction of push, the one that presses its short arm onto the dendrite.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-try="pull">Draw the rod back</button> The rod leaves the bristle, so unlike a hair bundle it is not pulled the other way.</p>
+      <p><button class="chip" data-try="push15">Push 15 µm, then watch the release</button> After the push fewer channels are open than at rest: the nearest this bristle comes to a push the other way.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane refs" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
+    <div class="deriv wide">
+      <h3>Where these ideas come from</h3>
+      <p>The original papers behind this lesson, oldest first.</p>
+      <ol class="reflist">
+        <li><b>Thurm U (1964).</b> Mechanoreceptors in the cuticle of the honey bee: fine structure and stimulus mechanism. <i>Science</i> 145:1063–1065. <a href="https://doi.org/10.1126/science.145.3636.1063" target="_blank" rel="noopener">doi:10.1126/science.145.3636.1063</a><br><span class="why">The dendrite’s tip, packed with microtubules, is squeezed by the base of the hair: the lever and where it acts.</span></li>
+        <li><b>Corey DP, Hudspeth AJ (1983).</b> Kinetics of the receptor current in bullfrog saccular hair cells. <i>Journal of Neuroscience</i> 3:962–976. <a href="https://doi.org/10.1523/JNEUROSCI.03-05-00962.1983" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.03-05-00962.1983</a><br><span class="why">Channels that open within microseconds of a movement: too fast for anything but a direct mechanical link.</span></li>
+        <li><b>Howard J, Hudspeth AJ (1988).</b> Compliance of the hair bundle associated with gating of mechanoelectrical transduction channels in the bullfrog’s saccular hair cell. <i>Neuron</i> 1:189–199. <a href="https://doi.org/10.1016/0896-6273(88)90139-0" target="_blank" rel="noopener">doi:10.1016/0896-6273(88)90139-0</a><br><span class="why">The gating spring: a spring on each channel, the S-shaped curve it gives, and the force it takes.</span></li>
+        <li><b>Walker RG, Willingham AT, Zuker CS (2000).</b> A <i>Drosophila</i> mechanosensory transduction channel. <i>Science</i> 287:2229–2234. <a href="https://doi.org/10.1126/science.287.5461.2229" target="_blank" rel="noopener">doi:10.1126/science.287.5461.2229</a><br><span class="why">Recording the receptor current from single fly bristles moved by a probe; it adapts; flies without NOMPC have almost none.</span></li>
+        <li><b>Zhang W, Cheng LE, Kittelmann M, et al. (2015).</b> Ankyrin repeats convey force to gate the NOMPC mechanotransduction channel. <i>Cell</i> 162:1391–1403. <a href="https://doi.org/10.1016/j.cell.2015.08.024" target="_blank" rel="noopener">doi:10.1016/j.cell.2015.08.024</a><br><span class="why">The channel’s coiled tail ties it to the microtubules and is needed for force to open it.</span></li>
+        <li><b>Jin P, Bulkley D, Guo Y, et al. (2017).</b> Electron cryo-microscopy structure of the mechanotransduction channel NOMPC. <i>Nature</i> 547:118–122. <a href="https://doi.org/10.1038/nature22981" target="_blank" rel="noopener">doi:10.1038/nature22981</a><br><span class="why">The tail seen directly: four coils shaped like springs under the channel.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card calc" id="br-calc">
+  <div class="calc-head">
+    <span class="sect-title">Bristle calculator</span>
+  </div>
+  <p class="caption">From the actuator’s voltage to where the membrane potential settles, one step at a time, at the start of a push and once the neuron has adapted to it. It leaves out the spikes: if V<sub>m</sub> would settle above −50 mV, the neuron fires instead.</p>
+  <div class="calc-body">
+    <div class="gsliders">
+      <div class="gion">
+        <div class="gh">The actuator</div>
+        <div class="gr"><label for="kV">voltage</label><input type="range" id="kV" min="0" max="5" step="0.1" value="1.5"><output id="kVo" for="kV"></output></div>
+        <div class="gr"><label for="kT">travel</label><input type="range" id="kT" min="1" max="20" step="1" value="10"><output id="kTo" for="kT"></output></div>
+      </div>
+      <div class="gion">
+        <div class="gh">The lever</div>
+        <div class="gr"><label for="kL">L</label><input type="range" id="kL" min="100" max="500" step="10" value="300"><output id="kLo" for="kL"></output></div>
+        <div class="gr"><label for="kA">a</label><input type="range" id="kA" min="0.5" max="5" step="0.5" value="2"><output id="kAo" for="kA"></output></div>
+      </div>
+      <div class="gion">
+        <div class="gh"><i class="dot k"></i> The channels</div>
+        <div class="gr"><label for="kH">x<sub>1/2</sub></label><input type="range" id="kH" min="20" max="150" step="5" value="60"><output id="kHo" for="kH"></output></div>
+        <div class="gr"><label for="kG">g<sub>max</sub></label><input type="range" id="kG" min="0.5" max="10" step="0.5" value="3"><output id="kGo" for="kG"></output></div>
+      </div>
+    </div>
+    <div class="calc-out">
+      <div class="out"><span class="big" id="kX">—</span><span class="caption">moved at the dendrite’s tip, x = D·a / L</span></div>
+      <div class="es"><span>push D <b id="kD">—</b></span><span>lever <b id="kLev">—</b></span></div>
+      <div class="es"><span>at the start: p<sub>o</sub> <b id="kP1">—</b></span><span>g<sub>R</sub> <b id="kG1">—</b></span><span>V<sub>m</sub> heads for <b id="kV1">—</b></span></div>
+      <div class="es"><span>adapted: p<sub>o</sub> <b id="kP2">—</b></span><span>g<sub>R</sub> <b id="kG2">—</b></span><span>V<sub>m</sub> heads for <b id="kV2">—</b></span></div>
+      <div class="gformula" id="kFormula" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+// ---------- shared: colours, numbers, canvases ----------
+const $ = id => document.getElementById(id);
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+let C = {};
+const colorHooks = [];
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['bg','surface','ink','muted','line','accent','k','pos','neg'].forEach(n => C[n] = cs.getPropertyValue('--' + n).trim());
+  C.fontMono = cs.getPropertyValue('--font-mono').trim() || 'monospace';
+  colorHooks.forEach(f => f());
+}
+readColors();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts) document.fonts.ready.then(readColors);
+const minus = s => String(s).replace('-', '−');
+const fmt = (v, d = 0) => minus(v.toFixed(d));
+// a canvas h CSS pixels tall (as wide as it is, for h = 0), cleared and ready to draw on
+function fit(c, h) {
+  const w = c.clientWidth || 300; if (!h) h = w;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.font = `11px ${C.fontMono}`;
+  return [g, w, h];
+}
+
+// ---------- the model: the same one, with the same numbers, as Newt's Bristle simulator (bristle.py) ----------
+const M = { kT: 4.1, Z: 0.18, XH: 60, ADAPT: 0.7, TAUA: 30, GMAX: 3, ELYMPH: 40, GL: 5, EL: -65, CM: 50, VTH: -50, VRESET: -68, TREF: 2,
+            UMV: 10, STOP: 0.3, T: 800, T0: 100, T1: 500, DT: 0.05, KEEP: 2 };
+const gate = (x, xa, xh = M.XH) => 1 / (1 + Math.exp(-M.Z * (x - xa - xh) / M.kT));
+const settle = g => (M.GL * M.EL + g * M.ELYMPH) / (M.GL + g);
+
+// ---------- Parts 1 and 2: one push, run in time ----------
+const Bristle = (() => {
+  const S = { volts: 1.5, L: 300, a: 2, adapt: true };
+  let R = null, t = 0, playing = false, dirty = true, speed = 100, autoTimer = 0;
+
+  // the whole trial at once (it takes a millisecond); the page then plays it back
+  function run() {
+    const n = Math.round(M.T / M.DT / M.KEEP), r = { n, rod: new Float32Array(n), D: new Float32Array(n), x: new Float32Array(n),
+      xa: new Float32Array(n), po: new Float32Array(n), I: new Float32Array(n), V: new Float32Array(n), spikes: [] };
+    let rod = 0, xa = 0, V = settle(M.GMAX * gate(0, 0)), refr = 0, spk = false;
+    for (let i = 0; i < n * M.KEEP; i++) {
+      const tm = i * M.DT, target = tm >= M.T0 && tm < M.T1 ? S.volts * M.UMV : 0;
+      rod += (target - rod) * Math.min(1, M.DT / 1);                    // the rod takes about 1 ms
+      const D = Math.min(Math.max(rod, 0), M.STOP * S.L), x = S.a * D / S.L * 1000;   // it pushes, it doesn't pull
+      xa += M.DT * ((S.adapt ? M.ADAPT * x : 0) - xa) / M.TAUA;
+      const po = gate(x, xa), I = M.GMAX * po * (V - M.ELYMPH);
+      if (refr > 0) { refr -= M.DT; V = M.VRESET; }
+      else { V += M.DT * (-M.GL * (V - M.EL) - I) / M.CM; if (V >= M.VTH) { spk = true; r.spikes.push(tm); V = M.VRESET; refr = M.TREF; } }
+      if (i % M.KEEP === M.KEEP - 1) { const k = (i / M.KEEP) | 0; r.rod[k] = rod; r.D[k] = D; r.x[k] = x; r.xa[k] = xa; r.po[k] = po; r.I[k] = I; r.V[k] = spk ? 30 : V; spk = false; }
+    }
+    const within = (a, b) => r.spikes.filter(s => s >= a && s < b).length;
+    r.early = within(M.T0, M.T0 + 50); r.late = within(M.T1 - 200, M.T1) * 5;
+    return r;
+  }
+  const at = () => Math.min(R.n - 1, Math.max(0, Math.round(t / (M.DT * M.KEEP)) - 1));
+
+  // ----- the picture -----
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (p, tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const XS = [0, 1, 2, 3, 4, 5].map(i => 28 + 31 * i), ORD = [3, 0, 5, 2, 4, 1];
+  const SP = XS.map(() => mk($('springs'), 'path', {}));
+  const CH = XS.map(xi => ({ l: mk($('chans'), 'rect', { y: 52, width: 5, height: 12 }), r: mk($('chans'), 'rect', { y: 52, width: 5, height: 12 }),
+    pore: mk($('chans'), 'rect', { x: xi - 3, y: 56, width: 6, height: 4, fill: 'var(--cyto)' }), dot: mk($('chans'), 'circle', { cx: xi, cy: 70, r: 2.5, fill: 'var(--k)' }) }));
+  const zig = (x, y0, y1) => { let d = `M${x} ${y0}`; for (let k = 1; k < 8; k++) d += `L${x + (k % 2 ? 5 : -5)} ${(y0 + (y1 - y0) * k / 8).toFixed(1)}`; return d + `L${x} ${y1}`; };
+  function drawPic() {
+    const k = at(), rod = R.rod[k], D = R.D[k], x = R.x[k], po = R.po[k];
+    // the turn is drawn LARGER times what it is, so it can be seen: 30 µm on a 300 µm shaft is half way to the cuticle
+    const LARGER = 4.8, len = S.L * 0.5, py = -len * 0.92, turn = Math.min(50, LARGER * D / S.L * 180 / Math.PI);
+    const reach = rod >= 0 ? Math.tan(turn * Math.PI / 180) * -py : Math.max(-25, LARGER * rod * 0.46);
+    $('shaft').setAttribute('transform', `translate(230 215) rotate(${(35 + turn).toFixed(2)})`);
+    $('shaftp').setAttribute('d', `M-6 20L6 20L5 0L0 ${-len}L-5 0Z`);
+    $('rod').setAttribute('d', `M${(-4 + reach).toFixed(1)} ${py}L-60 ${py}`); $('act').setAttribute('y', py - 14);
+    const tm = t, spiking = R.spikes.some(s => s <= tm && s > tm - Math.max(3, speed * 0.08));
+    $('axon').setAttribute('stroke', spiking ? 'var(--pos)' : 'var(--accent)');
+    const s = Math.max(-60, Math.min(220, x)) * 0.2;
+    $('mov').setAttribute('transform', `translate(0 ${s.toFixed(1)})`);
+    $('cyto').setAttribute('y', 60 + s); $('cyto').setAttribute('height', 106 - s);
+    XS.forEach((xi, i) => {
+      const open = po > (ORD[i] + 0.5) / 6, c = CH[i], col = open ? 'var(--k)' : 'var(--muted)';
+      SP[i].setAttribute('d', zig(xi, 60 + s, 136));
+      c.l.setAttribute('x', open ? xi - 8 : xi - 5); c.r.setAttribute('x', open ? xi + 3 : xi); c.l.setAttribute('fill', col); c.r.setAttribute('fill', col);
+      c.pore.setAttribute('visibility', open ? 'visible' : 'hidden'); c.dot.setAttribute('visibility', open ? 'visible' : 'hidden');
+    });
+  }
+
+  // ----- the charts: each trace grows from the left as the trial runs -----
+  function trace(c, buf, lo, hi, col, dash) {
+    const [g, w, h] = fit(c, 130), L = 42, T = 6, B = 20, pw = w - L - 6, ph = h - T - B;
+    const X = ms => L + pw * ms / M.T, Y = v => T + ph * (1 - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo));
+    g.fillStyle = C.line; g.globalAlpha = 0.45; g.fillRect(X(M.T0), T, X(M.T1) - X(M.T0), ph); g.globalAlpha = 1;
+    g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(L + .5, T + .5, pw, ph);
+    g.fillStyle = C.muted; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText(minus(hi), L - 5, T + 5); g.fillText(minus(lo), L - 5, T + ph - 5);
+    if (dash != null) { g.setLineDash([3, 3]); g.beginPath(); g.moveTo(L, Y(dash)); g.lineTo(L + pw, Y(dash)); g.stroke(); g.setLineDash([]); g.fillText(minus(dash), L - 5, Y(dash)); }
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let ms = 0; ms <= M.T; ms += 200) g.fillText(ms + (ms === M.T ? ' ms' : ''), Math.min(X(ms), L + pw - 16), T + ph + 5);
+    const k1 = at(); if (t <= 0) return;
+    g.strokeStyle = C[col]; g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
+    for (let k = 0; k <= k1; k++) { const x = X((k + 1) * M.DT * M.KEEP), y = Y(buf[k]); k ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+  }
+  function gateChart() {
+    const [g, w, h] = fit($('cG'), 0), L = 40, T = 10, pw = w - L - 12, ph = h - T - 40, x0 = -100, x1 = 300;
+    const X = v => L + pw * (v - x0) / (x1 - x0), Y = v => T + ph * (1 - v), k = at(), xa = R.xa[k], x = R.x[k];
+    g.strokeStyle = C.line; g.lineWidth = 1; g.strokeRect(L + .5, T + .5, pw, ph); g.fillStyle = C.muted;
+    g.textAlign = 'right'; g.textBaseline = 'middle'; [0, 0.5, 1].forEach(v => g.fillText(v, L - 6, Y(v)));
+    g.textAlign = 'center'; g.textBaseline = 'top'; [-100, 0, 100, 200, 300].forEach(v => g.fillText(minus(v), X(v), T + ph + 6));
+    g.fillText('moved at the dendrite’s tip (nm)', L + pw / 2, T + ph + 22);
+    const curve = (xa, col, dashed) => { g.strokeStyle = col; g.lineWidth = dashed ? 1 : 2; g.setLineDash(dashed ? [4, 3] : []); g.beginPath();
+      for (let v = x0; v <= x1; v += 2) { const y = Y(gate(v, xa)); v === x0 ? g.moveTo(X(v), y) : g.lineTo(X(v), y); } g.stroke(); g.setLineDash([]); };
+    curve(0, C.muted, true); curve(xa, C.k, false);
+    g.fillStyle = C.pos; g.beginPath(); g.arc(X(Math.min(x1, x)), Y(R.po[k]), 5, 0, 7); g.fill();
+  }
+  function drawCharts() {
+    const top = Math.max(40, Math.ceil(Math.min(S.volts * M.UMV, M.STOP * S.L) / 20) * 20);
+    trace($('cD'), R.D, 0, top, 'muted'); trace($('cP'), R.po, 0, 1, 'k');
+    trace($('cI'), R.I, -350, 0, 'accent'); trace($('cV'), R.V, -80, 40, 'ink', M.VTH);
+    gateChart();
+  }
+  function readouts() {
+    const k = at(), done = t >= M.T, ratio = +(S.L / S.a).toPrecision(3);
+    $('vRate').textContent = done ? R.late + ' spikes/s' : '—';
+    $('vEarly').textContent = t >= M.T0 + 50 ? R.early : '—';
+    $('vD').textContent = R.rod[k] < -0.5 ? 'drawn back' : fmt(R.D[k], 1) + ' µm';
+    $('vLev').textContent = `movement ÷ ${ratio}, force × ${ratio}`;
+    $('vX').textContent = fmt(R.x[k], 0) + ' nm';
+    $('vPo').textContent = fmt(R.po[k] * 100, 0) + '%';
+    $('vI').textContent = fmt(R.I[k], 0) + ' pA';
+  }
+
+  // ----- controls -----
+  function sync() {
+    $('pVolts').value = S.volts; $('pVoltso').textContent = fmt(S.volts, 1) + ' V';
+    $('pL').value = S.L; $('pLo').textContent = S.L + ' µm';
+    $('pA').value = S.a; $('pAo').textContent = S.a + ' µm';
+    $('pAdapt').checked = S.adapt;
+  }
+  const showSpeed = () => { $('pSpeedo').textContent = speed + ' ms/s'; };
+  const showPlay = () => { $('pPlay').textContent = playing ? 'Pause' : 'Play'; };
+  const autoPush = (delay = 0) => { clearTimeout(autoTimer); autoTimer = setTimeout(() => $('pPush').click(), delay); };
+  $('pVolts').addEventListener('input', () => { S.volts = +$('pVolts').value; sync(); autoPush(350); });
+  $('pL').addEventListener('input', () => { S.L = +$('pL').value; sync(); autoPush(350); });
+  $('pA').addEventListener('input', () => { S.a = +$('pA').value; sync(); autoPush(350); });
+  $('pAdapt').addEventListener('change', () => { S.adapt = $('pAdapt').checked; autoPush(); });
+  $('pSpeed').addEventListener('input', () => { speed = +$('pSpeed').value; showSpeed(); });
+  $('pPush').addEventListener('click', () => { R = run(); t = 0; dirty = true; });      // frames.js then presses Play if it was paused
+  $('pPlay').addEventListener('click', () => { if (!playing && t >= M.T) t = 0; playing = !playing; showPlay(); dirty = true; });
+  $('pReset').addEventListener('click', () => { Object.assign(S, { volts: 1.5, L: 300, a: 2, adapt: true }); sync(); R = run(); t = 0; if (playing) $('pPlay').click(); dirty = true; });
+
+  // ----- run -----
+  let last = performance.now();
+  function loop(now) {
+    const real = Math.min(0.05, (now - last) / 1000); last = now;
+    if (playing && t < M.T) { t = Math.min(M.T, t + speed * real); dirty = true; if (t >= M.T) { playing = false; showPlay(); } }
+    if (dirty) { drawPic(); drawCharts(); readouts(); dirty = false; }
+    requestAnimationFrame(loop);
+  }
+  colorHooks.push(() => { dirty = true; });
+  addEventListener('resize', () => { dirty = true; });
+  Frames.onRestore(() => { dirty = true; });
+  R = run(); sync(); showSpeed(); showPlay();
+  Frames.sim(() => playing, 'pPlay', ['pPush']);   // frames.js: starts paused, pauses itself when left alone
+  requestAnimationFrame(loop);
+
+  return { set(o) { Object.assign(S, { volts: 1.5, L: 300, a: 2, adapt: true }, o); sync(); }, get: () => ({ ...S }) };
+})();
+
+// ---------- the calculator ----------
+const Calc = (() => {
+  const ids = ['kV', 'kT', 'kL', 'kA', 'kH', 'kG'];
+  function update() {
+    const [v, travel, L, a, xh, gmax] = ids.map(id => +$(id).value);
+    $('kVo').textContent = fmt(v, 1) + ' V'; $('kTo').textContent = travel + ' µm/V'; $('kLo').textContent = L + ' µm'; $('kAo').textContent = a + ' µm';
+    $('kHo').textContent = xh + ' nm'; $('kGo').textContent = gmax + ' nS';
+    const D = Math.min(v * travel, M.STOP * L), x = D * a / L * 1000, ratio = +(L / a).toPrecision(3);
+    const p1 = gate(x, 0, xh), p2 = gate(x, M.ADAPT * x, xh), v1 = (M.GL * M.EL + gmax * p1 * M.ELYMPH) / (M.GL + gmax * p1), v2 = (M.GL * M.EL + gmax * p2 * M.ELYMPH) / (M.GL + gmax * p2);
+    const fires = vv => vv >= M.VTH ? ' (above threshold: it fires)' : '';
+    $('kX').textContent = fmt(x, 0) + ' nm'; $('kD').textContent = fmt(D, 1) + ' µm'; $('kLev').textContent = `÷ ${ratio}`;
+    $('kP1').textContent = fmt(p1, 2); $('kG1').textContent = fmt(gmax * p1, 2) + ' nS'; $('kV1').textContent = fmt(v1, 0) + ' mV' + fires(v1);
+    $('kP2').textContent = fmt(p2, 2); $('kG2').textContent = fmt(gmax * p2, 2) + ' nS'; $('kV2').textContent = fmt(v2, 0) + ' mV' + fires(v2);
+    $('kFormula').innerHTML = `x = ${fmt(D, 1)} µm × ${a} / ${L} = ${fmt(x, 0)} nm &nbsp;·&nbsp; at the start V<sub>m</sub> → (5 × (−65) + ${fmt(gmax * p1, 2)} × 40) / (5 + ${fmt(gmax * p1, 2)}) = ${fmt(v1, 0)} mV`;
+  }
+  ids.forEach(id => $(id).addEventListener('input', update));
+  Frames.onRestore(update);
+  update();
+  return { set(name, v) { const el = { v: 'kV', t: 'kT', L: 'kL', a: 'kA', h: 'kH', g: 'kG' }[name]; $(el).value = v; $(el).dispatchEvent(new Event('input')); } };
+})();
+</script>
+<script>
+// ---------- tabs, Start here and Try it buttons, and the way into Newt's Bristle simulator ----------
+(() => {
+  const $ = id => document.getElementById(id);
+  function showTab(tab) {
+    tab.parentElement.querySelectorAll('[role=tab]').forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    dispatchEvent(new Event('resize'));   // a chart drawn while its pane was hidden needs its width again
+  }
+  document.querySelectorAll('[role=tablist]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => showTab(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; showTab(n); n.focus(); }
+      });
+    });
+  });
+  const into = id => $(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // set the push and the bristle, show the picture, and push
+  const go = o => { Bristle.set(o); showTab($('tab-br')); into('br-card'); $('pPush').click(); };
+  const TRY = {
+    push15: () => go({ volts: 1.5 }),
+    push30: () => go({ volts: 3 }),
+    push50: () => go({ volts: 5 }),
+    small: () => go({ volts: 0.5 }),
+    pull: () => go({ volts: -1 }),
+    noadapt: () => go({ volts: 1.5, adapt: false }),
+    short: () => go({ volts: 1.5, L: 100 }),
+    arm: () => go({ volts: 1.5, a: 0.5 }),
+    curve: () => { showTab($('tab-gs')); into('gs-card'); },
+  };
+  document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => {
+    const [what, name, v] = b.dataset.try.split(':');
+    if (what === 'calc') { Calc.set(name, +v); into('br-calc'); }
+    else TRY[what]();
+  }));
+  // inside Newt: a button that opens the Bristle simulator, where the same neuron can be recorded
+  window.__newtBridge?.then(bridge => {
+    if (!bridge?.toBristle) return;                       // a browser, or a Newt without the simulator
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = 'Record it in Newt';
+    btn.title = 'Open the Bristle simulator: give the neuron an input, then push the bristle with the Stimulator (try steps of 0.5 to 3 V, 200 ms each)';
+    btn.addEventListener('click', () => bridge.toBristle());
+    $('newtSlot').appendChild(btn);
+  });
+})();
+</script>
+<!-- The floating bar of main controls, and fill-in boxes for every slider -->
+<script src="floatbar.js"></script>
+<script src="sliders.js"></script>
+</body>
+</html>

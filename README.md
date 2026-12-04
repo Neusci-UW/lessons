@@ -34,6 +34,7 @@ full, self-contained lesson page; its DRAFT banner lists what still needs checki
 | `active_dendrites.html` | The back-propagating spike, NMDA spikes from clustered inputs, and HCN channels shortening far EPSPs |
 | `glia.html` | Astrocytes buffering K⁺ outside and clearing glutamate; the other glia |
 | `sensory.html` | Sensory receptors: receptor potential to spike rate; slowly vs rapidly adapting endings, vibration |
+| `bristle.html` | The touch bristle: a lever (movement divided, force multiplied), a gating spring on each channel (the S-shaped curve), the K⁺-rich lymph as a battery, adaptation; hair cells compared. Its neuron can be recorded in Newt’s Bristle simulator |
 | `circuits.html` | The stretch reflex with reciprocal inhibition, and lateral inhibition (Mach bands) |
 ## Running a page
 
