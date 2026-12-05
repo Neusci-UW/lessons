@@ -17,8 +17,10 @@ page with ?edit (or press Edit lesson in Argus), right-click the page and choose
 "Insert question here" or "Make this a region". Argus saves into the questions folder; a
 browser downloads the file, to be put in the questions folder by hand.
 
-Progress is kept in the browser (localStorage). Locking parts of the page steers
-attention; it isn't security: anyone can read a lesson file. */
+Progress is kept in the browser (localStorage). In Argus each signed-in person has their own
+storage, and every lesson on the page tells Argus how many of its questions are answered
+(bridge.progress), for the quest journal. Locking parts of the page steers attention; it
+isn't security: anyone can read a lesson file. */
 (() => {
   const A = window.LESSON_ADAPTER;
   if (!A || window.ArgusLesson) return;
@@ -356,7 +358,26 @@ html.ls-editing body{padding-right:420px}
 
   // ---------- the lesson bar ----------
   let bar = null;
+  // Argus's quest journal: each lesson on the page, how many of its questions are answered
+  let told = '';
+  function report() {
+    if (!bridge?.progress) return;
+    const rows = Object.values(lessons).map(l => {
+      let p = progress, qs = order;
+      if (l !== L) {
+        qs = l.questions || [];
+        try { p = JSON.parse(localStorage.getItem('argus.lesson.' + l.id + '.v1') || '{}') || {}; } catch (e) { p = {}; }
+      }
+      return [l.id, l.title || l.id, qs.filter(q => p[q.id]?.done).length, qs.length];
+    });
+    const now = JSON.stringify(rows);
+    if (now === told) return;
+    told = now;
+    rows.forEach(r => { try { bridge.progress(...r); } catch (e) { /* Argus older than the journal */ } });
+  }
+
   function drawBar() {
+    report();
     // a lesson with no questions shows no bar, except where it can be edited
     if (!L || editing || (!L.questions.length && !editAllowed)) { bar?.remove(); bar = null; return; }
     if (!bar) { bar = mk('div', 'ls-bar'); document.body.appendChild(bar); }
@@ -414,7 +435,7 @@ html.ls-editing body{padding-right:420px}
     if (!(window.qt?.webChannelTransport && window.QWebChannel)) return res(null);
     try { new window.QWebChannel(window.qt.webChannelTransport, ch => res(ch.objects.argusLessons || null)); } catch (e) { res(null); }
   });
-  window.__newtBridge.then(b => { bridge = b; });
+  window.__newtBridge.then(b => { bridge = b; if (ready || L) report(); });
 
   // ---------- editor ----------
   let panel = null, view = { kind: 'list' }, menu = null, picked = null, status = '';
