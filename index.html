@@ -58,6 +58,9 @@ a.lesson .parts{ grid-column:2; display:flex; flex-wrap:wrap; gap:5px; margin-to
 .pc{ font-size:.8rem; border:1px solid var(--line); background:var(--bg); color:var(--muted); border-radius:8px; padding:1px 8px; transition:background .15s, color .15s, border-color .15s; }
 .pc .n{ font-family:var(--font-mono); margin-right:5px; opacity:.75; }
 .pc.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+/* where the lessons apply, most general first: a heading over each group */
+ol.list li.grp h3{ margin:12px 0 -4px; }
+ol.list li.grp:first-child h3{ margin-top:0; }
 .foot{ margin-top:22px; font-size:.9rem; }
 .foot a{ color:var(--muted); }
 .foot a:hover{ color:var(--accent); }
@@ -96,6 +99,21 @@ svg.has-hint .region.hint{ opacity:1; }
 .lbl.on{ fill:var(--accent); }
 .lbl.in{ pointer-events:none; font-size:12px; }
 .region.on .lbl.in{ fill:var(--on-accent); }
+/* places beyond the six parts. The extracellular space is the map's own background (its label is the
+   handle); the cells before and after are the circuit; the myelin lights with the axon and with glia. */
+.region .bg{ fill:transparent; pointer-events:none; transition:fill .15s; }
+.region.on .bg, .region.hint .bg, .region:focus-visible .bg{ fill:var(--accent-wash); }
+.region .str{ fill:none; stroke:var(--surface); stroke-width:2; pointer-events:none; }
+.region.other .o-st{ transition:stroke .15s; }
+.region.other .o-fl{ transition:fill .15s; }
+.region.other:hover .o-st, .region.other:focus-visible .o-st{ stroke:var(--cell); }
+.region.other:hover .o-fl, .region.other:focus-visible .o-fl{ fill:var(--cell); }
+.region.other.on .o-st, .region.other.hint .o-st{ stroke:var(--accent); }
+.region.other.on .o-fl, .region.other.hint .o-fl{ fill:var(--accent); }
+.region.other.on .o-tx, .region.other.hint .o-tx{ fill:var(--accent); }
+svg.has-sel .region.other:not(.on), svg.has-hint .region.other:not(.hint):not(.on){ opacity:1; }
+.region.myelin{ pointer-events:none; }
+.region[data-r="axon"]:hover + .myelin .my, .region[data-r="axon"]:focus-visible + .myelin .my{ stroke:var(--cell-hi); }
 
 /* follow-the-signal strip */
 .seg{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:14px 0 16px; }
@@ -179,13 +197,19 @@ body.hide-gaps .gaps{ display:none; }
   <p class="sec-p">Click a part of the cell to see what it does, the rule that governs it, and which lesson covers it. A signal enters at the post-synapse on the left and leaves at the pre-synapse on the right.</p>
   <div class="card map">
     <svg id="cell" viewBox="0 0 1000 340" role="group" aria-label="A neuron. Select a part to read about it.">
-      <!-- other cells, faded -->
-      <g class="other" aria-hidden="true">
+      <!-- the extracellular space: the map's own background (its label is the handle) -->
+      <g class="region" data-r="ecs" tabindex="0" role="button" aria-label="Extracellular space">
+        <rect class="bg" x="2" y="2" width="996" height="336" rx="8"/>
+      </g>
+
+      <!-- the cells before and after, faded: the circuit -->
+      <g class="region other" data-r="circuit" tabindex="0" role="button" aria-label="Circuit: the cells before and after">
+        <path class="hit" d="M262 6 C 240 26 214 42 200 55 M938 22 C 918 80 914 130 916 170 C 917 190 920 205 925 220"/>
         <path class="o-st" stroke-width="4" d="M262 6 C 240 26 214 42 200 55"/>
         <circle class="o-fl" cx="197" cy="64" r="8"/>
-        <path class="o-st" stroke-width="12" d="M938 22 C 918 90 914 150 916 190 C 918 240 926 290 940 330"/>
+        <path class="o-st" stroke-width="12" d="M938 22 C 918 80 914 130 916 170 C 917 190 920 205 925 220"/>
         <text class="o-tx" x="268" y="17">axon of another cell</text>
-        <text class="o-tx" x="996" y="304" text-anchor="end">downstream cell</text>
+        <text class="o-tx" x="930" y="14" text-anchor="end">downstream cell</text>
       </g>
 
       <!-- dendrites (drawn under the cell body) -->
@@ -204,6 +228,13 @@ body.hide-gaps .gaps{ display:none; }
         <path class="st" stroke-width="5" d="M330 88 C 322 70 310 52 296 34"/>
         <path class="st" stroke-width="4" d="M330 88 C 346 70 362 56 384 40"/>
         <path class="st" stroke-width="8" d="M364 228 C 364 252 360 274 352 296 C 346 312 338 322 326 332"/>
+      </g>
+
+      <!-- a sensory ending: a capsule on one dendrite's tip, the other way in -->
+      <g class="region" data-r="sens" tabindex="0" role="button" aria-label="Sensory ending">
+        <circle class="hit" cx="52" cy="309" r="21"/>
+        <ellipse class="st" stroke-width="2.5" cx="52" cy="309" rx="19" ry="11"/>
+        <ellipse class="st" stroke-width="2" cx="54" cy="308" rx="11" ry="6"/>
       </g>
 
       <!-- post-synapse: spines -->
@@ -235,10 +266,21 @@ body.hide-gaps .gaps{ display:none; }
       <g class="region" data-r="axon" tabindex="0" role="button" aria-label="Axon">
         <path class="hit" d="M486 190 L 812 190"/>
         <path class="st" stroke-width="4" d="M486 190 L 812 190"/>
+      </g>
+      <!-- myelin: part of the axon, and made by glia -->
+      <g class="region myelin" data-r="axon" data-also="glia">
         <rect class="my" x="494" y="182" width="66" height="16" rx="8"/>
         <rect class="my" x="568" y="182" width="66" height="16" rx="8"/>
         <rect class="my" x="642" y="182" width="66" height="16" rx="8"/>
         <rect class="my" x="716" y="182" width="66" height="16" rx="8"/>
+      </g>
+
+      <!-- glia: an astrocyte, one foot on the axon -->
+      <g class="region" data-r="glia" tabindex="0" role="button" aria-label="Glia">
+        <circle class="hit" cx="528" cy="116" r="30"/>
+        <path class="st" stroke-width="3" d="M528 112 L506 96 M528 112 L502 122 M528 112 L518 142 M528 112 L550 102 M528 112 C 534 136 536 156 534 172"/>
+        <circle class="fl" cx="528" cy="112" r="8"/>
+        <circle class="fl" cx="534" cy="176" r="4"/>
       </g>
 
       <!-- pre-synapse: terminals -->
@@ -256,12 +298,22 @@ body.hide-gaps .gaps{ display:none; }
         <circle class="ves" cx="893" cy="186" r="1.8"/><circle class="ves" cx="899" cy="191" r="1.8"/><circle class="ves" cx="893" cy="194" r="1.8"/>
       </g>
 
+      <!-- muscle: a fibre under one terminal -->
+      <g class="region" data-r="muscle" tabindex="0" role="button" aria-label="Muscle">
+        <rect class="fl" x="846" y="256" width="124" height="32" rx="8"/>
+        <path class="str" d="M862 258V286M878 258V286M894 258V286M910 258V286M926 258V286M942 258V286M958 258V286"/>
+      </g>
+
       <!-- labels -->
       <text class="lbl" data-r="post" x="214" y="72">Post-synapse</text>
       <text class="lbl" data-r="dend" x="30" y="194">Dendrites</text>
       <text class="lbl" data-r="ais" x="462" y="218" text-anchor="middle">Axon initial segment</text>
       <text class="lbl" data-r="axon" x="650" y="168" text-anchor="middle">Axon (myelinated)</text>
       <text class="lbl" data-r="pre" x="852" y="114" text-anchor="middle">Pre-synapse</text>
+      <text class="lbl" data-r="glia" x="558" y="108">Glia</text>
+      <text class="lbl" data-r="sens" x="78" y="332">Sensory ending</text>
+      <text class="lbl" data-r="muscle" x="908" y="308" text-anchor="middle">Muscle</text>
+      <text class="lbl" data-r="ecs" x="640" y="326" text-anchor="middle">Extracellular space</text>
     </svg>
     <p class="note">Not to scale: spines and terminals are drawn far larger, and a real axon can be thousands of times longer than the cell body is wide.</p>
   </div>
@@ -284,14 +336,18 @@ const ON = COURSE.filter(c => c.on);
 const NUM = Object.fromEntries(ON.map((c, i) => [c.file, i + 1]));
 const TITLE = Object.fromEntries(COURSE.map(c => [c.file, c.title]));
 const pad = n => String(n).padStart(2, "0");
-// Each lesson's steps on the map, from neuronmap.js (the lesson pages' strips show the same)
-const MAP_STEPS = window.NeuronMap.steps, MAP_PARTS = window.NeuronMap.parts;
-const stepChips = f => MAP_STEPS.filter(s => (MAP_PARTS[f] || []).includes(s.k))
-  .map(s => `<span class="pc" data-part="${s.k}"><span class="n">${s.n}</span>${s.name}</span>`).join("");
+// Where each lesson applies, from neuronmap.js (the lesson pages' strips show the same): its labels,
+// what they light on the map, and a heading wherever the next lesson applies somewhere else
+const MAP_PARTS = window.NeuronMap.parts;
+const stepChips = f => window.NeuronMap.labels(f)
+  .map(s => `<span class="pc" data-part="${s.k}">${s.n ? `<span class="n">${s.n}</span>` : ""}${s.name}</span>`).join("");
 const list = document.getElementById("lessonList");
+let group = "";
 list.innerHTML = ON.map((c, i) => {
-  const chips = stepChips(c.file);
-  return `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span>${chips ? `<span class="parts" aria-label="On the neuron map">${chips}</span>` : ""}</a></li>`;
+  const chips = stepChips(c.file), g = window.NeuronMap.groupOf(c.file);
+  const head = g && g !== group ? `<li class="grp"><h3>${g}</h3></li>` : "";
+  if (g) group = g;
+  return head + `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span>${chips ? `<span class="parts" aria-label="On the neuron map">${chips}</span>` : ""}</a></li>`;
 }).join("");
 
 // ---------- voltage shapes for the small traces ----------
@@ -441,6 +497,32 @@ const R = {
   },
 };
 const ORDER = ["post", "dend", "soma", "ais", "axon", "pre"];
+// Places beyond the six parts (neuronmap.js). A signal doesn't pass them in turn, so they have no
+// number and a short panel: where it is, what it does, its lessons.
+Object.assign(R, {
+  sens: { name: "Sensory ending",
+    where: "The far end of a sensory neuron, in the skin, a muscle or another organ: where a touch, a stretch or another stimulus meets the nervous system.",
+    job: "Turns a stimulus into a voltage change, the receptor potential, which takes the place of synaptic input.",
+    gaps: [["Sensory receptors: mechanically gated channels, the receptor potential, and slowly and rapidly adapting endings.", "sensory.html"]] },
+  ecs: { name: "Extracellular space",
+    where: "The thin layer of salty fluid around every cell: high in Na⁺ and Cl⁻, low in K⁺.",
+    job: "One half of every concentration difference, the path every membrane current returns by, and where an extracellular electrode records.",
+    gaps: [["What an extracellular electrode picks up, and a nerve’s compound action potential.", "extracellular.html"],
+           ["Astrocytes holding extracellular K⁺ steady.", "glia.html"]] },
+  glia: { name: "Glia",
+    where: "The cells around neurons: astrocytes beside synapses and blood vessels, oligodendrocytes and Schwann cells wrapped around axons as myelin, and microglia.",
+    job: "Keep the extracellular fluid steady, clear transmitter from the synapse, and insulate the axon.",
+    gaps: [["Astrocytes taking up K⁺ and glutamate, the cells that make myelin, and microglia.", "glia.html"]] },
+  muscle: { name: "Muscle",
+    where: "The cell a motor neuron’s terminals end on. The synapse between them is the neuromuscular junction; the muscle’s side of it is the end plate.",
+    job: "Turns the neuron’s spike into a spike of its own, and then into force.",
+    gaps: [["The neuromuscular junction: the end-plate potential, the safety factor, myasthenia gravis, curare.", "nmj.html"]] },
+  circuit: { name: "Circuit",
+    where: "The cells before and after this one: the axons that end on its dendrites, and the cells its own terminals end on.",
+    job: "Neurons wired together do what one cannot: a reflex, or sharpening an edge.",
+    gaps: [["Reflexes and lateral inhibition.", "circuits.html"],
+           ["Gap junctions: two cells joined into one circuit.", "electrical_synapses.html"]] }
+});
 
 // ---------- small trace ----------
 const fmt = v => v < 0 ? "−" + Math.abs(v) : String(v);
@@ -485,6 +567,18 @@ function render(k){
   const r = R[k], i = ORDER.indexOf(k);
   const links = window.NeuronMap.lessonsOf(k).filter(f => NUM[f]).sort((a, b) => NUM[a] - NUM[b]);
   const gaps = r.gaps.filter(g => !NUM[g[1]]);
+  const lessonsHtml = links.length ? links.map(f => `<a href="${f}"><span class="n">${pad(NUM[f])}</span>${TITLE[f] || f}</a>`).join("") : `<span class="where">No lesson in the course covers this part yet.</span>`;
+  const gapsHtml = gaps.length ? `<div class="gaps"><h3>Not in the lessons yet</h3><ul>${gaps.map(g => `<li>${g[0]}${g[1] ? ` <span class="where">(draft: ${TITLE[g[1]] || g[1]})</span>` : ""}</li>`).join("")}</ul></div>` : "";
+  if (!r.steps){                            // a place beyond the six parts
+    panel.innerHTML = `
+    <div class="phead"><h2>${r.name}</h2></div>
+    <p class="where">${r.where}</p>
+    <p class="job">${r.job}</p>
+    <h3>In the lessons</h3>
+    <div class="lessons">${lessonsHtml}</div>
+    ${gapsHtml}`;
+    return;
+  }
   panel.innerHTML = `
     <div class="phead"><span class="num">${String(r.n).padStart(2, "0")}</span><h2>${r.name}</h2>
       <div class="nav"><button data-go="${ORDER[i - 1] || ""}" ${i ? "" : "disabled"}>← Back</button><button data-go="${ORDER[i + 1] || ""}" ${i < ORDER.length - 1 ? "" : "disabled"}>Next part →</button></div></div>
@@ -505,16 +599,17 @@ function render(k){
         <h3>Typical numbers</h3>
         <div class="nums">${r.nums.map(([a, b]) => `<div><span>${a}</span><span class="v">${b}</span></div>`).join("")}</div>
         <h3>In the lessons</h3>
-        <div class="lessons">${links.length ? links.map(f => `<a href="${f}"><span class="n">${pad(NUM[f])}</span>${TITLE[f] || f}</a>`).join("") : `<span class="where">No lesson in the course covers this part yet.</span>`}</div>
-        ${gaps.length ? `<div class="gaps"><h3>Not in the lessons yet</h3><ul>${gaps.map(g => `<li>${g[0]}${g[1] ? ` <span class="where">(draft: ${TITLE[g[1]] || g[1]})</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+        <div class="lessons">${lessonsHtml}</div>
+        ${gapsHtml}
       </div>
     </div>`;
 }
 
+const at = (g, k) => g.dataset.r === k || g.dataset.also === k;   // the myelin lights with the axon and with glia
 function select(k){
   current = k || null;
   svg.classList.toggle("has-sel", !!current);
-  svg.querySelectorAll(".region").forEach(g => g.classList.toggle("on", g.dataset.r === current));
+  svg.querySelectorAll(".region").forEach(g => g.classList.toggle("on", !!current && at(g, current)));
   svg.querySelectorAll(".lbl[data-r]").forEach(t => t.classList.toggle("on", t.dataset.r === current));
   seg.querySelectorAll("button[data-go]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === current)));
   current ? render(current) : intro();
@@ -527,11 +622,11 @@ function select(k){
 let overPart = null;
 function markChips(){
   const k = overPart || current;
-  list.querySelectorAll(".pc").forEach(c => c.classList.toggle("on", c.dataset.part === k));
+  list.querySelectorAll(".pc").forEach(c => c.classList.toggle("on", c.dataset.part === k || (c.dataset.part === "all" && ORDER.includes(k))));   // Whole neuron: every part
 }
 function hint(parts){
   svg.classList.toggle("has-hint", parts.length > 0);
-  svg.querySelectorAll(".region").forEach(g => g.classList.toggle("hint", parts.includes(g.dataset.r)));
+  svg.querySelectorAll(".region").forEach(g => g.classList.toggle("hint", parts.some(k => at(g, k))));
 }
 const rowParts = e => { const a = e.target.closest("a.lesson"); return a ? MAP_PARTS[a.getAttribute("href")] || [] : []; };
 list.addEventListener("mouseover", e => hint(rowParts(e)));
@@ -582,7 +677,7 @@ svg.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => {
   if (!current || e.target.closest("input")) return;
   const i = ORDER.indexOf(current);
-  if (e.key === "ArrowRight" && i < ORDER.length - 1) select(ORDER[i + 1]);
+  if (e.key === "ArrowRight" && i >= 0 && i < ORDER.length - 1) select(ORDER[i + 1]);
   if (e.key === "ArrowLeft" && i > 0) select(ORDER[i - 1]);
 });
 document.getElementById("showGaps").addEventListener("change", e => document.body.classList.toggle("hide-gaps", !e.target.checked));

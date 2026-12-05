@@ -87,6 +87,15 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 #sim-cartoon{display:flex;flex-direction:column;gap:8px}
 #sim-profile[hidden],#sim-cartoon[hidden]{display:none}
 #sim.dragging{cursor:grabbing}
+/* the view tools sit on the simulation itself, top-right */
+.simbox{position:relative}
+.simzoom{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:12.5px;z-index:2}
+.simzoom button{all:unset;box-sizing:border-box;min-width:26px;height:24px;padding:0 7px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--muted);cursor:pointer;font-weight:600}
+.simzoom button:hover{color:var(--ink);border-color:var(--muted)}
+.simzoom button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#zoomLabel{font-family:var(--font-mono);color:var(--muted);min-width:38px;text-align:right;padding-right:3px;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .toolbar .spacer{flex:1}
 .runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -315,20 +324,20 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <button type="button" role="tab" id="tab-notes" aria-controls="notes" aria-selected="false" tabindex="-1">Caveats</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-sim" aria-labelledby="tab-sim">
-    <div class="toolbar">
-      <span class="sect-title">View</span>
-      <button class="chip" id="zFit">Fit view (1×)</button>
-      <button class="chip" id="zMem">Zoom to membrane</button>
-      <button class="chip" id="zIn" aria-label="Zoom in">+</button>
-      <button class="chip" id="zOut" aria-label="Zoom out">−</button>
-      <span class="spacer"></span>
-      <span id="zoomLabel">1.0×</span>
-    </div>
     <div class="simwin">
     <div id="sim-cartoon">
       <canvas id="cartoon" aria-label="Cartoon of a slice of the cell's membrane: the bilayer with its charge, and one leak channel each for K⁺, Na⁺ and Cl⁻"></canvas>
     </div>
-    <canvas id="sim" aria-label="Particle simulation of ions on both sides of a membrane"></canvas>
+    <div class="simbox">
+      <canvas id="sim" aria-label="Particle simulation of ions on both sides of a membrane"></canvas>
+      <div class="simzoom" role="toolbar" aria-label="View">
+        <button type="button" id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="zOut" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="zMem" title="Zoom to membrane">Membrane</button>
+        <button type="button" id="zFit" title="Fit view (1×)">Fit</button>
+        <span id="zoomLabel">1.0×</span>
+      </div>
+    </div>
     <div id="sim-profile">
       <canvas id="profile" aria-label="Net charge in each column of the simulation above, on the same horizontal axis"></canvas>
       <div class="qbar" aria-label="Charge in each diffuse layer">
@@ -353,7 +362,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Rings:</b> an ion that has just crossed the membrane.</li>
         <li><b>Pump:</b> the wider protein with no pore through it (set Pump on the Ions tab; there are none to begin with). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. Choosing a preset takes the pumps away again.</li>
         <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the intracellular face of the membrane and a red layer the extracellular face: that is the charge Q that makes the voltage.</li>
-        <li><b>View:</b> zoom with the View buttons (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
+        <li><b>View:</b> zoom with the buttons at the top right of the simulation (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
         <li><b>Patch:</b> <span id="patchInfo"></span>. Ion count on the Model tab sets how much membrane is simulated.</li>
         <li><b>Speed:</b> steps per frame. Reset ions, Pause and Speed are in the bar at the bottom right. Slide Speed left to watch single ions cross: below 1 step per frame, ions glide between steps.</li>
       </ul>
@@ -362,7 +371,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Same axis:</b> the chart shares the simulation's horizontal axis, so each bar is the net charge of the ions in the column straight above it. The faint lines mark column edges in both (every fourth one until you zoom in); point at a column to light it up in both.</li>
         <li><b>Scale:</b> the numbers along the bottom are the distance from the middle of the membrane, in px (the simulation's unit of distance). The scale is the simulation's too.</li>
         <li><b>Bars:</b> net charge in the solution in each 16 px column, averaged over recent steps. Red is extra positive charge, blue extra negative. The hatched bar over the membrane is the charge held in the channels (mostly K⁺ near their inner end).</li>
-        <li><b>Ticks:</b> zoom in to 3× or more and each ion in view drops a faint line to a tick, + ions in the top row and − ions in the row under it. A bar is the + ticks minus the − ticks in its column, counted along the whole patch and averaged over recent steps, so it is steadier than the ticks.</li>
+        <li><b>Ticks:</b> zoom in to 3× or more and each ion in view puts a tick straight under it, + ions in the top row and − ions in the row under it. A bar is the + ticks minus the − ticks in its column, counted along the whole patch and averaged over recent steps, so it is steadier than the ticks.</li>
         <li><b>Curves:</b> a smooth fit to each charge layer: highest against the membrane and falling off with distance. The scale bar at the bottom, λ (the Debye length), is how far it takes to fall to about a third. The shaded area under each curve equals the charge measured out to 3λ (dashed lines): that area is the layer's charge Q.</li>
         <li><b>Q bar:</b> the two layers' charges side by side, intracellular to the left and extracellular to the right. At rest they are equal and opposite.</li>
         <li><b>V<sub>m</sub> parts:</b> how much of the voltage falls across the inner charge layer, the membrane itself and the outer charge layer; the three add up to V<sub>m</sub>. Each layer's charge is the membrane's capacitance times the membrane's part: Q = C<sub>m</sub> × that part, with C<sub>m</sub> for the whole patch (Membrane C on the Model tab is per 100 px). Here the layers are drawn thick and take about half of V<sub>m</sub>; in a real cell the membrane's part is nearly all of it.<br><span class="vsplit">Right now: inner layer <b id="dIn">—</b> · membrane <b id="dMem">—</b> · outer layer <b id="dOut">—</b></span></li>
@@ -1365,8 +1374,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   document.getElementById('zIn').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1.5));
   document.getElementById('zOut').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1 / 1.5));
   // The charge chart under the simulation shares its horizontal axis. Faint guide lines at the column edges run
-  // through both, the column under the pointer is lit in both, and when zoomed in each ion in view drops a line
-  // to a tick at the top of the chart.
+  // through both, the column under the pointer is lit in both, and when zoomed in each ion in view gets a tick
+  // straight under it at the top of the chart.
   let hoverBin = -1;
   const dropPos = [], dropNeg = [];   // canvas x, y of the + and − ions in view; drawSim fills them when zoomed in
   const guideStep = () => { const w = BIN * dz(); return w >= 40 ? 1 : w >= 20 ? 2 : 4; };   // every column, or every 2nd or 4th while they are narrow
@@ -1612,15 +1621,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (let k = crossings.length - 1; k >= 0; k--) { if (++crossings[k].age > 40) crossings.splice(k, 1); }
     // screen-space labels
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (dropPos.length || dropNeg.length) {   // zoomed in: each ion drops a faint line to its tick in the charge chart below
-      ctx.lineWidth = 1.8; ctx.globalAlpha = 0.16;
-      [[dropPos, C.pos], [dropNeg, C.neg]].forEach(([a, col]) => {
-        ctx.strokeStyle = col; ctx.beginPath();
-        for (let q = 0; q < a.length; q += 2) { ctx.moveTo(a[q], a[q + 1]); ctx.lineTo(a[q], CH); }
-        ctx.stroke();
-      });
-      ctx.globalAlpha = 1;
-    }
     ctx.font = '600 13px "IBM Plex Sans", sans-serif';
     const tag = (t, x, y, align, color) => { const w = ctx.measureText(t).width + 12; const bx = align === 'left' ? x - 6 : align === 'right' ? x - w + 6 : x - w / 2;
       ctx.globalAlpha = 0.88; ctx.fillStyle = C.surface; ctx.beginPath(); ctx.roundRect(bx, y - 15, w, 22, 4); ctx.fill(); ctx.globalAlpha = 1;
@@ -1681,7 +1681,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     // the membrane, carried down from the simulation, and the zero line
     c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(psx(XIN), 0, Math.max(3, psx(XOUT) - psx(XIN)), yB); c.globalAlpha = 1;
     c.strokeStyle = C.muted; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y0 + 0.5); c.lineTo(PW, y0 + 0.5); c.stroke(); c.globalAlpha = 1;
-    // zoomed in: the line each ion in view dropped (drawSim) ends in a tick here, + ions in the top row, − ions under it
+    // zoomed in: each ion in view (drawSim) gets a tick here, + ions in the top row, − ions under it
     const ticks = dropPos.length || dropNeg.length;
     if (ticks) {
       const k = PW / CW;
