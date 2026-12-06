@@ -126,7 +126,6 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
         m.globalAlpha = ch.idle ? 0.45 : 1;
         m.fillStyle = mixc(col, C.surface, 0.35); m.strokeStyle = col; m.lineWidth = 1.5;
         m.beginPath(); m.roundRect(x - 24, WT, 48, WB - WT, 16); m.fill(); m.stroke();
-        ml('ATP', x, (WT + WB) / 2 + 4, col, 'center', '700 11px "IBM Plex Sans", sans-serif');
         ml(ch.label, x, H - 14, col);
         if (ch.sub) ml(ch.sub, x, H - 30, col, 'center', '500 11px "IBM Plex Mono", monospace');
         m.globalAlpha = 1;
