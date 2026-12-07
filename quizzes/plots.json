@@ -1,0 +1,57 @@
+{
+ "guide": "plots.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "You go from 10 to 40 trials in each condition. Roughly what happens to the SD and the SEM?",
+   "a": [
+    "Both halve",
+    "The SD halves; the SEM stays about the same",
+    "The SD stays about the same; the SEM halves",
+    "Both stay about the same"
+   ],
+   "ok": 2,
+   "see": "sure",
+   "why": "The SD is how much the measurement varies, which more trials don’t change. The SEM is SD / √n, and √4 = 2."
+  },
+  {
+   "id": "q2",
+   "q": "You want to compare how spike sizes are spread in two cells, one with 12 spikes and one with 80. What should the histograms’ bars show?",
+   "a": [
+    "Count",
+    "Percent (or Probability)",
+    "The mean of each bin",
+    "Count, with fewer bins for the smaller cell"
+   ],
+   "ok": 1,
+   "see": "spread",
+   "why": "A share of each group’s rows puts groups of different sizes on the same scale; counts would make the bigger one look taller everywhere."
+  },
+  {
+   "id": "q3",
+   "q": "A straight line fitted to an I–V curve leaves the points above it at both ends and below it in the middle. What does that say?",
+   "a": [
+    "Nothing: misses are noise",
+    "The relationship isn’t a straight line over that range: a pattern in the misses means the wrong model",
+    "More points are needed in the middle",
+    "The error bars should be SD, not SEM"
+   ],
+   "ok": 1,
+   "see": "fits",
+   "why": "Noise scatters points on both sides at random. A pattern means the curve has the wrong shape, and its slope means little."
+  },
+  {
+   "id": "q4",
+   "q": "Which of these is a reason to exclude a point?",
+   "a": [
+    "It sits far from the fitted line",
+    "It makes the error bars large",
+    "The electrode slipped during that trial",
+    "It lowers r"
+   ],
+   "ok": 2,
+   "see": "points",
+   "why": "Only a reason you could write in your methods, decided without looking at whether the point fits."
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "guide": "stats-relationships.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "Pearson’s r is 0.7. What fraction of the variation in y does the line account for?",
+   "num": 49,
+   "tol": 0.5,
+   "unit": "%",
+   "see": "correlation",
+   "why": "r² = 0.7² = 0.49."
+  },
+  {
+   "id": "q2",
+   "q": "The true relationship stays the same, but the points scatter more around it. Mostly, what changes?",
+   "a": [
+    "r falls; the slope stays about the same",
+    "The slope falls; r stays the same",
+    "Both fall",
+    "Neither"
+   ],
+   "ok": 0,
+   "see": "correlation",
+   "why": "r is how tightly the points follow the line, not how steep it is."
+  },
+  {
+   "id": "q3",
+   "q": "Across 20 neurons you measured each one’s capacitance and its input resistance. Correlation or regression?",
+   "a": [
+    "Regression, with resistance as y: its slope is the effect of capacitance",
+    "Regression, with capacitance as y",
+    "Correlation: you measured both, and neither is set by you",
+    "Neither: they are two groups"
+   ],
+   "ok": 2,
+   "see": "which",
+   "why": "Neither is “the x”. And the correlation shows no cause: both follow from a third thing, the cell’s size."
+  },
+  {
+   "id": "q4",
+   "q": "Does a drug change input resistance? You have I–V curves from 6 cells before and after it. What is the sound way to ask?",
+   "a": [
+    "Pool each condition’s points, fit two lines, and compare them with every point as n",
+    "Fit a line to each cell in each condition, then compare the 6 pairs of slopes with a paired test",
+    "Correlate the voltages before with the voltages after",
+    "A t-test on all the voltages"
+   ],
+   "ok": 1,
+   "see": "groups",
+   "why": "One slope per cell per condition turns the trend back into a comparison of groups, with the right n: the cells."
+  }
+ ]
+}

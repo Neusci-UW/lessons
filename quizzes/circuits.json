@@ -1,0 +1,49 @@
+{
+ "guide": "circuits.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "A current of 2 µA flows through a 47 kΩ resistor. What voltage is across it?",
+   "num": 94,
+   "tol": 0.5,
+   "unit": "mV",
+   "see": "ohm",
+   "why": "V = I R = 0.000002 A × 47,000 Ω = 0.094 V = 94 mV. In base units the answer comes out in volts."
+  },
+  {
+   "id": "q2",
+   "q": "An Input voltage of 5 V with R_s = 100 kΩ drives a 10 kΩ resistor to ground. How close is the current to V / R_s?",
+   "a": [
+    "Exactly V / R_s: R_s sets it",
+    "About 1% less",
+    "About 9% less: too far off to call constant",
+    "About half"
+   ],
+   "ok": 2,
+   "see": "current",
+   "why": "I = (V / R_s) × 1 / (1 + R / R_s) = (V / R_s) × 1 / 1.1, about 9% less. R_s needs to be far bigger than your parts."
+  },
+  {
+   "id": "q3",
+   "q": "The resistor and capacitor side by side get a step of near-constant current. You double C. What happens to V_max and τ?",
+   "a": [
+    "Both double",
+    "V_max stays the same; τ doubles",
+    "V_max halves; τ doubles",
+    "V_max doubles; τ stays the same"
+   ],
+   "ok": 1,
+   "see": "charging",
+   "why": "On the flat top the capacitor takes no current, so V_max = I R, with no C in it. τ = R C does depend on C."
+  },
+  {
+   "id": "q4",
+   "q": "R = 100 kΩ and C = 0.1 µF. How long must the pulse be for the voltage to get 99% of the way to V_max?",
+   "num": 50,
+   "tol": 1,
+   "unit": "ms",
+   "see": "tau",
+   "why": "τ = R C = 100,000 Ω × 0.0000001 F = 0.01 s = 10 ms, and 99% of the way takes 5 τ = 50 ms."
+  }
+ ]
+}

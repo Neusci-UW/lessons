@@ -1,0 +1,57 @@
+{
+ "guide": "filtering.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "You record an intracellular resting potential through a high-pass filter at 1 Hz. What does the resting potential read?",
+   "a": [
+    "Unchanged: 1 Hz is far below anything",
+    "About 0 mV",
+    "Unchanged, with less noise",
+    "It drifts slowly toward −70 mV"
+   ],
+   "ok": 1,
+   "see": "highpass",
+   "why": "A resting potential is steady, 0 Hz, and any high-pass removes the DC level. Intracellular recordings take no high-pass at all."
+  },
+  {
+   "id": "q2",
+   "q": "You lower the high cut-off (the low-pass) from 10 kHz to 500 Hz on a nerve recording. The spikes come out…",
+   "a": [
+    "Bigger and sharper",
+    "With an opposite swing after them, but the same size",
+    "Smaller, wider and later",
+    "Unchanged"
+   ],
+   "ok": 2,
+   "see": "lowpass",
+   "why": "Spikes reach several kHz. A low-pass that low eats into them, and a filter working as the signal arrives delays them."
+  },
+  {
+   "id": "q3",
+   "q": "Which job can only the amplifier’s filters do, not a filter in Newt?",
+   "a": [
+    "Remove 60 Hz hum",
+    "Smooth out hiss above 3 kHz",
+    "Stop frequencies above half the sampling rate from aliasing",
+    "Take slow drift out of a saved trial"
+   ],
+   "ok": 2,
+   "see": "analog-digital",
+   "why": "Newt’s filters work on samples, after the aliasing has happened. The rest Newt can do, and undo."
+  },
+  {
+   "id": "q4",
+   "q": "Newt filters a recording forwards and then backwards, so events stay where they were. Why can’t the amplifier do the same?",
+   "a": [
+    "Its filters have only two poles",
+    "Going backwards needs the samples after each moment, and live, those haven’t arrived yet",
+    "Its cut-offs are fixed switch settings",
+    "It filters before the gain"
+   ],
+   "ok": 1,
+   "see": "analog-digital",
+   "why": "Only a recording can be filtered backwards. A filter working as the signal arrives can only delay it."
+  }
+ ]
+}

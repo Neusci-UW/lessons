@@ -1,0 +1,57 @@
+{
+ "guide": "recording.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "You press **Start**, spend ten minutes positioning an electrode while clean spikes scroll past, then stop. How many trials has the Trials list gained?",
+   "a": [
+    "None",
+    "One, ten minutes long",
+    "One for each screen of data the plots showed",
+    "One for each spike"
+   ],
+   "ok": 0,
+   "see": "idea",
+   "why": "Start shows; Record keeps. Nothing was saved, so there is nothing to analyse."
+  },
+  {
+   "id": "q2",
+   "q": "Why does DIFF wiring reject mains hum that RSE wiring picks up?",
+   "a": [
+    "It samples each input faster",
+    "It records the difference between two wires, so hum both wires pick up cancels",
+    "It filters out 60 Hz before the DAQ",
+    "It uses fewer inputs, so each is shielded better"
+   ],
+   "ok": 1,
+   "see": "tutorial",
+   "why": "Each DIFF input is measured against its partner (ai0 − ai4). Whatever reaches both the same way drops out of the difference."
+  },
+  {
+   "id": "q3",
+   "q": "With Record on, Simple Stimulus sends a 1 ms pulse every 5 s, with Pre/Post stim at 50 ms. What does each trial hold?",
+   "a": [
+    "The whole 5 s from one pulse to the next",
+    "Only the 1 ms pulse",
+    "50 ms before the pulse, the pulse, and 50 ms after it",
+    "Everything from Record on to Record off, as one trial"
+   ],
+   "ok": 2,
+   "see": "stimulating",
+   "why": "One trial per stimulus, and nothing between stimuli is kept. To keep the gaps too, pick None on the run bar."
+  },
+  {
+   "id": "q4",
+   "q": "On the USB-6003 you ask for 6 channels at 20,000 samples per second each. What happens?",
+   "a": [
+    "It works: each channel has its own converter",
+    "The rate is refused: 6 × 20,000 is more than the 100,000 per second the channels share",
+    "It works, but the sixth channel is aliased",
+    "Newt records every other sample on each channel"
+   ],
+   "ok": 1,
+   "see": "problems",
+   "why": "One converter takes the channels in turn, 100,000 readings a second in all. Five channels can have 20,000 each; turn off one you don’t need."
+  }
+ ]
+}

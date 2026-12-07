@@ -1,0 +1,57 @@
+{
+ "guide": "stats-tests.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "Which of these is most likely to be skewed?",
+   "a": [
+    "Resting potentials",
+    "Action potential heights",
+    "Intervals between spikes",
+    "Conduction velocities"
+   ],
+   "ok": 2,
+   "see": "shape",
+   "why": "Intervals can’t go below zero but can be very long, so they pile up at one end with a long tail."
+  },
+  {
+   "id": "q2",
+   "q": "Two groups of eight cells. The drug group’s largest value is moved much higher still. What happens to the tests?",
+   "a": [
+    "Both get more sure",
+    "The t-test gets less sure; Mann–Whitney doesn’t change",
+    "Mann–Whitney gets more sure; the t-test doesn’t change",
+    "Neither changes"
+   ],
+   "ok": 1,
+   "see": "ranks",
+   "why": "The wild value inflates the SD faster than it raises the mean. Its rank was already the largest, and still is."
+  },
+  {
+   "id": "q3",
+   "q": "Three nerves per group, and every drug value is above every control value. What p does Mann–Whitney give?",
+   "a": [
+    "Below 0.05: they don’t overlap at all",
+    "0.029",
+    "0.10",
+    "Exactly 0"
+   ],
+   "ok": 2,
+   "see": "floor",
+   "why": "With 3 per group there are only 20 ways to arrange the labels, so p can never go below 2 in 20. Plan for more, or pool the lab section’s nerves."
+  },
+  {
+   "id": "q4",
+   "q": "Your t-test gave p = 0.08, so you ran Mann–Whitney and got p = 0.04. What’s wrong?",
+   "a": [
+    "Nothing: Mann–Whitney is always the more valid test",
+    "Running both and keeping the significant one raises the chance of being fooled",
+    "Mann–Whitney can’t give p below 0.05",
+    "The two p values should be averaged"
+   ],
+   "ok": 1,
+   "see": "misread",
+   "why": "Choose the test from the kind of data and the plot, before you see a p value, then run that one."
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "guide": "breadboard.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "A resistor runs from a4 to a8, and a capacitor from c4 to a − rail. Are the resistor and capacitor connected?",
+   "a": [
+    "No: they are in different rows",
+    "Only if a probe is placed between them",
+    "Yes: a4 and c4 are in the same strip",
+    "No: holes are joined along a row, not a column"
+   ],
+   "ok": 2,
+   "see": "holes",
+   "why": "In one column, holes a–e are joined. a4 and c4 share column 4, so the two legs are in one strip."
+  },
+  {
+   "id": "q2",
+   "q": "One part has a leg in d7, another in g7. Are those legs connected?",
+   "a": [
+    "Yes: they share column 7",
+    "No: the channel down the middle keeps a–e apart from f–j",
+    "Yes, through the + rail",
+    "Only once the board is recorded"
+   ],
+   "ok": 1,
+   "see": "holes",
+   "why": "Each column is two strips, a–e and f–j, kept apart by the channel."
+  },
+  {
+   "id": "q3",
+   "q": "You want the Input voltage to send a near-constant current into a 10 kΩ resistor and a capacitor side by side. Which series resistance?",
+   "a": [
+    "0 Ω",
+    "100 Ω",
+    "10 kΩ, to match the resistor",
+    "1 MΩ"
+   ],
+   "ok": 3,
+   "see": "settings",
+   "why": "Far above your parts, R_s sets the current, V / R_s, whatever you connect. With 0 Ω the source holds its voltage instead."
+  }
+ ]
+}

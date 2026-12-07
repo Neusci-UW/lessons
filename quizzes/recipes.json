@@ -1,0 +1,57 @@
+{
+ "guide": "recipes.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "In a protocol, step B starts 20 ms later in each trial than the one before. Why measure the step with `mean(Vm, B)` rather than `mean(Vm, 100-200 ms)`?",
+   "a": [
+    "A time window can’t be longer than a segment",
+    "B finds segment B in every trial wherever it falls; 100-200 ms is the same stretch of time in every trial, so it slides off the step",
+    "Segment windows are averaged across trials; time windows are not",
+    "Time windows only work on the stimulus channel"
+   ],
+   "ok": 1,
+   "see": "tutorial",
+   "why": "A segment window follows the stimulus; a time window stays put while the stimulus moves."
+  },
+  {
+   "id": "q2",
+   "q": "A current step makes V climb through the first part of segment B and then sit flat. A Mean column over all of B, against one over B’s last 50 ms, gives…",
+   "a": [
+    "The same value: a mean doesn’t depend on the window",
+    "A bigger change from baseline, as it has more samples",
+    "A smaller change from baseline: the climb is averaged in",
+    "The peak of the response"
+   ],
+   "ok": 2,
+   "see": "measures",
+   "why": "The level a voltage settles at is the mean over its flat part only. A window that takes in the rise comes out short of it."
+  },
+  {
+   "id": "q3",
+   "q": "Why is a Peak amplitude (`amp`) column noisier than a mean over the response minus a baseline mean?",
+   "a": [
+    "It measures from the window’s first sample, so that one sample’s noise goes into every answer",
+    "It is worked out on a filtered trace",
+    "It takes the peak-to-peak instead",
+    "It averages fewer trials"
+   ],
+   "ok": 0,
+   "see": "measures",
+   "why": "One sample is all of its baseline. A baseline mean averages many samples, so their noise largely cancels."
+  },
+  {
+   "id": "q4",
+   "q": "Five currents were each sent four times. With Rows set to **each group’s mean**, grouped by Series, then Stimulus, how many rows show, and what is each one’s n?",
+   "a": [
+    "20 rows, n = 1",
+    "5 rows, n = 4",
+    "4 rows, n = 5",
+    "1 row, n = 20"
+   ],
+   "ok": 1,
+   "see": "rows",
+   "why": "One row for each stimulus sent (each current), each the mean of the four trials that got it."
+  }
+ ]
+}

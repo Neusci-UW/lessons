@@ -1,0 +1,49 @@
+{
+ "guide": "sampling.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "Sampling at 2,000 per second, you record a 1,900 Hz wave. At what frequency does it appear in the recording?",
+   "num": 100,
+   "tol": 0.5,
+   "unit": "Hz",
+   "see": "nyquist",
+   "why": "f_alias = |f − k f_s| = |1,900 − 2,000| = 100 Hz: a slow wave that isn’t there."
+  },
+  {
+   "id": "q2",
+   "q": "You sample at 1,000 per second near a source of 1,060 Hz noise. What keeps it from showing up as a 60 Hz wave?",
+   "a": [
+    "A low-pass filter at 500 Hz in Newt’s ƒ Analysis channels",
+    "A 60 Hz notch in Newt",
+    "The amplifier’s high cut-off, set below 500 Hz",
+    "Nothing: 1,060 Hz is too fast to be recorded"
+   ],
+   "ok": 2,
+   "see": "alias",
+   "why": "Once sampled, an alias looks exactly like a real 60 Hz wave, so no filter afterwards can tell them apart. It has to be stopped before the DAQ."
+  },
+  {
+   "id": "q3",
+   "q": "A spike’s upstroke lasts 0.25 ms. Following the guide’s rules, what is the lowest sampling rate that keeps its shape?",
+   "num": 10000,
+   "tol": 1,
+   "unit": "samples per second",
+   "see": "choose",
+   "why": "Its frequency is about 1 ÷ (2 × 0.25 ms) = 2 kHz. Five to ten samples a cycle keeps the shape: 10,000 to 20,000 per second."
+  },
+  {
+   "id": "q4",
+   "q": "Four channels at 20,000 samples per second for an hour fill about how much disk?",
+   "a": [
+    "About 80 MB",
+    "About 290 MB",
+    "About 1.2 GB",
+    "About 4.6 GB"
+   ],
+   "ok": 2,
+   "see": "cost",
+   "why": "4 bytes × 20,000 per second × 4 channels × 3,600 s ≈ 1.15 GB."
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "guide": "stats-groups.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "You record 200 spikes from one neuron in control and 200 from another neuron in the drug. For a test of the drug, what is n in each group?",
+   "a": [
+    "1",
+    "2",
+    "200",
+    "400"
+   ],
+   "ok": 0,
+   "see": "n",
+   "why": "n is the number of independent things sampled. One cell against one other cell tells you about those two cells, not about cells in general."
+  },
+  {
+   "id": "q2",
+   "q": "A comparison of control and drug gives p = 0.03. Which statement is right?",
+   "a": [
+    "There is a 3% chance the drug does nothing",
+    "There is a 97% chance the drug works",
+    "If the drug did nothing, a difference at least this big would turn up about 3 times in 100",
+    "The drug’s effect is small"
+   ],
+   "ok": 2,
+   "see": "question",
+   "why": "p is how often chance alone gives a difference this big, supposing there is none. It isn’t the chance the drug does nothing, and it says nothing about the effect’s size."
+  },
+  {
+   "id": "q3",
+   "q": "You measure 8 cells before and after a drug. The cells differ from each other by about 10 mV; the drug raises each by about 2 mV. Which test?",
+   "a": [
+    "An unpaired t-test",
+    "A paired t-test",
+    "One-way ANOVA",
+    "Chi-square"
+   ],
+   "ok": 1,
+   "see": "paired",
+   "why": "The same cells, measured twice: a paired test looks only at each cell’s change, so the 10 mV between cells drops out."
+  },
+  {
+   "id": "q4",
+   "q": "With four doses you compare every pair: 6 comparisons. With Bonferroni’s correction, a comparison is significant below what p?",
+   "a": [
+    "0.05",
+    "0.0125",
+    "0.0083",
+    "0.3"
+   ],
+   "ok": 2,
+   "see": "many",
+   "why": "0.05 ÷ 6 ≈ 0.0083: divide by the number of comparisons, not the number of groups."
+  },
+  {
+   "id": "q5",
+   "q": "3 of 4 control cells fired, against 1 of 4 cells in the drug. Which test?",
+   "a": [
+    "Chi-square",
+    "Fisher’s exact test",
+    "A t-test on the percentages",
+    "Mann–Whitney"
+   ],
+   "ok": 1,
+   "see": "counts",
+   "why": "Counts in categories, and expected counts below 5, so chi-square’s approximation won’t hold. Never test percentages: they hide how many there were."
+  }
+ ]
+}
