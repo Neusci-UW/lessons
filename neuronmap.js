@@ -87,6 +87,9 @@
     'glia.html': {
       ecs: 'a steady extracellular fluid: extracellular K⁺ held low, which keeps E<sub>K</sub> and rest in place.',
       glia: 'astrocytes taking up K⁺ and glutamate, and the cells that make myelin.' },
+    'myelin.html': {
+      axon: 'the safety factor: whether one node’s current can still bring the next to threshold when the myelin between them thins.',
+      glia: 'Schwann cells and oligodendrocytes, which wrap the internodes, build the nodes and set the sheath’s thickness.' },
     'sensory.html': {
       sens: 'another way in: a receptor potential, in place of synaptic input.',
       ais: 'the firing rate the receptor potential sets, and how it adapts.' },
@@ -109,7 +112,7 @@
     ['Spike', ['action_potential.html', 'hodgkin_huxley.html', 'firing.html', 'extracellular.html']],
     ['Synapse', ['synapse.html', 'vesicle_release.html', 'nmj.html', 'electrical_synapses.html', 'neuromodulation.html']],
     ['Dendrite to AIS', ['summation.html', 'active_dendrites.html', 'plasticity.html']],
-    ['Beyond the neuron', ['glia.html', 'sensory.html', 'bristle.html', 'circuits.html']]
+    ['Beyond the neuron', ['glia.html', 'myelin.html', 'sensory.html', 'bristle.html', 'circuits.html']]
   ];
   const GROUP = {};
   for (const [name, files] of GROUPS) for (const f of files) GROUP[f] = name;

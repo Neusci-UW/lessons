@@ -470,7 +470,7 @@ const R = {
     players: ["<b>Na<sub>V</sub></b> and <b>K<sub>V</sub></b> channels, packed at the nodes of Ranvier", "<b>Myelin</b>: oligodendrocytes (brain, spinal cord), Schwann cells (nerves)", "<b>Axoplasm</b>: the intracellular resistance", "<b>Motor proteins</b>: carry cargo to and from the terminals"],
     nums: [["Pain (C) fibre, bare, 1 µm", "≈ 1 m/s"], ["Squid giant axon, bare, 0.5 mm", "≈ 20 m/s"], ["Motor axon, myelinated, 15 µm", "≈ 80 m/s"]],
     gaps: [["Extracellular recording and the compound action potential: what an electrode on a nerve actually picks up, which is what students record in lab.", "extracellular.html"],
-           ["Demyelinating disease and conduction block (MS, Guillain–Barré) beyond a mention.", null]],
+           ["Demyelinating disease and conduction block (MS, Guillain–Barré): one damaged internode, heat, 4-aminopyridine.", "myelin.html"]],
     plot: { t: [0, 8], v: [-80, 50], yt: [-65, 0, 40],
             traces: [["Near the cell body", t => travelling(t, 2)], ["5 cm further on, 1 ms later (50 m/s)", t => travelling(t, 3)]] }
   },
@@ -512,7 +512,8 @@ Object.assign(R, {
   glia: { name: "Glia",
     where: "The cells around neurons: astrocytes beside synapses and blood vessels, oligodendrocytes and Schwann cells wrapped around axons as myelin, and microglia.",
     job: "Keep the extracellular fluid steady, clear transmitter from the synapse, and insulate the axon.",
-    gaps: [["Astrocytes taking up K⁺ and glutamate, the cells that make myelin, and microglia.", "glia.html"]] },
+    gaps: [["Astrocytes taking up K⁺ and glutamate, the cells that make myelin, and microglia.", "glia.html"],
+           ["Schwann cells and oligodendrocytes: myelin, the node they build, and what happens when it is lost.", "myelin.html"]] },
   muscle: { name: "Muscle",
     where: "The cell a motor neuron’s terminals end on. The synapse between them is the neuromuscular junction; the muscle’s side of it is the end plate.",
     job: "Turns the neuron’s spike into a spike of its own, and then into force.",

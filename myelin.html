@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="frames.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myelin: the Glia that Insulate Axons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
+<script src="chartzoom.js"></script>
+<script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<style>
+/* Same look as the other lessons: a myelinated axon, one internode of it damaged, and the glia that wrap it. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
+  --k:#6b3fb8; --na:#d07a1f; --a:#9aa29e; --pos:#d1373f; --neg:#2861c8; --warm:#b4582a;
+  --myelin:#ece6d3; --myelinline:#cfc6a8; --glia:#2f8a5c; --gliafill:#d3ecdc;
+  --font-body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+    --k:#a88cf2; --na:#f0a350; --a:#69726e; --pos:#f0646b; --neg:#6b9cf2; --warm:#e0915e;
+    --myelin:#3a3527; --myelinline:#5a523a; --glia:#5bc98b; --gliafill:#1d3a2b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+  --k:#a88cf2; --na:#f0a350; --a:#69726e; --pos:#f0646b; --neg:#6b9cf2; --warm:#e0915e;
+  --myelin:#3a3527; --myelinline:#5a523a; --glia:#5bc98b; --gliafill:#1d3a2b;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:90ch}
+.part{font-size:18px;font-weight:600;margin:4px 0 0;text-wrap:balance}
+.pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.draftnote{border:1px dashed var(--warm);color:var(--warm);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--surface);max-width:110ch;margin:0}
+.draftnote b{font-family:var(--font-mono);font-weight:500;letter-spacing:.05em}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
+.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
+.introbox li::marker{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.steps .chip{margin-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+[role=tabpanel][hidden]{display:none}
+.tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
+@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
+.tabpane .deriv h3:first-child{margin-top:4px}
+.deriv.wide{max-width:none;grid-column:1 / -1}
+.theory{display:flex;flex-direction:column;gap:16px}
+.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
+.try p{margin:0}
+.try .chip{display:block;margin-bottom:4px;text-align:left}
+.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
+.help li{margin-bottom:8px}
+.help li::marker{color:var(--muted)}
+.fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
+.fullderiv[open] summary{margin-bottom:6px}
+.units{display:flex;flex-direction:column;gap:8px}
+.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
+.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
+.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
+.unitlist dt{font-family:var(--font-mono);font-weight:500}
+.unitlist dd{margin:0;color:var(--muted)}
+/* calculator, styled like the GHK calculator in membrane_potential.html */
+.gsliders{display:flex;flex-direction:column}
+.gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
+.gion:first-child{border-top:0;padding-top:0}
+.gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.gr{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gr input[type=range]{width:100%;accent-color:var(--accent)}
+.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc{display:flex;flex-direction:column;gap:12px}
+.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
+.gformula .res{font-size:14px;font-weight:600}
+.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
+.calc-out{display:flex;flex-direction:column;gap:12px}
+.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.calc .es{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.top.stacked{grid-template-columns:1fr}
+.cgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cgrid{grid-template-columns:1fr}}
+.chartcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{display:flex;flex-direction:column;gap:12px}
+canvas{display:block;width:100%;height:auto;border-radius:6px}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px}
+.runbar output{font-family:var(--font-mono);font-size:13px;min-width:96px;font-variant-numeric:tabular-nums}
+.runlab{font-size:14px;font-weight:600}
+.runnote{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i.ln{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
+.legend i.ln.faint{opacity:.38}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.pos{background:var(--pos)}.dot.neg{background:var(--neg)}
+.dot.glia{background:var(--glia)}.dot.warm{background:var(--warm)}.dot.myelin{background:var(--myelin);border:1px solid var(--myelinline)}
+.dot.sq{border-radius:2px}
+.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
+.panel.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px 32px;align-items:start}
+.panel.wide fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 28px;align-items:start}
+.panel.wide legend{grid-column:1/-1}
+@media (max-width:820px){.panel.wide{grid-template-columns:1fr}}
+.sgroup{display:flex;flex-direction:column;gap:10px}
+.sgroup .gtitle{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 -4px}
+.vbox{display:flex;flex-direction:column;gap:2px}
+.vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.vrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vrow b{color:var(--ink);font-family:var(--font-mono);font-weight:500;white-space:nowrap}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+legend{padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 88px;align-items:center;gap:10px;font-size:14px}
+.row label{display:inline-flex;align-items:center;gap:7px}
+.row output{font-family:var(--font-mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+.chip{font-size:13px;padding:5px 10px;border-radius:999px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* theory card, styled like the GHK derivation in membrane_potential.html */
+.theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
+.deriv{max-width:72ch}
+.deriv ul{padding-left:20px}
+.deriv li{margin-bottom:6px}
+.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
+.gist b{color:var(--accent);font-weight:600}
+.deriv p{margin:6px 0}
+.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
+.mj-fail{display:none}
+.no-mathjax .mj-fail{display:block;color:var(--pos)}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
+.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.reflist .why{color:var(--muted);font-size:13.5px}
+.reflist a{color:var(--accent)}
+#cVG{max-width:460px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="floatbar" role="group" aria-label="Simulation">
+  <button type="button" id="fbFire" data-copy="mFire" class="primary"></button>
+  <button type="button" id="fbPlay" data-copy="mPlay"></button>
+  <label for="fbSpeed" class="runlab">Speed</label><input type="range" id="fbSpeed" data-copy="mSpeed"><output for="fbSpeed"></output>
+</div>
+<div class="wrap">
+<p class="draftnote"><b>DRAFT</b> · Not yet in the course (switch it on in the course list). Still to check: the nodes use squid-axon channels sped up for 37 °C (Q<sub>10</sub> = 3), as in The Action Potential Travels, standing in for mammalian Nav1.6 and the few K⁺ channels of real nodes, so the myelin left and the temperature at which a fibre blocks are illustrative; the uncovered Kv1 channels sit in the end twelfths of the damaged internode with squid-axon K⁺ gating and, fully uncovered and open, twice a node’s Na⁺ conductance, a teaching number chosen so that 4-aminopyridine can rescue a fibre near block, not a measurement; in the model the node just after a badly damaged internode only half-fires while the next one fires, which needs checking against recordings; the Na⁺ channels that spread along a bare internode (Losing myelin, and getting it back) are left out of the simulation, because with these channels at 37 °C a node’s spike is too brief to fire a bare stretch however many Na⁺ channels it has (at 30 °C it can); the g-ratio calculator uses Rushton’s simple theory, scaled to Hursh’s 6 m/s per µm at g = 0.6; and the findings credited to each paper are written from memory and still to check against the papers themselves.</p>
+<header>
+  <h1>Myelin: the glia that insulate axons</h1>
+  <p>Myelin is made by glia. In nerves, each Schwann cell wraps one stretch of one axon, an internode, a hundred times or more. In the brain and spinal cord, each oligodendrocyte reaches out to wrap internodes on dozens of axons. The spike jumps from one gap in the wrapping, a node of Ranvier, to the next (The Action Potential Travels). This lesson asks what happens when the glia fail, as they do in Guillain–Barré syndrome in nerves and in multiple sclerosis in the brain and spinal cord. Strip the myelin from one internode of a motor axon and watch the spike slow down, then stop. Then warm the axon, cool it, block the K⁺ channels the damage uncovers, and work out how thick myelin ought to be.</p>
+  <div class="intro">
+    <section class="introbox" aria-labelledby="goalsTitle">
+      <span class="sect-title" id="goalsTitle">You'll be able to</span>
+      <ul>
+        <li>explain with Ohm’s law and the capacitor rule how one node’s current charges the next, and why stripping an internode multiplies the charge it needs about 200-fold</li>
+        <li>define the safety factor and predict when a damaged internode slows the spike and when it stops it</li>
+        <li>explain why warming a damaged fibre can block it (Uhthoff’s phenomenon), and why 4-aminopyridine can let the spike through again</li>
+        <li>explain how a bare internode can carry the spike again weeks later, and what that costs the axon</li>
+        <li>compare Schwann cells and oligodendrocytes: how many internodes each makes, how each builds the node, the diseases that attack each, and how each recovers</li>
+        <li>derive from Ohm’s law and the sheath’s capacitance why the best g-ratio is about 0.6</li>
+      </ul>
+    </section>
+  </div>
+</header>
+<script src="neuronmap.js"></script>
+
+<h2 class="pagesec" id="simulation">Simulation</h2>
+<section class="introbox" aria-labelledby="startTitle">
+  <span class="sect-title" id="startTitle">Start here</span>
+  <ol class="steps">
+    <li><button class="chip" data-mtry="healthy">1 · A healthy axon</button> Sixteen nodes of a motor axon 12 µm across, at body temperature. The spike crosses each internode in about 13 µs: 90 m/s.</li>
+    <li><button class="chip" data-mtry="strip">2 · Strip one internode</button> All the myelin gone from the seventh internode. The spike reaches the node before it, but that node’s current is spent charging the bare membrane, and the node after it never gets near threshold: conduction block.</li>
+    <li><button class="chip" data-mtry="thin">3 · Leave a little myelin</button> 10 of the 100 wraps left: the spike gets across, about 85 µs late. Slowing, not block. The node just after the damage only half-fires; the next node fires in its place.</li>
+    <li><button class="chip" data-mtry="fever">4 · Run a fever</button> The same fibre at 39.5 °C: blocked. Two and a half degrees is enough, which is why heat brings back symptoms in multiple sclerosis.</li>
+    <li><button class="chip" data-mtry="ap4">5 · Add 4-aminopyridine</button> 6 wraps left, at 37 °C: blocked. 4-aminopyridine plugs the K⁺ channels that the damage uncovered, and the spike gets through.</li>
+  </ol>
+</section>
+
+<!-- =================== The simulation: one damaged internode =================== -->
+<h3 class="part">A spike meets one damaged internode</h3>
+<div class="top stacked">
+  <section class="card stage" id="m-card">
+    <div class="tabs" role="tablist" aria-label="Damaged internode">
+      <button type="button" role="tab" id="tab-m" aria-controls="pane-m" aria-selected="true">Simulation</button>
+      <button type="button" role="tab" id="tab-mhelp" aria-controls="pane-mhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-mlook" aria-controls="pane-mlook" aria-selected="false" tabindex="-1">What to look for</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-m" aria-labelledby="tab-m">
+      <canvas id="mPic" aria-label="A myelinated axon with sixteen nodes of Ranvier and fifteen internodes, each wrapped by a Schwann cell; the seventh internode's myelin can be thinned or stripped. The axon is coloured by its voltage as the spike travels."></canvas>
+      <div class="runbar">
+        <button id="mFire" class="primary" title="Stimulate the first node and follow the spike">Fire</button>
+        <button id="mPlay" class="primary">Play</button>
+        <button id="mClear" title="Remove the faded earlier run from the charts">Clear</button>
+        <label for="mSpeed" class="runlab">Speed</label>
+        <input type="range" id="mSpeed" min="0" max="100" value="55">
+        <output id="mSpeedo" for="mSpeed"></output>
+        <span class="runnote" id="mNow"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot neg"></i>axon at rest</span><span><i class="dot pos"></i>axon at the peak of a spike</span>
+        <span><i class="dot myelin sq"></i>myelin</span>
+        <span><i class="dot glia"></i>Schwann cell nucleus</span>
+        <span><i class="dot na sq"></i>Na⁺ channels</span>
+        <span><i class="dot k sq"></i>uncovered K⁺ channels (Kv1)</span>
+        <span><i class="dot sq" style="background:var(--a)"></i>Kv1 blocked by 4-aminopyridine</span>
+      </div>
+      <div class="cgrid">
+        <div class="chartcol"><p class="sect-title">Voltage at three nodes</p><canvas id="mVC" aria-label="Membrane voltage over time at the node before the damaged internode, the node after it, and the last node"></canvas>
+          <div class="legend"><span><i class="ln" style="background:var(--accent)"></i>node before the damage</span><span><i class="ln" style="background:var(--warm)"></i>node after it</span><span><i class="ln" style="background:var(--ink)"></i>last node</span><span><i class="ln faint" style="background:var(--ink)"></i><span id="mPrevLab">earlier run</span></span></div></div>
+        <div class="chartcol"><p class="sect-title">When the spike reaches each node</p><canvas id="mAC" aria-label="The time the spike reaches each node against the node's distance along the axon, with the damaged internode shaded"></canvas>
+          <div class="legend"><span><i class="ln" style="background:var(--ink)"></i>this run</span><span><i class="ln faint" style="background:var(--ink)"></i>earlier run</span><span><i class="dot sq" style="background:var(--warm);opacity:.35"></i>damaged internode</span></div></div>
+      </div>
+    </div>
+    <div class="help" role="tabpanel" id="pane-mhelp" aria-labelledby="tab-mhelp" hidden>
+      <ul>
+        <li><b>The picture:</b> sixteen nodes of Ranvier along a motor axon 12 µm across, with the fifteen internodes between them, each wrapped in myelin by one Schwann cell (its nucleus is the green oval on the sheath). Not to scale: each internode is really 1.2 mm long and each node 1 µm. The axon is tinted by its membrane voltage: blue at rest, red at the peak of a spike. The electrode on the left stimulates the first node.</li>
+        <li><b>The damaged internode</b> is the seventh. Its sheath thins as <b>Myelin left</b> falls. Orange marks are Na⁺ channels, packed at the nodes. The purple marks at its two ends are Kv1 K⁺ channels, which sit under the myelin next to each node and are uncovered as the myelin goes; 4-aminopyridine plugs them (grey). Healthy internodes have them too, covered, so they are not drawn.</li>
+        <li><b>Voltage at three nodes:</b> the node just before the damaged internode, the node just after it, and the last node, over the first 1.2 ms after the stimulus.</li>
+        <li><b>When the spike reaches each node:</b> the time each node’s voltage passes −20 mV on the way up, against the node’s distance along the axon. The slope is 1 / speed, so a straight line is a steady speed and a step is a delay; the shaded strip is the damaged internode. A node that never fires a full spike has no point, even if the spike gets past it.</li>
+        <li><b>Delay the damage adds:</b> when the spike reaches the last node, compared with a healthy axon at the same temperature. <b>Blocked</b> if it never gets there.</li>
+        <li><b>Faded lines:</b> the run before, kept for comparison until <b>Clear</b>; its settings are in the legend.</li>
+        <li><b>Running it:</b> <b>Fire</b> stimulates the first node with a brief pulse (50 µs). Moving a slider fires again with the new setting once you stop moving it. The speed is in milliseconds of axon time per second of yours: the spike crosses a healthy internode in about 13 µs, so even the fastest setting is a hundred-thousandfold slow motion.</li>
+        <li><b>Myelin left</b> is how many of the damaged internode’s 100 wraps are still there. The slider is logarithmic, so its middle is 9 wraps and the few wraps where things happen get room. <b>4-aminopyridine</b> is the share of the uncovered Kv1 channels it blocks. <b>Temperature</b> speeds every channel’s gates 3 times for each 10 °C.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-mlook" aria-labelledby="tab-mlook" hidden>
+      <ul>
+        <li>Healthy, every internode takes about 13 µs and the arrival chart is a straight line: 90 m/s.</li>
+        <li>Take the myelin away a few wraps at a time. With half the wraps gone the spike is only 13 µs late; with 20 left, 40 µs; with 10 left, 85 µs. Below about 7 wraps it stops. Single demyelinated fibres in rat spinal roots took several hundred microseconds to cross a damaged internode before they blocked (Rasminsky and Sears).</li>
+        <li>The nodes on both sides of the damage suffer, not just the internode: the bigger capacitor hanging on them drains their current. With 50 wraps the node before it already peaks 20 mV lower than a healthy node. Below about 12 wraps the node after it never fires a full spike, but its partial depolarization is enough for the node beyond to fire, and the spike carries on. Below about 9 wraps the node before fails too.</li>
+        <li>In a block, the nodes past the damage rise by only a few millivolts.</li>
+        <li>A delay at one internode delays everything after it, but the speed after it is back to normal: the arrival chart steps up, then carries on at the same slope.</li>
+        <li>With 10 wraps left, raise the temperature half a degree at a time: the spike gets later, then fails above about 39 °C. With 15 wraps it lasts to about 41 °C, and the healthy axon conducts at 42 °C. Cool it to 30 °C instead and a fibre with only 3 wraps left gets through.</li>
+        <li>4-aminopyridine changes nothing on a healthy axon, whose Kv1 channels are covered. On a damaged one it rescues fibres with about 4.5 to 7 wraps left, but not one with no myelin at all.</li>
+      </ul>
+    </div>
+  </section>
+  <aside class="card panel wide">
+    <div class="vbox">
+      <span class="sect-title">Delay the damage adds</span>
+      <span class="vnum" id="mCross">—</span>
+      <div class="vrow"><span>the spike reaches the last node at</span><b id="mFar">—</b></div>
+      <div class="vrow"><span>a healthy axon’s, at this temperature</span><b id="mFarH">—</b></div>
+      <div class="vrow"><span>one healthy internode takes</span><b id="mHealthy">—</b></div>
+      <div class="vrow"><span>speed along healthy internodes</span><b id="mVel">—</b></div>
+      <div class="vrow"><span>highest voltage, node before the damage</span><b id="mPkB">—</b></div>
+      <div class="vrow"><span>highest voltage, node after the damage</span><b id="mPkA">—</b></div>
+    </div>
+    <fieldset>
+      <legend class="sect-title">The axon</legend>
+      <div class="sgroup">
+        <span class="gtitle">Damaged internode</span>
+        <div class="row"><label for="mMyel"><i class="dot myelin sq"></i>Myelin left</label><input type="range" id="mMyel" min="0" max="100" step="0.1" value="100"><output id="mMyelo" for="mMyel"></output></div>
+      </div>
+      <div class="sgroup">
+        <span class="gtitle">Drug and body</span>
+        <div class="row"><label for="mAP"><i class="dot sq" style="background:var(--a)"></i>4-aminopyridine</label><input type="range" id="mAP" min="0" max="100" step="5" value="0"><output id="mAPo" for="mAP"></output></div>
+        <div class="row"><label for="mT"><i class="dot pos"></i>Temperature</label><input type="range" id="mT" min="30" max="42" step="0.5" value="37"><output id="mTo" for="mT"></output></div>
+      </div>
+    </fieldset>
+  </aside>
+</div>
+
+<section class="card units" id="units" aria-labelledby="unitsTitle">
+  <span class="sect-title" id="unitsTitle">Units</span>
+  <div class="unitcols">
+    <div>
+      <p class="unithead">Size</p>
+      <dl class="unitlist">
+        <dt>µm</dt><dd>micrometres. The axon is 12 µm across and a node 1 µm long; a sheath is a few µm thick.</dd>
+        <dt>mm</dt><dd>millimetres, a thousand µm: an internode is 1.2 mm long, about 100 axon diameters.</dd>
+        <dt>nm</dt><dd>nanometres, a thousandth of a µm. Each wrap of myelin, two membranes thick, adds about 17 nm.</dd>
+        <dt>g-ratio</dt><dd>the axon’s diameter divided by the whole fibre’s (axon plus myelin). No units: 0.6 means the axon is 60 % of the fibre’s width.</dd>
+      </dl>
+    </div>
+    <div>
+      <p class="unithead">Time, speed and charge</p>
+      <dl class="unitlist">
+        <dt>ms, µs</dt><dd>milliseconds, and microseconds, a thousandth of a ms. A healthy internode takes about 15 µs to cross; a spike at a node lasts about 0.2 ms.</dd>
+        <dt>m/s</dt><dd>metres per second, which is also mm per ms. 90 m/s crosses a 1.2 mm internode in 13 µs.</dd>
+        <dt>mV</dt><dd>millivolts. V is intracellular measured relative to extracellular.</dd>
+        <dt>pF, pC, fC</dt><dd>picofarads (capacitance) and picocoulombs (charge), 10<sup>−12</sup>; femtocoulombs, 10<sup>−15</sup>. Charge = capacitance × voltage: 1 pF charged by 30 mV holds 30 fC.</dd>
+        <dt>°C</dt><dd>the temperature of the axon. Each 10 °C makes the channels’ gates 3 times faster (Q<sub>10</sub> = 3).</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<h2 class="pagesec" id="theory-section">Theory</h2>
+<section class="card theory" id="myelintheory">
+  <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
+  <div class="tabs" role="tablist" aria-label="Theory">
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">Crossing an internode</button>
+    <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Heat and 4-aminopyridine</button>
+    <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Losing myelin, and getting it back</button>
+    <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">The cells that make myelin</button>
+    <button type="button" role="tab" id="tab-th5" aria-controls="pane-th5" aria-selected="false" tabindex="-1">The g-ratio</button>
+    <button type="button" role="tab" id="tab-refs" aria-controls="pane-refs" aria-selected="false" tabindex="-1">References</button>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> A node fires, and its Na⁺ current flows along the axon’s cytoplasm to the next node. On the way, some of it is spent charging the internode’s membrane. Myelin makes that membrane a tiny capacitor, so nearly all the current arrives and the next node reaches threshold fast. Strip the myelin and the internode becomes a capacitor about 200 times bigger: the current is used up charging it, and the next node may never reach threshold.</p>
+      <h3>Myelin is membranes in series</h3>
+      <p>Each wrap of myelin adds two layers of membrane, so 100 wraps add 200 membranes to the axon’s own, one after another. Resistors in series add up, so the internode’s leak resistance is about 201 times a bare membrane’s. Capacitors in series do the opposite, like resistors in parallel: every layer holds the same charge and their voltages add, so the capacitance falls about 201-fold. With N wraps:</p>
+      <div class="eq">\[ C_\text{internode} = \frac{C_\text{bare}}{1 + 2N}, \qquad R_\text{internode} = (1 + 2N)\,R_\text{bare} \]</div>
+      <h3>What it costs to charge an internode</h3>
+      <p>The capacitor rule from Passive Properties: Time says the charge needed to move a capacitor’s voltage is Q = C ΔV. Take this lesson’s axon, 12 µm across with internodes 1.2 mm long. One internode’s membrane has an area of π × 12 µm × 1.2 mm = 0.045 mm². Bare, at 1 µF/cm², it is a 450 pF capacitor; under 100 wraps it is 450 / 201 = 2.2 pF. Raising it by 30 mV, about the gap between rest and threshold, takes</p>
+      <div class="eq">\[ Q_\text{myelinated} = 2.2\ \mathrm{pF} \times 30\ \mathrm{mV} = 67\ \mathrm{fC}, \qquad Q_\text{bare} = 450\ \mathrm{pF} \times 30\ \mathrm{mV} = 13.5\ \mathrm{pC} \]</div>
+      <p>In the simulation one node lets in about 0.6 pC of Na⁺ charge per spike: ten times what a myelinated internode needs, a twentieth of what a bare one does. (The node doesn’t have to charge the whole internode before the next node fires: current flowing along the axon reaches the next node first. But the bigger the capacitor on the way, the more current goes into it instead.)</p>
+      <h3>The safety factor</h3>
+      <p>The safety factor is the current a node can deliver to the next node divided by the current that node needs to reach threshold. In healthy myelinated fibres it is about 5 to 7: the spike would still cross if most of a node’s Na⁺ channels failed. Losing some of an internode’s myelin uses up part of that margin. While the safety factor stays above 1, the next node still reaches threshold, only later: <b>slowing</b>. Once it falls below 1, the next node never gets there and the spike stops: <b>conduction block</b>. Slowing makes a nerve’s message late; block silences it, which is why a few blocked fibres cause weakness or numbness while slowing alone often causes none.</p>
+      <p>The simulation’s axon has a large margin: with half its wraps gone the damaged internode adds only 13 µs, with 10 left it adds 85 µs, and below about 7 wraps the spike stops.</p>
+      <details class="fullderiv">
+        <summary>Show how the simulation works</summary>
+        <p>The same model as The Action Potential Travels, for its motor axon: patches of membrane, each a capacitor with Hodgkin and Huxley’s channels (sped up 3 times per 10 °C from the 6.3 °C they measured at), joined through the axon’s cytoplasm (35.4 Ω·cm), with lesson 1’s mammalian concentrations. Nodes are 1 µm long with 20 times the squid axon’s Na⁺ channel density, 10 times its K⁺ channels, and a little always-open K⁺ and Na⁺ leak. There are 16 nodes; the damaged internode is the seventh. Each internode is 1.2 mm of membrane with no voltage-gated channels and the capacitance and leak of bare membrane divided by 1 + 2N, N = 100 wraps; it is cut into three pieces, the damaged one into twelve.</p>
+        <p>For each piece, the capacitor rule, C dV/dt = (current flowing in along the axon from its neighbours) − (current through its channels) + (stimulus), is stepped forward 2 µs at a time, every piece at once (a semi-implicit step, stable even for the 1 µm nodes). The spike “reaches” a node when its voltage passes −20 mV going up.</p>
+      </details>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-mtry="wraps:30">30 wraps left</button> Most of the myelin gone, and the spike is only 25 µs late: the safety factor at work.</p>
+      <p><button class="chip" data-mtry="thin">10 wraps left</button> 85 µs late, but still across.</p>
+      <p><button class="chip" data-mtry="strip">None left</button> Block: watch the node after the damage.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> A fibre whose damaged internode only just conducts has almost no margin left. Warm it by a degree or two and each spike gets briefer, delivers less charge, and fails to cross. That is why a hot bath or a fever can bring back the symptoms of multiple sclerosis for a while. Damage also uncovers K⁺ channels that the myelin hid, and they leak away current the next node needs; the drug 4-aminopyridine blocks them.</p>
+      <h3>Warmer channels, briefer spikes</h3>
+      <p>Every gate opens and closes about 3 times faster for each 10 °C (Q<sub>10</sub> = 3, as Hodgkin and Huxley measured). Warming makes the Na⁺ channels open faster, but they also inactivate sooner and the K⁺ channels open sooner. Each spike is briefer, so each node delivers less charge to the next. A healthy fibre, with a safety factor of 5 or more, hardly notices. At a damaged internode the margin may be a few percent, and a degree or two of warming wipes it out. Rasminsky recorded single demyelinated fibres in rat spinal roots: warming by a few degrees blocked them, and cooling brought the spike back.</p>
+      <p>People with multiple sclerosis know this as Uhthoff’s phenomenon, after the ophthalmologist who noticed in 1890 that exercise blurred his patients’ vision. A hot bath, a hot day, exercise or a fever can bring back weakness, numbness or blurred vision within minutes, and they fade again as the body cools. Nothing new has been damaged; fibres that were just getting through are blocked while warm.</p>
+      <h3>K⁺ channels under the myelin</h3>
+      <p>Next to each node, on each side, is a short stretch of axon called the paranode, where the edges of each wrap of myelin seal against the axon. Just beyond it, under the myelin, is the juxtaparanode, packed with K⁺ channels of the Kv1 family (Kv1.1 and Kv1.2; Wang and colleagues). In a healthy fibre the paranodes seal them off from the node’s current and they do little. When the myelin comes away they are uncovered: as the node’s current arrives they open and let K⁺ leave, a leak that diverts current from the next node and cuts the spike short.</p>
+      <h3>4-aminopyridine</h3>
+      <p>4-aminopyridine (4-AP) blocks Kv1 channels. On healthy fibres it does almost nothing, since their Kv1 channels are covered. On demyelinated fibres it lengthens the spike and can restore conduction through an internode that had blocked (Sherratt, Bostock and Sears; Bostock, Sears and Sherratt). A slow-release form, dalfampridine (fampridine), is prescribed to improve walking in multiple sclerosis: in its trial, about a third of patients walked faster on it (Goodman and colleagues). It blocks K⁺ channels everywhere, so too much of it causes seizures.</p>
+      <details class="fullderiv">
+        <summary>Show how the simulation models heat and the uncovered channels</summary>
+        <p>Every gate’s opening and closing rates are multiplied by 3<sup>(T − 6.3 °C)/10 °C</sup>: 29 at 37 °C, 36 at 39 °C. The Nernst batteries also grow a little with temperature, as RT/F does.</p>
+        <p>The Kv1 channels sit in the first and last twelfth of the damaged internode (100 µm at each end). Fully uncovered and open, each end’s channels have twice the conductance of a node’s Na⁺ channels; they are uncovered in proportion to the myelin lost, and 4-aminopyridine removes its share. They open and close like Hodgkin and Huxley’s K⁺ channels (n<sup>4</sup>). Real Kv1 channels sit in a shorter stretch, 10–20 µm, at a higher density; the total matters more than the spread.</p>
+      </details>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-mtry="fever">10 wraps at 39.5 °C</button> Blocked by the warmth alone.</p>
+      <p><button class="chip" data-mtry="thin">The same at 37 °C</button> Across again, as the body cools.</p>
+      <p><button class="chip" data-mtry="cool">5 wraps at 30 °C</button> Blocked at body temperature, across when cooled.</p>
+      <p><button class="chip" data-mtry="ap4">4-AP on a fibre near block</button> 6 wraps left, Kv1 blocked.</p>
+      <p><button class="chip" data-mtry="set:mAP:100">4-AP on whatever is set</button> Try it on the healthy axon, and on one with no myelin.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> When an internode loses its myelin, the spike first stops there. Over the following weeks the axon fills the bare stretch with Na⁺ channels, and the spike creeps across it again, slowly, as along an unmyelinated axon. Later, glia may wrap it again, more thinly than before. Each stage has its price.</p>
+      <h3>Conduction along a bare internode</h3>
+      <p>An unmyelinated axon carries the spike by firing every patch of its membrane in turn (The Action Potential Travels). A bare internode can learn to do the same. Bostock and Sears recorded demyelinated fibres in rat spinal roots in which the spike moved smoothly along the bare internode, at the slow speed of an unmyelinated fibre, rather than jumping it. In multiple sclerosis lesions, Na⁺ channels (Nav1.2 and Nav1.6) spread along demyelinated axons (Craner and colleagues). This helps explain why symptoms can ease in a remission before any new myelin is made.</p>
+      <h3>What it costs</h3>
+      <p>Firing a whole bare internode lets in far more Na⁺ than firing one node, and every ion has to be pumped back out by the Na⁺/K⁺ pump (The Na⁺/K⁺ Pump), with the energy that costs. In multiple sclerosis lesions, Nav1.6 sits on demyelinated axons beside the Na⁺/Ca²⁺ exchanger. When intracellular Na⁺ climbs, the exchanger runs backward and loads the axon with Ca²⁺, which damages it (Craner and colleagues). Axons that lose their myelin also lose the support of the glia that made it (The cells that make myelin), and slowly lost axons, more than lost myelin, are what makes multiple sclerosis disabling in the long run.</p>
+      <h3>New myelin</h3>
+      <p>In nerves, Schwann cells usually survive an attack on their myelin. In Guillain–Barré syndrome, macrophages strip the myelin; the Schwann cells wrap the axon again over weeks to months, and most patients recover. In the brain and spinal cord, oligodendrocyte precursor cells, found throughout the adult brain, can become new oligodendrocytes and remyelinate. The new sheaths are thinner, with g-ratios of 0.8 to 0.9 instead of about 0.7, and the internodes shorter, so speed comes back only partly. In multiple sclerosis remyelination often fails as the disease goes on (Franklin and ffrench-Constant).</p>
+      <h3>Seeing it in patients</h3>
+      <p>Nerve conduction studies tell lost myelin from lost axons. Demyelination slows conduction and blocks some fibres, so the response is late, and smaller from a stimulus far along the nerve than from one close to the muscle. Losing axons makes the response smaller at a normal speed (Extracellular Recording). After optic neuritis, often the first sign of multiple sclerosis, the brain’s response to a flickering pattern arrives tens of milliseconds late, and often stays late even when sight has recovered (Halliday, McDonald and Mushin).</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-mtry="strip">Just after the attack</button> No myelin: blocked.</p>
+      <p><button class="chip" data-mtry="wraps:30">Thin new myelin</button> 30 wraps instead of 100: only a little late.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> Myelin is the membrane of a glial cell, wound round the axon many times and squeezed almost free of cytoplasm. In nerves each Schwann cell makes one internode; in the brain and spinal cord each oligodendrocyte makes internodes on many axons. The glia do more than insulate: they build the node, set how thick the sheath is, and feed the axon.</p>
+      <table class="map">
+        <tr><th></th><th>Schwann cell</th><th>Oligodendrocyte</th></tr>
+        <tr><td>Where</td><td>peripheral nerves</td><td>brain, spinal cord and optic nerve</td></tr>
+        <tr><td>Internodes per cell</td><td>one, on one axon</td><td>from one to about 50, on many axons</td></tr>
+        <tr><td>Main myelin proteins</td><td>P0, PMP22, MBP</td><td>PLP, MBP, MOG</td></tr>
+        <tr><td>What attacks it</td><td>Guillain–Barré syndrome and CIDP (the immune system); Charcot–Marie–Tooth disease type 1A (an extra copy of the PMP22 gene)</td><td>multiple sclerosis (the immune system); leukodystrophies, such as Pelizaeus–Merzbacher disease (PLP1)</td></tr>
+        <tr><td>Repair</td><td>the same Schwann cells remyelinate, and guide a cut axon as it regrows</td><td>new oligodendrocytes from precursor cells; thinner sheaths; often fails in long-standing multiple sclerosis</td></tr>
+      </table>
+      <p>One oligodendrocyte lost strips internodes from many axons at once, which is one reason a small lesion in the brain or spinal cord can do so much.</p>
+      <h3>The glia build the node</h3>
+      <p>The edge of each wrap ends in a loop of glial cytoplasm that seals against the axon at the paranode. There, the axon’s Caspr and contactin bind the glial cell’s neurofascin-155 in a row of junctions that act as a fence: the node’s Na⁺ channels (Nav1.6, held in place by ankyrin-G) on one side, the Kv1 channels of the juxtaparanode on the other (Poliak and Peles). In nerves, fingers of the Schwann cell reach the node itself and help gather the Na⁺ channels there. When the myelin comes away, the fence goes too, and the channels drift: the uncovered Kv1 channels of Heat and 4-aminopyridine, and the spreading Na⁺ channels of Losing myelin.</p>
+      <h3>The axon sets the thickness</h3>
+      <p>A glial cell keeps wrapping until the axon tells it to stop. The amount of the protein neuregulin-1 type III on the axon’s surface sets the number of wraps: mice with less of it make thinner myelin, with more of it thicker (Michailov and colleagues). That is how bigger axons get thicker sheaths, keeping the g-ratio near its best value.</p>
+      <h3>More than insulation</h3>
+      <p>An axon a metre long is far from its cell body, and the myelin covers almost all of its membrane. Oligodendrocytes pass it fuel: lactate, through the transporter MCT1. Without it, axons degenerate even with their myelin intact (Lee and colleagues; Fünfschilling and colleagues). Myelin also changes with use: firing makes oligodendrocyte precursors divide and lay down new myelin on the active axons (Gibson and colleagues), one way that learning may tune the timing of signals.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-mtry="strip">One Schwann cell lost</button> One internode of one axon: blocked.</p>
+      <p><button class="chip" data-mtry="healthy">Its neighbours</button> Every other internode in the simulation has its own Schwann cell, untouched.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
+    <div class="deriv">
+      <p class="gist"><b>In plain words:</b> A nerve has only so much room. For a fibre of a given width, more myelin means a narrower axon, which carries current along itself less well; less myelin means a leakier, bigger capacitor. Rushton worked out that the spike is fastest when the axon is about 0.6 of the fibre’s width, close to what real nerves have.</p>
+      <h3>Three things that set the speed</h3>
+      <p>Call the axon’s diameter d and the whole fibre’s D, so the g-ratio is g = d / D.</p>
+      <ul>
+        <li><b>The axon’s resistance along its length</b>, by Ohm’s law for a wire: resistance grows with length and falls with cross-section, so per unit length r = 4R<sub>i</sub> / (πd<sup>2</sup>). A narrower axon has a higher r.</li>
+        <li><b>The sheath’s capacitance</b> per unit length. The sheath is a capacitor shaped like a tube; its capacitance falls as the logarithm of D / d, so a thicker sheath has a smaller c, but only slowly.</li>
+        <li><b>The internode’s length</b> L, which in real nerves is about 100 fibre diameters, so L grows with D.</li>
+      </ul>
+      <p>The time for current to charge the next node through an internode grows as r c L<sup>2</sup>: more resistance or more capacitance per length slows it, and a longer internode slows it twice over (as a cable’s charging time grows with the square of distance, Passive Properties: Space). The speed is the length covered divided by that time:</p>
+      <div class="eq">\[ v \;\propto\; \frac{L}{r\,c\,L^2} = \frac{1}{r\,c\,L} \;\propto\; \frac{d^2 \ln(D/d)}{D} = D \, g^2 \ln\frac{1}{g} \]</div>
+      <p>Two things follow. For a fixed g, the speed grows in proportion to the fibre’s diameter: Hursh’s rule, about 6 m/s for each µm. And for a fixed D, the speed is greatest where g<sup>2</sup> ln(1/g) is largest, at g = e<sup>−1/2</sup> = 0.61. Near the best value the curve is flat: any g from 0.5 to 0.7 is within 5 % of the best.</p>
+      <details class="fullderiv">
+        <summary>Show where 0.61 comes from</summary>
+        <p>Set the slope of f(g) = g<sup>2</sup> ln(1/g) = −g<sup>2</sup> ln g to zero:</p>
+        <div class="eq">\[ \frac{df}{dg} = -2g\ln g - g = -g\,(2\ln g + 1) = 0 \quad\Rightarrow\quad \ln g = -\tfrac12, \quad g = e^{-1/2} = 0.607 \]</div>
+        <p>At the best g, f = e<sup>−1</sup>/2 = 0.184. The calculator scales the speed so that g = 0.6 gives Hursh’s 6 m/s per µm of fibre diameter: v = 6 m/s per µm × D × f(g) / 0.184.</p>
+      </details>
+      <h3>Real g-ratios</h3>
+      <p>Peripheral nerves come close to Rushton’s 0.6, at about 0.6 to 0.7. Axons in the brain and spinal cord are wrapped a little more thinly, about 0.7 to 0.8. Chomiak and Hu showed that this is close to the best value once the room and the energy myelin costs are counted too, which matter more in a brain packed with axons. Remyelinated axons sit at 0.8 to 0.9, thinner than either.</p>
+    </div>
+    <aside class="try">
+      <span class="sect-title">Try it</span>
+      <p><button class="chip" data-mtry="calc:15:0.6">Rushton’s best</button> g = 0.6 in a fibre 15 µm wide.</p>
+      <p><button class="chip" data-mtry="calc:15:0.88">Remyelinated</button> The same fibre with thin new myelin.</p>
+      <p><button class="chip" data-mtry="calc:15:0.35">Too much myelin</button> A thick sheath round a narrow axon.</p>
+    </aside>
+  </div>
+
+  <div class="tabpane refs" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
+    <div class="deriv wide">
+      <h3>Where these ideas come from</h3>
+      <p>The papers behind this lesson, oldest first.</p>
+      <ol class="reflist">
+        <li><b>Hursh JB (1939).</b> Conduction velocity and diameter of nerve fibers. <i>American Journal of Physiology</i> 127:131–139. <a href="https://doi.org/10.1152/ajplegacy.1939.127.1.131" target="_blank" rel="noopener">doi:10.1152/ajplegacy.1939.127.1.131</a><br><span class="why">In myelinated fibres the speed grows in proportion to the diameter, about 6 m/s per µm: the calculator’s scale.</span></li>
+        <li><b>Tasaki I (1939).</b> The electro-saltatory transmission of the nerve impulse and the effect of narcosis upon the nerve fiber. <i>American Journal of Physiology</i> 127:211–227. <a href="https://doi.org/10.1152/ajplegacy.1939.127.2.211" target="_blank" rel="noopener">doi:10.1152/ajplegacy.1939.127.2.211</a><br><span class="why">The spike jumps from node to node, and each node has current to spare: the safety factor.</span></li>
+        <li><b>Huxley AF, Stämpfli R (1949).</b> Evidence for saltatory conduction in peripheral myelinated nerve fibres. <i>Journal of Physiology</i> 108:315–339. <a href="https://doi.org/10.1113/jphysiol.1949.sp004335" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004335</a><br><span class="why">Current crosses the membrane at the nodes, not along the internodes.</span></li>
+        <li><b>Rushton WAH (1951).</b> A theory of the effects of fibre size in medullated nerve. <i>Journal of Physiology</i> 115:101–122. <a href="https://doi.org/10.1113/jphysiol.1951.sp004655" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004655</a><br><span class="why">Why speed grows in proportion to diameter, and why the best g-ratio is about 0.6.</span></li>
+        <li><b>Halliday AM, McDonald WI, Mushin J (1972).</b> Delayed visual evoked response in optic neuritis. <i>Lancet</i> 299:982–985. <a href="https://doi.org/10.1016/S0140-6736(72)91155-5" target="_blank" rel="noopener">doi:10.1016/S0140-6736(72)91155-5</a><br><span class="why">After optic neuritis the brain’s response to a pattern arrives late, even once sight has recovered.</span></li>
+        <li><b>Rasminsky M, Sears TA (1972).</b> Internodal conduction in undissected demyelinated nerve fibres. <i>Journal of Physiology</i> 227:323–350. <a href="https://doi.org/10.1113/jphysiol.1972.sp010035" target="_blank" rel="noopener">doi:10.1113/jphysiol.1972.sp010035</a><br><span class="why">Single demyelinated fibres, internode by internode: crossing times of up to about 500 µs, then block.</span></li>
+        <li><b>Rasminsky M (1973).</b> The effects of temperature on conduction in demyelinated single nerve fibers. <i>Archives of Neurology</i> 28:287–292. <a href="https://doi.org/10.1001/archneur.1973.00490230023001" target="_blank" rel="noopener">doi:10.1001/archneur.1973.00490230023001</a><br><span class="why">Warming a few degrees blocks demyelinated fibres, and cooling restores them: Uhthoff’s phenomenon in a single fibre.</span></li>
+        <li><b>Bostock H, Sears TA (1978).</b> The internodal axon membrane: electrical excitability and continuous conduction in segmental demyelination. <i>Journal of Physiology</i> 280:273–301. <a href="https://doi.org/10.1113/jphysiol.1978.sp012384" target="_blank" rel="noopener">doi:10.1113/jphysiol.1978.sp012384</a><br><span class="why">A bare internode can become excitable and carry the spike continuously, slowly.</span></li>
+        <li><b>Sherratt RM, Bostock H, Sears TA (1980).</b> Effects of 4-aminopyridine on normal and demyelinated mammalian nerve fibres. <i>Nature</i> 283:570–572. <a href="https://doi.org/10.1038/283570a0" target="_blank" rel="noopener">doi:10.1038/283570a0</a><br><span class="why">4-AP hardly affects healthy fibres but can restore conduction in demyelinated ones.</span></li>
+        <li><b>Bostock H, Sears TA, Sherratt RM (1981).</b> The effects of 4-aminopyridine and tetraethylammonium ions on normal and demyelinated mammalian nerve fibres. <i>Journal of Physiology</i> 313:301–315. <a href="https://doi.org/10.1113/jphysiol.1981.sp013666" target="_blank" rel="noopener">doi:10.1113/jphysiol.1981.sp013666</a><br><span class="why">The full study: K⁺ channels under the myelin, uncovered by demyelination, and blocked by 4-AP.</span></li>
+        <li><b>Lupski JR, de Oca-Luna RM, Slaugenhaupt S, et al. (1991).</b> DNA duplication associated with Charcot-Marie-Tooth disease type 1A. <i>Cell</i> 66:219–232. <a href="https://doi.org/10.1016/0092-8674(91)90613-4" target="_blank" rel="noopener">doi:10.1016/0092-8674(91)90613-4</a><br><span class="why">The commonest inherited neuropathy: an extra copy of a stretch of chromosome 17 that holds PMP22, a Schwann cell myelin gene.</span></li>
+        <li><b>Wang H, Kunkel DD, Martin TM, Schwartzkroin PA, Tempel BL (1993).</b> Heteromultimeric K⁺ channels in terminal and juxtaparanodal regions of neurons. <i>Nature</i> 365:75–79. <a href="https://doi.org/10.1038/365075a0" target="_blank" rel="noopener">doi:10.1038/365075a0</a><br><span class="why">Kv1.1 and Kv1.2 sit under the myelin next to each node, in the juxtaparanodes.</span></li>
+        <li><b>Poliak S, Peles E (2003).</b> The local differentiation of myelinated axons at nodes of Ranvier. <i>Nature Reviews Neuroscience</i> 4:968–980. <a href="https://doi.org/10.1038/nrn1253" target="_blank" rel="noopener">doi:10.1038/nrn1253</a><br><span class="why">Review: the node, paranode and juxtaparanode, and how the glia build them.</span></li>
+        <li><b>Craner MJ, Newcombe J, Black JA, Hartle C, Cuzner ML, Waxman SG (2004).</b> Molecular changes in neurons in multiple sclerosis: altered axonal expression of Na<sub>v</sub>1.2 and Na<sub>v</sub>1.6 sodium channels and Na⁺/Ca²⁺ exchanger. <i>Proceedings of the National Academy of Sciences USA</i> 101:8168–8173. <a href="https://doi.org/10.1073/pnas.0402765101" target="_blank" rel="noopener">doi:10.1073/pnas.0402765101</a><br><span class="why">In MS lesions, Na⁺ channels spread along demyelinated axons, Nav1.6 beside the Na⁺/Ca²⁺ exchanger in damaged ones.</span></li>
+        <li><b>Michailov GV, Sereda MW, Brinkmann BG, et al. (2004).</b> Axonal neuregulin-1 regulates myelin sheath thickness. <i>Science</i> 304:700–703. <a href="https://doi.org/10.1126/science.1095862" target="_blank" rel="noopener">doi:10.1126/science.1095862</a><br><span class="why">The axon tells the glial cell how many times to wrap.</span></li>
+        <li><b>Franklin RJM, ffrench-Constant C (2008).</b> Remyelination in the CNS: from biology to therapy. <i>Nature Reviews Neuroscience</i> 9:839–855. <a href="https://doi.org/10.1038/nrn2480" target="_blank" rel="noopener">doi:10.1038/nrn2480</a><br><span class="why">Review: new oligodendrocytes from precursor cells, thinner sheaths, and why remyelination fails in MS.</span></li>
+        <li><b>Goodman AD, Brown TR, Krupp LB, et al. (2009).</b> Sustained-release oral fampridine in multiple sclerosis: a randomised, double-blind, controlled trial. <i>Lancet</i> 373:732–738. <a href="https://doi.org/10.1016/S0140-6736(09)60442-6" target="_blank" rel="noopener">doi:10.1016/S0140-6736(09)60442-6</a><br><span class="why">About a third of patients walked faster on slow-release 4-aminopyridine.</span></li>
+        <li><b>Chomiak T, Hu B (2009).</b> What is the optimal value of the g-ratio for myelinated fibers in the rat CNS? A theoretical approach. <i>PLoS ONE</i> 4:e7754. <a href="https://doi.org/10.1371/journal.pone.0007754" target="_blank" rel="noopener">doi:10.1371/journal.pone.0007754</a><br><span class="why">Counting room and energy too, the best g-ratio in the brain and spinal cord is about 0.77, near what is measured there.</span></li>
+        <li><b>Fünfschilling U, Supplie LM, Mahad D, et al. (2012).</b> Glycolytic oligodendrocytes maintain myelin and long-term axonal integrity. <i>Nature</i> 485:517–521. <a href="https://doi.org/10.1038/nature11007" target="_blank" rel="noopener">doi:10.1038/nature11007</a><br><span class="why">Oligodendrocytes pass the products of glycolysis to the axons they wrap.</span></li>
+        <li><b>Lee Y, Morrison BM, Li Y, et al. (2012).</b> Oligodendroglia metabolically support axons and contribute to neurodegeneration. <i>Nature</i> 487:443–448. <a href="https://doi.org/10.1038/nature11314" target="_blank" rel="noopener">doi:10.1038/nature11314</a><br><span class="why">Lactate through MCT1: without it, axons degenerate.</span></li>
+        <li><b>Gibson EM, Purger D, Mount CW, et al. (2014).</b> Neuronal activity promotes oligodendrogenesis and adaptive myelination in the mammalian brain. <i>Science</i> 344:1252304. <a href="https://doi.org/10.1126/science.1252304" target="_blank" rel="noopener">doi:10.1126/science.1252304</a><br><span class="why">Firing makes new oligodendrocytes and new myelin on the active axons.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="card calc" id="g-calc">
+  <div class="calc-head">
+    <span class="sect-title">g-ratio calculator</span>
+  </div>
+  <p class="caption">How should a fibre share its width between axon and myelin? Set the fibre’s diameter and its g-ratio.</p>
+  <div class="calc-body">
+    <div class="gsliders">
+      <div class="gion">
+        <div class="gh"><i class="dot myelin sq"></i> The fibre</div>
+        <div class="gr"><label for="cD">D</label><input type="range" id="cD" min="1" max="20" step="0.5" value="15"><output id="cDo" for="cD"></output></div>
+        <span class="caption">its whole diameter: axon and myelin</span>
+        <div class="gr"><label for="cG">g</label><input type="range" id="cG" min="0.3" max="0.95" step="0.01" value="0.6"><output id="cGo" for="cG"></output></div>
+        <span class="caption">the axon’s share of that diameter, d / D</span>
+      </div>
+    </div>
+    <div class="calc-out">
+      <div class="out"><span class="big" id="cV">—</span><span class="caption">conduction velocity</span></div>
+      <div class="es"><span>axon <b id="cd">—</b></span><span>sheath <b id="cTh">—</b></span><span>about <b id="cW">—</b> wraps</span><span>internode <b id="cL">—</b></span></div>
+      <div class="es"><span><b id="cBest">—</b> of the best for this D</span><span><b id="cVerdict">—</b></span></div>
+      <div class="gformula" id="cFormula" aria-live="polite"></div>
+      <div class="tabs" role="tablist" aria-label="Calculator chart">
+        <button type="button" role="tab" id="tab-cvg" aria-controls="pane-cvg" aria-selected="true">Speed vs g-ratio</button>
+        <button type="button" role="tab" id="tab-chelp" aria-controls="pane-chelp" aria-selected="false" tabindex="-1">How to read</button>
+      </div>
+      <div class="stage" role="tabpanel" id="pane-cvg" aria-labelledby="tab-cvg">
+        <canvas id="cVG" aria-label="Conduction velocity against the g-ratio for the fibre diameter set, with the best g-ratio and the ranges found in healthy and remyelinated fibres"></canvas>
+        <div class="legend"><span><i class="ln" style="background:var(--accent)"></i>speed</span><span><i class="dot sq" style="background:var(--glia);opacity:.35"></i>healthy fibres</span><span><i class="dot sq" style="background:var(--warm);opacity:.35"></i>remyelinated</span></div>
+      </div>
+      <div class="help" role="tabpanel" id="pane-chelp" aria-labelledby="tab-chelp" hidden>
+        <ul>
+          <li><b>The line:</b> the conduction velocity of a fibre of the diameter set, for every g-ratio, from Rushton’s theory (The g-ratio). Its peak is at g = 0.61; the dot is the g set above.</li>
+          <li><b>The shading:</b> g-ratios found in healthy fibres (about 0.6 in peripheral nerves to 0.8 in the brain and spinal cord) and in remyelinated ones (0.8 to 0.9).</li>
+          <li><b>The numbers:</b> the sheath is half of D − d (it is on both sides of the axon); the wraps assume about 17 nm per wrap; the internode is taken as 100 fibre diameters.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+// =====================================================================================
+// Shared: colours, number formats, charts with real subscripts, tabs
+// =====================================================================================
+const $ = id => document.getElementById(id);
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+let C = {};
+const colorHooks = [];
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['bg','surface','ink','muted','line','accent','k','na','a','pos','neg','warm','myelin','myelinline','glia','gliafill','font-body','font-mono']
+    .forEach(n => C[n] = cs.getPropertyValue('--' + n).trim());
+  colorHooks.forEach(f => f());
+}
+function rgb(hex) { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const mixc = (a, b, t) => { const p = rgb(a), q = rgb(b); return `rgb(${p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',')})`; };
+const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const fmtS = (v, d = 1, u = ' mV') => isFinite(v) ? (+v.toFixed(d) > 0 ? '+' : +v.toFixed(d) < 0 ? '−' : '') + Math.abs(v).toFixed(d) + u : '—';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function bindRange(id, show, onv) {
+  const el = $(id), out = $(id + 'o');
+  const h = () => { const v = parseFloat(el.value); out.textContent = show(v); onv(v); };
+  el.addEventListener('input', h); h();
+}
+
+// Canvas text with real subscripts: "E_K" draws K lowered and smaller; "g_{Na}" for longer ones.
+function fillSub(g, text, x, y, align = 'left') {
+  const parts = String(text).split(/_(\{[^}]*\}|[^\s_,;:)]+)/);
+  const size = parseFloat(/([\d.]+)px/.exec(g.font)[1]), base = g.font;
+  const small = base.replace(/[\d.]+px/, (size * 0.75).toFixed(1) + 'px');
+  const w = parts.reduce((a, p, i) => { g.font = i % 2 ? small : base; return a + g.measureText(p.replace(/[{}]/g, '')).width; }, 0);
+  let cx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  const saveAlign = g.textAlign; g.textAlign = 'left';
+  parts.forEach((p, i) => {
+    const t = p.replace(/[{}]/g, ''); if (!t) return;
+    g.font = i % 2 ? small : base;
+    g.fillText(t, cx, y + (i % 2 ? size * 0.28 : 0));
+    cx += g.measureText(t).width;
+  });
+  g.font = base; g.textAlign = saveAlign;
+}
+function sizeCanvas(cv, W, H) {
+  if (cv._w !== W || cv._h !== H) { cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.height = H + 'px'; cv._w = W; cv._h = H; }
+  const g = cv.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); return g;
+}
+function niceTicks(a, b, n) {
+  const span = Math.abs(b - a) || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(s => s >= raw) || 10 * mag, out = [];
+  for (let v = Math.ceil(Math.min(a, b) / step) * step; v <= Math.max(a, b) + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+const tickText = v => { const a = Math.abs(v); return (a >= 1e4 ? Math.round(v).toLocaleString('en-US') : (+v.toPrecision(4)).toString()).replace('-', '−'); };
+// One chart. s: { h, square, x:[a,b], y:[lo,hi], xlab, ylab, xticks, yticks, zoom, redraw,
+//   lines:[{y, x | x0+dx, n, color, w, dash, alpha}], hlines:[{y,color,label}], bands:[{x0,x1,color}], dots:[{x,y,color,r,alpha}] }
+function plot(cv, s) {
+  const W = cv.clientWidth || cv.parentElement.clientWidth || 400;
+  const L = s.left ?? 50, R = s.right ?? 12, T = 14, B = s.xlab ? 34 : 22;
+  const H = s.square ? Math.round(W - L - R + T + B) : (s.h || 190);
+  const g = sizeCanvas(cv, W, H);
+  g.clearRect(0, 0, W, H);
+  let [x0, x1] = s.x, [y0, y1] = s.y;
+  if (s.zoom) { [x0, x1] = ChartZoom.x(cv, x0, x1); [y0, y1] = ChartZoom.y(cv, y0, y1); ChartZoom.bind(cv, s.redraw); }
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  g.font = '11px ' + C['font-mono']; g.lineWidth = 1;
+  const xt = s.xticks || niceTicks(x0, x1, Math.max(3, Math.round((W - L - R) / 80)));
+  const yt = s.yticks || niceTicks(y0, y1, Math.max(3, Math.round((H - T - B) / 42)));
+  for (const b of s.bands || []) { g.fillStyle = alpha(b.color, 0.14); const a = clamp(X(b.x0), L, W - R), e = clamp(X(b.x1), L, W - R); if (e > a) g.fillRect(a, T, e - a, H - T - B); }
+  g.strokeStyle = C.line; g.fillStyle = C.muted;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const v of xt) { const x = Math.round(X(v)) + .5; if (x < L - 1 || x > W - R + 1) continue; g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke(); g.fillText(tickText(v), x, H - B + 5); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const v of yt) { const y = Math.round(Y(v)) + .5; if (y < T - 1 || y > H - B + 1) continue; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(tickText(v), L - 6, y); }
+  g.strokeStyle = C.muted; g.beginPath(); g.moveTo(L, H - B + .5); g.lineTo(W - R, H - B + .5); g.moveTo(L - .5, T); g.lineTo(L - .5, H - B); g.stroke();
+  g.font = '12px ' + C['font-body']; g.fillStyle = C.muted;
+  if (s.xlab) { g.textBaseline = 'bottom'; fillSub(g, s.xlab, W - R, H - 1, 'right'); }
+  if (s.ylab) { g.textBaseline = 'top'; fillSub(g, s.ylab, 2, 0, 'left'); }
+  g.save(); g.beginPath(); g.rect(L, T - 2, W - L - R, H - T - B + 4); g.clip();
+  for (const h of s.hlines || []) {
+    g.strokeStyle = h.color || C.muted; g.setLineDash([5, 4]); g.lineWidth = 1;
+    const y = Math.round(Y(h.y)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    if (h.label) { g.setLineDash([]); g.fillStyle = h.color || C.muted; g.textBaseline = 'bottom'; fillSub(g, h.label, W - R - 4, y - 3, 'right'); }
+  }
+  g.setLineDash([]);
+  for (const l of s.lines || []) {
+    const n = l.n ?? l.y.length; if (n < 2) continue;
+    g.strokeStyle = l.color; g.lineWidth = l.w || 2; g.lineJoin = 'round'; g.setLineDash(l.dash ? [6, 4] : []);
+    g.globalAlpha = l.alpha ?? 1; g.beginPath();
+    const step = Math.max(1, Math.floor(n / (W * 2)));   // at most two points per pixel
+    const yv = i => clamp(l.y[i], y0 - (y1 - y0), y1 + (y1 - y0));
+    const xv = i => l.x ? l.x[i] : l.x0 + l.dx * i;
+    let started = false;
+    for (let i = 0; i < n; i += step) { const px = X(xv(i)), py = Y(yv(i)); started ? g.lineTo(px, py) : g.moveTo(px, py); started = true; }
+    if ((n - 1) % step) g.lineTo(X(xv(n - 1)), Y(yv(n - 1)));
+    g.stroke(); g.globalAlpha = 1;
+  }
+  g.setLineDash([]);
+  for (const d of s.dots || []) { g.globalAlpha = d.alpha ?? 1; g.fillStyle = d.color; g.beginPath(); g.arc(X(d.x), Y(d.y), d.r || 4, 0, 2 * Math.PI); g.fill(); g.strokeStyle = C.surface; g.lineWidth = 1.5; g.stroke(); }
+  g.globalAlpha = 1;
+  g.restore();
+}
+// a picture drawn in its own 1000-wide coordinates, scaled to the canvas; text keeps a readable size
+function picture(cv, LW, LH) {
+  const W = cv.clientWidth || cv.parentElement.clientWidth || 800, k = W / LW, H = Math.round(LH * k);
+  const g = sizeCanvas(cv, W, H);
+  g.setTransform(DPR * k, 0, 0, DPR * k, 0, 0);
+  g.clearRect(0, 0, LW, LH);
+  return { g, k, font: px => (clamp(px * Math.max(k, 0.85), 11, 14) / k).toFixed(2) + 'px ' + C['font-body'] };
+}
+readColors();
+
+// =====================================================================================
+// The model: Hodgkin–Huxley nodes joined by internodes, as in The Action Potential Travels, for its motor axon
+// (12 µm across, internodes 100 diameters long under 100 wraps of myelin, 37 °C, lesson 1's mammalian
+// concentrations). Internode DMG, after node DMG, can lose its myelin; as it does, Kv1 channels at its two ends are
+// uncovered. Units: cm, µF, mS, µA, mV, ms (densities per cm² of membrane).
+// A run is worked out in full when it is fired and then played back, so slow motion costs nothing.
+// =====================================================================================
+const Model = (() => {
+  const RI = 35.4, CM = 1, GNA = 120, GK = 36, GCL = 0.3, NODE_NAL = 0.14;   // Hodgkin and Huxley's values; node Na⁺ leak as in lesson 4
+  const CIN = [140, 14, 10.5], COUT = [5, 143.5, 148.5];                    // [K⁺, Na⁺, Cl⁻], mM
+  const D = 12e-4, R = D / 2, NODE_L = 1e-4, INTER = 100 * D, WRAPS = 100;  // cm
+  const NODE = { na: 20, k: 10, kl: 20 };      // a node's channels as multiples of the squid axon's (its K⁺ leak: of the Cl⁻ leak)
+  const NN = 16, DMG = 6, NPI = 3, NPD = 12;   // nodes; the damaged internode follows node DMG; pieces per internode
+  const KV1 = 2;                               // uncovered Kv1 at each end of the damaged internode, fully open: × a node's Na⁺ conductance
+  const PULSE = 0.05, WINDOW = 1.2, REC = 0.004, DT = 0.002, ARRIVE = -20;   // ms, mV
+  let STIM = 0.02;                             // µA into the first node for PULSE: about 3 × threshold
+  const cut = w => 1 / (1 + 2 * w);            // bare membrane and 2 membranes per wrap, in series
+  const xr = (x, y) => Math.abs(x / y) < 1e-6 ? y * (1 - x / y / 2) : x / (Math.exp(x / y) - 1);
+  function rates(V, f) {   // the gates' opening and closing rates (1/ms), Hodgkin and Huxley's, V from −65 mV
+    const u = V + 65;
+    return { am: f * 0.1 * xr(25 - u, 10), bm: f * 4 * Math.exp(-u / 18), ah: f * 0.07 * Math.exp(-u / 20), bh: f / (Math.exp((30 - u) / 10) + 1),
+      an: f * 0.01 * xr(10 - u, 10), bn: f * 0.125 * Math.exp(-u / 80) };
+  }
+  function env(T) {
+    const rtf = 8.314 * (T + 273.15) / 96485 * 1000;
+    return { f: Math.pow(3, (T - 6.3) / 10), e: { K: rtf * Math.log(COUT[0] / CIN[0]), Na: rtf * Math.log(COUT[1] / CIN[1]), Cl: -rtf * Math.log(COUT[2] / CIN[2]) } };
+  }
+  function build(s) {
+    const parts = [];
+    for (let k = 0; k < NN; k++) {
+      parts.push({ type: 'node', l: NODE_L, k });
+      if (k === NN - 1) break;
+      const np = k === DMG ? NPD : NPI;
+      for (let j = 0; j < np; j++) parts.push({ type: k === DMG ? 'dmg' : 'int', l: INTER / np, k, j, np });
+    }
+    const n = parts.length, F = () => new Float64Array(n);
+    const m = { n, parts, A: F(), cm: F(), gNa: F(), gK: F(), gKL: F(), gNaL: F(), gCl: F(), G: F(), V: F(), mm: F(), h: F(), nn: F(),
+      lo: F(), b: F(), rr: F(), cp: F(), dp: F(), Vn: F(), x: F(), nodeIdx: [] };
+    const gNaNode = GNA * NODE.na * 2 * Math.PI * R * NODE_L, bare = 1 - s.myel;
+    let x = 0;
+    parts.forEach((p, i) => {
+      const A = 2 * Math.PI * R * p.l; m.A[i] = A; m.x[i] = (x + p.l / 2) * 10; x += p.l;   // x: mm along the axon
+      if (p.type === 'node') {
+        m.nodeIdx.push(i);
+        m.cm[i] = CM * A; m.gNa[i] = GNA * NODE.na * A; m.gK[i] = GK * NODE.k * A; m.gCl[i] = GCL * A;
+        m.gKL[i] = GCL * NODE.kl * A; m.gNaL[i] = GCL * NODE.kl * NODE_NAL * A;
+      } else {
+        const c = cut(p.type === 'dmg' ? WRAPS * s.myel : WRAPS);
+        m.cm[i] = CM * c * A; m.gCl[i] = GCL * c * A;
+        if (p.type === 'dmg' && (p.j === 0 || p.j === p.np - 1)) m.gK[i] = KV1 * gNaNode * bare * (1 - s.ap4);
+      }
+    });
+    for (let i = 0; i < n - 1; i++) m.G[i] = Math.PI * R * R / (RI * (parts[i].l + parts[i + 1].l) / 2) * 1000;   // mS through the cytoplasm
+    return m;
+  }
+  function step(m, dt, I, en) {   // I: µA into the first node
+    const n = m.n, V = m.V, e = en.e;
+    for (let i = 0; i < n; i++) {
+      const r = rates(V[i], en.f), g = (al, be, x) => { const tau = 1 / (al + be), xi = al * tau; return xi + (x - xi) * Math.exp(-dt / tau); };
+      m.mm[i] = g(r.am, r.bm, m.mm[i]); m.h[i] = g(r.ah, r.bh, m.h[i]); m.nn[i] = g(r.an, r.bn, m.nn[i]);
+      const gNa = m.gNa[i] * m.mm[i] ** 3 * m.h[i] + m.gNaL[i], gK = m.gK[i] * m.nn[i] ** 4 + m.gKL[i], gCl = m.gCl[i];
+      const gl = i > 0 ? m.G[i - 1] : 0, gr = i < n - 1 ? m.G[i] : 0;
+      m.lo[i] = gl; m.b[i] = m.cm[i] / dt + gNa + gK + gCl + gl + gr;
+      m.rr[i] = m.cm[i] / dt * V[i] + gNa * e.Na + gK * e.K + gCl * e.Cl + (i === 0 ? I : 0);
+    }
+    const { lo, b, rr, cp, dp, Vn, G } = m;
+    cp[0] = -G[0] / b[0]; dp[0] = rr[0] / b[0];
+    for (let i = 1; i < n; i++) { const w = b[i] + lo[i] * cp[i - 1]; cp[i] = i < n - 1 ? -G[i] / w : 0; dp[i] = (rr[i] + lo[i] * dp[i - 1]) / w; }
+    Vn[n - 1] = dp[n - 1];
+    for (let i = n - 2; i >= 0; i--) Vn[i] = dp[i] - cp[i] * Vn[i + 1];
+    for (let i = 0; i < n; i++) V[i] = Vn[i];
+  }
+  function settle(m, en) {   // every piece at a node's resting voltage with its gates at rest, then 15 ms in big steps to agree
+    const r = rates(-72, en.f);
+    for (let i = 0; i < m.n; i++) { m.V[i] = -72; m.mm[i] = r.am / (r.am + r.bm); m.h[i] = r.ah / (r.ah + r.bh); m.nn[i] = r.an / (r.an + r.bn); }
+    for (let k = 0; k < 60; k++) step(m, 0.25, 0, en);
+    for (let k = 0; k < 200; k++) step(m, DT, 0, en);
+  }
+  // s: { myel, ap4 (fractions), T (°C) }. Returns every piece's voltage every REC ms, and when the spike reached each node.
+  function simulate(s, stim = STIM) {
+    const en = env(s.T), m = build(s); settle(m, en);
+    const ns = Math.round(WINDOW / REC) + 1, frames = new Float32Array(ns * m.n);
+    const arr = new Array(NN).fill(NaN), peak = new Array(NN).fill(-Infinity), last = m.nodeIdx.map(i => m.V[i]);
+    const iD = m.nodeIdx[DMG]; let qNa = 0;   // Na⁺ charge in at the node before the damage (nC)
+    frames.set(m.V, 0);
+    let t = 0, k = 0;
+    while (k < ns - 1) {
+      const gNaD = m.gNa[iD] * m.mm[iD] ** 3 * m.h[iD];
+      step(m, DT, t < PULSE ? stim : 0, en); t += DT;
+      qNa += gNaD * (en.e.Na - m.V[iD]) * DT;
+      m.nodeIdx.forEach((i, q) => {
+        const v = m.V[i];
+        if (isNaN(arr[q]) && last[q] < ARRIVE && v >= ARRIVE) arr[q] = t - DT * (v - ARRIVE) / (v - last[q]);
+        last[q] = v; if (v > peak[q]) peak[q] = v;
+      });
+      while (k < ns - 1 && t >= (k + 1) * REC - 1e-9) { k++; frames.set(m.V, k * m.n); }
+    }
+    return { s: { ...s }, n: m.n, ns, frames, arr, peak, qNa, nodeIdx: m.nodeIdx, x: Array.from(m.x), parts: m.parts };
+  }
+  // the smallest stimulus that fires the axon (for checking STIM)
+  function threshold(s = { myel: 1, ap4: 0, T: 37 }) {
+    let lo = 0, hi = 0.2;
+    for (let it = 0; it < 20; it++) { const mid = (lo + hi) / 2; isFinite(simulate(s, mid).arr[2]) ? (hi = mid) : (lo = mid); }
+    return hi;
+  }
+  return { simulate, threshold, NN, DMG, WINDOW, REC, PULSE, interMm: INTER * 10, nodeMm: NODE_L * 10 };
+})();
+window.MyelinModel = Model;
+
+// =====================================================================================
+// The simulation card: the picture, the charts, the readouts and the controls
+// =====================================================================================
+(() => {
+  const { NN, DMG, WINDOW, REC, PULSE } = Model;
+  const ctl = { myel: 1, ap4: 0, T: 37, speed: 0.2 };
+  let run = Model.simulate(ctl), prev = null, tPlay = 0, playing = false, dirty = true;
+  run.label = '';
+  const healthy = {};   // the healthy axon at each temperature, to measure the delay against
+  const healthyAt = T => healthy[T] || (healthy[T] = Model.simulate({ myel: 1, ap4: 0, T }));
+  const fmtW = w => (w < 0.05 ? '0' : w < 9.95 ? w.toFixed(1) : Math.round(w)) + ' wraps';
+  const label = s => fmtW(s.myel * 100) + (s.ap4 ? `, 4-AP ${Math.round(s.ap4 * 100)} %` : '') + `, ${s.T} °C`;
+  function fire() {
+    if (run.played) prev = run;
+    run = Model.simulate({ myel: ctl.myel, ap4: ctl.ap4, T: ctl.T }); run.label = label(run.s);
+    tPlay = 0; dirty = true;
+  }
+  function setPlaying(on) { playing = on; $('mPlay').textContent = on ? 'Pause' : 'Play'; }
+  const sample = () => Math.min(run.ns - 1, Math.floor(tPlay / REC + 1e-9));
+  const nodeTrace = (r, q) => { const a = new Float32Array(r.ns), i = r.nodeIdx[q]; for (let k = 0; k < r.ns; k++) a[k] = r.frames[k * r.n + i]; return a; };
+  const traces = r => r.tr || (r.tr = [nodeTrace(r, DMG), nodeTrace(r, DMG + 1), nodeTrace(r, NN - 1)]);
+
+  // ---------- the picture: logical 1000 × 190 ----------
+  const LW = 1000, LH = 190, X0 = 24, X1 = 976, YC = 112, RAX = 9, TH = 15, GAP = 8;
+  const IW = (X1 - X0 - NN * GAP) / (NN - 1);
+  const nodeX = k => X0 + GAP / 2 + k * (IW + GAP);
+  const interA = k => nodeX(k) + GAP / 2, interB = k => nodeX(k + 1) - GAP / 2;
+  const vColor = v => mixc(C.pos, C.neg, clamp((v + 80) / 110, 0, 1));
+  function drawPic() {
+    const { g, font } = picture($('mPic'), LW, LH);
+    const k0 = sample(), V = i => run.frames[k0 * run.n + i];
+    const bare = 1 - ctl.myel;
+    // myelin sheaths, each made by one Schwann cell
+    for (let k = 0; k < NN - 1; k++) {
+      const th = k === DMG ? TH * ctl.myel : TH, a = interA(k) + 1, b = interB(k) - 1;
+      if (th > 0.4) {
+        g.fillStyle = C.myelin; g.strokeStyle = C.myelinline; g.lineWidth = 1.2;
+        g.beginPath(); g.roundRect(a, YC - RAX - th, b - a, 2 * (RAX + th), Math.min(RAX + th, 12)); g.fill(); g.stroke();
+      }
+    }
+    // the axon, tinted by voltage, piece by piece
+    let i = 0;
+    run.parts.forEach((p, idx) => {
+      let a, b;
+      if (p.type === 'node') { a = nodeX(p.k) - GAP / 2; b = nodeX(p.k) + GAP / 2; }
+      else { const w = (interB(p.k) - interA(p.k)) / p.np; a = interA(p.k) + p.j * w; b = a + w; }
+      g.fillStyle = vColor(V(idx)); g.fillRect(a - 0.3, YC - RAX, b - a + 0.6, 2 * RAX);
+    });
+    g.strokeStyle = C.muted; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X0, YC - RAX); g.lineTo(X1, YC - RAX); g.moveTo(X0, YC + RAX); g.lineTo(X1, YC + RAX); g.stroke();
+    // Na⁺ channels at the nodes
+    g.fillStyle = C.na;
+    const naMark = (x, y) => g.fillRect(x - 1.6, y - 2.5, 3.2, 5);
+    for (let k = 0; k < NN; k++) for (const dx of [-2.5, 0, 2.5]) { naMark(nodeX(k) + dx, YC - RAX - 3); naMark(nodeX(k) + dx, YC + RAX + 3); }
+    // Kv1 channels at the damaged internode's two ends, uncovered as the myelin goes; plugged by 4-AP
+    if (bare > 0.01) {
+      g.globalAlpha = clamp(bare * 1.5, 0.25, 1);
+      for (const x of [interA(DMG) + 5, interA(DMG) + 10, interB(DMG) - 10, interB(DMG) - 5]) for (const y of [YC - RAX - 3.5, YC + RAX + 3.5]) {
+        g.fillStyle = mixc(C.a, C.k, ctl.ap4); g.fillRect(x - 2.2, y - 2.2, 4.4, 4.4);
+        if (ctl.ap4 > 0.02) { g.globalAlpha *= ctl.ap4; g.fillStyle = C.ink; g.beginPath(); g.arc(x, y, 1.3, 0, 2 * Math.PI); g.fill(); g.globalAlpha = clamp(bare * 1.5, 0.25, 1); }
+      }
+      g.globalAlpha = 1;
+    }
+    // Schwann cell nuclei, one on each internode
+    g.fillStyle = C.gliafill; g.strokeStyle = C.glia; g.lineWidth = 1.6;
+    for (let k = 0; k < NN - 1; k++) {
+      const th = k === DMG ? TH * ctl.myel : TH, cx = (interA(k) + interB(k)) / 2;
+      g.beginPath(); g.ellipse(cx, YC - RAX - th - 4.5, 11, 4.5, 0, 0, 2 * Math.PI); g.fill(); g.stroke();
+    }
+    // the stimulating electrode on the first node
+    const on = run.played !== undefined && tPlay < PULSE + 0.02 && tPlay > 0;
+    g.strokeStyle = on ? C.pos : C.ink; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(nodeX(0), 26); g.lineTo(nodeX(0), YC - RAX - 8); g.stroke();
+    g.fillStyle = on ? C.pos : C.ink; g.beginPath(); g.moveTo(nodeX(0) - 4, YC - RAX - 10); g.lineTo(nodeX(0) + 4, YC - RAX - 10); g.lineTo(nodeX(0), YC - RAX - 4); g.fill();
+    // labels
+    g.textBaseline = 'alphabetic'; g.font = font(12.5); g.fillStyle = C.muted;
+    fillSub(g, 'stimulus', nodeX(0) + 8, 22);
+    fillSub(g, 'myelin: one Schwann cell per internode', (interA(1) + interB(2)) / 2, 58, 'center');
+    fillSub(g, 'node of Ranvier', nodeX(3), YC + RAX + TH + 26, 'center');
+    g.strokeStyle = C.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(nodeX(3), YC + RAX + 7); g.lineTo(nodeX(3), YC + RAX + TH + 12); g.stroke();
+    g.fillStyle = C.warm; g.font = '600 ' + font(12.5);
+    fillSub(g, 'damaged internode', (interA(DMG) + interB(DMG)) / 2, 58, 'center');
+    g.font = font(12);
+    [[DMG, 'before', C.accent], [DMG + 1, 'after', C.warm], [NN - 1, 'last', C.ink]].forEach(([k, t, c]) => { g.fillStyle = c; fillSub(g, t, nodeX(k), YC + RAX + 22, 'center'); });
+  }
+
+  // ---------- charts and readouts ----------
+  const nodeMm = k => run.x[run.nodeIdx[k]];
+  function drawCharts() {
+    const k0 = sample(), tr = traces(run), lines = [], C3 = [C.accent, C.warm, C.ink];
+    if (prev) traces(prev).forEach((a, q) => lines.push({ y: a, x0: 0, dx: REC, color: C3[q], alpha: 0.3, w: 1.6 }));
+    tr.forEach((a, q) => lines.push({ y: a, n: k0 + 1, x0: 0, dx: REC, color: C3[q] }));
+    // arrival times: the spike's progress so far, and the earlier run's in full
+    const pts = r => { const xs = [], ys = []; r.arr.forEach((t, q) => { if (isFinite(t) && (r !== run || t <= tPlay)) { xs.push(r.x[r.nodeIdx[q]]); ys.push(t); } }); return { xs, ys }; };
+    const now = pts(run), old = prev ? pts(prev) : { xs: [], ys: [] };
+    const tmax = Math.max(0.2, ...run.arr.filter(isFinite), ...(prev ? prev.arr.filter(isFinite) : []));
+    const ytop = Math.ceil(tmax * 1.15 / 0.1) * 0.1, xEnd = nodeMm(NN - 1);
+    const al = [], dots = [];
+    if (old.xs.length > 1) al.push({ x: old.xs, y: old.ys, color: C.ink, alpha: 0.3, w: 1.6 });
+    old.xs.forEach((x, i) => dots.push({ x, y: old.ys[i], color: C.ink, alpha: 0.3, r: 3 }));
+    if (now.xs.length > 1) al.push({ x: now.xs, y: now.ys, color: C.ink });
+    now.xs.forEach((x, i) => dots.push({ x, y: now.ys[i], color: C.ink, r: 3.5 }));
+    plot($('mAC'), { square: true, x: [0, Math.ceil(xEnd)], y: [0, ytop], ylab: 'ms', xlab: 'distance along the axon (mm)',
+      bands: [{ x0: nodeMm(DMG), x1: nodeMm(DMG + 1), color: C.warm }], lines: al, dots });
+    plot($('mVC'), { h: $('mAC')._h || 260, x: [0, WINDOW], y: [-100, 50], ylab: 'mV', xlab: 'time since the stimulus (ms)', zoom: true, redraw: drawCharts, lines });
+  }
+  const us = t => Math.round(t * 1000) + ' µs', msx = t => t.toFixed(3) + ' ms';
+  function readouts() {
+    const a = run.arr, h = healthyAt(run.s.T).arr, seen = t => isFinite(t) && t <= tPlay, done = tPlay >= WINDOW - 1e-9;
+    const last = a[NN - 1], hd = a[2] - a[1];
+    // blocked: shown once the healthy axon's spike would have reached the last node, and a little more
+    $('mCross').textContent = seen(last) ? (last - h[NN - 1] < 0.0005 ? '0 µs' : '+' + us(last - h[NN - 1])) : !isFinite(last) && (done || tPlay > h[NN - 1] + 0.4) ? 'blocked' : '—';
+    $('mFar').textContent = seen(last) ? msx(last) : done ? 'never' : '—';
+    $('mFarH').textContent = msx(h[NN - 1]);
+    $('mHealthy').textContent = seen(a[2]) ? us(hd) : '—';
+    $('mVel').textContent = seen(a[2]) ? Math.round((Model.interMm + Model.nodeMm) / hd) + ' m/s' : '—';
+    const pk = q => { const tr = traces(run)[q]; let p = -Infinity; for (let k = 0; k <= sample(); k++) p = Math.max(p, tr[k]); return tPlay > 0 ? fmtS(p) : '—'; };
+    $('mPkB').textContent = pk(0); $('mPkA').textContent = pk(1);
+    $('mPrevLab').textContent = prev ? 'earlier run: ' + prev.label : 'earlier run (none yet)';
+    $('mNow').textContent = `t = ${tPlay.toFixed(3)} ms`;
+  }
+
+  // ---------- controls ----------
+  const speedOf = v => 0.02 * Math.pow(50, v / 100);   // ms of axon time per second
+  let refire = 0;
+  const later = () => { clearTimeout(refire); refire = setTimeout(() => { fire(); setPlaying(true); }, 450); };   // a slider settled: fire again
+  const pct = v => v + ' %';
+  // the myelin slider is logarithmic in wraps, so the few wraps where things happen get room: 0 → 0, 50 → 9, 100 → 100
+  const wrapsOf = p => Math.pow(101, p / 100) - 1;
+  window.sliderOfWraps = w => 100 * Math.log(w + 1) / Math.log(101);
+  bindRange('mMyel', p => fmtW(wrapsOf(p)), p => { ctl.myel = wrapsOf(p) / 100; dirty = true; });
+  bindRange('mAP', pct, v => { ctl.ap4 = v / 100; dirty = true; });
+  bindRange('mT', v => v.toFixed(1) + ' °C', v => { ctl.T = v; dirty = true; });
+  ['mMyel', 'mAP', 'mT'].forEach(id => $(id).addEventListener('input', e => { if (e.isTrusted || e.detail !== 'chip') later(); }));
+  bindRange('mSpeed', v => { const s = speedOf(v); return s.toFixed(s < 0.1 ? 3 : 2) + ' ms per s'; }, v => ctl.speed = speedOf(v));
+  $('mFire').addEventListener('click', () => { clearTimeout(refire); fire(); });
+  $('mPlay').addEventListener('click', () => { if (!playing && tPlay >= WINDOW - 1e-9) fire(); setPlaying(!playing); });
+  $('mClear').addEventListener('click', () => { prev = null; dirty = true; });
+  window.MyelinSim = { setQuiet: (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new CustomEvent('input', { detail: 'chip' })); } };
+
+  let last = performance.now();
+  function loop(now) {
+    const real = Math.min(0.05, (now - last) / 1000); last = now;
+    if (playing) {
+      tPlay = Math.min(WINDOW, tPlay + ctl.speed * real); run.played = true; dirty = true;
+      if (tPlay >= WINDOW) setPlaying(false);
+    }
+    if (dirty) { drawPic(); drawCharts(); readouts(); dirty = false; }
+    requestAnimationFrame(loop);
+  }
+  colorHooks.push(() => { dirty = true; });
+  addEventListener('resize', () => { dirty = true; });
+  Frames.onRestore(() => { dirty = true; });
+  Frames.sim(() => playing, 'mPlay', ['mFire']);   // frames.js: starts paused, pauses itself when left alone
+  requestAnimationFrame(loop);
+})();
+
+// =====================================================================================
+// Calculator: Rushton's g-ratio. v ∝ D g² ln(1/g), scaled to Hursh's 6 m/s per µm of fibre diameter at the best g.
+// =====================================================================================
+(() => {
+  const c = { D: 15, g: 0.6 };
+  const f = g => g * g * Math.log(1 / g), FMAX = 1 / (2 * Math.E), HURSH = 6, WRAP_NM = 17;
+  const v = (D, g) => HURSH * D * f(g) / FMAX;
+  function update() {
+    const d = c.g * c.D, th = (c.D - d) / 2, vv = v(c.D, c.g), share = f(c.g) / FMAX;
+    $('cV').textContent = vv.toFixed(1) + ' m/s';
+    $('cd').textContent = d.toFixed(1) + ' µm';
+    $('cTh').textContent = th.toFixed(2) + ' µm';
+    $('cW').textContent = Math.round(th * 1000 / WRAP_NM);
+    $('cL').textContent = (c.D * 0.1).toFixed(2) + ' mm';
+    $('cBest').textContent = Math.round(share * 100) + ' %';
+    $('cVerdict').textContent = share > 0.97 ? 'near the best g-ratio' : c.g > 0.61 ? 'too little myelin for this width' : 'too much myelin, too narrow an axon';
+    $('cFormula').innerHTML =
+      `d = g × D = ${c.g.toFixed(2)} × ${c.D} µm = ${d.toFixed(1)} µm; sheath = (D − d) / 2 = ${th.toFixed(2)} µm<br>` +
+      `g<sup>2</sup> ln(1/g) = ${c.g.toFixed(2)}<sup>2</sup> × ln(1/${c.g.toFixed(2)}) = ${f(c.g).toFixed(3)}, the best is 0.184<br>` +
+      `<span class="res">v = 6 m/s per µm × ${c.D} µm × ${f(c.g).toFixed(3)} / 0.184 = ${vv.toFixed(1)} m/s</span>`;
+    draw();
+  }
+  function draw() {
+    const gs = [], vs = [];
+    for (let i = 0; i <= 200; i++) { const g = 0.3 + i / 200 * 0.65; gs.push(g); vs.push(v(c.D, g)); }
+    const top = Math.max(5, Math.ceil(HURSH * c.D * 1.1 / 5) * 5);
+    plot($('cVG'), { square: true, x: [0.3, 0.95], xticks: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], y: [0, top], ylab: 'm/s', xlab: 'g-ratio, d / D',
+      bands: [{ x0: 0.6, x1: 0.8, color: C.glia }, { x0: 0.8, x1: 0.9, color: C.warm }],
+      lines: [{ x: gs, y: vs, color: C.accent }], dots: [{ x: c.g, y: v(c.D, c.g), color: C.accent }] });
+  }
+  bindRange('cD', x => x.toFixed(1) + ' µm', x => { c.D = x; update(); });
+  bindRange('cG', x => x.toFixed(2), x => { c.g = x; update(); });
+  colorHooks.push(draw); addEventListener('resize', draw); Frames.onRestore(draw);
+  document.fonts && document.fonts.ready.then(draw);
+})();
+
+// =====================================================================================
+// Tabs, and the Start-here and Try-it buttons (they work the page's own controls)
+// =====================================================================================
+(() => {
+  function showTab(tab) {
+    tab.parentElement.querySelectorAll('[role=tab]').forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    dispatchEvent(new Event('resize'));   // a chart in a tab that was hidden has no size yet
+  }
+  document.querySelectorAll('[role=tablist]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => showTab(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; showTab(n); n.focus(); }
+      });
+    });
+  });
+  const set = MyelinSim.setQuiet;
+  const into = id => $(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // set the axon and fire: wraps of myelin left, 4-AP (%), temperature
+  const go = (w, ap = 0, T = 37) => { set('mMyel', sliderOfWraps(w)); set('mAP', ap); set('mT', T); showTab($('tab-m')); into('m-card'); $('mFire').click(); };
+  const THIN = 10, FEVER = 39.5, AP4W = 6;   // wraps left for Leave a little myelin; its fever (°C); wraps left for 4-AP
+  const RUNS = { healthy: [100], strip: [0], thin: [THIN], fever: [THIN, 0, FEVER], cool: [5, 0, 30], ap4: [AP4W, 100] };
+  document.querySelectorAll('[data-mtry]').forEach(b => b.addEventListener('click', () => {
+    const [what, a, v] = b.dataset.mtry.split(':');
+    if (RUNS[what]) go(...RUNS[what]);
+    else if (what === 'wraps') go(+a, +$('mAP').value, +$('mT').value);
+    else if (what === 'set') { set(a, v); showTab($('tab-m')); into('m-card'); $('mFire').click(); }
+    else if (what === 'calc') { $('cD').value = a; $('cD').dispatchEvent(new Event('input')); $('cG').value = v; $('cG').dispatchEvent(new Event('input')); into('g-calc'); }
+  }));
+})();
+</script>
+<!-- The floating bar of main controls, and fill-in boxes for every slider -->
+<script src="floatbar.js"></script>
+<script src="sliders.js"></script>
+</body>
+</html>
