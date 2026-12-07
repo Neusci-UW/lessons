@@ -826,8 +826,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <div class="calc-head">
         <span class="sect-title">GHK calculator</span>
         <div class="seg" role="group" aria-label="Model">
-          <button type="button" id="gModeGHK" aria-pressed="true">GHK · permeability P</button>
-          <button type="button" id="gModeChord" aria-pressed="false">Chord conductance · G</button>
+          <button type="button" id="gModeChord" aria-pressed="true">Chord conductance · G</button>
+          <button type="button" id="gModeGHK" aria-pressed="false">GHK · permeability P</button>
         </div>
       </div>
       <div class="gcell">
@@ -839,22 +839,22 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <div class="gsliders">
           <div class="gion">
             <div class="gh"><i class="dot k"></i> K⁺</div>
-            <div class="gr" data-ghk><label for="gPK">P</label><input type="range" id="gPK" data-log min="-3" max="1" step="0.001" value="0.0000"><output id="gPKo" for="gPK"></output></div>
-            <div class="gr" data-chord hidden><label for="gGK">G</label><input type="range" id="gGK" data-log min="-4" max="0.5" step="0.001" value="-0.5229"><output id="gGKo" for="gGK"></output></div>
+            <div class="gr" data-ghk hidden><label for="gPK">P</label><input type="range" id="gPK" data-log min="-3" max="1" step="0.001" value="0.0000"><output id="gPKo" for="gPK"></output></div>
+            <div class="gr" data-chord><label for="gGK">G</label><input type="range" id="gGK" data-log min="-4" max="0.5" step="0.001" value="-0.5229"><output id="gGKo" for="gGK"></output></div>
             <div class="gr"><label for="gKi">[K⁺]ᵢ</label><input type="range" id="gKi" data-log min="-1" max="3" step="0.005" value="2.1461"><output id="gKio" for="gKi"></output></div>
             <div class="gr"><label for="gKo">[K⁺]ₒ</label><input type="range" id="gKo" data-log min="-1" max="3" step="0.005" value="0.6990"><output id="gKoo" for="gKo"></output></div>
           </div>
           <div class="gion">
             <div class="gh"><i class="dot na"></i> Na⁺</div>
-            <div class="gr" data-ghk><label for="gPNa">P</label><input type="range" id="gPNa" data-log min="-3" max="1" step="0.001" value="-1.3979"><output id="gPNao" for="gPNa"></output></div>
-            <div class="gr" data-chord hidden><label for="gGNa">G</label><input type="range" id="gGNa" data-log min="-4" max="0.5" step="0.001" value="-1.9208"><output id="gGNao" for="gGNa"></output></div>
+            <div class="gr" data-ghk hidden><label for="gPNa">P</label><input type="range" id="gPNa" data-log min="-3" max="1" step="0.001" value="-1.3979"><output id="gPNao" for="gPNa"></output></div>
+            <div class="gr" data-chord><label for="gGNa">G</label><input type="range" id="gGNa" data-log min="-4" max="0.5" step="0.001" value="-1.9208"><output id="gGNao" for="gGNa"></output></div>
             <div class="gr"><label for="gNai">[Na⁺]ᵢ</label><input type="range" id="gNai" data-log min="-1" max="3" step="0.005" value="1.1461"><output id="gNaio" for="gNai"></output></div>
             <div class="gr"><label for="gNao">[Na⁺]ₒ</label><input type="range" id="gNao" data-log min="-1" max="3" step="0.005" value="2.1569"><output id="gNaoo" for="gNao"></output></div>
           </div>
           <div class="gion">
             <div class="gh"><i class="dot cl"></i> Cl⁻</div>
-            <div class="gr" data-ghk><label for="gPCl">P</label><input type="range" id="gPCl" data-log min="-3" max="1" step="0.001" value="-0.3468"><output id="gPClo" for="gPCl"></output></div>
-            <div class="gr" data-chord hidden><label for="gGCl">G</label><input type="range" id="gGCl" data-log min="-4" max="0.5" step="0.001" value="-1.0000"><output id="gGClo" for="gGCl"></output></div>
+            <div class="gr" data-ghk hidden><label for="gPCl">P</label><input type="range" id="gPCl" data-log min="-3" max="1" step="0.001" value="-0.3468"><output id="gPClo" for="gPCl"></output></div>
+            <div class="gr" data-chord><label for="gGCl">G</label><input type="range" id="gGCl" data-log min="-4" max="0.5" step="0.001" value="-1.0000"><output id="gGClo" for="gGCl"></output></div>
             <div class="gr"><label for="gCli">[Cl⁻]ᵢ</label><input type="range" id="gCli" data-log min="-1" max="3" step="0.005" value="1.0212"><output id="gClio" for="gCli"></output></div>
             <div class="gr"><label for="gClo">[Cl⁻]ₒ</label><input type="range" id="gClo" data-log min="-1" max="3" step="0.005" value="2.1717"><output id="gCloo" for="gClo"></output></div>
           </div>
@@ -865,7 +865,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           </div>
         </div>
         <div class="calc-out">
-          <div class="out"><span class="big" id="gV">—</span><span class="caption" id="gVLabel">V<sub>m</sub> from GHK</span></div>
+          <div class="out"><span class="big" id="gV">—</span><span class="caption" id="gVLabel">V<sub>m</sub> from chord conductances</span></div>
           <div class="es"><span>E<sub>K</sub> <b id="gEK">—</b></span><span>E<sub>Na</sub> <b id="gENa">—</b></span><span>E<sub>Cl</sub> <b id="gECl">—</b></span></div>
           <div class="gformula" id="gFormula" aria-live="polite"></div>
           <div class="tabs" role="tablist" aria-label="Calculator charts">
@@ -2086,7 +2086,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const rtf = 8.314462 * 298.15 / 96485.33 * 1000, ci = [140, 14, 10], co = [5, 145, 110];
     return 0.30 / chordPerP(rtf, 0, ghkV(rtf, [1, 0.04, 0.45], ci, co), rtf * Math.log(co[0] / ci[0]), ci, co);
   })();
-  let gMode = 'ghk';   // 'ghk': permeabilities are set and G follows; 'chord': conductances are set and P follows
+  let gMode = 'chord';   // 'ghk': permeabilities are set and G follows; 'chord': conductances are set and P follows
   // src: which sliders to take as given, 'P' or 'G' (default: the ones the current model shows).
   // sync: also move the other model's sliders to match. A concentration change in the chord model leaves
   // P alone, so switching back to GHK shows how the two models part once G is held fixed.
