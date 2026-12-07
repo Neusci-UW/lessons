@@ -408,18 +408,29 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <section class="card stage" id="sim-trace">
       <div class="tabs" role="tablist" aria-label="Trace">
         <button type="button" role="tab" id="tab-vm" aria-controls="pane-vm" aria-selected="true">Voltage</button>
+        <button type="button" role="tab" id="tab-icur" aria-controls="pane-icur" aria-selected="false" tabindex="-1">Current</button>
         <button type="button" role="tab" id="tab-tracehelp" aria-controls="pane-tracehelp" aria-selected="false" tabindex="-1">How to read</button>
       </div>
       <div class="stage" role="tabpanel" id="pane-vm" aria-labelledby="tab-vm">
         <canvas id="trace" aria-label="Voltage trace with Nernst and GHK reference lines"></canvas>
       </div>
+      <div class="stage" role="tabpanel" id="pane-icur" aria-labelledby="tab-icur" hidden>
+        <canvas id="itrace" aria-label="Current through each ion's channels and their sum, on the voltage trace's time axis"></canvas>
+      </div>
       <div class="help" role="tabpanel" id="pane-tracehelp" aria-labelledby="tab-tracehelp" hidden>
         <h4>Membrane potential</h4>
         <ul>
-          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 100 steps; the chart shows the last 50,000.</li>
+          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 100 steps; the chart shows the last 10,000 steps, and the ← → arrows show more or fewer.</li>
           <li><b>Dashed lines:</b> each ion's Nernst potential, the voltage at which that ion alone would be at equilibrium.</li>
           <li><b>Dotted line:</b> the GHK prediction from the current channel numbers and concentrations.</li>
           <li>The trace settles between the dashed lines, nearest the ion with the most channels. The small wobble is noise from the limited number of ions.</li>
+        </ul>
+        <h4>Current</h4>
+        <ul>
+          <li><b>Coloured lines:</b> the current through each ion's channels: the ions of that kind that crossed outward minus those that crossed inward, times their charge, counted over the last 1,000 steps. Positive is outward. A Cl⁻ ion moving in is an outward current, as a K⁺ ion moving out is.</li>
+          <li><b>Black line:</b> the net current, the sum of the coloured lines. It charges the membrane: outward current makes V<sub>m</sub> more negative.</li>
+          <li>At rest the black line sits near zero while the coloured ones do not: K⁺ keeps leaking out and Na⁺ keeps leaking in, and their currents cancel.</li>
+          <li>The time axis is the voltage trace's, and the ← → arrows zoom both.</li>
         </ul>
       </div>
     </section>
@@ -1061,7 +1072,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   let qmv = 11, lambda = 40 /* Debye length, px: fixed */, vSum = 0, speed = 60, tintOn = true, chargeColor = false, densTau = 1500;
   const cIn = [0,0,0,0], cOut = [0,0,0,0];
   const crossings = [];
-  const trace = []; const TRACE_LEN = 500, SAMPLE = 100; let sampleAcc = 0;
+  const trace = []; const TRACE_LEN = 500, SAMPLE = 100, VIEW = 100; let sampleAcc = 0;   // VIEW: samples shown before any zoom, the last 10,000 steps
+  // net outward charge through the K⁺, Na⁺ and Cl⁻ channels and the pumps in each sample, beside trace; xAcc counts the sample in progress
+  const icur = [[], [], [], []], xAcc = [0, 0, 0, 0];
 
   // field arrays (1 px resolution)
   const hist = new Float32Array(W + 1), E = new Float32Array(W + 1), Esm = new Float32Array(W + 1), kap = new Float32Array(W + 1);
@@ -1117,7 +1130,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     cTot = inN.reduce((a, b) => a + b, 0) / XIN;
     setKappa();
     V = vAvg = vSum = 0; steps = 0; stepAcc = 0; sampleAcc = 0;
-    crossings.length = 0; trace.length = 0; rhoSm.fill(0); Esm.fill(0); dens.fill(0);
+    crossings.length = 0; trace.length = 0; icur.forEach(a => { a.length = 0; }); xAcc.fill(0); rhoSm.fill(0); Esm.fill(0); dens.fill(0);
     sanitize();
     binAndField(); countSides();
     if (typeof updatePatchInfo === 'function') updatePatchInfo();
@@ -1186,7 +1199,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         if (nx <= XIN - BW - RAD[s] || nx >= XOUT + BW + RAD[s]) {
           pore[i] = -1;
           const ns = nx <= XIN ? -1 : 1;
-          if (ns !== side[i]) { side[i] = ns; if (crossings.length < 200) crossings.push({ x: nx, y: ny, s, age: 0 }); }
+          if (ns !== side[i]) { side[i] = ns; xAcc[s] += Z[s] * ns; if (crossings.length < 200) crossings.push({ x: nx, y: ny, s, age: 0 }); }
         }
       } else {
         // in solution: a move that would overlap the membrane or a channel body is rejected,
@@ -1227,7 +1240,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     computeField();
     smoothProfiles(0.0005);
     sampleAcc++; vSum += V;
-    if (sampleAcc >= SAMPLE) { const vm = vSum / SAMPLE; sampleAcc = 0; vSum = 0; trace.push(vm); if (trace.length > TRACE_LEN) trace.shift(); vAvg += (vm - vAvg) * 0.05; }
+    if (sampleAcc >= SAMPLE) { const vm = vSum / SAMPLE; sampleAcc = 0; vSum = 0; trace.push(vm); if (trace.length > TRACE_LEN) trace.shift();
+      for (let k = 0; k < 4; k++) { icur[k].push(xAcc[k]); if (icur[k].length > TRACE_LEN) icur[k].shift(); xAcc[k] = 0; }
+      vAvg += (vm - vAvg) * 0.05; }
   }
 
   // A full pump turns over: the ions it holds are let go on the other side, and it now opens that way.
@@ -1236,7 +1251,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     let j = 0;
     for (let i = 0; i < N; i++) if (pore[i] === -2 - k) {
       const s = sp[i];
-      pore[i] = -1; side[i] = out ? 1 : -1;
+      pore[i] = -1; side[i] = out ? 1 : -1; xAcc[3] += Z[s] * side[i];
       px[i] = out ? XOUT + BW + RAD[s] + 1 + 3 * j : XIN - BW - RAD[s] - 1 - 3 * j;
       py[i] = wrapY(P.yc + (j - (P.nb - 1) / 2) * 8); j++;
       if (crossings.length < 200) crossings.push({ x: px[i], y: py[i], s, age: 0 });
@@ -1307,12 +1322,12 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   }
 
   // ---------- drawing setup ----------
-  const sim = document.getElementById('sim'), prof = document.getElementById('profile'), trc = document.getElementById('trace');
+  const sim = document.getElementById('sim'), prof = document.getElementById('profile'), trc = document.getElementById('trace'), itrc = document.getElementById('itrace');
   const PW = 720, PRH = 236, TW = 760, TH = 300;   // the voltage trace is a time chart: wide and low, under the charge chart
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  sim.width = CW * dpr; sim.height = CH * dpr; prof.width = PW * dpr; prof.height = PRH * dpr; trc.width = TW * dpr; trc.height = TH * dpr;
-  const ctx = sim.getContext('2d'), pctx = prof.getContext('2d'), tctx = trc.getContext('2d');
-  pctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  sim.width = CW * dpr; sim.height = CH * dpr; prof.width = PW * dpr; prof.height = PRH * dpr; trc.width = itrc.width = TW * dpr; trc.height = itrc.height = TH * dpr;
+  const ctx = sim.getContext('2d'), pctx = prof.getContext('2d'), tctx = trc.getContext('2d'), ictx = itrc.getContext('2d');
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0); tctx.setTransform(dpr, 0, 0, dpr, 0, 0); ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // the cartoon (membrane.js) above the simulation
   const cart = document.getElementById('cartoon');
   const CTW = 760, CTH = 320;
@@ -1796,11 +1811,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
   // ---------- voltage trace ----------
   const VMIN = -110, VMAX = 80, L = 58, R = 74, T = 14, B = 26;
-  let vz0 = VMIN, vz1 = VMAX, n0 = 0, n1 = TRACE_LEN - 1;   // the view after the zoom arrows (chartzoom.js); n: samples, newest at the right
+  let vz0 = VMIN, vz1 = VMAX, n0 = TRACE_LEN - VIEW, n1 = TRACE_LEN - 1;   // the view after the zoom arrows (chartzoom.js); n: samples, newest at the right
   const ty = v => T + (vz1 - Math.max(vz0, Math.min(vz1, v))) / (vz1 - vz0) * (TH - T - B);
   ChartZoom.bind(trc, () => drawTrace(refs()));
   function drawTrace(ref) {
-    [vz0, vz1] = ChartZoom.y(trc, VMIN, VMAX); [n0, n1] = ChartZoom.x(trc, 0, TRACE_LEN - 1, 'right');
+    [vz0, vz1] = ChartZoom.y(trc, VMIN, VMAX); [n0, n1] = ChartZoom.x(trc, TRACE_LEN - VIEW, TRACE_LEN - 1, 'right');
     const vstep = ChartZoom.step(trc, 'y', 50);
     tctx.fillStyle = C.surface; tctx.fillRect(0, 0, TW, TH);
     tctx.font = '11px "IBM Plex Mono", monospace'; tctx.textBaseline = 'middle';
@@ -1835,6 +1850,68 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     }
     tctx.textBaseline = 'alphabetic';
   }
+
+  // ---------- current trace ----------
+  // Each ion's current: the net outward charge through its channels over the last IWIN samples (1,000 steps), on the
+  // voltage trace's time axis (same x range, so the zoom arrows are linked). The vertical range fits the data shown.
+  const IWIN = 10;
+  ChartZoom.bind(itrc, () => drawCurrent());
+  function drawCurrent() {
+    const [m0, m1] = ChartZoom.x(itrc, TRACE_LEN - VIEW, TRACE_LEN - 1, 'right');
+    const len = icur[0].length, dx = (TW - R - L) / (m1 - m0);
+    const series = [0, 1, 2].filter(s => nLeak[s] > 0 || icur[s].some(v => v));
+    if (nPump || icur[3].some(v => v)) series.push(3);
+    // the windowed sums for the samples in view, and the net
+    const lo = Math.max(0, Math.floor(m0) - (TRACE_LEN - len)), vals = [[], [], [], []], net = [];
+    let top = 4;
+    for (let i = lo; i < len; i++) {
+      let n = 0;
+      for (const s of series) {
+        let a = 0; for (let j = Math.max(0, i - IWIN + 1); j <= i; j++) a += icur[s][j];
+        vals[s].push(a); n += a; top = Math.max(top, Math.abs(a));
+      }
+      net.push(n); top = Math.max(top, Math.abs(n));
+    }
+    const p10 = Math.pow(10, Math.floor(Math.log10(top * 1.15))), f = top * 1.15 / p10;
+    const span = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10;
+    const [i0, i1] = ChartZoom.y(itrc, -span, span, 'mid'), istep = ChartZoom.step(itrc, 'y', span / 2);
+    const iy = v => T + (i1 - Math.max(i0, Math.min(i1, v))) / (i1 - i0) * (TH - T - B);
+    ictx.fillStyle = C.surface; ictx.fillRect(0, 0, TW, TH);
+    ictx.font = '11px "IBM Plex Mono", monospace'; ictx.textBaseline = 'middle';
+    for (let v = Math.ceil(i0 / istep) * istep; v <= i1 + 1e-9; v += istep) {
+      const y = iy(v), zero = Math.abs(v) < istep / 1e3;
+      ictx.strokeStyle = C.line; ictx.lineWidth = zero ? 1.6 : 0.8;
+      ictx.beginPath(); ictx.moveTo(L, y); ictx.lineTo(TW - R, y); ictx.stroke();
+      ictx.fillStyle = C.muted; ictx.textAlign = 'right'; ictx.fillText(zero ? '0' : (v > 0 ? '+' : '−') + Math.abs(+v.toPrecision(4)), L - 6, y);
+    }
+    ictx.save(); ictx.translate(13, T + (TH - T - B) / 2); ictx.rotate(-Math.PI / 2); ictx.textAlign = 'center';
+    ictx.fillText('e per 1,000 steps (outward +)', 0, 0); ictx.restore();
+    ictx.textAlign = 'left'; ictx.fillText('last ' + Math.round((m1 - m0 + 1) * SAMPLE).toLocaleString() + ' steps', L, TH - 7);
+    const x0 = L + (TRACE_LEN - len + lo - m0) * dx, cols = [C.k, C.na, C.cl, C.accent], names = ['I_K', 'I_Na', 'I_Cl', 'I_pump'];
+    const lines = series.map(s => ({ d: vals[s], c: cols[s], w: 1.6, label: names[s] })).concat([{ d: net, c: C.ink, w: 2, label: 'net' }]);
+    const labels = [];
+    ictx.save(); ictx.beginPath(); ictx.rect(L, T, TW - R - L, TH - T - B); ictx.clip();
+    ictx.lineJoin = 'round';
+    for (const ln of lines) {
+      if (ln.d.length < 2) continue;
+      ictx.strokeStyle = ln.c; ictx.lineWidth = ln.w; ictx.beginPath();
+      ln.d.forEach((v, i) => { const x = x0 + i * dx, y = iy(v); i ? ictx.lineTo(x, y) : ictx.moveTo(x, y); });
+      ictx.stroke();
+    }
+    ictx.restore();
+    for (const ln of lines) {
+      if (!ln.d.length) continue;
+      const v = ln.d[ln.d.length - 1];
+      labels.push({ y: iy(v), text: ln.label + ' ' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), c: ln.c });
+    }
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i-1].y < 13) labels[i].y = labels[i-1].y + 13;
+    labels.forEach(l => { ictx.fillStyle = l.c; ictx.textAlign = 'left'; fillSub(ictx, l.text, TW - R + 6, Math.min(l.y, TH - 6)); });
+    if (net.length) { ictx.fillStyle = C.ink; ictx.beginPath(); ictx.arc(x0 + (net.length - 1) * dx, iy(net[net.length - 1]), 3.5, 0, 6.283); ictx.fill(); }
+    ictx.textBaseline = 'alphabetic';
+  }
+  const paneVm = document.getElementById('pane-vm'), paneI = document.getElementById('pane-icur');
+  function drawTraces() { if (!paneVm.hidden) drawTrace(refs()); if (!paneI.hidden) drawCurrent(); }
 
   // ---------- UI ----------
   const $ = id => document.getElementById(id);
@@ -1968,7 +2045,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       { v: ghk(), c: C.accent, dash: [2, 3], w: 2, label: 'GHK', alpha: 1 },
     ];
   }
-  function refreshAll() { updateReadouts(); updateTable(); drawSim(1); drawProfile(); drawCartoon(false); drawTrace(refs()); }
+  function refreshAll() { updateReadouts(); updateTable(); drawSim(1); drawProfile(); drawCartoon(false); drawTraces(); }
 
   // ---------- GHK calculator ----------
   const gIds = ['gPK', 'gPNa', 'gPCl', 'gKi', 'gKo', 'gNai', 'gNao', 'gCli', 'gClo', 'gT'];
@@ -2249,6 +2326,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
       $(t.getAttribute('aria-controls')).hidden = !on;
     });
+    if (tab.id === 'tab-vm' || tab.id === 'tab-icur') drawTraces();   // a chart drawn only while shown: draw it now, even when paused
   }
   document.querySelectorAll('[role=tablist]').forEach(list => {
     const tabs = [...list.querySelectorAll('[role=tab]')];
@@ -2352,7 +2430,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     drawProfile();
     if (frame & 1) drawCartoon(running);   // every second frame is plenty for the cartoon
     if (frame++ % 6 === 0) { updateReadouts(); updateTable(); }
-    drawTrace(refs());
+    drawTraces();
     restMs += (performance.now() - t1 - restMs) * 0.1;
     requestAnimationFrame(loop);
   }
