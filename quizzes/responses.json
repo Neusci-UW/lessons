@@ -1,0 +1,100 @@
+{
+ "guide": "responses.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "You average 16 trials of a response instead of 1. The noise in the average is…",
+   "a": [
+    "The same: the noise is in every trial",
+    "A quarter as big",
+    "A sixteenth as big",
+    "Four times as big"
+   ],
+   "ok": 1,
+   "see": "idea",
+   "why": "Averaging n trials divides random noise by √n, and √16 = 4. Halving it again takes 64 trials."
+  },
+  {
+   "id": "q2",
+   "q": "Your figure should show how much single responses vary from trial to trial. Which **Spread**?",
+   "a": [
+    "± SD",
+    "± SEM",
+    "None: the average says it all"
+   ],
+   "ok": 0,
+   "see": "idea",
+   "why": "The SD is how much the trials vary, and it stays the same as you add trials. The SEM is how sure the average is, and it shrinks as you add them."
+  },
+  {
+   "id": "q3",
+   "q": "After 40 stimuli, the 5 ms bin just after the stimulus holds 120 spikes between them. What is the rate in that bin?",
+   "num": 600,
+   "tol": 1,
+   "unit": "spikes/s",
+   "see": "rate",
+   "why": "Rate = spikes ÷ (stimuli × bin width) = 120 ÷ (40 × 0.005 s) = 600 spikes/s."
+  },
+  {
+   "id": "q4",
+   "q": "Your stimulus-triggered rate jumps between empty bins and tall ones. What helps?",
+   "a": [
+    "Wider bins, or more stimuli",
+    "Narrower bins",
+    "More **Smooth for d/dt**",
+    "± SEM in place of ± SD"
+   ],
+   "ok": 0,
+   "see": "rate",
+   "why": "Each bin holds so few spikes that chance decides its height. A wider bin, or more stimuli, puts more spikes in each."
+  },
+  {
+   "id": "q5",
+   "q": "With **Smooth for d/dt** at 1 ms, a spike's maximum rate of rise comes out at half what you expect. Why?",
+   "a": [
+    "Averaging over 1 ms spreads out the rise, which lasts well under 1 ms",
+    "Smoothing adds noise",
+    "The spike threshold is set too high",
+    "dV/dt is in V/s, not mV/ms"
+   ],
+   "ok": 0,
+   "see": "derivative",
+   "why": "Smoothing averages the trace over 1 ms, longer than the rise itself, so its steepest part is flattened. 0.1–0.2 ms quiets the noise without that."
+  },
+  {
+   "id": "q6",
+   "q": "A response always comes 5 ms after the stimulus. With a 50 Hz sine, what phase is that, in degrees?",
+   "num": 90,
+   "tol": 0.5,
+   "unit": "°",
+   "see": "cycles",
+   "why": "Phase = 360° × delay × frequency = 360 × 0.005 s × 50 Hz = 90°. At 10 Hz the same 5 ms is only 18°."
+  },
+  {
+   "id": "q7",
+   "q": "A cell's spikes come at every phase, spread evenly around the cycle. Its vector strength is…",
+   "a": [
+    "Near 0",
+    "About 0.5",
+    "1",
+    "360°"
+   ],
+   "ok": 0,
+   "see": "vector",
+   "why": "Each spike is an arrow pointing to its phase. Spread evenly, the arrows cancel and their average is near 0. All at one phase, it would be 1."
+  },
+  {
+   "id": "q8",
+   "q": "You plot the response against a sine-wave stimulus, and it makes an open loop, not a line. The response…",
+   "a": [
+    "Lags the stimulus",
+    "Is bigger than the stimulus",
+    "Is noisy",
+    "Has nothing to do with the stimulus"
+   ],
+   "ok": 0,
+   "see": "loop",
+   "why": "A response that kept up would rise and fall with the stimulus, and the points would lie on a line. A lag makes the way out differ from the way back: a loop."
+  }
+ ]
+}
