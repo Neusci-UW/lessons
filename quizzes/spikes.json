@@ -1,0 +1,66 @@
+{
+ "guide": "spikes.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "The noise SD is 12 µV and **Threshold** says 5 SD. How far from the baseline must the trace go to count as an event?",
+   "num": 60,
+   "tol": 0.5,
+   "unit": "µV",
+   "see": "threshold",
+   "why": "5 × 12 µV = 60 µV. A threshold in SDs follows the noise: a quieter recording gets a lower level."
+  },
+  {
+   "id": "q2",
+   "q": "An extracellular nerve recording shows clear spikes, but with **Direction** set to Positive almost none are found at 5 SD. Why?",
+   "a": [
+    "The threshold is too low",
+    "These spikes swing down first, and their swing back up is smaller",
+    "**Biphasic** is off",
+    "The dead time is too short"
+   ],
+   "ok": 1,
+   "see": "threshold",
+   "why": "Positive puts the threshold above the baseline, where only the smaller swing back reaches. Set Direction to Negative (extracellular)."
+  },
+  {
+   "id": "q3",
+   "q": "A stimulus artifact, a big blip that only goes down, is counted as a spike. Which setting leaves it out?",
+   "a": [
+    "A longer **Dead time**",
+    "**Biphasic**",
+    "A longer **Waveform after**",
+    "More **Units**"
+   ],
+   "ok": 1,
+   "see": "cleanup",
+   "why": "Biphasic keeps only events that also swing the other way, as a real extracellular spike does. A blip that goes one way only fails that test."
+  },
+  {
+   "id": "q4",
+   "q": "You set **Units** to 3. In Waveforms, units 2 and 3 have the same shape, and in the PCA map they are one cloud cut in two. What does that say?",
+   "a": [
+    "There are three cells",
+    "One cell has been split in two: ask for fewer units, or Auto",
+    "The threshold is too high",
+    "Unit 3 is an artifact"
+   ],
+   "ok": 1,
+   "see": "sorting",
+   "why": "k-means always returns as many units as you ask for. Two units with the same shape, in one cloud, are one cell."
+  },
+  {
+   "id": "q5",
+   "q": "On a phase plot, with V across and dV/dt up, what is the loop’s highest point?",
+   "a": [
+    "The spike’s peak",
+    "The moment the spike rises fastest",
+    "The threshold",
+    "The bottom of the undershoot"
+   ],
+   "ok": 1,
+   "see": "shape",
+   "why": "dV/dt is how fast V changes, so the top of the loop is the fastest rise. The peak is the loop’s right end, where dV/dt is 0."
+  }
+ ]
+}
