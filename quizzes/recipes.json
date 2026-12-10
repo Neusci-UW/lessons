@@ -42,7 +42,7 @@
   },
   {
    "id": "q4",
-   "q": "Five currents were each sent four times. With Rows set to **each group’s mean**, grouped by Series, then Stimulus, how many rows show, and what is each one’s n?",
+   "q": "Five currents were each sent four times. With Rows set to **each group**, a group being each Stimulus in each Series, how many rows show, and what is each one’s n?",
    "a": [
     "20 rows, n = 1",
     "5 rows, n = 4",

@@ -1,0 +1,83 @@
+{
+ "guide": "windows.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "A 160 ms current step, on a cell whose τ is 20 ms. Which window gives the level the voltage settles at?",
+   "a": [
+    "All of segment B",
+    "B’s first 50 ms",
+    "B’s last 50 ms",
+    "One moment at the very end of B"
+   ],
+   "ok": 2,
+   "see": "levels",
+   "why": "B’s last 50 ms starts 110 ms (5.5 τ) into the step, when the trace is within 1% of its level, and it averages 50 ms of noise. All of B takes in the rise, and one moment is a single sample’s noise."
+  },
+  {
+   "id": "q2",
+   "q": "On the flat part of a step, you measure the Max over the last 20 ms, then over the last 100 ms. The second Max is…",
+   "a": [
+    "The same: the level hasn’t changed",
+    "Larger: more samples give more chances of one big noise sample",
+    "Smaller: a longer window averages the noise down",
+    "Closer to the true level"
+   ],
+   "ok": 1,
+   "see": "peaks",
+   "why": "A Max reports the most extreme sample. A longer window holds more samples, so its most extreme one is further from the level. A Mean averages them; a Max doesn’t."
+  },
+  {
+   "id": "q3",
+   "q": "Your recording has 60 Hz hum. Which baseline window averages the hum out?",
+   "a": [
+    "10 ms",
+    "20 ms",
+    "25 ms",
+    "50 ms"
+   ],
+   "ok": 3,
+   "see": "baseline",
+   "why": "A 60 Hz cycle lasts 16.7 ms, so 50 ms is three whole cycles and their ups and downs cancel. 20 ms is 1.2 cycles, and the extra fifth is left in the mean."
+  },
+  {
+   "id": "q4",
+   "q": "Each trial’s baseline wanders by a millivolt or two. What does subtracting each trial’s own baseline (`= Vss - Vbase`) do to the ΔV’s?",
+   "a": [
+    "It shifts their mean but leaves their spread",
+    "It takes the wander out of their spread",
+    "It makes them noisier, so it’s best left out",
+    "It matters only when the stimulus is a sine"
+   ],
+   "ok": 1,
+   "see": "baseline",
+   "why": "The wander is in both the baseline and the level of a trial, so it cancels in their difference. A baseline that averages 50 ms adds little noise of its own."
+  },
+  {
+   "id": "q5",
+   "q": "Segment B starts with a brief stimulus artifact. What does a Peak amplitude (`amp`) column over all of B measure from?",
+   "a": [
+    "The baseline in segment A",
+    "B’s first sample, which is on the artifact",
+    "B’s mean",
+    "0 mV"
+   ],
+   "ok": 1,
+   "see": "peaks",
+   "why": "Peak amplitude measures from the window’s first sample. Here that sample is on the artifact, so the artifact becomes the zero. Subtract a baseline Mean from a Mean over the response instead."
+  },
+  {
+   "id": "q6",
+   "q": "What does Time of max (`tmax`) tell you when it is measured over the flat top of a step?",
+   "a": [
+    "When the trace reached its level",
+    "Nothing about the response: it is wherever the noise put the highest sample",
+    "The middle of the flat top",
+    "The time constant"
+   ],
+   "ok": 1,
+   "see": "timing",
+   "why": "On a flat part every sample is the level plus noise, so the highest one can be anywhere. Time of max means something only on a sharp peak."
+  }
+ ]
+}
