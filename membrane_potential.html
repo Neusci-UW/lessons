@@ -530,33 +530,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     </ol>
   </section>
 
-  <section class="card units" id="units" aria-labelledby="unitsTitle">
-    <span class="sect-title" id="unitsTitle">Units</span>
-    <div class="unitcols">
-      <div>
-        <p class="unithead">Real units: concentrations, calculator and theory</p>
-        <dl class="unitlist">
-          <dt>mV</dt><dd>millivolts, for voltage. V<sub>m</sub> is the intracellular side measured relative to the extracellular side, so a resting neuron sits near −70 mV.</dd>
-          <dt>mM</dt><dd>millimolar (millimoles per litre), for concentration. A typical cell has about 140 mM intracellular K⁺ and 5 mM extracellular.</dd>
-          <dt>mS/cm²</dt><dd>millisiemens per cm² of membrane, for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
-          <dt>µF/cm²</dt><dd>microfarads per cm², for membrane capacitance, the charge stored per volt. Real membranes are about 1 µF/cm².</dd>
-          <dt>nC/cm²</dt><dd>nanocoulombs per cm², for the charge on the membrane: Q (nC/cm²) = C<sub>m</sub> (µF/cm²) × V<sub>m</sub> (mV).</dd>
-          <dt>°C</dt><dd>temperature, which sets RT/F: 25.7 mV at 25 °C, 26.7 mV at 37 °C.</dd>
-          <dt>P</dt><dd>permeability in the calculator, with no units: only the ratios between ions matter, so K⁺ is usually set to 1.</dd>
-        </dl>
-      </div>
-      <div>
-        <p class="unithead">Simulation units</p>
-        <dl class="unitlist">
-          <dt>e</dt><dd>elementary charge, the charge of one K⁺ or Na⁺ ion (Cl⁻ carries −1 e); 1 e = 1.6 × 10⁻¹⁹ C. The charge chart and the Q bar count charge in ions this way.</dd>
-          <dt>px</dt><dd>pixels, the simulation's unit of distance. It is not to scale: the Debye length is 40 px (10 nm on the charts' scale) here but about 0.8 nm in a real cell, so the charge layers are drawn thick enough to see.</dd>
-          <dt>steps</dt><dd>the simulation's unit of time: in each step every ion takes one random move. Steps are not tied to real seconds; the trace and the speed both count them.</dd>
-          <dt>channels</dt><dd>how many leak channels an ion has in the simulated patch. They are all alike, so an ion's permeability P is proportional to its channels.</dd>
-          <dt>e/mV</dt><dd>the simulation's membrane capacitance: extra charges, per 100 px of membrane, needed to change the voltage across the membrane itself by 1 mV. The same idea as µF/cm², charge per volt per area, in simulation units.</dd>
-        </dl>
-      </div>
-    </div>
-  </section>
   </div>
   </div>
 
@@ -906,6 +879,33 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
   </section>
 
+  <section class="card units" id="units" aria-labelledby="unitsTitle">
+    <span class="sect-title" id="unitsTitle">Units</span>
+    <div class="unitcols">
+      <div>
+        <p class="unithead">Real units: concentrations, calculator and theory</p>
+        <dl class="unitlist">
+          <dt>mV</dt><dd>millivolts, for voltage. V<sub>m</sub> is the intracellular side measured relative to the extracellular side, so a resting neuron sits near −70 mV.</dd>
+          <dt>mM</dt><dd>millimolar (millimoles per litre), for concentration. A typical cell has about 140 mM intracellular K⁺ and 5 mM extracellular.</dd>
+          <dt>mS/cm²</dt><dd>millisiemens per cm² of membrane, for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
+          <dt>µF/cm²</dt><dd>microfarads per cm², for membrane capacitance, the charge stored per volt. Real membranes are about 1 µF/cm².</dd>
+          <dt>nC/cm²</dt><dd>nanocoulombs per cm², for the charge on the membrane: Q (nC/cm²) = C<sub>m</sub> (µF/cm²) × V<sub>m</sub> (mV).</dd>
+          <dt>°C</dt><dd>temperature, which sets RT/F: 25.7 mV at 25 °C, 26.7 mV at 37 °C.</dd>
+          <dt>P</dt><dd>permeability in the calculator, with no units: only the ratios between ions matter, so K⁺ is usually set to 1.</dd>
+        </dl>
+      </div>
+      <div>
+        <p class="unithead">Simulation units</p>
+        <dl class="unitlist">
+          <dt>e</dt><dd>elementary charge, the charge of one K⁺ or Na⁺ ion (Cl⁻ carries −1 e); 1 e = 1.6 × 10⁻¹⁹ C. The charge chart and the Q bar count charge in ions this way.</dd>
+          <dt>px</dt><dd>pixels, the simulation's unit of distance. It is not to scale: the Debye length is 40 px (10 nm on the charts' scale) here but about 0.8 nm in a real cell, so the charge layers are drawn thick enough to see.</dd>
+          <dt>steps</dt><dd>the simulation's unit of time: in each step every ion takes one random move. Steps are not tied to real seconds; the trace and the speed both count them.</dd>
+          <dt>channels</dt><dd>how many leak channels an ion has in the simulated patch. They are all alike, so an ion's permeability P is proportional to its channels.</dd>
+          <dt>e/mV</dt><dd>the simulation's membrane capacitance: extra charges, per 100 px of membrane, needed to change the voltage across the membrane itself by 1 mV. The same idea as µF/cm², charge per volt per area, in simulation units.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -2407,7 +2407,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setRunning(false);
   let frame = 0;
   // Frame budget: steps get what is left after the charge map and drawing (averaged over recent frames)
-  const FRAME_MS = 24;
+  const FRAME_MS = 14;   // physics + drawing fit in one 60 fps frame (16.7 ms)
   let restMs = 4;
   function loop() {
     let frac = 1, ran = 0;
