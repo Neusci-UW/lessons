@@ -147,6 +147,38 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .panel.wide legend{grid-column:1/-1}
 @media (max-width:820px){.panel.wide{grid-template-columns:1fr}}
 .vbox{display:flex;flex-direction:column;gap:2px}
+/* the ions, laid out as on the Membrane potential page: simulation with its cartoon and charge chart on the left,
+   the traces under it, settings on the right; stacks on narrow screens */
+.lab{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "charts" "side"}
+#ion-card{grid-area:stage}
+.sidecol{grid-area:side;display:flex;flex-direction:column;gap:20px;min-width:0}
+#ion-controls{display:flex;flex-direction:column;gap:14px}
+.charts{grid-area:charts;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:1200px){
+  .lab{grid-template-columns:minmax(0,1.15fr) minmax(380px,1fr);grid-template-areas:"stage side" "charts side";grid-template-rows:auto 1fr}
+}
+.charts .tabs button{padding:6px 10px;font-size:14px}
+.simwin{display:flex;flex-direction:column;gap:8px}
+#sim-profile{display:flex;flex-direction:column;gap:10px}
+#sim-profile>.czoom:last-child{display:none}   /* its horizontal zoom is the simulation's */
+#sim-cartoon{display:flex;flex-direction:column;gap:8px}
+.simbox{position:relative}
+.simzoom{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:12.5px;z-index:2}
+.simzoom button{all:unset;box-sizing:border-box;min-width:26px;height:24px;padding:0 7px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--muted);cursor:pointer;font-weight:600}
+.simzoom button:hover{color:var(--ink);border-color:var(--muted)}
+.simzoom button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#zoomLabel{font-family:var(--font-mono);color:var(--muted);min-width:38px;text-align:right;padding-right:3px;font-variant-numeric:tabular-nums}
+.lkey{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.lgrp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.lgrp .sect-title{margin-bottom:2px}
+.litem{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.3}
+.litem[hidden]{display:none}
+.litem small{display:block;font-size:12.5px;color:var(--muted)}
+.lion{width:20px;height:20px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--surface);font:700 14px var(--font-mono);line-height:1}
+.lion.k{background:var(--k)}.lion.na{background:var(--na)}.lion.cl{background:var(--cl)}.lion.a{background:var(--a);width:24px;height:24px}
+#ion-controls fieldset{display:flex;flex-direction:column;gap:10px}
 .vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .vrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .vrow b{color:var(--ink);font-family:var(--font-mono);font-weight:500;white-space:nowrap}
@@ -228,7 +260,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <!-- =================== Part 1: the ions =================== -->
 <h3 class="part">1 · Ion by ion</h3>
-<div class="top stacked">
+<div class="lab">
   <section class="card stage" id="ion-card">
     <div class="tabs" role="tablist" aria-label="Ion simulation">
       <button type="button" role="tab" id="tab-ion" aria-controls="pane-ion" aria-selected="true">Ion simulation</button>
@@ -236,61 +268,44 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <button type="button" role="tab" id="tab-ioncav" aria-controls="pane-ioncav" aria-selected="false" tabindex="-1">Caveats</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-ion" aria-labelledby="tab-ion">
-    <div class="btns" role="group" aria-label="Particle model">
-      <button class="chip" data-pmode="na" aria-pressed="true">Na⁺ channels</button>
-      <button class="chip" data-pmode="full" aria-pressed="false">Complete membrane</button>
+    <div class="simwin">
+    <div id="sim-cartoon">
+      <canvas id="pCartoon" aria-label="Cartoon of a slice of the cell's membrane: the bilayer with its charge, and one pore for each kind of channel in the simulated patch"></canvas>
     </div>
-    <div class="cgrid">
-      <div class="ccol">
-        <div class="toolbar">
-          <span class="sect-title">View</span>
-          <button class="chip" id="zFit">Fit view (1×)</button>
-          <button class="chip" id="zMem">Zoom to membrane</button>
-          <button class="chip" id="zIn" aria-label="Zoom in">+</button>
-          <button class="chip" id="zOut" aria-label="Zoom out">−</button>
-          <span class="spacer"></span>
-          <span id="zoomLabel"></span>
-          <span>· scroll or double-click to zoom, drag to pan</span></div>
-        <canvas id="sim" aria-label="Particle simulation of K⁺ and Na⁺ ions crossing a membrane"></canvas>
-        <div class="runbar">
-          <button id="gate" class="toggle" role="switch" aria-checked="false" aria-label="Na⁺ channels">Na⁺ channels<span class="track"><span class="thumb"></span></span><span class="tstate" id="gateState">closed</span></button>
-          <button id="play" class="primary">Pause</button>
-          <button id="reset">Reset ions</button>
-          <label for="speed" class="runlab">Speed</label>
-          <input type="range" id="speed" min="0" max="100" value="90">
-          <output id="speedo" for="speed"></output>
-        </div>
-        <div class="legend">
-          <span><i class="dot k"></i>K⁺</span>
-          <span><i class="dot na"></i>Na⁺</span>
-          <span id="pLegCl" hidden><i class="dot cl"></i>Cl⁻</span>
-          <span><i class="dot a"></i>A⁻ anions (cannot cross)</span>
-        </div>
+    <div class="simbox">
+      <canvas id="sim" aria-label="Particle simulation of ions crossing a membrane through leak and gated channels"></canvas>
+      <div class="simzoom" role="toolbar" aria-label="View">
+        <button type="button" id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="zOut" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="zMem" title="Zoom to membrane">Membrane</button>
+        <button type="button" id="zFit" title="Fit view (1×)">Fit</button>
+        <span id="zoomLabel">1.0×</span>
       </div>
-      <div class="ccol">
-        <p class="sect-title">Membrane potential</p>
-        <canvas id="pVchart" aria-label="Voltage trace of the particle simulation"></canvas>
-        <div class="charthead"><p class="sect-title">Where the ions go</p>
-          <div class="btns"><button class="chip" data-pview="i" aria-pressed="true">Currents</button><button class="chip" data-pview="q" aria-pressed="false">Ions moved</button></div></div>
-        <canvas id="pIchart" aria-label="Ions crossing the membrane over time"></canvas>
-        <p class="sect-title">Charge across the membrane</p>
-        <canvas id="iProfile" aria-label="Net charge per column across the particle simulation"></canvas>
-        <div class="qbar" aria-label="Charge in each diffuse layer">
-          <span class="qlab"><span>Q<sub>in</sub></span> <b id="iqInLab">—</b></span>
-          <div class="qtrack"><span class="qfill" id="iqInBar"></span><span class="qfill" id="iqOutBar"></span></div>
-          <span class="qlab"><b id="iqOutLab">—</b> <span>Q<sub>out</sub></span></span>
-        </div>
+    </div>
+    <div id="sim-profile">
+      <canvas id="iProfile" aria-label="Net charge in each column of the simulation above, on the same horizontal axis"></canvas>
+      <div class="qbar" aria-label="Charge in each diffuse layer">
+        <span class="qlab"><span>Q<sub>in</sub></span> <b id="iqInLab">—</b></span>
+        <div class="qtrack"><span class="qfill" id="iqInBar"></span><span class="qfill" id="iqOutBar"></span></div>
+        <span class="qlab"><b id="iqOutLab">—</b> <span>Q<sub>out</sub></span></span>
       </div>
     </div>
     </div>
-
+    <div class="runbar">
+      <button id="gate" class="toggle" role="switch" aria-checked="false" aria-label="Na⁺ channels">Na⁺ channels<span class="track"><span class="thumb"></span></span><span class="tstate" id="gateState">closed</span></button>
+      <button id="play" class="primary">Pause</button>
+      <button id="reset">Reset ions</button>
+      <label for="speed" class="runlab">Speed</label>
+      <input type="range" id="speed" min="0" max="100" value="90">
+      <output id="speedo" for="speed"></output>
+    </div>
+    </div>
     <div class="help" role="tabpanel" id="pane-ionhelp" aria-labelledby="tab-ionhelp" hidden>
       <ul>
         <li><b>Dots:</b> each one is a single ion: K⁺ purple, Na⁺ orange, and grey A⁻, anions too large to cross. The intracellular side is on the left.</li>
         <li><b>Channels:</b> K⁺ leak channels are always open. Na⁺ channels have a gate at the inner mouth, opened and closed by the switch.</li>
-        <li><b>Membrane potential chart:</b> each point averages 100 steps. Dashed lines are E<sub>K</sub> and E<sub>Na</sub>; the dotted line is the GHK prediction for the channels as they are now.</li>
-        <li><b>Where the ions go:</b> Currents counts ions crossing per 1000 steps, outward positive. Ions moved counts them since the switch last changed; "on membrane" is the net charge that has piled up.</li>
-        <li><b>Charge across the membrane:</b> lesson 1's charge chart. Bars are the net charge in the solution in each 16 px column, averaged over recent steps: red extra positive, blue extra negative. The hatched bar over the membrane is the charge held in the channels. The curves are a smooth fit to each charge layer, highest against the membrane and falling off with distance (λ, the scale bar at the bottom, is how far it takes to fall to about a third); each shaded area equals that layer's charge Q, measured out to 3λ (dashed lines). The bar under the chart shows the two layers' Q side by side; at rest they are equal and opposite, the charge on the capacitor. Open the Na⁺ channels and watch Na⁺ build up as positive charge at the intracellular face of the membrane.</li>
+        <li><b>Cartoon, above the simulation:</b> the strip is the cell, and under it the small piece of membrane the simulation shows, extracellular above and intracellular below. One pore stands for all the channels of a kind (the number under it); its dots move the way that ion's net flow goes, faster for a bigger current. The signs on the bilayer are the charge on its intracellular face.</li>
+        <li><b>Charge chart, under the simulation:</b> lesson 1's charge chart, on the simulation's horizontal axis, so each bar counts the ions in the column straight above it. The faint lines mark column edges in both; point at a column to light it up in both. The numbers along the bottom are the distance from the middle of the membrane, in nm. Bars are the net charge in the solution in each 4 nm column, averaged over recent steps. Zoom in to 3× or more and each ion in view puts a tick straight under it, + ions in the top row and − ions under them: red extra positive, blue extra negative. The hatched bar over the membrane is the charge held in the channels. The curves are a smooth fit to each charge layer, highest against the membrane and falling off with distance (λ, the scale bar at the bottom, is how far it takes to fall to about a third); each shaded area equals that layer's charge Q, measured out to 3λ (dashed lines). The bar under the chart shows the two layers' Q side by side; at rest they are equal and opposite, the charge on the capacitor. Open the Na⁺ channels and watch Na⁺ build up as positive charge at the intracellular face of the membrane.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-ioncav" aria-labelledby="tab-ioncav" hidden>
@@ -302,8 +317,37 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </ul>
     </div>
   </section>
-  <aside class="card panel wide">
-    <div class="vbox">
+  <div class="charts">
+    <section class="card stage" id="ion-trace">
+      <div class="tabs" role="tablist" aria-label="Trace">
+        <button type="button" role="tab" id="tab-pvm" aria-controls="pane-pvm" aria-selected="true">Voltage</button>
+        <button type="button" role="tab" id="tab-pcur" aria-controls="pane-pcur" aria-selected="false" tabindex="-1">Current</button>
+        <button type="button" role="tab" id="tab-ptracehelp" aria-controls="pane-ptracehelp" aria-selected="false" tabindex="-1">How to read</button>
+      </div>
+      <div class="stage" role="tabpanel" id="pane-pvm" aria-labelledby="tab-pvm">
+        <canvas id="pVchart" aria-label="Voltage trace of the particle simulation"></canvas>
+      </div>
+      <div class="stage" role="tabpanel" id="pane-pcur" aria-labelledby="tab-pcur" hidden>
+        <div class="btns"><button class="chip" data-pview="i" aria-pressed="true">Currents</button><button class="chip" data-pview="q" aria-pressed="false">Ions moved</button></div>
+        <canvas id="pIchart" aria-label="Ions crossing the membrane over time"></canvas>
+      </div>
+      <div class="help" role="tabpanel" id="pane-ptracehelp" aria-labelledby="tab-ptracehelp" hidden>
+        <ul>
+        <li><b>Membrane potential chart:</b> each point averages 100 steps. Dashed lines are E<sub>K</sub> and E<sub>Na</sub>; the dotted line is the GHK prediction for the channels as they are now.</li>
+        <li><b>Where the ions go:</b> Currents counts ions crossing per 1000 steps, outward positive. Ions moved counts them since the switch last changed; "on membrane" is the net charge that has piled up.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <div class="sidecol">
+  <aside class="card side" id="ion-controls">
+    <div class="tabs" role="tablist" aria-label="Settings and key">
+      <button type="button" role="tab" id="tab-pch" aria-controls="pane-pch" aria-selected="true">Channels</button>
+      <button type="button" role="tab" id="tab-pkey" aria-controls="pane-pkey" aria-selected="false" tabindex="-1">Key</button>
+      <button type="button" role="tab" id="tab-pmodel" aria-controls="pane-pmodel" aria-selected="false" tabindex="-1">Model</button>
+    </div>
+    <div class="panel" role="tabpanel" id="pane-pch" aria-labelledby="tab-pch">
+      <div class="vbox">
       <span class="sect-title">Membrane potential</span>
       <span class="vnum" id="pV">—</span>
       <span class="caption">averaged over the last 2,000 steps</span>
@@ -312,9 +356,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="vrow"><span>charge on the membrane (intracellular face)</span><b id="pQ">—</b></div>
       <div class="vrow"><span>since the last change: Na⁺ in / K⁺ out</span><b id="pCum">—</b></div>
     </div>
+      <fieldset>
+        <legend class="sect-title">Membrane</legend>
+        <div class="btns" role="group" aria-label="Particle model">
+          <button class="chip" data-pmode="na" aria-pressed="true">Na⁺ channels</button>
+          <button class="chip" data-pmode="full" aria-pressed="false">Complete membrane</button>
+        </div>
+      </fieldset>
     <fieldset>
       <legend class="sect-title">Channels in the simulated patch</legend>
-      <!-- groups in circuit order: Na⁺ branch, K⁺ branch, capacitor -->
+      <!-- groups in circuit order: Na⁺ branch, K⁺ branch -->
       <div class="sgroup" data-pfor="na">
         <div class="row"><label for="nNa"><i class="dot na"></i>Na⁺</label><input type="range" id="nNa" min="0" max="24" step="1" value="12"><output id="nNao" for="nNa"></output>
           <span class="hint">gated channels: the switch and resistor g<sub>Na</sub></span></div>
@@ -334,12 +385,44 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="row"><label for="nFCl"><i class="dot cl"></i>Cl⁻ leak</label><input type="range" id="nFCl" min="0" max="4" step="1" value="3"><output id="nFClo" for="nFCl"></output>
           <span class="hint">leak channels, always open</span></div>
       </div>
-      <div class="sgroup">
+    </fieldset>
+    </div>
+    <div class="panel" role="tabpanel" id="pane-pkey" aria-labelledby="tab-pkey" hidden>
+    <div class="lkey" aria-label="Key">
+      <div class="lgrp">
+        <span class="sect-title">Ions</span>
+        <div class="litem"><span class="lion k">+</span><span>K⁺ <small>potassium</small></span></div>
+        <div class="litem"><span class="lion na">+</span><span>Na⁺ <small>sodium</small></span></div>
+        <div class="litem" id="pLegCl" hidden><span class="lion cl">−</span><span>Cl⁻ <small>chloride</small></span></div>
+        <div class="litem"><span class="lion a">−</span><span>A⁻ <small>impermeant anions</small></span></div>
+      </div>
+      <div class="lgrp">
+        <span class="sect-title">Membrane</span>
+        <div class="litem"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" style="color:var(--k);flex:none"><rect x="1" y="1" width="24" height="20" rx="6" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.4"/><rect x="1" y="7" width="24" height="8" fill="var(--surface)"/></svg><span>Leak channel <small>always open; coloured by the ion it passes</small></span></div>
+        <div class="litem"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true" style="color:var(--na);flex:none"><rect x="1" y="1" width="24" height="20" rx="6" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.4"/><rect x="1" y="7" width="24" height="8" fill="var(--surface)"/><rect x="1" y="5" width="4" height="12" fill="currentColor"/></svg><span>Gated channel <small>a gate at the intracellular mouth, opened by the switch</small></span></div>
+      </div>
+    </div>
+    </div>
+    <div class="panel" role="tabpanel" id="pane-pmodel" aria-labelledby="tab-pmodel" hidden>
+      <fieldset>
+        <legend class="sect-title">Model</legend>
+        <div class="sgroup">
         <div class="row"><label for="qmv">Membrane C</label><input type="range" id="qmv" min="4" max="30" step="1" value="11"><output id="qmvo" for="qmv"></output>
           <span class="hint">more capacitance takes more ions to change the voltage, so it changes more slowly</span></div>
       </div>
-    </fieldset>
+      </fieldset>
+    </div>
   </aside>
+  <section class="introbox" aria-labelledby="startTitle">
+    <span class="sect-title" id="startTitle">Start here</span>
+    <ol class="steps">
+      <li><button class="chip" data-rctry="ions-open">1 · Open the Na⁺ channels, ion by ion</button> Open real Na⁺ channels: Na⁺ piles up at the intracellular face of the membrane and the voltage follows.</li>
+      <li><button class="chip" data-rctry="circ-open">2 · The same, as a circuit</button> In the circuit, I<sub>C</sub> jumps, then falls to zero as V settles at V<sub>∞</sub>.</li>
+      <li><button class="chip" data-rctry="circ-charge">3 · Charge moved</button> The gap between Na⁺ in and K⁺ out is the charge stored on the capacitor.</li>
+    </ol>
+  </section>
+
+  </div>
 </div>
 
 <!-- =================== Part 2: the circuit =================== -->
@@ -360,8 +443,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="cgrid">
       <div class="ccol">
-        <canvas id="circ" aria-label="Circuit diagram with moving charges"></canvas>
-        <canvas id="cMem" aria-label="The same membrane as a slice: each branch's channels under it, ions passing through at the rate of its current, and the charge on the bilayer"></canvas>
         <div class="runbar">
           <button id="cSwitch" class="latch" aria-pressed="false"><span id="cSwitchLab">Current on</span></button>
           <button id="cPlay" class="primary">Pause</button>
@@ -371,6 +452,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <output id="cSpeedo" for="cSpeed"></output>
           <span class="swline">Sweep <span id="cSwWhat">the current</span> from <input type="number" id="cSwA" step="any" aria-label="Sweep from"> to <input type="number" id="cSwB" step="any" aria-label="Sweep to"> <span id="cSwUnit">µA/cm²</span> in <input type="number" id="cSwN" min="2" max="20" step="1" aria-label="Number of steps"> steps</span>
         </div>
+        <canvas id="circ" aria-label="Circuit diagram with moving charges"></canvas>
+        <canvas id="cMem" aria-label="The same membrane as a slice: each branch's channels under it, ions passing through at the rate of its current, and the charge on the bilayer"></canvas>
         <div class="legend">
           <span><i class="dot pos"></i>positive charge (conventional current)</span>
           <span id="cLegNa"><i class="dot na"></i>through the Na⁺ branch</span>
@@ -440,12 +523,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="row"><label for="cRL">R</label><input type="range" id="cRL" min="0.2" max="10" step="0.1" value="2"><output id="cRLo" for="cRL"></output></div>
       </div>
       <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1.4"><output id="cR1o" for="cR1"></output>
+        <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1"><output id="cR1o" for="cR1"></output>
           <span class="hint">battery 1 is connected only while the switch is closed</span></div>
         <div class="row"><label for="cE1">E<sub>1</sub></label><input type="range" id="cE1" min="-9" max="9" step="0.5" value="9"><output id="cE1o" for="cE1"></output></div>
       </div>
       <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="2"><output id="cR2o" for="cR2"></output></div>
+        <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="1"><output id="cR2o" for="cR2"></output></div>
         <div class="row"><label for="cE2">E<sub>2</sub></label><input type="range" id="cE2" min="-9" max="9" step="0.5" value="-9"><output id="cE2o" for="cE2"></output></div>
       </div>
       <div class="sgroup" data-for="full">
@@ -472,43 +555,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </div>
 
 
-
-<section class="introbox" aria-labelledby="startTitle">
-  <span class="sect-title" id="startTitle">Start here</span>
-  <ol class="steps">
-    <li><button class="chip" data-rctry="ions-open">1 · Open the Na⁺ channels, ion by ion</button> Open real Na⁺ channels: Na⁺ piles up at the intracellular face of the membrane and the voltage follows.</li>
-    <li><button class="chip" data-rctry="circ-open">2 · The same, as a circuit</button> In the circuit, I<sub>C</sub> jumps, then falls to zero as V settles at V<sub>∞</sub>.</li>
-    <li><button class="chip" data-rctry="circ-charge">3 · Charge moved</button> The gap between Na⁺ in and K⁺ out is the charge stored on the capacitor.</li>
-  </ol>
-</section>
-
-<section class="card units" id="units" aria-labelledby="unitsTitle">
-  <span class="sect-title" id="unitsTitle">Units</span>
-  <div class="unitcols">
-    <div>
-      <p class="unithead">The circuit: real units</p>
-      <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
-        <dt>ms</dt><dd>milliseconds, for time. The charts show the last 40 ms; the speed slider sets how many ms of model time pass per second.</dd>
-        <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward.</dd>
-        <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
-        <dt>µF/cm²</dt><dd>microfarads per cm², for capacitance, the charge stored per volt. Real membranes are about 1 µF/cm².</dd>
-        <dt>nC/cm²</dt><dd>nanocoulombs per cm², for charge: Q (nC/cm²) = C (µF/cm²) × V (mV).</dd>
-      </dl>
-      <p class="caption">These fit together: µA/cm² divided by µF/cm² is mV/ms, and µF/cm² divided by mS/cm² is ms, so τ = C/Σg comes out in milliseconds.</p>
-      <p class="caption"><b>Current injection</b> and <b>Two batteries</b> are circuits you could build on a breadboard, so they use a breadboard's sizes: volts (V), milliamps (mA), kilohms (kΩ), microfarads (µF) and microcoulombs (µC). These fit together the same way: V divided by kΩ is mA, mA divided by µF is V/ms, and kΩ times µF is ms. The two membranes use a cell's sizes, a thousand times smaller in voltage.</p>
-    </div>
-    <div>
-      <p class="unithead">The particle model: simulation units</p>
-      <dl class="unitlist">
-        <dt>ions</dt><dd>charge counted in ions: each K⁺ or Na⁺ carries one elementary charge, 1.6 × 10⁻¹⁹ C. "Charge on the membrane" and the Ions moved chart count this way.</dd>
-        <dt>steps</dt><dd>the simulation's unit of time: in each step every ion takes one random move. Steps are not tied to real milliseconds, so use the circuit for real times. Currents are in ions per 1000 steps.</dd>
-        <dt>e/mV</dt><dd>the particle model's membrane capacitance: extra ions needed on the membrane to change the voltage by 1 mV. The same idea as µF/cm², in simulation units.</dd>
-        <dt>channels</dt><dd>conductance in the particle model is a count of open channels in the simulated patch: more channels, more current for the same driving force.</dd>
-      </dl>
-    </div>
-  </div>
-</section>
 
 <h2 class="pagesec" id="theory-section">Theory</h2>
 <details class="fullderiv primer">
@@ -714,6 +760,33 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
   </div>
 </section>
+  <section class="card units" id="units" aria-labelledby="unitsTitle">
+    <span class="sect-title" id="unitsTitle">Units</span>
+    <div class="unitcols">
+      <div>
+        <p class="unithead">The circuit: real units</p>
+        <dl class="unitlist">
+          <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
+          <dt>ms</dt><dd>milliseconds, for time. The charts show the last 40 ms; the speed slider sets how many ms of model time pass per second.</dd>
+          <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward.</dd>
+          <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance, how easily current flows (1/resistance). One siemens passes one amp per volt, from Ohm's law.</dd>
+          <dt>µF/cm²</dt><dd>microfarads per cm², for capacitance, the charge stored per volt. Real membranes are about 1 µF/cm².</dd>
+          <dt>nC/cm²</dt><dd>nanocoulombs per cm², for charge: Q (nC/cm²) = C (µF/cm²) × V (mV).</dd>
+        </dl>
+        <p class="caption">These fit together: µA/cm² divided by µF/cm² is mV/ms, and µF/cm² divided by mS/cm² is ms, so τ = C/Σg comes out in milliseconds.</p>
+        <p class="caption"><b>Current injection</b> and <b>Two batteries</b> are circuits you could build on a breadboard, so they use a breadboard's sizes: volts (V), milliamps (mA), kilohms (kΩ), microfarads (µF) and microcoulombs (µC). These fit together the same way: V divided by kΩ is mA, mA divided by µF is V/ms, and kΩ times µF is ms. The two membranes use a cell's sizes, a thousand times smaller in voltage.</p>
+      </div>
+      <div>
+        <p class="unithead">The particle model: simulation units</p>
+        <dl class="unitlist">
+          <dt>ions</dt><dd>charge counted in ions: each K⁺ or Na⁺ carries one elementary charge, 1.6 × 10⁻¹⁹ C. "Charge on the membrane" and the Ions moved chart count this way.</dd>
+          <dt>steps</dt><dd>the simulation's unit of time: in each step every ion takes one random move. Steps are not tied to real milliseconds, so use the circuit for real times. Currents are in ions per 1000 steps.</dd>
+          <dt>e/mV</dt><dd>the particle model's membrane capacitance: extra ions needed on the membrane to change the voltage by 1 mV. The same idea as µF/cm², in simulation units.</dd>
+          <dt>channels</dt><dd>conductance in the particle model is a count of open channels in the simulated patch: more channels, more current for the same driving force.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -921,7 +994,7 @@ function chipGroup(attr, onPick) {
   const U = () => bb() ? { V: ' V', I: ' mA', C: ' µF', Q: ' µC', R: ' kΩ' } : { V: ' mV', I: ' µA/cm²', C: ' µF/cm²', Q: ' nC/cm²', R: ' kΩ·cm²' };
   const fV = (v, d = 1) => bb() ? fmtSigned(v, d + 1, ' V') : fmtSigned(v, d);   // volts get one more decimal than millivolts
   let mode = 'inj', sw = false, t = 0, V = 0, speed = 1;   // starts on current injection
-  const p = { C: 1, RL: 2, I: 2, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1.4, E1: 9, R2: 2, E2: -9,
+  const p = { C: 1, RL: 2, I: 2, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1, E1: 9, R2: 1, E2: -9,
               mNa: 0.35, mK: 0.35, fgNa: 0.03, fENa: 60, fgK: 0.5, fEK: -86, fgCl: 0.1, fECl: -70 };
   let cum = [], cumC = 0;                 // since the last switch: charge carried outward through each branch, and stored on C
   const hist = { t: [], V: [], iC: [], qC: [], on: [], i: [], q: [] };   // i and q: one array per branch
@@ -1443,12 +1516,14 @@ function chipGroup(attr, onPick) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setRunning(false);
 
   reset(); captions(); viButtons(); swFields();
-  let last = performance.now(), frame = 0;
+  let last = performance.now(), frame = 0, seen = true;
+  // off screen the model keeps time but draws nothing, so it doesn't slow the particle model
+  if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(document.getElementById('circ-card'));
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (running) { SWP.on ? sweepAdvance(dt * Math.max(speed, WIN / 1.5)) : advance(dt * speed); stepDots(); }   // a sweep runs each step in about 1.5 s
-    viRecord(); draw(); drawMem(); drawCharts(); drawVIc();
-    if (frame++ % 6 === 0) readouts();
+    viRecord();
+    if (seen) { draw(); drawMem(); drawCharts(); drawVIc(); if (frame++ % 6 === 0) readouts(); }
     requestAnimationFrame(loop);
   }
   colorHooks.push(() => { draw(); drawMem(); drawCharts(); drawVIc(); });
@@ -1464,14 +1539,14 @@ function chipGroup(attr, onPick) {
 // =====================================================================================
 (() => {
   // ---------- geometry & constants ----------
-  const W = 1200, MX = W / 2, MW = 8, PH = 18, SLOT = 36, H_REF = 100;
+  const W = 720, MX = W / 2, MW = 8, PH = 18, SLOT = 36, H_REF = 100;   // 720: the width the starting view shows, so no ions are simulated off screen sideways
   const NSLOT = 48, H = NSLOT * SLOT;         // simulated membrane length (periodic in y); room for 24 of each channel
   const H0 = 24 * SLOT;                       // patch length the Membrane C slider is scaled to, so C stays per patch
-  const VZ0 = 1.25, CW = 900, CH = 860;        // canvas size; VZ0: the starting view's scale (canvas px per sim px)
+  const CW = 900, CH = 560;                    // canvas size: landscape, as on the Membrane potential page
   const XIN = MX - MW, XOUT = MX + MW;
-  const KT = 25.7;                             // RT/F, mV
+  const KT = 8.314462 * (37 + 273.15) / 96485.33 * 1000;   // RT/F at 37 °C (26.7 mV), as in membrane_potential.html
   const Z = [1, 1, -1, -1];                    // K, Na, A (impermeant anions), Cl
-  const DIFF = [1.0, 1.0, 0.6, 1.0];
+  const DIFF = [1.0, 1.0, 0.4, 1.0];          // A⁻ slower, as in membrane_potential.html
   const SPC = ['k', 'na', 'a', 'cl'];          // each species' colour
   const D_PORE = 2.0, D_BULK = 24.0, D_RAMP = 70;
   const Dx = new Float32Array(W + 1), dDx = new Float32Array(W + 1);
@@ -1757,14 +1832,15 @@ function chipGroup(attr, onPick) {
   const cv = $('sim'), ctx = setupCanvas(cv, CW, CH);
 
   // ---------- view: zoom and pan (only the drawing; the whole patch is always simulated) ----------
-  const S_FIT = CW / W;                         // scale at 1×: the full width of the box fits
-  const view = { z: VZ0 / S_FIT, cx: MX, cy: CH / (2 * VZ0) };   // start as before: the top of the membrane
+  const S_FIT = CW / W;                         // scale at 1×: the patch's full width fills the view; drag to see more of its length
+  const Z_MAX = 10 / S_FIT, Z_MEM = 5 / S_FIT;   // the closest zoom, and Zoom to membrane, in canvas px per sim px: 10 and 5
+  const view = { z: 1, cx: W / 2, cy: H / 2 };   // start in the middle of the patch
   const scale = () => S_FIT * view.z;
   function clampView() {
-    view.z = Math.max(1, Math.min(8, view.z));
+    view.z = Math.max(1, Math.min(Z_MAX, view.z));
     const hw = CW / (2 * scale()), hh = CH / (2 * scale());
-    view.cx = Math.max(hw, Math.min(W - hw, view.cx));
-    view.cy = Math.max(hh, Math.min(H - hh, view.cy));
+    view.cx = 2 * hw >= W ? W / 2 : Math.max(hw, Math.min(W - hw, view.cx));   // a view wider than the patch stays centred on it
+    view.cy = 2 * hh >= H ? H / 2 : Math.max(hh, Math.min(H - hh, view.cy));
     $('zoomLabel').textContent = view.z.toFixed(1) + '×';
   }
   const toWorld = (lx, ly) => ({ x: view.cx + (lx - CW / 2) / scale(), y: view.cy + (ly - CH / 2) / scale() });
@@ -1781,12 +1857,12 @@ function chipGroup(attr, onPick) {
     view.cx = drag.cx - (p.x - drag.p.x) / scale(); view.cy = drag.cy - (p.y - drag.p.y) / scale(); clampView(); });
   const endDrag = () => { drag = null; cv.classList.remove('dragging'); };
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-  $('zFit').addEventListener('click', () => { view.z = 1; view.cx = W / 2; clampView(); });
-  $('zMem').addEventListener('click', () => { view.z = 4; view.cx = MX; clampView(); });
+  $('zFit').addEventListener('click', () => { view.z = 1; view.cx = W / 2; view.cy = H / 2; clampView(); });
+  $('zMem').addEventListener('click', () => { view.z = Z_MEM; view.cx = MX; clampView(); });
   $('zIn').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1.5));
   $('zOut').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1 / 1.5));
   clampView();
-  const chartW = 480, chartH = 360;      // charts sit beside the simulation, as in the circuit part; taller to match its height
+  const chartW = 760, chartH = 300;      // the traces: time charts, wide and low, under the simulation as on the Membrane potential page
   // fixed axes, about twice what the defaults reach (Na⁺ open: currents up to 18 ions per 1000 steps, about 200 ions
   // moved over one chart window), so the default fills about half the chart
   const I_RANGE = [-35, 35], Q_RANGE = [-400, 400];
@@ -1797,7 +1873,20 @@ function chipGroup(attr, onPick) {
   colorHooks.push(setTint);
   setTint();
 
-  const densTau = 600;   // steps over which the charge profile is averaged
+  const densTau = 1500;   // steps over which the charge profile is averaged, as on the Membrane potential page
+  // The simulation and the charge chart under it share a horizontal axis (as on the Membrane potential page): column
+  // guides run through both, the column under the pointer is lit in both, and when zoomed in each ion in view gets a
+  // tick straight under it at the top of the chart.
+  let hoverBin = -1;
+  const dropPos = [], dropNeg = [];   // canvas x of the + and − ions in view; drawSim fills them when zoomed in
+  const guideStep = () => { const w = BIN * scale(); return w >= 40 ? 1 : w >= 20 ? 2 : 4; };   // every column, or every 2nd or 4th while they are narrow
+  [cv, $('iProfile')].forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), wx = view.cx + ((e.clientX - r.left) / r.width - 0.5) * CW / scale();
+      hoverBin = wx >= 0 && wx < W ? Math.floor(wx / BIN) : -1;
+    });
+    el.addEventListener('pointerleave', () => { hoverBin = -1; Frames.poke(); });
+  });
 
   function drawSim() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1806,16 +1895,25 @@ function chipGroup(attr, onPick) {
     ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -dpr * sc * x0, -dpr * sc * y0);
     ctx.fillStyle = C.cyto; ctx.fillRect(0, 0, MX, H);
     ctx.fillStyle = C.bath; ctx.fillRect(MX, 0, W - MX, H);
+    // the pointed-at column and the column guides: the charge chart below counts the ions column by column
+    {
+      const ya = Math.max(0, y0), yb = Math.min(H, y1), gs = guideStep();
+      if (hoverBin >= 0) { ctx.globalAlpha = 0.14; ctx.fillStyle = C.accent; ctx.fillRect(hoverBin * BIN, ya, BIN, yb - ya); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.22; ctx.lineWidth = 2.2 / sc; ctx.beginPath();
+      for (let b = Math.max(0, Math.ceil(x0 / (BIN * gs)) * gs); b <= NB && b * BIN <= x1; b += gs) { ctx.moveTo(b * BIN, ya); ctx.lineTo(b * BIN, yb); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
     // lipid bilayer
-    ctx.fillStyle = lipid; ctx.fillRect(XIN, y0, XOUT - XIN, y1 - y0);
+    const m0 = Math.max(0, y0), m1 = Math.min(H, y1);   // the bilayer within the patch: zoomed out, the view runs past its ends
+    ctx.fillStyle = lipid; ctx.fillRect(XIN, m0, XOUT - XIN, m1 - m0);
     ctx.strokeStyle = C.memdark; ctx.lineWidth = 0.7; ctx.lineCap = 'round'; ctx.beginPath();
-    for (let y = Math.floor(y0 / 6) * 6 + 3; y < y1 + 6; y += 6) {
+    for (let y = Math.floor(m0 / 6) * 6 + 3; y < m1; y += 6) {
       ctx.moveTo(XIN + 3, y - 1); ctx.lineTo(MX - 1, y - 1.3); ctx.moveTo(XIN + 3, y + 1); ctx.lineTo(MX - 1, y + 1.3);
       ctx.moveTo(XOUT - 3, y - 1); ctx.lineTo(MX + 1, y - 1.3); ctx.moveTo(XOUT - 3, y + 1); ctx.lineTo(MX + 1, y + 1.3);
     }
     ctx.stroke();
     ctx.fillStyle = C.mem; ctx.beginPath();
-    for (let y = Math.floor(y0 / 6) * 6 + 3; y < y1 + 6; y += 6) { ctx.moveTo(XIN + 4.5, y); ctx.arc(XIN + 2.2, y, 2.3, 0, 6.283); ctx.moveTo(XOUT + 0.1, y); ctx.arc(XOUT - 2.2, y, 2.3, 0, 6.283); }
+    for (let y = Math.floor(m0 / 6) * 6 + 3; y < m1; y += 6) { ctx.moveTo(XIN + 4.5, y); ctx.arc(XIN + 2.2, y, 2.3, 0, 6.283); ctx.moveTo(XOUT + 0.1, y); ctx.arc(XOUT - 2.2, y, 2.3, 0, 6.283); }
     ctx.fill();
     // channels; gated ones (Na⁺, or mixed) have a gate across the inner mouth
     pores.forEach(p => {
@@ -1837,9 +1935,11 @@ function chipGroup(attr, onPick) {
         ctx.stroke(); ctx.lineCap = 'butt';
       }
     });
-    // ions
+    // ions; zoomed in to 3× or more, each carries its sign and drops a tick onto the charge chart
+    const showSigns = sc >= 3;
+    dropPos.length = dropNeg.length = 0;
     for (const s of [2, 3, 1, 0]) {
-      const rad = RAD[s];
+      const rad = RAD[s], vis = [];
       ctx.fillStyle = C[SPC[s]]; ctx.strokeStyle = C.surface; ctx.lineWidth = 0.6;
       ctx.beginPath();
       for (let i = 0; i < N; i++) {
@@ -1847,8 +1947,16 @@ function chipGroup(attr, onPick) {
         const x = px[i], y = py[i];
         if (x < x0 - rad || x > x1 + rad || y < y0 - rad || y > y1 + rad) continue;
         ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.283);
+        if (showSigns) { vis.push(x, y); (Z[s] > 0 ? dropPos : dropNeg).push((x - x0) * sc); }
       }
       ctx.fill(); ctx.stroke();
+      if (vis.length) {
+        ctx.font = `700 ${(1.7 * rad).toFixed(2)}px "IBM Plex Mono", monospace`; ctx.fillStyle = C.surface;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const sign = Z[s] > 0 ? '+' : '−';
+        for (let q = 0; q < vis.length; q += 2) ctx.fillText(sign, vis[q], vis[q + 1] + rad * 0.08);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
     }
     for (const c of crossings) {
       if (c.y > y0 - 10 && c.y < y1 + 10) { ctx.globalAlpha = 1 - c.age / 40; ctx.strokeStyle = C[SPC[c.s]]; ctx.lineWidth = 1.3;
@@ -1916,7 +2024,9 @@ function chipGroup(attr, onPick) {
   // ---------- loop ----------
   buildChannels(); reset(); labels();
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setRunning(false);
-  const FRAME_MS = 24; let restMs = 4, frame = 0;
+  const FRAME_MS = 14; let restMs = 4, frame = 0, seen = true;   // physics + drawing fit in one 60 fps frame (16.7 ms)
+  // off screen the particle model stops: no steps, no drawing
+  if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }).observe(document.getElementById('ion-card'));
   // ---------- charge profile: chart B of the Membrane potential page ----------
   function smoothProfile(alpha) {
     const rho = new Float32Array(NB); let pq = 0;
@@ -1929,34 +2039,87 @@ function chipGroup(attr, onPick) {
     poreQSm += (pq - poreQSm) * alpha;
   }
   // fixed scales, the same as on the Membrane potential page (the default fills about half); beyond them bars are cut off
-  const R_SCALE = 10, qScale = 55; let rScale = R_SCALE; const PW = chartW, PRH = chartH, PT = 34, PB = 34, PL = 50, PR = 16;   // the size of the charts beside it
+  const R_SCALE = 10, qScale = 55; let rScale = R_SCALE; const PW = CW, PRH = 295, PT = 30, PB = 24;   // as wide as the simulation, whose x axis it shares; top strip: the ion ticks, bottom: the nm scale and zoom arrows
   const pctx = setupCanvas($('iProfile'), PW, PRH);
-  let px0 = 0, px1 = W;   // the horizontal view after the zoom arrows
-  const psx = x => PL + (x - px0) / (px1 - px0) * (PW - PL - PR);
+  let px0 = 0, px1 = W;   // the simulation's horizontal view
+  const psx = x => (x - px0) / (px1 - px0) * PW;
+  const NM_PER_PX = 0.25;   // the membrane's 16 px stands for its real thickness, about 4 nm, as on the Membrane potential page
+  let profK = 1;            // canvas px per CSS px, to keep the bottom labels clear of the zoom arrows
+  if (window.ResizeObserver) new ResizeObserver(() => { profK = PW / ($('iProfile').clientWidth || PW); }).observe($('iProfile'));
   const fmtQ = q => (q < 0 ? '−' : q > 0 ? '+' : '') + Math.abs(q).toFixed(0) + ' e';
   ChartZoom.bind($('iProfile'), () => drawProfile());
-  function drawProfile() {
-    const c = pctx, h = PRH - PT - PB, y0 = PT + h / 2;
-    rScale = ChartZoom.y($('iProfile'), -R_SCALE, R_SCALE, 'mid')[1];   // the zoom arrows (chartzoom.js)
-    [px0, px1] = ChartZoom.x($('iProfile'), 0, W, 'mid');
-    c.fillStyle = C.surface; c.fillRect(0, 0, PW, PRH);
-    c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(psx(XIN), PT, Math.max(3, psx(XOUT) - psx(XIN)), h); c.globalAlpha = 1;
-    // frame + zero line
-    c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(PL + 0.5, PT + 0.5, PW - PL - PR - 1, h - 1);
-    c.beginPath(); c.moveTo(PL, y0); c.lineTo(PW - PR, y0); c.stroke();
-    c.save(); c.beginPath(); c.rect(PL, 0, PW - PL - PR, PRH); c.clip();   // keep a zoomed-in view inside the frame
-    // each diffuse layer's Q: the charge in the bins out to 3λ from the membrane face
+
+  // ---------- cartoon: membrane.js's slice of membrane, above the simulation, as on the Membrane potential page ----------
+  // One pore for each kind of channel in the patch. Its ions move at that kind's measured net flow, up (out) for an
+  // outward flow; a mixed channel shares each ion's flow with that ion's leak, by channel count. The signs on the
+  // bilayer follow the intracellular layer's charge, one sign per 3 e.
+  const cart = $('pCartoon'), CTW = 760, CTH = 320, mctx = setupCanvas(cart, CTW, CTH), CIONS = MemSlice.ions(CTW);
+  let cartO = [], cartSeen = true;
+  if (window.IntersectionObserver) new IntersectionObserver(es => { cartSeen = es[es.length - 1].isIntersecting; }).observe(cart);
+  function layerQ() {
     const nb = Math.ceil(3 * lambda / BIN), bIn = Math.floor((XIN - 1) / BIN), bOut = Math.floor(XOUT / BIN);
     let qi = 0, qo = 0;
     for (let k = 0; k < nb; k++) { if (bIn - k >= 0) qi += rhoSm[bIn - k]; if (bOut + k < NB) qo += rhoSm[bOut + k]; }
+    return [qi, qo];
+  }
+  function cartChannels() {
+    const n = nCh, on = naOpen ? 1 : 0, has = k => n[k] ? 1 : 0, cnt = k => n[k] + (n[k] === 1 ? ' channel' : ' channels');
+    if (pmode !== 'full') return [
+      { x: 300, ion: 'na', col: C.na, act: on * has(1), open: on * has(1), label: 'Na⁺ channels', sub: cnt(1), flow: iSm[1] },
+      { x: 460, kind: 'leak', ion: 'k', col: C.k, act: has(0), open: has(0), label: 'K⁺ leak', sub: cnt(0), flow: iSm[0] }];
+    const mK = on && n[4] ? n[4] / (n[0] + n[4]) : 0, mNa = on && n[4] ? n[4] / (n[1] + n[4]) : 0;
+    return [
+      { x: 270, ion: 'pos', col: C.ink, act: on * has(4), open: on * has(4), label: 'mixed channels', sub: cnt(4), flow: iSm[0] * mK + iSm[1] * mNa },
+      { x: 380, kind: 'leak', ion: 'na', col: C.na, act: has(1), open: has(1), label: 'Na⁺ leak', sub: cnt(1), flow: iSm[1] * (1 - mNa) },
+      { x: 490, kind: 'leak', ion: 'k', col: C.k, act: has(0), open: has(0), label: 'K⁺ leak', sub: cnt(0), flow: iSm[0] * (1 - mK) },
+      { x: 600, kind: 'leak', ion: 'cl', col: C.cl, act: has(3), open: has(3), label: 'Cl⁻ leak', sub: cnt(3), flow: -iSm[3] }];
+  }
+  function drawCartoon(moving) {
+    if (!cartSeen) return;
+    const chs = cartChannels();
+    if (cartO.length !== chs.length) cartO = chs.map(() => Math.random() * MemSlice.SP);
+    if (moving) cartO = MemSlice.step(cartO, chs.map(ch => -ch.flow * 0.15));
+    MemSlice.draw(mctx, CTW, CTH, C, { where: 'cell', cap: { x: 120, q: layerQ()[0] / 3 }, ions: CIONS, sides: ['extracellular', 'intracellular'],
+      channels: chs.map((ch, k) => ({ ...ch, o: cartO[k] })) });
+  }
+  function drawProfile() {
+    const c = pctx, h = PRH - PT - PB, y0 = PT + h / 2, yB = PRH - PB, gs = guideStep();
+    rScale = ChartZoom.y($('iProfile'), -R_SCALE, R_SCALE, 'mid')[1];   // the zoom arrows (chartzoom.js)
+    { const hw = CW / (2 * scale()); px0 = view.cx - hw; px1 = view.cx + hw; }   // the simulation's view: each bar under its column
+    // a plain chart background, not the solution's colours: this is a count of the ions above, not more of their space
+    c.fillStyle = C.surface; c.fillRect(0, 0, PW, PRH);
+    // the pointed-at column and the column guides, as in the simulation
+    if (hoverBin >= 0) { c.globalAlpha = 0.14; c.fillStyle = C.accent; c.fillRect(psx(hoverBin * BIN), 0, psx(BIN) - psx(0), yB); c.globalAlpha = 1; }
+    c.strokeStyle = C.muted; c.globalAlpha = 0.22; c.lineWidth = 1; c.beginPath();
+    for (let b = Math.max(0, Math.ceil(px0 / (BIN * gs)) * gs); b <= NB && b * BIN <= px1; b += gs) { const x = Math.round(psx(b * BIN)) + 0.5; c.moveTo(x, 0); c.lineTo(x, yB); }
+    c.stroke(); c.globalAlpha = 1;
+    // the membrane, carried down from the simulation, and the zero line
+    c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(psx(XIN), 0, Math.max(3, psx(XOUT) - psx(XIN)), yB); c.globalAlpha = 1;
+    c.strokeStyle = C.muted; c.globalAlpha = 0.6; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y0 + 0.5); c.lineTo(PW, y0 + 0.5); c.stroke(); c.globalAlpha = 1;
+    // zoomed in: each ion in view (drawSim) gets a tick here, + ions in the top row, − ions under it
+    const ticks = dropPos.length || dropNeg.length;
+    if (ticks) {
+      [[dropPos, C.pos, 4], [dropNeg, C.neg, 16]].forEach(([a, col, y]) => {
+        c.strokeStyle = col;
+        c.globalAlpha = 0.16; c.lineWidth = 0.8; c.beginPath();
+        for (const x of a) { c.moveTo(x, 0); c.lineTo(x, y); }
+        c.stroke();
+        c.globalAlpha = 0.9; c.lineWidth = 1.1; c.beginPath();
+        for (const x of a) { c.moveTo(x, y); c.lineTo(x, y + 10); }
+        c.stroke();
+      });
+      c.globalAlpha = 1;
+    }
+    c.save(); c.beginPath(); c.rect(0, PT, PW, h); c.clip();   // keep the bars and curves inside the plot
+    const [qi, qo] = layerQ();
     const norm = BIN / (lambda * (1 - Math.exp(-3)));   // the exponential's height at the face, per bin, per unit Q
-    // bars, cut off at the frame if a setting pushes them past the fixed scale
-    for (let b = 0; b < NB; b++) {
+    // bars, cut off at the plot's edge if a setting pushes them past the fixed scale
+    for (let b = Math.max(0, Math.floor(px0 / BIN)); b < Math.min(NB, Math.ceil(px1 / BIN)); b++) {
       const r = rhoSm[b], bh = Math.max(-1, Math.min(1, r / rScale)) * (h / 2), xa = psx(b * BIN), xb = psx((b + 1) * BIN);
       c.fillStyle = r > 0 ? C.pos : C.neg;
       c.fillRect(xa + 0.75, r > 0 ? y0 - bh : y0, xb - xa - 1.5, Math.abs(bh));
     }
-    // charge held inside the channels: its own hatched bar over the membrane
+    // charge held inside the channels (this page's channels can hold ions): its own hatched bar over the membrane
     {
       const q = poreQSm, bh = Math.min(h / 2, Math.abs(q) / rScale * (h / 2));
       const xa = psx(XIN - BW), xb = psx(XOUT + BW), ytop = q > 0 ? y0 - bh : y0;
@@ -1996,22 +2159,40 @@ function chipGroup(attr, onPick) {
       c.font = '11px "IBM Plex Sans", sans-serif'; c.fillStyle = C.muted; c.textAlign = 'left'; c.fillText('λ', psx(XOUT + lambda) + 4, yb);
     }
     c.restore();
-    // axes
-    c.font = '11px "IBM Plex Mono", monospace'; c.textBaseline = 'middle';
-    c.textAlign = 'right';
-    c.fillStyle = C.pos; c.fillText('+' + (rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0)) + ' e', PL - 6, PT + 6);
-    c.fillStyle = C.muted; c.fillText('0 e', PL - 6, y0);
-    c.fillStyle = C.neg; c.fillText('−' + (rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0)) + ' e', PL - 6, PT + h - 6);
-    c.font = '600 11px "IBM Plex Sans", sans-serif'; c.fillStyle = C.muted;
-    c.textAlign = 'left'; c.fillText('NET CHARGE', PL, 16);
-    c.font = '500 11.5px "IBM Plex Sans", sans-serif';
-    c.textAlign = 'left'; c.fillText('intracellular', PL, PRH - 14);
-    c.textAlign = 'center'; c.fillText('membrane', psx(MX), PRH - 14);
-    c.textAlign = 'right'; c.fillText('extracellular', PW - PR, PRH - 14);
-    c.textBaseline = 'alphabetic';
+    c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(0.5, 0.5, PW - 1, yB - 0.5);   // the chart's own frame
+    // labels, on plates so they read over the bars
+    c.font = '11px "IBM Plex Mono", monospace'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    const plate = (t, y, col, ph = 16) => {
+      c.globalAlpha = 0.82; c.fillStyle = C.surface; c.fillRect(2, y - ph / 2, c.measureText(t).width + 8, ph); c.globalAlpha = 1;
+      c.fillStyle = col; c.fillText(t, 6, y);
+    };
+    const rs = rScale < 10 ? rScale.toFixed(1) : rScale.toFixed(0);
+    plate('+' + rs + ' e', PT + 10, C.pos); plate('0 e', y0, C.muted); plate('−' + rs + ' e', yB - 10, C.neg);
+    if (ticks) { plate('+ ions', 9, C.pos, 12); plate('− ions', 21, C.neg, 12); }
+    // the title, top right
+    c.font = '600 11px "IBM Plex Sans", sans-serif';
+    {
+      const t = 'NET CHARGE IN EACH COLUMN', w = c.measureText(t).width;
+      c.globalAlpha = 0.82; c.fillStyle = C.surface; c.fillRect(PW - w - 14, PT + 2, w + 8, 16); c.globalAlpha = 1;
+      c.fillStyle = C.muted; c.fillText(t, PW - w - 10, PT + 10);
+    }
+    // the scale along the bottom, the simulation's too: distance from the middle of the membrane in nm, at a step that suits the zoom
+    {
+      const sc = scale(), stepX = ([2, 5, 10, 25, 50, 100].find(v => v >= 44.5 / sc) || 100) / NM_PER_PX;
+      c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.fillStyle = C.muted; c.strokeStyle = C.muted; c.lineWidth = 1;
+      c.beginPath();
+      for (let dd = Math.ceil((px0 - MX) / stepX) * stepX; MX + dd <= px1; dd += stepX) {
+        const x = psx(MX + dd);
+        c.moveTo(Math.round(x) + 0.5, yB); c.lineTo(Math.round(x) + 0.5, yB + 4);
+        if (x > 58 * profK + 24 && x < PW - 26) c.fillText(dd === 0 ? '0 nm' : (dd > 0 ? '+' : '−') + +(Math.abs(dd) * NM_PER_PX).toFixed(1) + ' nm', x, yB + 14);   // clear of the zoom arrows
+      }
+      c.stroke();
+    }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   }
 
   function loop() {
+    if (!seen) { requestAnimationFrame(loop); return; }
     let ran = 0;
     if (running) {
       if (speed >= 1) {
@@ -2022,7 +2203,7 @@ function chipGroup(attr, onPick) {
     }
     const t1 = performance.now();
     if (ran) smoothProfile(1 - Math.exp(-ran / densTau));
-    drawSim(); drawCharts(); drawProfile();
+    drawSim(); drawCharts(); drawProfile(); drawCartoon(ran > 0);
     if (frame++ % 6 === 0) readouts();
     restMs += (performance.now() - t1 - restMs) * 0.1;
     requestAnimationFrame(loop);
