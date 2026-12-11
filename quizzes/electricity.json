@@ -1,0 +1,76 @@
+{
+ "guide": "electricity.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "5 V is across a 10 kΩ resistor. What current flows through it?",
+   "num": 0.5,
+   "tol": 0.01,
+   "unit": "mA",
+   "see": "ohm",
+   "why": "I = V / R = 5 V / 10,000 Ω = 0.0005 A = 0.5 mA."
+  },
+  {
+   "id": "q2",
+   "q": "A 1 kΩ and a 9 kΩ resistor are in series across 10 V. What voltage is across the 9 kΩ one?",
+   "num": 9,
+   "tol": 0.05,
+   "unit": "V",
+   "see": "series",
+   "why": "R_total = 10 kΩ, so I = 10 V / 10 kΩ = 1 mA, and V = 1 mA × 9 kΩ = 9 V. The bigger resistor takes the bigger share."
+  },
+  {
+   "id": "q3",
+   "q": "Two 10 kΩ resistors are joined in parallel. What is their total resistance?",
+   "num": 5,
+   "tol": 0.05,
+   "unit": "kΩ",
+   "see": "parallel",
+   "why": "Their conductances add, so the pair is twice as easy to get through: half of one, 5 kΩ."
+  },
+  {
+   "id": "q4",
+   "q": "A drug opens more K^+ channels in a cell's membrane. What happens to the membrane's resistance?",
+   "a": [
+    "It rises: more channels, more resistors",
+    "It falls: the channels are in parallel, so their conductances add",
+    "It doesn't change: channels don't affect resistance",
+    "It depends on the membrane potential only"
+   ],
+   "ok": 1,
+   "see": "parallel",
+   "why": "Each open channel is another path across the same membrane. Paths in parallel add conductance, so the resistance falls."
+  },
+  {
+   "id": "q5",
+   "q": "A 1 µF and a 1 µF capacitor are joined in parallel. What is their total capacitance?",
+   "num": 2,
+   "tol": 0.02,
+   "unit": "µF",
+   "see": "cap-combine",
+   "why": "In parallel the plates act as one bigger plate, so capacitances add: 2 µF. The opposite of resistors."
+  },
+  {
+   "id": "q6",
+   "q": "A capacitor has been connected to a steady 5 V for a long time. What current flows through it?",
+   "a": [
+    "5 V / C",
+    "C × 5 V",
+    "None: its voltage isn't changing",
+    "It depends on the resistor beside it"
+   ],
+   "ok": 2,
+   "see": "capacitor",
+   "why": "A capacitor passes current only while its voltage changes (I = C dV/dt). Once full, it is a gap in the circuit."
+  },
+  {
+   "id": "q7",
+   "q": "A cell's membrane has R = 100 MΩ and C = 200 pF. What is its time constant?",
+   "num": 20,
+   "tol": 0.2,
+   "unit": "ms",
+   "see": "rc",
+   "why": "τ = R C = 100,000,000 Ω × 0.0000000002 F = 0.02 s = 20 ms."
+  }
+ ]
+}
