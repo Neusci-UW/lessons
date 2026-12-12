@@ -112,8 +112,7 @@
     ['Spike', ['action_potential.html', 'hodgkin_huxley.html', 'firing.html', 'extracellular.html']],
     ['Synapse', ['synapse.html', 'vesicle_release.html', 'nmj.html', 'electrical_synapses.html', 'neuromodulation.html']],
     ['Dendrite to AIS', ['summation.html', 'active_dendrites.html', 'plasticity.html']],
-    ['Beyond the neuron', ['glia.html', 'myelin.html', 'sensory.html', 'bristle.html', 'circuits.html']],
-    ['Working with data', ['sample_size.html']]
+    ['Beyond the neuron', ['glia.html', 'myelin.html', 'sensory.html', 'bristle.html', 'circuits.html']]
   ];
   const GROUP = {};
   for (const [name, files] of GROUPS) for (const f of files) GROUP[f] = name;

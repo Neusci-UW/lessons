@@ -1,0 +1,83 @@
+{
+ "guide": "sample-size.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "Ten cells give a mean with a SEM of 1.2 mV. About how many cells would give a SEM of 0.6 mV?",
+   "a": [
+    "20",
+    "40",
+    "100",
+    "14"
+   ],
+   "ok": 1,
+   "see": "sqrtn",
+   "why": "The SEM falls as 1/√n, so halving it takes four times the cells."
+  },
+  {
+   "id": "q2",
+   "q": "Your error bars get smaller when you record more cells. Which error bars are they?",
+   "a": [
+    "SD",
+    "SEM",
+    "Either one",
+    "Neither"
+   ],
+   "ok": 1,
+   "see": "sqrtn",
+   "why": "The SD describes how varied the cells are and stays about the same; the SEM says how well you know their mean, and it shrinks as n grows."
+  },
+  {
+   "id": "q3",
+   "q": "What does a large kurtosis tell you about a distribution?",
+   "a": [
+    "It has a tall, sharp peak",
+    "It has heavy tails: more values far from the mean than a bell curve",
+    "It leans to the right",
+    "It has two humps"
+   ],
+   "ok": 1,
+   "see": "shape",
+   "why": "The fourth power makes far values count most, so kurtosis measures the tails, not the peak."
+  },
+  {
+   "id": "q4",
+   "q": "You record 30 resting potentials. Which of these can you report with reasonable confidence?",
+   "a": [
+    "The mean",
+    "The skewness",
+    "The kurtosis",
+    "Whether the population is a bell curve"
+   ],
+   "ok": 0,
+   "see": "higher",
+   "why": "From 30 values the mean is known to about a fifth of an SD; the skewness and kurtosis need hundreds or thousands of values."
+  },
+  {
+   "id": "q5",
+   "q": "Intervals between spikes have a skewness of 2. Most samples of 10 intervals have a skewness…",
+   "a": [
+    "near 2",
+    "above 2",
+    "below 2",
+    "of exactly 0"
+   ],
+   "ok": 2,
+   "see": "mislead",
+   "why": "A sample of 10 usually misses the rare very long intervals that make the tail, so it looks more symmetric than the population."
+  },
+  {
+   "id": "q6",
+   "q": "However extreme the population, what is the largest kurtosis a sample of 5 values can have?",
+   "a": [
+    "3.25",
+    "5",
+    "20",
+    "There is no limit"
+   ],
+   "ok": 0,
+   "see": "mislead",
+   "why": "n values can’t have a kurtosis above n − 2 + 1/(n − 1): 3.25 for 5."
+  }
+ ]
+}

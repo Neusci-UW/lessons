@@ -37,7 +37,6 @@ full, self-contained lesson page; its DRAFT banner lists what still needs checki
 | `sensory.html` | Sensory receptors: receptor potential to spike rate; slowly vs rapidly adapting endings, vibration |
 | `bristle.html` | The touch bristle: a lever (movement divided, force multiplied), a gating spring on each channel (the S-shaped curve), the K⁺-rich lymph as a battery, adaptation; hair cells compared. Its neuron can be recorded in Newt’s Bristle simulator |
 | `circuits.html` | The stretch reflex with reciprocal inhibition, and lateral inhibition (Mach bands) |
-| `sample_size.html` | Sample size and the moments of a distribution: samples of resting potentials, intervals between spikes, two cell types pooled and noise with rare artifacts; how the estimates of the mean, SD, skewness and kurtosis scatter and tighten with n, error against n on log axes, small-sample bias, with a sample size calculator. Not on the neuron map (listed under Working with data) |
 ## Running a page
 
 Open the HTML file in a browser, or serve the folder so the lesson questions load too:
