@@ -104,4 +104,107 @@ after its own scripts. */
     }
     all.forEach(hideOriginal);
   });
+
+  /* Class defaults: the instructor's starting settings for a page, which every copy opens with.
+  The settings are the page's own controls in the bar and its tray: each <input> and <select> with an id
+  (a copied slider stands for its original). They are kept on the lessons site as defaults/<page>.json,
+  {"newt": "defaults", "values": {"<id>": "<value>" | true | false}}, published from Newt by an instructor
+  (the tray's Save as class defaults button, shown only to an instructor, puts them in Newt's publish queue;
+  Publish all sends them, and until then the instructor's own pages open with the queued ones). A page opening reads the live
+  site's file first (so a copy with lessons of its own still follows it), then its own folder's, then the
+  last one this browser read, and sets each control as a student would (input and change events). A tray
+  may name a button to click after that with data-defaults-then, e.g. a Reset that starts the simulation
+  again from the new settings. */
+  const LIVE = 'https://neusci-uw.github.io/lessons/';
+  const page = (location.pathname.split('/').pop() || '').replace(/\.html?$/i, '');
+  const bars = [...document.querySelectorAll('.floatbar')];
+  const settings = () => {
+    const out = [];
+    bars.forEach(bar => bar.querySelectorAll('input[id], select[id]').forEach(el => {
+      const src = el.dataset.copy ? document.getElementById(el.dataset.copy.split(/\s+/)[0]) : el;
+      if (src && src.id && !out.includes(src) && !/^(button|submit|reset|file|hidden)$/i.test(src.type)) out.push(src);
+    }));
+    return out;
+  };
+  const valueOf = el => (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+  function apply(values) {
+    if (!values || typeof values !== 'object') return;
+    settings().forEach(el => {
+      if (!(el.id in values)) return;
+      const v = values[el.id];
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked === !!v) return; el.checked = !!v; }
+      else { if (el.value === String(v)) return; el.value = String(v); }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    bars.forEach(bar => bar.querySelectorAll('[data-defaults-then]').forEach(t => {
+      const b = document.getElementById(t.dataset.defaultsThen); if (b) b.click();
+    }));
+  }
+  const KEY = 'newt.defaults.' + page;
+  const parse = j => (j && j.newt === 'defaults' && j.values && typeof j.values === 'object') ? j.values : null;
+  const get = url => fetch(url, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(parse);
+  async function load() {
+    for (const url of [LIVE + 'defaults/' + page + '.json', 'defaults/' + page + '.json']) {
+      try {
+        const v = await get(url);
+        if (v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* no storage */ } return v; }
+      } catch (e) { /* offline, or none there */ }
+    }
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  // (in Newt, through its web channel: the instructor's Save as class defaults, and their queued ones)
+  const bridge = window.__newtBridge || (window.qt && window.qt.webChannelTransport && window.QWebChannel
+    ? (window.__newtBridge = new Promise(res => {
+      try { new window.QWebChannel(window.qt.webChannelTransport, ch => res(ch.objects.argusLessons || null)); } catch (e) { res(null); }
+    })) : null);
+  // the instructor's defaults waiting in Newt's publish queue come first: they see what they saved
+  const queued = () => bridge ? bridge.then(b => new Promise(res => {
+    if (!b || !b.queuedDefaults) return res(null);
+    b.queuedDefaults(page, text => { try { res(text ? parse(JSON.parse(text)) : null); } catch (e) { res(null); } });
+  })) : Promise.resolve(null);
+  if (page && bars.length && settings().length) queued().then(q => q || load()).then(apply);
+
+  // the instructor's Save as class defaults, at the foot of the tray
+  const nameOf = el => {
+    const lab = document.querySelector(`label[for="${el.id}"]`);
+    return ((lab && lab.textContent) || el.getAttribute('aria-label') || el.id).replace(/\s+/g, ' ').trim();
+  };
+  const shown = el => (el.type === 'checkbox' || el.type === 'radio') ? (el.checked ? 'on' : 'off')
+    : ((document.querySelector(`output[for="${el.id}"]`) || document.getElementById(el.id + 'o') || {}).textContent || el.value).trim();
+  const tray = document.querySelector('.floatbar .floattray');
+  if (page && tray && bridge) bridge.then(b => {
+    if (!b || !b.isInstructor || !b.saveDefaults) return;
+    b.isInstructor(yes => {
+      if (!yes) return;
+      const css2 = document.createElement('style');
+      css2.textContent = `.floattray .defaultsrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+        .floattray .defaultsrow span{color:var(--muted);font-size:12.5px}`;
+      document.head.appendChild(css2);
+      const row = document.createElement('div'); row.className = 'defaultsrow';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Save as class defaults';
+      btn.title = 'Queue these settings: once published, every copy of Newt opens this page with them';
+      const say = document.createElement('span'); say.setAttribute('role', 'status');
+      row.append(btn, say); tray.appendChild(row);
+      const tags = new Map();
+      if (b.defaultsReply) b.defaultsReply.connect((tag, text) => {
+        const done = tags.get(tag); if (!done) return; tags.delete(tag);
+        let r = {}; try { r = JSON.parse(text); } catch (e) { r = { error: String(e) }; }
+        done(r);
+      });
+      btn.addEventListener('click', () => {
+        const values = {}; settings().forEach(el => { values[el.id] = valueOf(el); });
+        const summary = settings().map(el => nameOf(el) + ' ' + shown(el)).join(', ');
+        const title = (document.querySelector('h1') || {}).textContent || document.title || page;
+        const text = JSON.stringify({ newt: 'defaults', values, summary, title }) + '\n';
+        const tag = String(Date.now());
+        btn.disabled = true;
+        tags.set(tag, r => {
+          btn.disabled = false;
+          say.textContent = r.ok ? 'Queued. Publish it from Instructor › To publish.' : 'Not queued: ' + (r.error || 'no answer');
+        });
+        b.saveDefaults(page, text, tag);
+      });
+    });
+  });
 })();
