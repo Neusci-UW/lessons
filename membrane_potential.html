@@ -292,7 +292,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 </head>
 <body>
 <div class="floatbar" role="group" aria-label="Simulation">
-  <div class="floattray" id="simSettings" aria-label="Settings" hidden>
+  <div class="floattray" id="simSettings" aria-label="Settings" data-defaults-then="reset" hidden>
         <div class="prow">
           <fieldset>
             <legend class="sect-title">Presets</legend>
@@ -555,6 +555,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     </div>
     <div class="eqs">
       <div><span class="sect-title">Charge and capacitance</span><div class="eq">\[ Q = C_m\,V_m \]</div></div>
+      <div><span class="sect-title">Nernst potential</span><div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} \]</div></div>
       <div><span class="sect-title">Chord conductance</span><div class="eq">\[ V_m = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div></div>
       <div><span class="sect-title">Goldman–Hodgkin–Katz</span><div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o + P_\mathrm{Cl}[\mathrm{Cl}^-]_i}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i + P_\mathrm{Cl}[\mathrm{Cl}^-]_o}\right) \]</div></div>
     </div>
@@ -562,6 +563,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <div class="theory" id="theory">
       <div class="tabs" role="tablist" aria-label="Theory">
         <button type="button" role="tab" id="tab-charge" aria-controls="pane-charge" aria-selected="true">Charge and capacitance</button>
+        <button type="button" role="tab" id="tab-nernst" aria-controls="pane-nernst" aria-selected="false" tabindex="-1">Nernst potential</button>
         <button type="button" role="tab" id="tab-steady" aria-controls="pane-steady" aria-selected="false" tabindex="-1">Steady-state membrane potential</button>
         <button type="button" role="tab" id="tab-refs" aria-controls="pane-refs" aria-selected="false" tabindex="-1">References</button>
       </div>
@@ -639,6 +641,65 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         </aside>
       </div>
 
+      <div class="tabpane" role="tabpanel" id="pane-nernst" aria-labelledby="tab-nernst" hidden>
+        <div class="deriv">
+          <p class="gist"><b>In plain words:</b> Ions spread from where they are crowded to where they are scarce. When only one kind of ion can cross, every ion that crosses carries its charge with it, and that charge builds a voltage that pushes back. The flow stops when the voltage's push exactly cancels the concentration difference's pull. That voltage is the ion's Nernst potential. It depends only on the ion's two concentrations, its charge and the temperature, not on how many channels are open.</p>
+          <h3>Two pushes that cancel</h3>
+          <p>Take K⁺, with about 140 mM intracellular and 5 mM extracellular. Open some K⁺ channels and K⁺ diffuses down its gradient, out of the cell. Each K⁺ that leaves takes a positive charge with it, so the intracellular face of the membrane turns negative, and that negative voltage pulls K⁺ back in. The more K⁺ leaves, the stronger the pull, until as many K⁺ ions come back each moment as leave. The net flow is zero: K⁺ is at equilibrium, and the voltage is \(E_\mathrm{K}\).</p>
+          <p>Building that voltage takes only about 1 in 100,000 of the cell's ions (see Charge and capacitance), so the concentrations barely change on the way there.</p>
+
+          <h3>The Nernst equation</h3>
+          <div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} \]</div>
+          <dl class="defs">
+            <dt>\([S]_i,\ [S]_o\)</dt><dd>the ion's intracellular and extracellular concentrations</dd>
+            <dt>\(z_s\)</dt><dd>its charge: +1 for K⁺ and Na⁺, −1 for Cl⁻, +2 for Ca²⁺</dd>
+            <dt>\(R,\ T,\ F\)</dt><dd>the gas constant, the temperature in kelvin, and Faraday's constant (the charge on a mole of +1 ions). Together \(RT/F\) is about 26.7 mV at 37 °C.</dd>
+          </dl>
+          <p>In base-10 logs, \(E_s = \frac{61.5\ \text{mV}}{z_s}\,\log_{10}\frac{[S]_o}{[S]_i}\) at 37 °C: every tenfold concentration difference is worth 61.5 mV for an ion of charge +1.</p>
+
+          <h3>A typical mammalian neuron</h3>
+          <div class="tablewrap"><table class="cmp">
+            <thead><tr><th>Ion</th><th>Intracellular</th><th>Extracellular</th><th>Nernst potential</th></tr></thead>
+            <tbody>
+              <tr><td>K⁺</td><td>140 mM</td><td>5 mM</td><td>\(E_\mathrm{K} \approx -89\) mV</td></tr>
+              <tr><td>Na⁺</td><td>14 mM</td><td>144 mM</td><td>\(E_\mathrm{Na} \approx +62\) mV</td></tr>
+              <tr><td>Cl⁻</td><td>10.5 mM</td><td>149 mM</td><td>\(E_\mathrm{Cl} \approx -71\) mV</td></tr>
+            </tbody>
+          </table></div>
+          <p>These are the calculator's starting values. The sign says which way the voltage must point to hold the ion back. K⁺ leaks out, so the intracellular side must be negative to stop it. Na⁺ leaks in, so it must be positive. Cl⁻ also leaks in, but it is negative, so \(z = -1\) flips the sign and \(E_\mathrm{Cl}\) is negative.</p>
+
+          <h3>A battery, not a resistor</h3>
+          <p>In the circuit picture each Nernst potential is the voltage of that ion's battery. Like any battery, its voltage does not depend on the resistor in series with it: opening more channels lets the membrane reach \(E_s\) faster, but not a different \(E_s\). Only the concentrations, the charge and the temperature move it. Warming from 20 to 37 °C raises \(RT/F\) by about 6%, because hotter ions jostle harder and take a bigger voltage to hold back.</p>
+
+          <details class="fullderiv">
+            <summary>Show the derivation</summary>
+            <p>Equilibrium means moving an ion across the membrane neither releases nor costs energy. Count the energy for a mole of ion \(s\) moving from the extracellular to the intracellular side.</p>
+            <p>1. The concentration part. Moving from a concentration \([S]_o\) to \([S]_i\) changes the energy by</p>
+            <div class="eq">\[ \Delta G_\text{conc} = RT\,\ln\frac{[S]_i}{[S]_o} \]</div>
+            <p>Negative when \([S]_i\) is smaller: moving toward the scarce side is downhill.</p>
+            <p>2. The electrical part. A mole of ions carries charge \(z_s F\); moving it up a voltage \(V_m\) (intracellular minus extracellular) costs</p>
+            <div class="eq">\[ \Delta G_\text{elec} = z_s F\,V_m \]</div>
+            <p>3. At equilibrium the two add to zero:</p>
+            <div class="eq">\[ RT\,\ln\frac{[S]_i}{[S]_o} + z_s F\,V_m = 0 \quad\Rightarrow\quad V_m = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} = E_s \]</div>
+            <p>The same result read as the Boltzmann distribution from the Charge and capacitance derivation: \([S]_i/[S]_o = e^{-z_s F E_s/RT}\). Ions are scarcer on the side where the voltage pushes them away.</p>
+          </details>
+
+          <h3>Where it falls short</h3>
+          <ul>
+            <li>It is the equilibrium for one ion at a time. A neuron with several kinds of open channel sits at none of the Nernst potentials but between them; see Steady-state membrane potential.</li>
+            <li>It assumes the channel passes only that ion. A channel that passes several, like the glutamate (AMPA) receptors at a synapse, reverses somewhere between their Nernst potentials.</li>
+            <li>Strictly it uses activities, not concentrations. In the cell's salty fluids both sides are corrected by about the same factor, which nearly cancels in the ratio.</li>
+            <li>It says nothing about where the gradients come from. The Na⁺/K⁺ pump builds and keeps them; without it they would slowly run down.</li>
+          </ul>
+        </div>
+        <aside class="try">
+          <span class="sect-title">Try it</span>
+          <p><button class="chip" data-try="preset:k">K⁺ only</button> The trace settles on the dashed E<sub>K</sub> line.</p>
+          <p><button class="chip" data-try="preset:na">Na⁺ only</button> Now it climbs to E<sub>Na</sub>, positive: the same membrane, a different battery.</p>
+          <p><button class="chip" data-try="preset:cl">Cl⁻ only</button> A negative ion that flows in, and still a negative E<sub>Cl</sub>.</p>
+        </aside>
+      </div>
+
       <div class="steady" role="tabpanel" id="pane-steady" aria-labelledby="tab-steady" hidden>
       <p class="lead">At steady state \(V_m\) has stopped changing, so no net current is charging the membrane capacitor: the ions' currents add up to zero. Two formulas find the voltage where that happens.</p>
       <div class="tabs subtabs" role="tablist" aria-label="Steady-state membrane potential">
@@ -675,7 +736,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <h3>Where it falls short</h3>
           <ul>
             <li>A channel is not a fixed resistor, so Ohm's law with a constant \(g_s\) is only an approximation. Even an always-open channel passes current more easily in the direction that has more ions to carry it, so its current–voltage curve bends, and \(g_s\) changes with voltage and with concentrations. Raise [K⁺]ₒ and \(g_\mathrm{K}\) should rise too; the formula cannot say by how much.</li>
-            <li>The Nernst potentials are inputs. The formula takes \(E_s\) as given, so it says nothing about how a concentration gradient makes a voltage.</li>
+            <li>The Nernst potentials are inputs. The formula takes \(E_s\) as given, so it says nothing about how a concentration gradient makes a voltage; the Nernst potential tab does.</li>
             <li>Zero net current is not zero flux. At rest K⁺ keeps leaking out and Na⁺ keeps leaking in, each a steady current that the others cancel.</li>
             <li>It says where \(V_m\) ends up, not how fast it gets there. That is set by the membrane capacitance; see lesson 2, Passive properties: time.</li>
           </ul>
