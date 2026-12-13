@@ -292,6 +292,60 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 </head>
 <body>
 <div class="floatbar" role="group" aria-label="Simulation">
+  <div class="floattray" id="simSettings" aria-label="Settings" hidden>
+        <div class="prow">
+          <fieldset>
+            <legend class="sect-title">Presets</legend>
+            <div class="btns">
+              <button class="chip" data-preset="k">K⁺ only</button>
+              <button class="chip" data-preset="rest">Resting neuron</button>
+              <button class="chip" data-preset="na">Na⁺ only</button>
+              <button class="chip" data-preset="cl">Cl⁻ only</button>
+              <button class="chip" data-preset="none">All closed</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="sect-title">Concentrations</legend>
+            <div class="btns"><button id="defSquid">Squid defaults</button><button id="defMammal">Mammal defaults</button><button id="concApply">Apply typed values</button></div>
+          </fieldset>
+        </div>
+        <fieldset>
+          <legend class="sect-title">Ions: leak channels and concentrations</legend>
+          <div class="ions3">
+            <div class="ion">
+              <div class="l1"><label for="pK"><i class="dot k"></i>K⁺</label><input type="range" id="pK" min="0" max="600" step="1" value="300"><span class="val"><output id="pKo" for="pK"></output> <span class="unit" id="pKu">channels</span></span></div>
+              <div class="l2"><span>mM</span><input type="number" id="cKi" min="0.5" max="600" step="0.5" value="140" aria-label="Intracellular K⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cKo" min="0.5" max="600" step="0.5" value="5" aria-label="Extracellular K⁺, mM"><span class="echip k" id="eK">E<sub>K</sub> —</span></div>
+            </div>
+            <div class="ion">
+              <div class="l1"><label for="pNa"><i class="dot na"></i>Na⁺</label><input type="range" id="pNa" min="0" max="600" step="1" value="12"><span class="val"><output id="pNao" for="pNa"></output> <span class="unit" id="pNau">channels</span></span></div>
+              <div class="l2"><span>mM</span><input type="number" id="cNai" min="0.5" max="600" step="0.5" value="14" aria-label="Intracellular Na⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cNao" min="0.5" max="600" step="0.5" value="145" aria-label="Extracellular Na⁺, mM"><span class="echip na" id="eNa">E<sub>Na</sub> —</span></div>
+            </div>
+            <div class="ion">
+              <div class="l1"><label for="pCl"><i class="dot cl"></i>Cl⁻</label><input type="range" id="pCl" min="0" max="600" step="1" value="100"><span class="val"><output id="pClo" for="pCl"></output> <span class="unit" id="pClu">channels</span></span></div>
+              <div class="l2"><span>mM</span><input type="number" id="cCli" min="0.5" max="600" step="0.5" value="10" aria-label="Intracellular Cl⁻, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cClo" min="0.5" max="600" step="0.5" value="110" aria-label="Extracellular Cl⁻, mM"><span class="echip cl" id="eCl">E<sub>Cl</sub> —</span></div>
+            </div>
+            <div class="ion">
+              <div class="l1"><label for="pump"><i class="dot" style="background:var(--accent)"></i>Pump</label><input type="range" id="pump" min="0" max="2" step="1" value="2" aria-label="Na⁺/K⁺ pumps"><span class="val"><output id="pumpo" for="pump"></output> <span class="unit" id="pumpu">pumps</span></span></div>
+            </div>
+          </div>
+          <p class="caption" id="leakFull" hidden></p>
+        </fieldset>
+    <details class="advanced"><summary>Advanced settings</summary>
+      <p class="caption" id="simTemp"></p>
+        <fieldset class="mgrid">
+          <div class="row"><label for="ionN">Ion count</label><input type="range" id="ionN" min="0" max="100" value="39"><output id="ionNo" for="ionN"></output>
+            <span class="hint">how much membrane is simulated; more ions give steadier graphs but run slower</span></div>
+          <div class="row"><label for="qmv">Membrane C</label><input type="range" id="qmv" min="3" max="40" step="0.5" value="11"><output id="qmvo" for="qmv"></output>
+            <span class="hint">capacitance per 100 px of membrane</span></div>
+          <label class="check" for="tint"><input type="checkbox" id="tint" checked>Show charge density map</label>
+          <div class="row"><label for="blur">Charge blur σ</label><input type="range" id="blur" min="6" max="40" step="2" value="10"><output id="bluro" for="blur"></output>
+            <span class="hint">on-screen width of each ion's Gaussian; scales with zoom</span></div>
+          <div class="row"><label for="dtau">Map averaging</label><input type="range" id="dtau" min="0" max="100" value="88"><output id="dtauo" for="dtau"></output>
+            <span class="hint">0 = instantaneous charge; higher averages over more steps</span></div>
+          <label class="check" for="chargeColor"><input type="checkbox" id="chargeColor">Color ions by charge sign (red +, blue −)</label>
+        </fieldset>
+    </details>
+  </div>
   <button type="button" data-copy="reset" class="primary"></button>
   <button type="button" data-copy="play"></button>
   <label for="speedFloat" class="runlab">Speed</label>
@@ -361,10 +415,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Dots:</b> each one is a single ion; the Key tab below shows which colour is which. Intracellular (within the cell) is on the left, extracellular on the right.</li>
         <li><b>Membrane:</b> the vertical band in the middle. Ions cross only through channels, each coloured by the ion it lets through.</li>
         <li><b>Rings:</b> an ion that has just crossed the membrane.</li>
-        <li><b>Pump:</b> the wider protein with no pore through it (two to begin with; set how many with Pump on the Ions tab). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. Choosing a preset takes the pumps away again.</li>
+        <li><b>Pump:</b> the wider protein with no pore through it (two to begin with; set how many with Pump in Settings, the gear in the bar at the bottom right). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. Choosing a preset takes the pumps away again.</li>
         <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the intracellular face of the membrane and a red layer the extracellular face: that is the charge Q that makes the voltage.</li>
         <li><b>View:</b> zoom with the buttons at the top right of the simulation (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
-        <li><b>Patch:</b> <span id="patchInfo"></span>. Ion count on the Model tab sets how much membrane is simulated.</li>
+        <li><b>Ion sliders</b> (in Settings, the gear in the bar at the bottom right): each sets how many leak channels that ion has in the patch. The channels are all alike and always open, so an ion's permeability P is proportional to its channels. Its conductance is not: that also depends on its concentrations and on V<sub>m</sub>. Copy from simulation, in the calculator, shows the conductance these channels give.</li>
+        <li><b>Patch:</b> <span id="patchInfo"></span>. Ion count, under Advanced settings in Settings (the gear in the bar at the bottom right), sets how much membrane is simulated.</li>
         <li><b>Speed:</b> steps per frame. Reset ions, Pause and Speed are in the bar at the bottom right. Slide Speed left to watch single ions cross: below 1 step per frame, ions glide between steps.</li>
       </ul>
       <h4>Charge chart, under the simulation</h4>
@@ -375,7 +430,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Ticks:</b> zoom in to 3× or more and each ion in view puts a tick straight under it, + ions in the top row and − ions in the row under it. A bar is the + ticks minus the − ticks in its column, counted along the whole patch and averaged over recent steps, so it is steadier than the ticks.</li>
         <li><b>Curves:</b> a smooth fit to each charge layer: highest against the membrane and falling off with distance. The scale bar at the bottom, λ (the Debye length), is how far it takes to fall to about a third. The shaded area under each curve equals the charge measured out to 3λ (dashed lines): that area is the layer's charge Q.</li>
         <li><b>Q bar:</b> the two layers' charges side by side, intracellular to the left and extracellular to the right. At rest they are equal and opposite.</li>
-        <li><b>V<sub>m</sub> parts:</b> how much of the voltage falls across the inner charge layer, the membrane itself and the outer charge layer; the three add up to V<sub>m</sub>. Each layer's charge is the membrane's capacitance times the membrane's part: Q = C<sub>m</sub> × that part, with C<sub>m</sub> for the whole patch (Membrane C on the Model tab is per 100 px). Here the layers are drawn thick and take about half of V<sub>m</sub>; in a real cell the membrane's part is nearly all of it.<br><span class="vsplit">Right now: inner layer <b id="dIn">—</b> · membrane <b id="dMem">—</b> · outer layer <b id="dOut">—</b></span></li>
+        <li><b>V<sub>m</sub> parts:</b> how much of the voltage falls across the inner charge layer, the membrane itself and the outer charge layer; the three add up to V<sub>m</sub>. Each layer's charge is the membrane's capacitance times the membrane's part: Q = C<sub>m</sub> × that part, with C<sub>m</sub> for the whole patch (Membrane C under Advanced settings is per 100 px). Here the layers are drawn thick and take about half of V<sub>m</sub>; in a real cell the membrane's part is nearly all of it.<br><span class="vsplit">Right now: inner layer <b id="dIn">—</b> · membrane <b id="dMem">—</b> · outer layer <b id="dOut">—</b></span></li>
       </ul>
       <h4>Cartoon, above the simulation</h4>
       <ul>
@@ -440,8 +495,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   <aside class="card side" id="sim-controls">
     <div class="tabs" role="tablist" aria-label="Settings and notes">
       <button type="button" role="tab" id="tab-key" aria-controls="pane-key" aria-selected="true">Key</button>
-      <button type="button" role="tab" id="tab-ions" aria-controls="pane-ions" aria-selected="false" tabindex="-1">Ions</button>
-      <button type="button" role="tab" id="tab-model" aria-controls="pane-model" aria-selected="false" tabindex="-1">Model</button>
     </div>
     <div class="panel" role="tabpanel" id="pane-key" aria-labelledby="tab-key">
     <div class="legend" aria-label="Key">
@@ -464,62 +517,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
     </div>
     <p class="caption">Each channel has a selectivity filter at its outer mouth. The sliders set how many of each there are.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="pane-ions" aria-labelledby="tab-ions" hidden>
-      <div class="prow">
-        <fieldset>
-          <legend class="sect-title">Presets</legend>
-          <div class="btns">
-            <button class="chip" data-preset="k">K⁺ only</button>
-            <button class="chip" data-preset="rest">Resting neuron</button>
-            <button class="chip" data-preset="na">Na⁺ only</button>
-            <button class="chip" data-preset="cl">Cl⁻ only</button>
-            <button class="chip" data-preset="none">All closed</button>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend class="sect-title">Concentrations</legend>
-          <div class="btns"><button id="defSquid">Squid defaults</button><button id="defMammal">Mammal defaults</button><button id="concApply">Apply typed values</button></div>
-        </fieldset>
-      </div>
-      <fieldset>
-        <legend class="sect-title">Ions: leak channels and concentrations</legend>
-        <div class="ions3">
-          <div class="ion">
-            <div class="l1"><label for="pK"><i class="dot k"></i>K⁺</label><input type="range" id="pK" min="0" max="600" step="1" value="300"><span class="val"><output id="pKo" for="pK"></output> <span class="unit" id="pKu">channels</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cKi" min="0.5" max="600" step="0.5" value="140" aria-label="Intracellular K⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cKo" min="0.5" max="600" step="0.5" value="5" aria-label="Extracellular K⁺, mM"><span class="echip k" id="eK">E<sub>K</sub> —</span></div>
-          </div>
-          <div class="ion">
-            <div class="l1"><label for="pNa"><i class="dot na"></i>Na⁺</label><input type="range" id="pNa" min="0" max="600" step="1" value="12"><span class="val"><output id="pNao" for="pNa"></output> <span class="unit" id="pNau">channels</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cNai" min="0.5" max="600" step="0.5" value="14" aria-label="Intracellular Na⁺, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cNao" min="0.5" max="600" step="0.5" value="145" aria-label="Extracellular Na⁺, mM"><span class="echip na" id="eNa">E<sub>Na</sub> —</span></div>
-          </div>
-          <div class="ion">
-            <div class="l1"><label for="pCl"><i class="dot cl"></i>Cl⁻</label><input type="range" id="pCl" min="0" max="600" step="1" value="100"><span class="val"><output id="pClo" for="pCl"></output> <span class="unit" id="pClu">channels</span></span></div>
-            <div class="l2"><span>mM</span><input type="number" id="cCli" min="0.5" max="600" step="0.5" value="10" aria-label="Intracellular Cl⁻, mM"><svg width="14" height="10" aria-hidden="true"><path d="M1 5 H12 M8 1 L12 5 L8 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="number" id="cClo" min="0.5" max="600" step="0.5" value="110" aria-label="Extracellular Cl⁻, mM"><span class="echip cl" id="eCl">E<sub>Cl</sub> —</span></div>
-          </div>
-          <div class="ion">
-            <div class="l1"><label for="pump"><i class="dot" style="background:var(--accent)"></i>Pump</label><input type="range" id="pump" min="0" max="2" step="1" value="2" aria-label="Na⁺/K⁺ pumps"><span class="val"><output id="pumpo" for="pump"></output> <span class="unit" id="pumpu">pumps</span></span></div>
-          </div>
-        </div>
-        <p class="caption" id="leakFull" hidden></p>
-        <p class="caption">Each slider sets how many leak channels that ion has in the patch. The channels are all alike and always open, so an ion's permeability P is proportional to its channels. Its conductance is not: that also depends on its concentrations and on V<sub>m</sub>. Copy from simulation, in the calculator, shows the conductance these channels give.</p>
-        <p class="caption" id="simTemp"></p>
-      </fieldset>
-    </div>
-    <div class="panel" role="tabpanel" id="pane-model" aria-labelledby="tab-model" hidden>
-      <fieldset class="mgrid">
-        <legend class="sect-title">Model</legend>
-        <div class="row"><label for="ionN">Ion count</label><input type="range" id="ionN" min="0" max="100" value="39"><output id="ionNo" for="ionN"></output>
-          <span class="hint">how much membrane is simulated; more ions give steadier graphs but run slower</span></div>
-        <div class="row"><label for="qmv">Membrane C</label><input type="range" id="qmv" min="3" max="40" step="0.5" value="11"><output id="qmvo" for="qmv"></output>
-          <span class="hint">capacitance per 100 px of membrane</span></div>
-        <label class="check" for="tint"><input type="checkbox" id="tint" checked>Show charge density map</label>
-        <div class="row"><label for="blur">Charge blur σ</label><input type="range" id="blur" min="6" max="40" step="2" value="10"><output id="bluro" for="blur"></output>
-          <span class="hint">on-screen width of each ion's Gaussian; scales with zoom</span></div>
-        <div class="row"><label for="dtau">Map averaging</label><input type="range" id="dtau" min="0" max="100" value="88"><output id="dtauo" for="dtau"></output>
-          <span class="hint">0 = instantaneous charge; higher averages over more steps</span></div>
-        <label class="check" for="chargeColor"><input type="checkbox" id="chargeColor">Color ions by charge sign (red +, blue −)</label>
-      </fieldset>
     </div>
   </aside>
   <section class="introbox" aria-labelledby="startTitle">

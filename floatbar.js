@@ -23,8 +23,35 @@ after its own scripts. */
     .floatbar output{font-family:var(--font-mono);font-size:12.5px;min-width:86px;font-variant-numeric:tabular-nums}
     .floatbar button[aria-pressed=true]{background:var(--on,var(--accent));border-color:var(--on,var(--accent));color:var(--surface)}
     @media print{.floatbar{display:none}}
-    [hidden]{display:none !important}   /* the hidden originals, even where a page's own CSS sets display */`;
+    [hidden]{display:none !important}   /* the hidden originals, even where a page's own CSS sets display */
+    .floattray{position:absolute;right:0;bottom:calc(100% + 8px);width:min(660px,calc(100vw - 40px));max-height:calc(100vh - 110px);overflow:auto;box-sizing:border-box;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:12px}
+    .floattray input[type=range]{width:auto}
+    .floattray output{min-width:0}
+    .floattray fieldset{margin:0;padding:0;border:0;min-width:0}
+    .floattray details.advanced{border-top:1px solid var(--line);padding-top:10px}
+    .floattray details.advanced > summary{cursor:pointer;font-weight:600;color:var(--muted)}
+    .floattray details.advanced[open] > summary{margin-bottom:10px}
+    .floatbar .gear{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px}
+    .floatbar .gear svg{width:18px;height:18px}`;
   document.head.appendChild(css);
+
+  /* A settings tray: a bar may hold <div class="floattray" id="…" aria-label="…" hidden> with the page's own
+  settings moved into it (not copied). A gear button is added to the end of the bar to open and close it; it
+  opens above the bar and stays open while the page scrolls, so the simulation stays in view. A
+  <details class="advanced"> inside it holds the settings few students need, closed to begin with. */
+  document.querySelectorAll('.floatbar .floattray').forEach(tray => {
+    const bar = tray.closest('.floatbar');
+    const gear = document.createElement('button');
+    gear.type = 'button'; gear.className = 'gear';
+    gear.title = gear.ariaLabel = tray.getAttribute('aria-label') || 'Settings';
+    gear.setAttribute('aria-controls', tray.id);
+    gear.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    const show = open => { tray.hidden = !open; gear.setAttribute('aria-pressed', String(open)); };
+    gear.addEventListener('click', () => show(tray.hidden));
+    tray.addEventListener('keydown', e => { if (e.key === 'Escape') { show(false); gear.focus(); } });
+    bar.appendChild(gear);
+    show(!tray.hidden);
+  });
 
   // hide an original, its label and readout, and a control row left with nothing else in it
   function hideOriginal(src) {
