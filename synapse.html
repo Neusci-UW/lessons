@@ -178,6 +178,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -226,7 +231,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="wrap">
 <header>
   <h1>From one cell to the next: the chemical synapse</h1>
-  <p>A spike (lesson 4) runs to the end of the axon, but it cannot jump to the downstream cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the downstream cell. Those channels are one more conductance with its own battery, so, exactly as in lessons 1 and 2, they pull the downstream cell's voltage toward that battery.</p>
+  <p>A spike (lesson 5) runs to the end of the axon, but it cannot jump to the downstream cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the downstream cell. Those channels are one more conductance with its own battery, so, exactly as in lessons 1 and 3, they pull the downstream cell's voltage toward that battery.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -305,7 +310,7 @@ button:disabled{opacity:.45;cursor:default}
         <li><b>The steps under the picture:</b> the one lit is what is happening right now. In a train of spikes several happen at once, so it jumps about.</li>
         <li><b>On the terminal's lower membrane:</b> the yellow marks are voltage-gated Ca²⁺ channels; they split open while the spike passes. The circles above them are vesicles docked and ready to fuse, each full of transmitter. The vesicles farther up are the reserve, which refills empty docking sites.</li>
         <li><b>On the spine:</b> the receptors, which are channels. Closed they are solid; open they split, with transmitter bound on top (a larger pink dot with a light ring; the small pink dots above are free transmitter). Ions flowing through an open channel are shown as dots in their own colour. A slate-blue dot sitting in an NMDA channel is a Mg²⁺ ion plugging it.</li>
-        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it).</li>
+        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 3: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 4 shows this; lessons 9 and 10 build on it).</li>
         <li><b>Charts:</b> they scroll, showing the last stretch of time (its length is under each chart); the newest moment is at the right edge. The Ca²⁺ chart puts a pink tick at every vesicle that fuses. Current is negative when positive charge flows into the cell (inward), as electrophysiologists draw it.</li>
         <li><b>Timing:</b> a real synapse does all of this in about a millisecond, so the simulation runs in slow motion; the speed is in milliseconds of synapse time per second of yours.</li>
       </ul>
@@ -395,10 +400,10 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The circuit:</b> the downstream cell's membrane, as in lesson 2. The capacitor C stores charge; the resting conductance g<sub>rest</sub> with its battery E<sub>rest</sub> holds the cell at rest; the synapse adds a second conductance, g<sub>syn</sub>, with its own battery, the reversal potential E<sub>rev</sub>. The synaptic resistor darkens as more receptor channels open.</li>
+        <li><b>The circuit:</b> the downstream cell's membrane, as in lesson 3. The capacitor C stores charge; the resting conductance g<sub>rest</sub> with its battery E<sub>rest</sub> holds the cell at rest; the synapse adds a second conductance, g<sub>syn</sub>, with its own battery, the reversal potential E<sub>rev</sub>. The synaptic resistor darkens as more receptor channels open.</li>
         <li><b>Arrows:</b> the current through each branch, pointing up when positive charge flows into the cell. Their length shows the size.</li>
         <li><b>Voltage clamp:</b> an amplifier holds V fixed at the holding voltage by supplying whatever current the synapse lets through, so the synaptic current can be measured directly. What the voltage does when nothing holds it is in Part 1.</li>
-        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 2: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 3 shows this; lessons 7 and 8 build on it). For the same reason, a clamp at a real soma cannot fully hold a distant spine, so E<sub>rev</sub> measured that way comes out a little off.</li>
+        <li><b>Post: voltage (whole cell):</b> the downstream cell is treated as one point, as in lesson 3: spine, dendrite and soma always share one voltage, which is what an electrode at the soma would read if the cell were compact. In a real neuron the EPSP is biggest and fastest at the spine; by the time it reaches the soma it is smaller and slower, smoothed out along the dendrite (lesson 4 shows this; lessons 9 and 10 build on it). For the same reason, a clamp at a real soma cannot fully hold a distant spine, so E<sub>rev</sub> measured that way comes out a little off.</li>
         <li><b>Charts:</b> in voltage clamp each Fire adds a trace, labelled with its command voltage V<sub>C</sub> (the holding voltage the amplifier imposes), until you press Clear. <b>Voltage-clamp sweep</b> does this for you: it steps the holding voltage from the <b>lowest</b> to the <b>highest V<sub>C</sub></b> in the <b>number of steps</b> you set, and fires once at each, so the family of currents builds up trace by trace. The dashed line on the voltage chart is E<sub>rev</sub>; the dotted line is rest.</li>
         <li><b>I–V chart</b> (under the circuit): one dot per Fire, at its holding voltage: the trace's largest current, marked on the current chart; Sweep fills in the curve, and the ring marks the trace running now. Where the dots cross zero is E<sub>rev</sub> (dashed): the channels open there but pass no net current. <b>I–V / V–I</b> swaps the axes.</li>
       </ul>
@@ -462,7 +467,7 @@ button:disabled{opacity:.45;cursor:default}
       <dl class="unitlist">
         <dt>nS</dt><dd>nanosiemens, for conductance (1/resistance). One receptor channel is about 10–50 pS (picosiemens); a synapse's open channels together reach about 1 nS.</dd>
         <dt>pA</dt><dd>picoamps, for current. 1 nS × 70 mV = 70 pA. Negative when positive charge flows into the cell.</dd>
-        <dt>pF</dt><dd>picofarads, for the whole cell's capacitance (lesson 2's µF/cm² times its area). pA / pF = mV/ms: 50 pA into 50 pF changes V by 1 mV every ms.</dd>
+        <dt>pF</dt><dd>picofarads, for the whole cell's capacitance (lesson 3's µF/cm² times its area). pA / pF = mV/ms: 50 pA into 50 pF changes V by 1 mV every ms.</dd>
       </dl>
     </div>
   </div>
@@ -483,7 +488,12 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
       <div class="ms-where" data-steps="pre"></div>
-      <p class="gist"><b>In plain words:</b> When the spike reaches the end of the axon, it opens Ca²⁺ channels. Ca²⁺ rushes in and makes vesicles, small bubbles full of transmitter, fuse with the membrane and empty into the gap. Chance decides how many: each spike releases a different number, and a little less Ca²⁺ means far less release.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> when the spike reaches the end of the axon, it opens Ca²⁺ channels. Ca²⁺ rushes in and makes vesicles, small bubbles full of transmitter, fuse with the membrane and empty into the gap.</p>
+        <p>Chance decides how many: like rolling a handful of dice, each spike releases a different number. And release is very sensitive to Ca²⁺: a little less Ca²⁺ means far less release.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Ca²⁺ is the trigger</h3>
       <p>The membrane of the axon's terminal has voltage-gated Ca²⁺ channels, packed into the <em>active zone</em> right next to the docked vesicles. They open when the spike depolarizes the terminal. Ca²⁺ has a huge driving force into the cell: about 2 mM extracellular against 0.1 µM intracellular, so its Nernst potential is about +130 mV, and at any voltage the cell reaches Ca²⁺ flows in.</p>
       <div class="eq">\[ E_\mathrm{Ca} = \frac{RT}{2F}\ln\frac{[\mathrm{Ca^{2+}}]_\mathrm{out}}{[\mathrm{Ca^{2+}}]_\mathrm{in}} \approx 12.9\ \mathrm{mV} \times \ln\frac{2\ \mathrm{mM}}{0.0001\ \mathrm{mM}} \approx +128\ \mathrm{mV} \]</div>
@@ -504,6 +514,7 @@ button:disabled{opacity:.45;cursor:default}
       </details>
       <h3>Facilitation and depression</h3>
       <p>Some Ca²⁺ is still left in the terminal tens of milliseconds after a spike. A second spike soon after adds its Ca²⁺ on top, and because of the fourth power, a little extra Ca²⁺ raises release a lot: <em>facilitation</em>. But each fused vesicle leaves an empty docking site that takes a few hundred milliseconds to refill, so a fast train eventually runs out of ready vesicles: <em>depression</em>. Which wins depends on p: synapses with low p facilitate, synapses with high p depress.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -517,7 +528,11 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="post"></div>
-      <p class="gist"><b>In plain words:</b> The receptors on the downstream cell are channels. When transmitter binds, they open and let particular ions through, and which ions they pass decides what they do to the cell.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 124" role="img" aria-label="A key in a lock: transmitter fits its receptor and opens a door for particular ions" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="70" y="20" width="60" height="84" rx="4"/><circle cx="100" cy="56" r="7"/><path d="M100 63 v14" stroke-width="3"/><circle cx="26" cy="62" r="11" stroke="var(--accent)" stroke-width="2"/><path d="M37 62 H76 M64 62 v8 M70 62 v6" stroke="var(--accent)" stroke-width="2.4"/><text x="26" y="92" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">transmitter</text><text x="100" y="118" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">receptor</text></svg>
+        <p><b>The big idea:</b> think of a key and a lock. The receptors on the downstream cell are channels with a lock on them. When transmitter, the key, binds, the channel opens and lets particular ions through.</p>
+        <p>Which ions it passes decides what it does to the cell: let Na⁺ in and the cell is pushed toward firing; let Cl⁻ through and it is held back.</p>
+      </div>
       <h3>Receptors that are channels</h3>
       <p>The receptors in this lesson are <em>ionotropic</em>: the receptor is itself an ion channel, and binding transmitter opens it within a fraction of a millisecond. Other receptors are <em>metabotropic</em> (G-protein-coupled): binding starts a chain of intracellular reactions that may open or close channels later, over tens of milliseconds to seconds. Most transmitters have both kinds.</p>
       <table class="map">
@@ -540,7 +555,12 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="post"></div>
-      <p class="gist"><b>In plain words:</b> An open receptor channel is just another channel: it pulls the downstream cell's voltage toward its own target, its reversal potential. A channel that passes both Na⁺ and K⁺ has a target in between their two targets, about 0 mV.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> an open receptor channel is just another channel, so the tug-of-war from lesson 1 still applies: it pulls the downstream cell's voltage toward its own target, its reversal potential.</p>
+        <p>A channel that lets both Na⁺ and K⁺ through has a target in between their two targets, about 0 mV. Its current is still open channels × push, with the push measured from that target (lesson 2).</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Ohm's law again</h3>
       <p>An open receptor channel is a conductance like any other (lesson 1), and the current through it is the conductance times the driving force, the distance from the voltage to the channel's battery:</p>
       <div class="eq">\[ I_\mathrm{syn} = g_\mathrm{syn}(t)\,\bigl(V - E_\mathrm{rev}\bigr) \]</div>
@@ -558,9 +578,10 @@ button:disabled{opacity:.45;cursor:default}
         <p>and divide. Below E<sub>rev</sub> more Na⁺ flows in than K⁺ flows out, a net inward current; above it the opposite.</p>
       </details>
       <h3>From current to voltage</h3>
-      <p>In the downstream cell, the synaptic current joins lesson 2's circuit: it either charges the capacitor, moving V, or leaks back out through the resting conductance.</p>
+      <p>In the downstream cell, the synaptic current joins lesson 3's circuit: it either charges the capacitor, moving V, or leaks back out through the resting conductance.</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g_\mathrm{rest}(V - E_\mathrm{rest}) \;-\; g_\mathrm{syn}(t)\,(V - E_\mathrm{rev}) \]</div>
-      <p>So V moves from rest toward E<sub>rev</sub>, but only part of the way: g<sub>syn</sub> is small and brief, and the resting conductance pulls back. A single synapse typically moves V by well under a millivolt to a few millivolts. Summation (lesson 7) is how many of them add up.</p>
+      <p>So V moves from rest toward E<sub>rev</sub>, but only part of the way: g<sub>syn</sub> is small and brief, and the resting conductance pulls back. A single synapse typically moves V by well under a millivolt to a few millivolts. Summation (lesson 9) is how many of them add up.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -573,7 +594,10 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="post"></div>
-      <p class="gist"><b>In plain words:</b> Whether a synapse excites or inhibits depends on where its target voltage sits. A target above threshold pushes the cell toward firing; a target below threshold holds it back.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> whether a synapse excites or inhibits depends on where its target voltage sits compared with threshold.</p>
+        <p>A target above threshold pulls the cell toward firing. A target below threshold holds it back, even if opening the channel nudges the voltage up a little, because it keeps tugging the voltage away from threshold.</p>
+      </div>
       <h3>It is the battery that decides</h3>
       <p>A synapse pulls V toward its E<sub>rev</sub>. Whether that excites or inhibits depends on where E<sub>rev</sub> sits compared with the threshold for a spike (about −55 mV), not on the transmitter's name:</p>
       <ul>
@@ -593,7 +617,10 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="pre post"></div>
-      <p class="gist"><b>In plain words:</b> To be ready for the next signal, the transmitter has to be cleared from the gap: it drifts away, is pumped back into cells, or is broken down. Many drugs work by slowing this clean-up.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> to be ready for the next message, the transmitter has to be cleared from the gap, like wiping a whiteboard: it drifts away, is pumped back into cells, or is broken down.</p>
+        <p>Many drugs work by slowing this clean-up, so the transmitter lingers and its effect lasts longer. Antidepressants that block reuptake and the nerve agents that block acetylcholine's breakdown both do this.</p>
+      </div>
       <h3>Clearing the cleft</h3>
       <p>For a synapse to signal the next spike, the transmitter from this one has to go. Three things remove it:</p>
       <ul>
@@ -825,7 +852,7 @@ function chipGroup(attr, onPick) {
   bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.dataset[attr]); }));
 }
 
-// The membrane as a circuit, drawn as in lesson 2 (rc_membrane.html): the outside (extracellular, ground) rail on
+// The membrane as a circuit, drawn as in lesson 3 (rc_membrane.html): the outside (extracellular, ground) rail on
 // top and the inside (intracellular) rail at the bottom; each branch a resistor in series with its battery; the
 // capacitor at the left, the amplifier at the right. Branch currents are counted from inside to outside
 // (+ = outward), and their arrows point up when outward.
@@ -1672,6 +1699,8 @@ function thin(xs, yss, max = 1400) {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/synapse.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

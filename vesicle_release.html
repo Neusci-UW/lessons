@@ -142,6 +142,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv li{margin-bottom:4px}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -454,7 +459,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Two membranes do not merge by themselves; it takes force to push them together. Three proteins supply it. One is on the vesicle, two are on the terminal's membrane, and they wind around each other like the strands of a rope, starting at the far end and working toward the membranes. As they wind, they pull the vesicle down until the two membranes become one.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 124" role="img" aria-label="A zipper: the SNARE proteins zip together and pull the vesicle and the terminal membrane into one" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 58 H70 L150 26 M10 67 H70 L150 99" stroke-width="1.4"/><rect x="10" y="62" width="6" height="5" fill="var(--accent)" stroke="none"/><rect x="16" y="58" width="6" height="5" fill="var(--ink)" stroke="none"/><rect x="22" y="62" width="6" height="5" fill="var(--accent)" stroke="none"/><rect x="28" y="58" width="6" height="5" fill="var(--ink)" stroke="none"/><rect x="34" y="62" width="6" height="5" fill="var(--accent)" stroke="none"/><rect x="40" y="58" width="6" height="5" fill="var(--ink)" stroke="none"/><rect x="46" y="62" width="6" height="5" fill="var(--accent)" stroke="none"/><rect x="52" y="58" width="6" height="5" fill="var(--ink)" stroke="none"/><rect x="58" y="62" width="6" height="5" fill="var(--accent)" stroke="none"/><rect x="64" y="58" width="6" height="5" fill="var(--ink)" stroke="none"/><rect x="84" y="41.3" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="84" y="78.7" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="93" y="39.7" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="93" y="80.3" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="102" y="38.0" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="102" y="82.0" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="111" y="36.4" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="111" y="83.6" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="120" y="34.8" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="120" y="85.2" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="129" y="33.2" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="129" y="86.8" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="138" y="31.6" width="6" height="4" fill="var(--ink)" stroke="none"/><rect x="138" y="88.4" width="6" height="4" fill="var(--accent)" stroke="none"/><rect x="66" y="52" width="16" height="20" rx="3" fill="var(--surface)" stroke-width="2"/><path d="M60.0 86.0L26.0 86.0" stroke="var(--accent)" stroke-width="1.8"/><path d="M31.4 83.4L26.0 86.0L31.4 88.6" stroke="var(--accent)" stroke-width="1.8"/><text x="148" y="18" text-anchor="end" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">vesicle</text><text x="148" y="118" text-anchor="end" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">terminal</text><text x="40" y="104" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">zipping</text></svg>
+        <p><b>The big idea:</b> two membranes don't merge on their own; it takes force to push them together. Three proteins, the SNAREs, supply it.</p>
+        <p>One sits on the vesicle and two on the terminal's membrane. They wind around each other like a zipper closing from the far end, and as they zip they haul the vesicle down until the two membranes become one.</p>
+      </div>
       <h3>Three proteins, four strands</h3>
       <table class="map">
         <tr><th>Protein</th><th>Where it is anchored</th><th>Strands it gives</th></tr>
@@ -483,7 +492,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The SNAREs are the engine; synaptotagmin is the trigger. It sits on the vesicle and has pockets for Ca²⁺. Only when several pockets are full at the same moment does it let the SNAREs finish zipping. Needing several Ca²⁺ ions at once makes release very steep: a little less Ca²⁺ means far less release.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the SNAREs are the engine; synaptotagmin is the trigger. It sits on the vesicle with pockets for Ca²⁺, and only when several pockets fill at the same moment does it let the SNAREs finish zipping.</p>
+        <p>Think of a safe that needs several keys turned at once. Needing several Ca²⁺ ions together makes release very steep: a little less Ca²⁺ means far less release.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A sensor built to be fast and brief</h3>
       <p>Synaptotagmin 1 has two lobes, C2A and C2B. C2A binds three Ca²⁺ ions and C2B binds two. With Ca²⁺ bound, the lobes push into the terminal's membrane and grip the SNARE bundle, and the last half of the zip closes.</p>
       <p>Synaptotagmin holds Ca²⁺ weakly: it needs roughly 10 µM or more, a hundred times the resting level. Only the spot right beside an open Ca²⁺ channel gets that high, and only while the channel is open. So release happens next to the channels, starts within a fraction of a millisecond, and stops as soon as the channels close and the Ca²⁺ spreads away.</p>
@@ -503,6 +517,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Without synaptotagmin</h3>
       <p>Mice bred without synaptotagmin 1 die soon after birth. In their neurons a spike no longer triggers the fast burst of release. What is left is a slower, weaker trickle that lasts tens of milliseconds, run by other, slower Ca²⁺ sensors: <b>asynchronous</b> release. The SNAREs work without synaptotagmin; they have lost their timing.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -515,7 +530,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Transmitter leaves in whole vesicles, never half of one. So the response in the downstream cell comes in steps: nothing, one packet, two packets. One packet is a <b>quantum</b>. How big a response is depends on two separate things: how many quanta were released (the terminal's doing) and how big one quantum is (mostly the downstream cell's doing).</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="Responses come in whole steps, like coins: 0, 1, 2 or 3 packets, never one and a half" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 104 H150 M14 104 V14" stroke-width="1.2"/><path d="M14 104 H44 V80 H74 V56 H104 V32 H146" stroke="var(--accent)" stroke-width="2.4"/><text x="29" y="98" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">0</text><text x="59" y="74" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">1</text><text x="89" y="50" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">2</text><text x="119" y="26" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">3</text><text x="82" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">packets released</text></svg>
+        <p><b>The big idea:</b> transmitter leaves in whole vesicles, never half of one, like paying in coins. So the response in the downstream cell comes in steps: nothing, one packet, two packets. One packet is a <b>quantum</b>.</p>
+        <p>The size of a response depends on two separate things: how many quanta were released (the terminal's doing) and how big one quantum is (mostly the downstream cell's doing).</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Minis: one quantum at a time</h3>
       <p>Even with no spikes, a vesicle fuses by itself now and then. Each makes a small blip in the downstream cell, a <b>miniature</b> response or mini, all about the same size. That size is the quantal size, <b>q</b>. Fatt and Katz found them at the frog's nerve-muscle junction in 1952.</p>
       <h3>A spike releases a whole number of quanta</h3>
@@ -546,6 +567,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <tr><td>Fewer or blocked receptors (after the cleft)</td><td>smaller</td><td>same</td><td>same</td></tr>
       </table>
       <p>This is the test used to place a drug, a disease or a change in synaptic strength on one side of the synapse or the other. The Neuromuscular Junction lesson uses it for myasthenia gravis and Lambert–Eaton syndrome.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -557,7 +579,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The most poisonous substances known are enzymes that cut SNAREs. One cut per protein is enough, and a terminal with cut SNAREs is silent until it makes new ones, which takes weeks to months. Botulinum and tetanus toxins make the same kind of cut. They cause opposite illnesses because they end up in different neurons.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the most poisonous substances known are enzymes that cut SNAREs: snip the zipper and it can't close. One cut per protein is enough, and the terminal stays silent until it makes new ones, which takes weeks to months.</p>
+        <p>Botulinum and tetanus toxins make the same kind of cut. They cause opposite illnesses, floppy paralysis and rigid spasms, because they end up in different neurons.</p>
+      </div>
       <h3>Which toxin cuts which SNARE</h3>
       <table class="map">
         <tr><th>Toxin</th><th>Cuts</th></tr>
@@ -1310,6 +1335,8 @@ $('rToxCap').textContent = TOX.none.cap;
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/vesicle_release.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

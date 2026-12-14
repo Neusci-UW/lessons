@@ -171,6 +171,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -212,12 +217,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Adding up inputs: summation and where the spike starts</h1>
-  <p>One synapse almost never makes a neuron fire. A neuron adds up hundreds of small inputs, and only if the total, at one special place at the start of the axon, reaches threshold do its voltage-gated Na⁺ channels (lesson 4) take over and fire a spike. See why inputs add on the membrane's capacitor, then follow them through a whole neuron from the dendrite to the axon initial segment.</p>
+  <p>One synapse almost never makes a neuron fire. A neuron adds up hundreds of small inputs, and only if the total, at one special place at the start of the axon, reaches threshold do its voltage-gated Na⁺ channels (lesson 5) take over and fire a spike. See why inputs add on the membrane's capacitor, then follow them through a whole neuron from the dendrite to the axon initial segment.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>predict how the resting conductances and the capacitance set how large one input is and how long it lasts (lesson 2's τ = C / Σg)</li>
+        <li>predict how the resting conductances and the capacitance set how large one input is and how long it lasts (lesson 3's τ = C / Σg)</li>
         <li>explain temporal summation (inputs close in time ride on each other because the membrane has not yet discharged) and spatial summation (inputs on different synapses charge the same membrane)</li>
         <li>explain why an input far out on a dendrite arrives smaller, and how inhibition near the cell body shunts the sum</li>
         <li>explain why the spike starts in the axon initial segment, not the cell body: it has the most Na⁺ channels, so it reaches threshold first</li>
@@ -279,7 +284,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul>
         <li><b>The drawing:</b> the lipid bilayer in the middle, the intracellular side on the left and the extracellular side on the right. The marks along its two faces are the charge Q on the capacitor, one mark per 2 nC/cm². At rest the intracellular face carries negative charge and the extracellular face positive: that is the resting voltage. Q = C·V, so more capacitance means more marks for the same voltage.</li>
         <li><b>Dots:</b> positive charge flowing, coloured by the channel it goes through. A synaptic input brings positive charge in; the leak channels let it flow back out. The charge that is in but not yet out sits on the capacitor and moves the voltage.</li>
-        <li><b>Voltage chart:</b> the black line is V. Dashed grey is what you would get by adding up each input as if it came alone (a single input's curve, copied to each arrival time). Where black matches the dashed line, summation is simply addition. Dotted grey: rest. Dashed teal: threshold, about −64 mV, the voltage lesson 5's circuit needs to fire with the default leaks. This patch has no channels that open with voltage, so it never fires; the line shows how close the inputs get.</li>
+        <li><b>Voltage chart:</b> the black line is V. Dashed grey is what you would get by adding up each input as if it came alone (a single input's curve, copied to each arrival time). Where black matches the dashed line, summation is simply addition. Dotted grey: rest. Dashed teal: threshold, about −64 mV, the voltage lesson 6's circuit needs to fire with the default leaks. This patch has no channels that open with voltage, so it never fires; the line shows how close the inputs get.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-caplook" aria-labelledby="tab-caplook" hidden>
@@ -367,12 +372,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Inputs:</b> <b>Temporal</b>, one branch, whose synapses fire the number of times set, at the interval set. <b>Spatial</b>, four branches, the ticked ones firing once, all at the same moment. <b>Realistic</b>, six branches, every synapse firing on its own at random times, at the rate set, for as long as the simulation runs: inputs separate in both space and time, as a neuron in the brain receives them.</li>
         <li><b>Voltage along the cell:</b> the black line is the voltage now; the dashed line is the highest each place reached since you fired. Shaded: the AIS; the grey band is the cell body. The dotted teal line is the threshold at the AIS: the voltage at which it starts to shoot up (faster than 20 mV per ms), as experimenters often define it. Before the cell has fired, it is the value expected for this cell, found by slowly pushing current into the cell body until the AIS fires; after a spike, it is the value measured during that spike.</li>
         <li><b>Over time:</b> recordings at S (the cell body) and A (the middle of the AIS), and on the branches: D (where the synapses are) with one branch; each ticked branch, in its colour, in Spatial; in Realistic, a tick along the bottom for every input, in its branch's colour. <b>Voltage along the cell</b> draws one line per branch, in its colour, each joined to the cell body and axon.</li>
-        <li><b>The model</b> is the Hodgkin–Huxley circuit of lesson 4's axon (lesson 5 takes it apart), one copy per short piece of membrane, with the cytoplasm connecting neighbours (as in lesson 4).</li>
+        <li><b>The model</b> is the Hodgkin–Huxley circuit of lesson 5's axon (lesson 6 takes it apart), one copy per short piece of membrane, with the cytoplasm connecting neighbours (as in lesson 5).</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-aislook" aria-labelledby="tab-aislook" hidden>
       <ul>
-        <li>Fire a few synapses far out on the dendrite: the voltage there is large, but by the cell body it has decayed a lot. Move them closer and more arrives. This is the cable of lesson 3: the dendrite leaks current across its wall on the way.</li>
+        <li>Fire a few synapses far out on the dendrite: the voltage there is large, but by the cell body it has decayed a lot. Move them closer and more arrives. This is the cable of lesson 4: the dendrite leaks current across its wall on the way.</li>
         <li>Raise the number of synapses: the sum at the AIS reaches threshold (the dotted line) and the AIS fires first. The A trace rises before the S trace, and the spike runs on down the axon and back into the cell body.</li>
         <li>Remove the AIS's Na⁺ channels, or move it far from the cell body, and the same synapses can no longer fire the cell. Turn on the inhibitory synapse at the cell body: its open Cl⁻ channels are an extra leak, so the summed current escapes before it reaches the axon (a shunt).</li>
         <li>Temporal: one input at a time does little; four in a row, 3 ms apart, ride on each other and fire the cell. Spread them 15 ms apart and they no longer add up.</li>
@@ -459,9 +464,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
       <div class="ms-where" data-steps="soma"></div>
-      <p class="gist"><b>In plain words:</b> Each kind of open channel pulls the voltage toward its own target, and rest is where the pulls balance. A membrane with many open channels is leaky: the current from an input escapes through them, so each input moves the voltage less.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> each kind of open channel pulls the voltage toward its own target, and rest is where the pulls balance.</p>
+        <p>A membrane with many open channels is a leaky bucket: water poured in by an input drains away quickly through all the holes, so each input raises the level less.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Each kind of channel is a resistor with a battery</h3>
-      <p>From lessons 1 and 2: Ohm's law says current is conductance times voltage, and an ion channel's voltage is the <em>driving force</em>, how far the membrane voltage V is from that ion's Nernst potential E:</p>
+      <p>From lessons 1 and 3: Ohm's law says current is conductance times voltage, and an ion channel's voltage is the <em>driving force</em>, how far the membrane voltage V is from that ion's Nernst potential E:</p>
       <div class="eq">\[ I_\mathrm{K} = g_\mathrm{K}\,(V - E_\mathrm{K}), \quad I_\mathrm{Na} = g_\mathrm{Na}\,(V - E_\mathrm{Na}), \quad I_\mathrm{Cl} = g_\mathrm{Cl}\,(V - E_\mathrm{Cl}) \]</div>
       <p>At rest the three channel types are open a little, and each pulls the voltage toward its own battery. The voltage settles where the currents cancel, and that is a conductance-weighted average of the batteries:</p>
       <div class="eq">\[ V_\mathrm{rest} = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div>
@@ -479,6 +489,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>Collect the terms with V and solve:</p>
         <div class="eq">\[ V\,(g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}) = g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl} \]</div>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -491,9 +502,15 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="dend soma"></div>
-      <p class="gist"><b>In plain words:</b> Each input puts a little charge on the membrane, which raises the voltage, and the charge then leaks away over a few milliseconds. If the next input arrives before the last has leaked away, they stack up: temporal summation. Inputs at different synapses charge the same membrane, so they add up too: spatial summation.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="Bumps that arrive close together stack up before each one fades; spread out, each fades first" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 96 H152" stroke-width="1"/><path d="M10 96.0 L12 96.0 L14 96.0 L16 96.0 L18 96.0 L20 96.0 L22 72.9 L24 64.6 L26 63.3 L28 65.2 L30 68.4 L32 71.8 L34 75.1 L36 55.0 L38 49.3 L40 50.3 L42 54.2 L44 59.0 L46 63.8 L48 68.4 L50 49.3 L52 44.5 L54 46.3 L56 50.8 L58 56.1 L60 61.4 L62 66.3 L64 70.6 L66 74.4 L68 77.7 L70 80.4 L72 82.8 L74 84.8 L76 86.5 L78 88.0 L80 89.2 L82 90.3 L84 91.1 L86 91.9 L88 92.5 L90 93.1 L92 93.5 L94 93.9 L96 94.2 L98 94.5 L100 94.7 L102 94.9 L104 95.1 L106 95.2 L108 95.3 L110 95.4 L112 95.5 L114 95.6 L116 95.7 L118 95.7 L120 95.8 L122 95.8 L124 95.8 L126 95.9 L128 95.9 L130 95.9 L132 95.9 L134 95.9 L136 95.9 L138 95.9 L140 96.0 L142 96.0 L144 96.0 L146 96.0 L148 96.0 L150 96.0" stroke="var(--accent)" stroke-width="2.2"/><path d="M58 30 H152" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="150" y="24" text-anchor="end" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">threshold</text><path d="M20 104 v6" stroke="var(--ink)" stroke-width="2"/><path d="M34 104 v6" stroke="var(--ink)" stroke-width="2"/><path d="M48 104 v6" stroke="var(--ink)" stroke-width="2"/><text x="34" y="122" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">inputs</text></svg>
+        <p><b>The big idea:</b> each input pours a little charge onto the membrane, raising the voltage, and the charge then drains away over a few milliseconds.</p>
+        <p>If the next input arrives before the last has drained, they stack up, like waves arriving before the last one has settled: <b>temporal summation</b>. Inputs at different synapses fill the same membrane, so they add up too: <b>spatial summation</b>. Stack enough and the voltage reaches threshold.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>One input</h3>
-      <p>A synapse opens channels that let in positive charge, a current I<sub>syn</sub>. As in lesson 2, that current has two places to go: onto the capacitor, which changes the voltage, or out through the resting channels, which does not. Together:</p>
+      <p>A synapse opens channels that let in positive charge, a current I<sub>syn</sub>. As in lesson 3, that current has two places to go: onto the capacitor, which changes the voltage, or out through the resting channels, which does not. Together:</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g\,(V - V_\mathrm{rest}) + I_\mathrm{syn}(t), \qquad g = g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl} \]</div>
       <p>If the current is steady, V rises toward \(V_\mathrm{rest} + I_\mathrm{syn}\,R_\mathrm{in}\) (Ohm's law again) with time constant \(\tau = C/g\). A brief input charges the capacitor by a fixed amount of charge Q, so the voltage jumps by about \(Q/C\) and then decays back with the same τ:</p>
       <div class="eq">\[ \Delta V(t) \approx \frac{Q}{C}\,e^{-t/\tau} \]</div>
@@ -504,7 +521,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>A large τ (large C, small g) means more summation. A short interval T means more too.</p>
 
       <h3>Spatial summation</h3>
-      <p>Inputs at different synapses add for a different reason: all their currents flow into the same membrane and charge the same capacitor. Ten synapses at once put ten times the charge on it. In a real cell that membrane is spread out, and a dendrite is a leaky cable, so an input far from the cell body arrives smaller. How far a voltage change spreads along a cable is its length constant λ (lesson 3), set by how leaky the wall is compared with how easily current flows through the cytoplasm.</p>
+      <p>Inputs at different synapses add for a different reason: all their currents flow into the same membrane and charge the same capacitor. Ten synapses at once put ten times the charge on it. In a real cell that membrane is spread out, and a dendrite is a leaky cable, so an input far from the cell body arrives smaller. How far a voltage change spreads along a cable is its length constant λ (lesson 4), set by how leaky the wall is compared with how easily current flows through the cytoplasm.</p>
 
       <h3>Shunting</h3>
       <p>An input that opens extra channels adds conductance. An inhibitory Cl⁻ synapse near the cell body, with a battery close to rest, does almost nothing by itself, but it adds conductance for the excitatory current to leak through. That is why inhibition near the cell body can veto the sum.</p>
@@ -512,6 +529,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <details class="fullderiv">
         <summary>Show the derivation</summary>
         <p>With no input, the equation says \(C\,dV/dt = -g(V - V_\mathrm{rest})\), so V relaxes back with \(V - V_\mathrm{rest} \propto e^{-t/\tau}\), \(\tau = C/g\). For a brief input of total charge Q, the capacitor takes the charge at once, so \(\Delta V(0) = Q/C\), and then it decays. Inputs add because the equation is linear in \(V - V_\mathrm{rest}\) (when the driving force of the synapse is nearly constant): if \(\Delta V_1(t)\) solves it for one input, the sum of shifted copies solves it for a train. A train every T gives the geometric series \(\Delta V_1(1 + e^{-T/\tau} + e^{-2T/\tau} + \dots) = \Delta V_1/(1 - e^{-T/\tau})\).</p>
+      </details>
       </details>
     </div>
     <aside class="try">
@@ -525,16 +543,19 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
       <div class="ms-where" data-steps="ais"></div>
-      <p class="gist"><b>In plain words:</b> Inputs land on the dendrites and cell body, which cannot fire a spike themselves. Their sum spreads to the start of the axon, the initial segment, which is packed with Na⁺ channels. That is where the voltage first crosses threshold, so that is where the spike starts.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> inputs land on the dendrites and cell body, which can't fire a spike themselves. Their sum spreads to the start of the axon, the initial segment, which is packed with Na⁺ channels like a fuse packed with powder.</p>
+        <p>That's where the voltage first crosses threshold, so that's where the spike starts.</p>
+      </div>
       <h3>The cell adds up, the initial segment decides</h3>
-      <p>A neuron receives its inputs on its dendrites and cell body, which have few of lesson 4's voltage-gated Na⁺ channels. Those inputs are only local voltage changes that spread along the cell as along lesson 3's cable: no spike. The sum flows to the axon's first stretch, the <b>axon hillock</b> and <b>axon initial segment</b> (AIS), the first 20 to 60 µm of axon. That is where the cell's output is decided.</p>
+      <p>A neuron receives its inputs on its dendrites and cell body, which have few of lesson 5's voltage-gated Na⁺ channels. Those inputs are only local voltage changes that spread along the cell as along lesson 4's cable: no spike. The sum flows to the axon's first stretch, the <b>axon hillock</b> and <b>axon initial segment</b> (AIS), the first 20 to 60 µm of axon. That is where the cell's output is decided.</p>
       <h3>Why there</h3>
       <ul>
-        <li><b>Many more Na⁺ channels.</b> The AIS has a very high density, and some are of a type that opens at lower voltage. More Na⁺ channels means the inward current beats the outward currents at a lower voltage (a tug of war between Na⁺ in and K⁺ out that lesson 5 looks at closely), so its threshold is the lowest on the cell: the same summed depolarization, a few mV at the cell body, is enough to push the AIS past it.</li>
+        <li><b>Many more Na⁺ channels.</b> The AIS has a very high density, and some are of a type that opens at lower voltage. More Na⁺ channels means the inward current beats the outward currents at a lower voltage (a tug of war between Na⁺ in and K⁺ out that lesson 6 looks at closely), so its threshold is the lowest on the cell: the same summed depolarization, a few mV at the cell body, is enough to push the AIS past it.</li>
         <li><b>Small, so it charges fast.</b> A patch of thin axon has little capacitance to charge, so a little current moves its voltage a lot. The big cell body is a large capacitor and moves slowly.</li>
         <li><b>It sees the sum.</b> The cell body is the junction where all dendrites meet, so its voltage (and the AIS's, one short step away) is the sum of everything the dendrites delivered.</li>
       </ul>
-      <p>When the AIS fires, the spike runs down the axon as in lesson 4 and also back into the cell body, which is why a recording at the cell body shows the spike a moment after one at the AIS.</p>
+      <p>When the AIS fires, the spike runs down the axon as in lesson 5 and also back into the cell body, which is why a recording at the cell body shows the spike a moment after one at the AIS.</p>
       <h3>What changes the sum</h3>
       <ul>
         <li><b>Distance:</b> a distal input has to travel along a leaky dendrite, so the closer to the cell body, the more of it arrives (the length constant).</li>
@@ -556,7 +577,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Where these ideas come from</h3>
       <p>The original papers behind this lesson, oldest first.</p>
       <ol class="reflist">
-        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The gates m, h and n and the threshold of a spike (lesson 5). The channels in the cell here are theirs.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The gates m, h and n and the threshold of a spike (lesson 6). The channels in the cell here are theirs.</span></li>
         <li><b>Rall W (1959).</b> Branching dendritic trees and motoneuron membrane resistivity. <i>Experimental Neurology</i> 1:491–527. <a href="https://doi.org/10.1016/0014-4886(59)90046-9" target="_blank" rel="noopener">doi:10.1016/0014-4886(59)90046-9</a><br><span class="why">Dendrites as leaky cables: how an input's voltage decays on its way to the cell body, and how inputs sum.</span></li>
         <li><b>Coombs JS, Curtis DR, Eccles JC (1957).</b> The generation of impulses in motoneurones. <i>Journal of Physiology</i> 139:232–249. <a href="https://doi.org/10.1113/jphysiol.1957.sp005888" target="_blank" rel="noopener">doi:10.1113/jphysiol.1957.sp005888</a><br><span class="why">Recording from motor neurons: the spike begins at the initial segment, before the cell body.</span></li>
         <li><b>Stuart G, Schiller J, Sakmann B (1997).</b> Action potential initiation and propagation in rat neocortical pyramidal neurons. <i>Journal of Physiology</i> 505:617–632. <a href="https://doi.org/10.1111/j.1469-7793.1997.617ba.x" target="_blank" rel="noopener">doi:10.1111/j.1469-7793.1997.617ba.x</a><br><span class="why">Recordings at the axon, cell body and dendrites of the same neuron: the spike starts in the axon, and runs back into the cell body.</span></li>
@@ -592,7 +613,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="gh">Membrane</div>
         <div class="gr"><label for="kC">C</label><input type="range" id="kC" min="0.2" max="3" step="0.1" value="1"><output id="kCo" for="kC"></output></div>
         <div class="gr"><label for="kThrIn">Threshold</label><input type="range" id="kThrIn" min="-75" max="-40" step="1" value="-64"><output id="kThrIno" for="kThrIn"></output></div>
-        <span class="caption">the voltage the inputs must reach; lesson 5's circuit, with these leaks, needs about −64 mV</span>
+        <span class="caption">the voltage the inputs must reach; lesson 6's circuit, with these leaks, needs about −64 mV</span>
       </div>
       <div class="gion">
         <div class="gh"><i class="dot syn"></i> Input</div>
@@ -623,7 +644,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>Summation</h4>
         <ul>
           <li><b>Black curve:</b> the voltage as the train arrives (the teal triangles). <b>Dashed grey:</b> one input alone. <b>Dashed teal:</b> threshold. <b>Dotted:</b> rest.</li>
-          <li>If the train crosses threshold, a real neuron's voltage-gated channels would take over there and fire a spike (lesson 4).</li>
+          <li>If the train crosses threshold, a real neuron's voltage-gated channels would take over there and fire a spike (lesson 5).</li>
         </ul>
         <h4>Peak vs interval</h4>
         <ul>
@@ -763,7 +784,7 @@ function chipGroup(attr, onPick) {
 // The shared model: Hodgkin–Huxley channels with resting (leak) conductances, at 25 °C.
 // A patch of membrane: C dV/dt = −Σ g_i (V − E_i), with fixed leak g for K⁺, Na⁺ and Cl⁻, the gated Na⁺
 // (ḡ m³h) and K⁺ (ḡ n⁴) conductances, and the synapse's g_syn(t) with its battery at 0 mV.
-// Units: µF/cm², mS/cm², mV, ms, µA/cm². Same gating rates as lesson 4 (V measured from −65 mV).
+// Units: µF/cm², mS/cm², mV, ms, µA/cm². Same gating rates as lesson 5 (V measured from −65 mV).
 // =====================================================================================
 const KTM = 25.7, PHI = Math.pow(3, (25 - 6.3) / 10);          // RT/F (mV) and the speed-up of the gates at 25 °C
 const EREV = { K: KTM * Math.log(5 / 140), Na: KTM * Math.log(145 / 14), Cl: -KTM * Math.log(148.5 / 6), syn: 0 };   // mM; mature neurons keep Cl⁻ low inside
@@ -846,7 +867,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
   const CWd = 780, CHd = 470, c = setupCanvas($('capcv'), CWd, CHd);
   const CW = 560, CH = 400, vc = setupCanvas($('capV'), CW, CH);
   const V_RANGE = [-100, -20], WIN = 40, SAMPLE_MS = 0.05;
-  const THR = -64;   // mV, as in the calculator: lesson 5's circuit, with these leaks, needs about −64 mV to fire
+  const THR = -64;   // mV, as in the calculator: lesson 6's circuit, with these leaks, needs about −64 mV to fire
   const p = { C: 1, gKL: 0.12, gNaL: 0.005, gCl: 0.02, gNaM: 0, gKM: 0 };
   let gIn = 0.05, nIn = 3, dtIn = 4, speed = 3, running = true, showLin = true;
   let s = mkPatch(p), evs = [], sampleAcc = 0, single = null;
@@ -998,7 +1019,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
 
 // =====================================================================================
 // Part 4: the cell. Part 3's circuit, one copy per short piece of membrane, joined by the cytoplasm (as on
-// lesson 4): dendritic branches (1.5 µm wide) meeting at the cell body, the axon hillock, the axon initial
+// lesson 5): dendritic branches (1.5 µm wide) meeting at the cell body, the axon hillock, the axon initial
 // segment (AIS) and the axon. Units: cm, µF, mS, µA, mV, ms; densities per cm².
 // Three ways to give it input (P.mode):
 //   't' temporal: one branch, its synapses firing a train of inputs at an interval;
@@ -1006,7 +1027,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
 //   'r' realistic: six branches, every synapse firing at random times at the rate set.
 // The cell is a tree: every piece of membrane is joined to one neighbour nearer the cell body (its parent, par[i]),
 // and the cell body is the root. Each step is semi-implicit, solved exactly by eliminating from the tips of the
-// branches and of the axon in to the cell body, then substituting back out (a tree version of lesson 4's
+// branches and of the axon in to the cell body, then substituting back out (a tree version of lesson 5's
 // tridiagonal solve). Synapses sit on spines; the spines are drawn, and their current enters the branch under them.
 // =====================================================================================
 (() => {
@@ -1175,7 +1196,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
     spikes = spikes.filter(t => t >= M.t - 1000);
   }
 
-  // ---------- the neuron picture, in lesson 4's style ----------
+  // ---------- the neuron picture, in lesson 5's style ----------
   const NW = 1000, X0 = 40, X1 = 930;
   const SHAPE = { t: { NH: 270, off: [0] }, s: { NH: 330, off: [-84, -28, 28, 84] }, r: { NH: 360, off: [-110, -66, -22, 22, 66, 110] } };
   let NH = 270, YC = 128, nc = null;
@@ -1275,7 +1296,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
     c.strokeStyle = edge; c.lineWidth = 1.5; c.beginPath();
     c.moveTo(hx, YC - hy); c.bezierCurveTo(hx + 10, YC - hy, hEnd - 10, YC - ah, hEnd + 1, YC - ah);
     c.moveTo(hx, YC + hy); c.bezierCurveTo(hx + 10, YC + hy, hEnd - 10, YC + ah, hEnd + 1, YC + ah); c.stroke();
-    // the cell body, as on lesson 4: irregular, lit from the top left, with its nucleus
+    // the cell body, as on lesson 5: irregular, lit from the top left, with its nucleus
     const blob = () => { c.beginPath(); for (let k = 0; k <= 48; k++) { const th = k / 48 * 6.283, r = sr * (1 + 0.05 * Math.sin(3 * th + 0.6) + 0.03 * Math.sin(5 * th + 1.3)); k ? c.lineTo(SX + r * Math.cos(th), YC + r * Math.sin(th)) : c.moveTo(SX + r * Math.cos(th), YC + r * Math.sin(th)); } c.closePath(); };
     const sg = c.createRadialGradient(SX - sr * 0.35, YC - sr * 0.4, sr * 0.1, SX, YC, sr * 1.05);
     sg.addColorStop(0, vcolor(M.V[iS], 0.35)); sg.addColorStop(0.6, somaCol); sg.addColorStop(1, vcolor(M.V[iS], -0.25));
@@ -1616,6 +1637,8 @@ function kTags(c, list) {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/summation.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

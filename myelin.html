@@ -147,6 +147,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv li{margin-bottom:6px}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -323,7 +328,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A node fires, and its Na⁺ current flows along the axon’s cytoplasm to the next node. On the way, some of it is spent charging the internode’s membrane. Myelin makes that membrane a tiny capacitor, so nearly all the current arrives and the next node reaches threshold fast. Strip the myelin and the internode becomes a capacitor about 200 times bigger: the current is used up charging it, and the next node may never reach threshold.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="The same hose wrapped in tape: with the leaks sealed, the water carries much farther" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54 H150 M10 70 H150"/><path d="M10 56 H150 V68 H10 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><rect x="18" y="48" width="30" height="28" rx="3" fill="var(--muted)" fill-opacity=".25"/><rect x="58" y="48" width="30" height="28" rx="3" fill="var(--muted)" fill-opacity=".25"/><rect x="98" y="48" width="30" height="28" rx="3" fill="var(--muted)" fill-opacity=".25"/><path d="M52 70 v10 M92 70 v10 M132 70 v10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="2 3"/><path d="M14.0 36.0L146.0 36.0" stroke="var(--accent)" stroke-width="2.4"/><path d="M140.6 38.6L146.0 36.0L140.6 33.4" stroke="var(--accent)" stroke-width="2.4"/><text x="80" y="104" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">sealed, with small gaps</text></svg>
+        <p><b>The big idea:</b> a node fires, and its current flows along the axon to the next node. On the way, some of it is spent filling the membrane's bucket between the nodes.</p>
+        <p>Myelin is tape around the hose: it makes that bucket tiny and seals the leaks, so nearly all the current arrives and the next node fires fast. Strip the myelin and the bucket becomes about 200 times bigger: the current is used up filling it, and the next node may never reach threshold.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Myelin is membranes in series</h3>
       <p>Each wrap of myelin adds two layers of membrane, so 100 wraps add 200 membranes to the axon’s own, one after another. Resistors in series add up, so the internode’s leak resistance is about 201 times a bare membrane’s. Capacitors in series do the opposite, like resistors in parallel: every layer holds the same charge and their voltages add, so the capacitance falls about 201-fold. With N wraps:</p>
       <div class="eq">\[ C_\text{internode} = \frac{C_\text{bare}}{1 + 2N}, \qquad R_\text{internode} = (1 + 2N)\,R_\text{bare} \]</div>
@@ -339,6 +350,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>The same model as The Action Potential Travels, for its motor axon: patches of membrane, each a capacitor with Hodgkin and Huxley’s channels (sped up 3 times per 10 °C from the 6.3 °C they measured at), joined through the axon’s cytoplasm (35.4 Ω·cm), with lesson 1’s mammalian concentrations. Nodes are 1 µm long with 20 times the squid axon’s Na⁺ channel density, 10 times its K⁺ channels, and a little always-open K⁺ and Na⁺ leak. There are 16 nodes; the damaged internode is the seventh. Each internode is 1.2 mm of membrane with no voltage-gated channels and the capacitance and leak of bare membrane divided by 1 + 2N, N = 100 wraps; it is cut into three pieces, the damaged one into twelve.</p>
         <p>For each piece, the capacitor rule, C dV/dt = (current flowing in along the axon from its neighbours) − (current through its channels) + (stimulus), is stepped forward 2 µs at a time, every piece at once (a semi-implicit step, stable even for the 1 µm nodes). The spike “reaches” a node when its voltage passes −20 mV going up.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -350,7 +362,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A fibre whose damaged internode only just conducts has almost no margin left. Warm it by a degree or two and each spike gets briefer, delivers less charge, and fails to cross. That is why a hot bath or a fever can bring back the symptoms of multiple sclerosis for a while. Damage also uncovers K⁺ channels that the myelin hid, and they leak away current the next node needs; the drug 4-aminopyridine blocks them.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a fibre whose damaged stretch only just conducts has no margin left, like a bridge with barely enough strength for one more car.</p>
+        <p>Warm it by a degree or two and each spike gets briefer, delivers less charge, and fails to cross. That's why a hot bath or a fever can bring back the symptoms of multiple sclerosis for a while. Damage also uncovers K⁺ channels the myelin hid, which leak away current; the drug 4-aminopyridine plugs them.</p>
+      </div>
       <h3>Warmer channels, briefer spikes</h3>
       <p>Every gate opens and closes about 3 times faster for each 10 °C (Q<sub>10</sub> = 3, as Hodgkin and Huxley measured). Warming makes the Na⁺ channels open faster, but they also inactivate sooner and the K⁺ channels open sooner. Each spike is briefer, so each node delivers less charge to the next. A healthy fibre, with a safety factor of 5 or more, hardly notices. At a damaged internode the margin may be a few percent, and a degree or two of warming wipes it out. Rasminsky recorded single demyelinated fibres in rat spinal roots: warming by a few degrees blocked them, and cooling brought the spike back.</p>
       <p>People with multiple sclerosis know this as Uhthoff’s phenomenon, after the ophthalmologist who noticed in 1890 that exercise blurred his patients’ vision. A hot bath, a hot day, exercise or a fever can bring back weakness, numbness or blurred vision within minutes, and they fade again as the body cools. Nothing new has been damaged; fibres that were just getting through are blocked while warm.</p>
@@ -376,7 +391,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> When an internode loses its myelin, the spike first stops there. Over the following weeks the axon fills the bare stretch with Na⁺ channels, and the spike creeps across it again, slowly, as along an unmyelinated axon. Later, glia may wrap it again, more thinly than before. Each stage has its price.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> when a stretch loses its myelin, the spike first stops there. Over the following weeks the axon fills the bare stretch with Na⁺ channels, and the spike creeps across again, slowly, as along an unmyelinated axon.</p>
+        <p>Later, glia may wrap it again, more thinly than before, like a patched hose. Each stage has its price.</p>
+      </div>
       <h3>Conduction along a bare internode</h3>
       <p>An unmyelinated axon carries the spike by firing every patch of its membrane in turn (The Action Potential Travels). A bare internode can learn to do the same. Bostock and Sears recorded demyelinated fibres in rat spinal roots in which the spike moved smoothly along the bare internode, at the slow speed of an unmyelinated fibre, rather than jumping it. In multiple sclerosis lesions, Na⁺ channels (Nav1.2 and Nav1.6) spread along demyelinated axons (Craner and colleagues). This helps explain why symptoms can ease in a remission before any new myelin is made.</p>
       <h3>What it costs</h3>
@@ -395,7 +413,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Myelin is the membrane of a glial cell, wound round the axon many times and squeezed almost free of cytoplasm. In nerves each Schwann cell makes one internode; in the brain and spinal cord each oligodendrocyte makes internodes on many axons. The glia do more than insulate: they build the node, set how thick the sheath is, and feed the axon.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> myelin is the membrane of a glial cell, wound round the axon many times like tape and squeezed almost free of cytoplasm.</p>
+        <p>In nerves each Schwann cell wraps one stretch; in the brain and spinal cord each oligodendrocyte wraps stretches of many axons. The glia do more than insulate: they build the node, set how thick the wrapping is, and feed the axon.</p>
+      </div>
       <table class="map">
         <tr><th></th><th>Schwann cell</th><th>Oligodendrocyte</th></tr>
         <tr><td>Where</td><td>peripheral nerves</td><td>brain, spinal cord and optic nerve</td></tr>
@@ -421,7 +442,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A nerve has only so much room. For a fibre of a given width, more myelin means a narrower axon, which carries current along itself less well; less myelin means a leakier, bigger capacitor. Rushton worked out that the spike is fastest when the axon is about 0.6 of the fibre’s width, close to what real nerves have.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a nerve has only so much room. For a fibre of a given width, more tape means a narrower hose, which carries current less well; less tape means a leakier, bigger bucket.</p>
+        <p>There's a sweet spot: the spike is fastest when the axon is about 0.6 of the fibre's width, close to what real nerves have.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Three things that set the speed</h3>
       <p>Call the axon’s diameter d and the whole fibre’s D, so the g-ratio is g = d / D.</p>
       <ul>
@@ -440,6 +466,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Real g-ratios</h3>
       <p>Peripheral nerves come close to Rushton’s 0.6, at about 0.6 to 0.7. Axons in the brain and spinal cord are wrapped a little more thinly, about 0.7 to 0.8. Chomiak and Hu showed that this is close to the best value once the room and the energy myelin costs are counted too, which matter more in a brain packed with axons. Remyelinated axons sit at 0.8 to 0.9, thinner than either.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -640,7 +667,7 @@ readColors();
 // A run is worked out in full when it is fired and then played back, so slow motion costs nothing.
 // =====================================================================================
 const Model = (() => {
-  const RI = 35.4, CM = 1, GNA = 120, GK = 36, GCL = 0.3, NODE_NAL = 0.14;   // Hodgkin and Huxley's values; node Na⁺ leak as in lesson 4
+  const RI = 35.4, CM = 1, GNA = 120, GK = 36, GCL = 0.3, NODE_NAL = 0.14;   // Hodgkin and Huxley's values; node Na⁺ leak as in lesson 5
   const CIN = [140, 14, 10.5], COUT = [5, 143.5, 148.5];                    // [K⁺, Na⁺, Cl⁻], mM
   const D = 12e-4, R = D / 2, NODE_L = 1e-4, INTER = 100 * D, WRAPS = 100;  // cm
   const NODE = { na: 20, k: 10, kl: 20 };      // a node's channels as multiples of the squid axon's (its K⁺ leak: of the Cl⁻ leak)
@@ -973,6 +1000,8 @@ window.MyelinModel = Model;
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/myelin.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

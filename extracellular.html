@@ -128,6 +128,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv ul{padding-left:20px}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -404,7 +409,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The salty fluid around a cell is a resistor. Current that leaves the cell through its membrane has to flow through that fluid, and Ohm's law says a current through a resistor makes a voltage drop. An extracellular electrode measures that drop: big where current is crossing the membrane close by, tiny everywhere else.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the salty fluid around a cell is a resistor. Current that leaves the cell has to flow through it, and a current through a resistor makes a small voltage drop (Ohm's law).</p>
+        <p>An extracellular electrode measures that drop. It's like standing in a stream: you feel the water most right where it pours out of a pipe, and hardly at all a few steps away.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Ohm's law in a bath</h3>
       <p>Suppose a current I leaves a tiny patch of membrane and spreads out evenly in all directions through fluid of resistivity ρ. Think of the fluid as a set of nested shells around the patch. The current has to cross every shell, and the thin shells close in are small, so they resist most; far out the shells are huge and hardly resist at all. Adding up the shells from a distance r out to far away gives a resistance R = ρ/(4πr), and Ohm's law gives the voltage at distance r, compared with far away:</p>
       <div class="eq">\[ \phi = I\,R = \frac{\rho\, I}{4\pi r} \]</div>
@@ -429,6 +439,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \phi(t) = \frac{\rho}{4\pi}\int \frac{i_\mathrm{m}(x,t)}{\sqrt{x^2 + h^2}}\,dx = \frac{\rho\, d^2}{16\,\rho_\mathrm{i}\,\theta^2}\int \frac{S''(t - x/\theta)}{\sqrt{x^2 + h^2}}\,dx \]</div>
         <p>with h the electrode's distance from the axon. This is the sum the simulation does (the line-source model of Clark and Plonsey, 1968). Close to the axon, the 1/distance weighting is sharp and φ looks like S'', the second derivative of the spike in time: up as the voltage starts to curve upward, down at the steepest part of the rise, up again as the rise and fall slow. Farther away it blurs over a longer stretch of axon, and φ gets smaller and smoother.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <p><b>Try it</b></p>
@@ -439,7 +450,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The spike's current goes round a loop: in through the membrane, along the cytoplasm, out through the membrane, and back through the extracellular fluid. The membrane resists far more than the fluid, so nearly all the voltage drop is across the membrane, and only a sliver is left in the fluid where an extracellular electrode can measure it. Move away and the sliver shrinks fast.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the spike's current goes round a loop: in through the membrane, along the cytoplasm, out through the membrane, and back through the fluid around the cell.</p>
+        <p>The membrane resists far more than the fluid, so nearly all the voltage drop is across the membrane, and only a sliver is left in the fluid where an extracellular electrode can measure it. Move the electrode away and the sliver shrinks fast.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A voltage divider</h3>
       <p>Follow the current of one spike round its loop. The membrane is a big resistor (Passive Properties: Time); the cytoplasm is a smaller one; the extracellular fluid, with its huge cross-section, is the smallest of all. The same current flows through each part of a loop, so by Ohm's law each part takes a share of the voltage in proportion to its resistance. The fluid's share is tiny. That is why 100 mV intracellular becomes tens to hundreds of microvolts extracellular, and why extracellular recordings need amplifiers.</p>
       <p>It also says how to get a bigger signal: make the extracellular path resist more. Brain tissue, with cells crowding the fluid into narrow gaps, has about four times the resistivity of saline, and gives four times the signal. In a nerve chamber, lifting the nerve out of the fluid into air or oil leaves only a thin film of fluid around it, and the CAP grows from microvolts to millivolts.</p>
@@ -456,6 +472,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \phi \approx \frac{\rho}{4\pi R}\int i_\mathrm{m}\,dx + \cdots \]</div>
         <p>But \( \int i_\mathrm{m}\,dx = 0 \): the axon doesn't store charge for long, so the current going in equals the current coming out. The 1/R term vanishes, leaving terms that fall as 1/R² (from the in and out currents being in slightly different places, a dipole) and 1/R³ (a quadrupole: out, in, out). For a spike that returns fully to rest the dipole term is zero too. Plot your own measurements on log scales: the slope of the line is the power of r.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <p><b>Try it</b></p>
@@ -466,7 +483,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A nerve is a cable of thousands of axons. A shock fires some of them, and an electrode further along picks up the sum of all their small signals. Each axon's signal arrives after a delay set by its speed, so the sum comes in waves, fast fibres first. A stronger shock fires more fibres, so the sum grows: it is graded, not all or none.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a nerve is a bundle of thousands of axons. A shock fires some of them, and an electrode further along picks up the sum of all their small signals.</p>
+        <p>Think of runners in a race: the fast ones reach the finish first, the slow ones later, so the crowd arrives in waves. A stronger shock fires more fibres, so the sum grows: it's graded, not all-or-none.</p>
+      </div>
       <h3>Many fibres, added up</h3>
       <p>Record from the surface of a whole nerve and each fibre that fires adds its own small extracellular signal. The fibre's signal arrives after a latency L/θ, its distance divided by its speed. The sum is the <b>compound action potential</b> (CAP). Erlanger and Gasser recorded it with the new cathode-ray oscilloscope in the 1920s and saw that it comes in separate waves, one for each group of fibre sizes:</p>
       <table class="map">
@@ -493,7 +513,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Record the same wave at two distances. The extra distance divided by the extra time is the speed. One distance and one latency won't do, because the latency includes delays that have nothing to do with travelling: the time for the shock to start the spike, and for the wave to rise to the point you measure.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> to time a runner, use two checkpoints, not the starting gun: the extra distance divided by the extra time is the speed.</p>
+        <p>One distance and one delay won't do, because the delay includes things that have nothing to do with travelling: the time for the shock to start the spike, and for the wave to rise to the point you measure.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Two latencies</h3>
       <div class="eq">\[ \theta = \frac{L_2 - L_1}{t_2 - t_1} \]</div>
       <p>In this model, with a strong shock, the Aα wave peaks at <b id="nT40">—</b> ms when recorded 40 mm from the stimulating electrode and at <b id="nT80">—</b> ms at 80 mm. The speed is 40 mm ÷ <b id="nDT">—</b> ms = <b id="nCV">—</b> m/s (1 mm/ms is 1 m/s). Dividing 40 mm by the first latency alone would give <b id="nNaive">—</b> m/s, far too slow: about <b id="nT0">—</b> ms of that latency is the time the wave takes to rise to its peak, which is the same at both distances and cancels when you subtract.</p>
@@ -505,6 +530,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ t = t_0 + \frac{L}{\theta} \]</div>
         <p>a straight line against L with slope 1/θ and intercept t<sub>0</sub>. Two points fix the line; subtracting them removes t<sub>0</sub>. With more distances you can check that the points really lie on a line. The calculator below draws the line through your two points.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <p><b>Try it</b></p>
@@ -514,7 +540,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Local anaesthetics block Na⁺ channels, so spikes stop where the drug is. Thin myelinated fibres stop first, so sharp pain and cold go before touch and movement. Diseases that strip myelin slow the big fibres unevenly: their waves come late, spread out and small.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> local anaesthetics block Na⁺ channels, so spikes stop where the drug is. Thin fibres stop first, so sharp pain and cold go before touch and movement: that's why a dentist's injection numbs pain but you can still feel pressure.</p>
+        <p>Diseases that strip myelin slow the big fibres unevenly: their waves come late, spread out and small.</p>
+      </div>
       <h3>Local anaesthetics</h3>
       <p>Lidocaine and its relatives get into the axon and plug its Na⁺ channels from the intracellular side. Without the inward Na⁺ current there is nothing to regenerate the spike, which fades out by passive spread, as with TTX in The Action Potential Travels.</p>
       <p>Which fibres go first? The textbook rule is that thin fibres are blocked first. Recordings from single fibres agree for myelinated fibres: Aδ before Aβ before Aα. A spike can jump over one or two blocked nodes of Ranvier, so it only stops where about three nodes in a row are blocked. Thin fibres have shorter internodes, so more of their nodes lie in the drug's path (Franz and Perry, 1974). But bare C fibres, the thinnest of all, turn out to be among the hardest to block (Gokin and colleagues, 2001). In the clinic cold and pinprick still go first, touch next and movement last, and that is the order the simulation shows.</p>
@@ -531,7 +560,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> On Newt's Record page you will see the same things as on this page: a stimulus artefact at time zero, then the CAP's waves, or the small up-down shapes of extracellular spikes. Measure latencies from the artefact, find threshold and the maximal CAP, and use two distances to get a speed.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> on Newt's Record page you'll see the same things as on this page: a stimulus artefact at time zero, then the CAP's waves, or the small up-down shapes of extracellular spikes.</p>
+        <p>Measure delays from the artefact, find threshold and the biggest CAP, and use two distances to get a speed.</p>
+      </div>
       <h3>Recording a CAP</h3>
       <ul>
         <li><b>Each stimulus is a trial.</b> With the stimulator docked under Trials on the Record page, each shock starts a sweep. Make each trial long enough for the waves you want: a few ms for the A waves of a warm nerve, longer for a cold one or for C fibres.</li>
@@ -1211,6 +1243,8 @@ document.querySelectorAll('[data-kfill]').forEach(b => b.addEventListener('click
 })();
 </script>
 <!-- Fill-in boxes for every slider -->
+<script src="cards/extracellular.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

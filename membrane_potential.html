@@ -181,6 +181,11 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
 .primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
 .mj-fail{display:none}
@@ -570,7 +575,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-charge" aria-labelledby="tab-charge">
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> The cell's voltage comes from a tiny imbalance of charge: a few extra negative ions hugging the intracellular face of the membrane, and a few extra positive ions hugging the extracellular face. The membrane keeps the two layers apart, which makes it a capacitor. It takes remarkably few ions, about 1 in 100,000 of those in the cell, so making the voltage barely changes the concentrations.</p>
+          <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="Charge hugging the two faces of the membrane: a few extra − on one side, a few extra + on the other" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="72" y="10" width="16" height="100" fill="var(--bg)" stroke="var(--muted)"/><text x="62" y="24" text-anchor="middle" fill="var(--neg)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">−</text><text x="62" y="44" text-anchor="middle" fill="var(--neg)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">−</text><text x="62" y="64" text-anchor="middle" fill="var(--neg)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">−</text><text x="62" y="84" text-anchor="middle" fill="var(--neg)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">−</text><text x="62" y="104" text-anchor="middle" fill="var(--neg)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">−</text><text x="98" y="24" text-anchor="middle" fill="var(--pos)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">+</text><text x="98" y="44" text-anchor="middle" fill="var(--pos)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">+</text><text x="98" y="64" text-anchor="middle" fill="var(--pos)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">+</text><text x="98" y="84" text-anchor="middle" fill="var(--pos)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">+</text><text x="98" y="104" text-anchor="middle" fill="var(--pos)" stroke="none" font-size="14" font-weight="600" font-family="var(--font-body)">+</text><text x="30" y="64" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">intra</text><text x="130" y="64" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">extra</text></svg>
+        <p><b>The big idea:</b> the cell's voltage comes from a tiny imbalance of charge. A few extra negative ions hug the intracellular face of the membrane, and a few extra positive ions hug the extracellular face. The thin, oily membrane keeps the two layers apart.</p>
+        <p>Picture a thin sheet with a light dusting of − on one side and + on the other: that's a capacitor. It stores charge, and the more charge it holds, the bigger the voltage.</p>
+        <p>It takes remarkably few ions, about 1 in 100,000 of those in the cell. So making the voltage barely changes the concentrations.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
           <h3>The voltage is a charge separation</h3>
           <p>A membrane potential means a little extra negative charge on the intracellular face of the membrane and an equal extra positive charge on the extracellular face. The membrane is a capacitor, and the charge \(Q\) on each side and the voltage are tied by its capacitance:</p>
           <div class="eq">\[ Q = C_m\,V_m \]</div>
@@ -625,14 +637,15 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <h3>Charge moves, voltage follows</h3>
           <p>\(V_m\) changes only when charge crosses the membrane, through its channels. Any net current charges or discharges the capacitor:</p>
           <div class="eq">\[ I_\text{net} = C_m\,\frac{dV_m}{dt} \]</div>
-          <p>This is the link to the steady-state tab. At rest the voltage is steady, so the net current is zero; that is the condition both the chord conductance and GHK formulas solve. Away from rest, net current flows until the capacitor reaches the new voltage, with time constant \(\tau = C_m/g\) (lesson 2, Passive properties: time). Capacitance sets how much charge has to move, and so how long it takes, but not where \(V_m\) ends up.</p>
+          <p>This is the link to the steady-state tab. At rest the voltage is steady, so the net current is zero; that is the condition both the chord conductance and GHK formulas solve. Away from rest, net current flows until the capacitor reaches the new voltage, with time constant \(\tau = C_m/g\) (lesson 3, Passive properties: time). Capacitance sets how much charge has to move, and so how long it takes, but not where \(V_m\) ends up.</p>
 
           <h3>Where it falls short</h3>
           <ul>
             <li>The plain exponential is the linearized (Debye–Hückel) layer. It holds while the voltage across each layer is small next to \(RT/F \approx 25\) mV, as it is here; larger layer voltages make the layer steeper near the membrane.</li>
             <li>Real membranes also carry fixed charge on their lipid head groups and proteins, which gathers layers of its own and shifts the voltage that channels sense.</li>
           </ul>
-        </div>
+      </details>
+    </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="cap:up">Double the capacitance</button> V<sub>m</sub> settles where it was, with more charge in the layers. Not twice as much here: the simulation's thick charge layers are capacitors in series with the membrane, and they now take a bigger part of V<sub>m</sub>.</p>
@@ -643,7 +656,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-nernst" aria-labelledby="tab-nernst" hidden>
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> Ions spread from where they are crowded to where they are scarce. When only one kind of ion can cross, every ion that crosses carries its charge with it, and that charge builds a voltage that pushes back. The flow stops when the voltage's push exactly cancels the concentration difference's pull. That voltage is the ion's Nernst potential. It depends only on the ion's two concentrations, its charge and the temperature, not on how many channels are open.</p>
+          <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 128" role="img" aria-label="Ions crowd one side; drifting across builds a voltage that pulls them back, until the two balance" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="144" height="92" rx="4"/><path d="M80 14 V52 M80 68 V106" stroke-width="2.4"/><circle cx="26" cy="63" r="3" fill="var(--accent)" stroke="none"/><circle cx="33" cy="68" r="3" fill="var(--accent)" stroke="none"/><circle cx="47" cy="27" r="3" fill="var(--accent)" stroke="none"/><circle cx="15" cy="86" r="3" fill="var(--accent)" stroke="none"/><circle cx="27" cy="40" r="3" fill="var(--accent)" stroke="none"/><circle cx="66" cy="58" r="3" fill="var(--accent)" stroke="none"/><circle cx="57" cy="58" r="3" fill="var(--accent)" stroke="none"/><circle cx="47" cy="33" r="3" fill="var(--accent)" stroke="none"/><circle cx="47" cy="88" r="3" fill="var(--accent)" stroke="none"/><circle cx="41" cy="78" r="3" fill="var(--accent)" stroke="none"/><circle cx="49" cy="27" r="3" fill="var(--accent)" stroke="none"/><circle cx="53" cy="67" r="3" fill="var(--accent)" stroke="none"/><circle cx="30" cy="24" r="3" fill="var(--accent)" stroke="none"/><circle cx="59" cy="58" r="3" fill="var(--accent)" stroke="none"/><circle cx="51" cy="89" r="3" fill="var(--accent)" stroke="none"/><circle cx="51" cy="92" r="3" fill="var(--accent)" stroke="none"/><circle cx="35" cy="83" r="3" fill="var(--accent)" stroke="none"/><circle cx="37" cy="93" r="3" fill="var(--accent)" stroke="none"/><circle cx="60" cy="29" r="3" fill="var(--accent)" stroke="none"/><circle cx="21" cy="38" r="3" fill="var(--accent)" stroke="none"/><circle cx="64" cy="55" r="3" fill="var(--accent)" stroke="none"/><circle cx="47" cy="45" r="3" fill="var(--accent)" stroke="none"/><circle cx="120" cy="51" r="3" fill="var(--accent)" stroke="none"/><circle cx="112" cy="66" r="3" fill="var(--accent)" stroke="none"/><circle cx="124" cy="91" r="3" fill="var(--accent)" stroke="none"/><circle cx="129" cy="93" r="3" fill="var(--accent)" stroke="none"/><circle cx="139" cy="97" r="3" fill="var(--accent)" stroke="none"/><path d="M70.0 60.0L92.0 60.0" stroke="var(--ink)" stroke-width="1.8"/><path d="M86.6 62.6L92.0 60.0L86.6 57.4" stroke="var(--ink)" stroke-width="1.8"/><path d="M92.0 114.0L70.0 114.0" stroke="var(--pos)" stroke-width="1.8"/><path d="M75.4 111.4L70.0 114.0L75.4 116.6" stroke="var(--pos)" stroke-width="1.8"/><text x="40" y="10" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">crowding pushes</text><text x="122" y="124" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">voltage pulls back</text></svg>
+        <p><b>The big idea:</b> ions spread from where they're crowded to where they're scarce, like people drifting from a packed room into an empty one.</p>
+        <p>But each ion carries its charge across with it. If only one kind of ion can cross, that charge builds a voltage that pulls the ions back. The flow stops when the voltage's pull exactly cancels the crowding push.</p>
+        <p>That balance voltage is the ion's <b>Nernst potential</b>. It depends only on how lopsided the concentrations are (and the ion's charge and the temperature), not on how many channels are open.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
           <h3>Two pushes that cancel</h3>
           <p>Take K⁺, with about 140 mM intracellular and 5 mM extracellular. Open some K⁺ channels and K⁺ diffuses down its gradient, out of the cell. Each K⁺ that leaves takes a positive charge with it, so the intracellular face of the membrane turns negative, and that negative voltage pulls K⁺ back in. The more K⁺ leaves, the stronger the pull, until as many K⁺ ions come back each moment as leave. The net flow is zero: K⁺ is at equilibrium, and the voltage is \(E_\mathrm{K}\).</p>
           <p>Building that voltage takes only about 1 in 100,000 of the cell's ions (see Charge and capacitance), so the concentrations barely change on the way there.</p>
@@ -691,7 +711,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <li>Strictly it uses activities, not concentrations. In the cell's salty fluids both sides are corrected by about the same factor, which nearly cancels in the ratio.</li>
             <li>It says nothing about where the gradients come from. The Na⁺/K⁺ pump builds and keeps them; without it they would slowly run down.</li>
           </ul>
-        </div>
+      </details>
+    </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="preset:k">K⁺ only</button> The trace settles on the dashed E<sub>K</sub> line.</p>
@@ -710,7 +731,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-chord" aria-labelledby="tab-chord">
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> Each ion that can cross the membrane pulls the voltage toward its own target, its Nernst potential. The more open channels an ion has, the harder it pulls. The resting voltage is where the pulls balance: an average of the targets, weighted by how many channels each ion has open. That is why a resting neuron sits near K⁺'s target: K⁺ has the most open channels.</p>
+          <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A tug-of-war: each ion pulls the voltage toward its own target; more open channels pull harder" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="40" r="7"/><path d="M26 47 L20 70 M20 70 L28 92 M20 70 L10 90 M24 54 L8 60"/><circle cx="134" cy="40" r="7"/><path d="M134 47 L140 70 M140 70 L132 92 M140 70 L150 90 M136 54 L152 60"/><path d="M8 60 L152 60" stroke="var(--accent)" stroke-width="2.2"/><path d="M80 52 v16" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 96 H150" stroke-width="1"/><text x="26" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">K⁺</text><text x="134" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">Na⁺</text><text x="80" y="46" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
+        <p><b>The big idea:</b> think of a tug-of-war. Each ion that can cross pulls the voltage toward its own target, its Nernst potential. K⁺ pulls toward about −90 mV, Na⁺ toward about +60 mV.</p>
+        <p>The more open channels an ion has, the harder it pulls. The resting voltage is where the pulls balance: somewhere between the targets, closest to the strongest team.</p>
+        <p>That's why a resting neuron sits near K⁺'s target: K⁺ has by far the most open channels.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
           <h3>Ohm's law, one ion at a time</h3>
           <p>Ohm's law says the current through a resistor is the voltage across it divided by its resistance. Written with conductance \(g = 1/R\), which says how easily current flows, it is</p>
           <div class="eq">\[ I = \frac{V}{R} = g\,V \]</div>
@@ -738,9 +766,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <li>A channel is not a fixed resistor, so Ohm's law with a constant \(g_s\) is only an approximation. Even an always-open channel passes current more easily in the direction that has more ions to carry it, so its current–voltage curve bends, and \(g_s\) changes with voltage and with concentrations. Raise [K⁺]ₒ and \(g_\mathrm{K}\) should rise too; the formula cannot say by how much.</li>
             <li>The Nernst potentials are inputs. The formula takes \(E_s\) as given, so it says nothing about how a concentration gradient makes a voltage; the Nernst potential tab does.</li>
             <li>Zero net current is not zero flux. At rest K⁺ keeps leaking out and Na⁺ keeps leaking in, each a steady current that the others cancel.</li>
-            <li>It says where \(V_m\) ends up, not how fast it gets there. That is set by the membrane capacitance; see lesson 2, Passive properties: time.</li>
+            <li>It says where \(V_m\) ends up, not how fast it gets there. That is set by the membrane capacitance; see lesson 3, Passive properties: time.</li>
           </ul>
-        </div>
+      </details>
+    </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="preset:k">K⁺ only</button> One battery, one resistor: the trace settles on the dashed E<sub>K</sub> line.</p>
@@ -751,7 +780,12 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-ghk" aria-labelledby="tab-ghk" hidden>
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> GHK gives the same kind of answer as the chord formula, but works it out from the ions themselves: each kind drifts down its concentration difference and is pushed by the voltage. An ion counts for more when it crosses easily and when there is more of it. It is the formula to use when concentrations change, or for Ca²⁺.</p>
+          <div class="gist">
+        <p><b>The big idea:</b> GHK gives the same kind of answer as the tug-of-war, but works it out from the ions themselves: each kind drifts down its concentration difference and is pushed by the voltage.</p>
+        <p>An ion counts for more when it crosses easily (more permeable) and when there's more of it to cross. Use GHK when concentrations change, or for an ion like Ca²⁺ whose concentrations are wildly lopsided.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
           <h3>Start from the ions, not the circuit</h3>
           <p>GHK asks what each ion does within the membrane. It diffuses down its concentration gradient and drifts in the electric field, which is exactly what the dots in the simulation do. Two assumptions make this solvable: the electric field is constant across the membrane, so the potential falls in a straight line from one face to the other, and each ion crosses independently, without binding or interacting with the others.</p>
 
@@ -792,7 +826,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <li>The voltage equation needs every permeant ion to have the same size of charge. With Ca²⁺ in the mix, you go back to the current equation and find the zero crossing numerically.</li>
             <li>Like the chord formula, it describes zero net current, not zero flux.</li>
           </ul>
-        </div>
+      </details>
+    </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="model:ghk">GHK model in the calculator</button> Drag [K⁺]ₒ up and watch the K⁺ curve: its bend flips as extracellular K⁺ overtakes intracellular K⁺.</p>
@@ -803,7 +838,12 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
       <div class="tabpane" role="tabpanel" id="pane-compare" aria-labelledby="tab-compare" hidden>
         <div class="deriv">
-          <p class="gist"><b>In plain words:</b> Both formulas say the same thing: the resting voltage is where the charge flowing in and the charge flowing out cancel. They differ only in the details of how each ion's current depends on the voltage, and for K⁺ and Na⁺ in ordinary conditions they agree closely.</p>
+          <div class="gist">
+        <p><b>The big idea:</b> both formulas say the same thing: the resting voltage is where the charge flowing in and the charge flowing out cancel, so nothing piles up.</p>
+        <p>They differ only in the fine print of how each ion's current depends on the voltage. For K⁺ and Na⁺ in ordinary conditions they give nearly the same answer, so use whichever is easier.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
           <h3>The general picture</h3>
           <ul>
             <li>Each concentration gradient is a battery. An ion's Nernst potential is the voltage at which its drift in the field exactly balances its diffusion down the gradient.</li>
@@ -829,7 +869,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 
           <h3>Same answer, different things held fixed</h3>
           <p>Take each ion's GHK current at the resting potential and divide by its driving force: that is its chord conductance, and the chord formula with those conductances gives exactly the GHK voltage. Both describe the same zero crossing. They part when something changes. Raise [K⁺]ₒ: GHK holds \(P_\mathrm{K}\) fixed, so the extra extracellular K⁺ also makes the K⁺ current larger, while the chord formula holds \(g_\mathrm{K}\) fixed and only moves \(E_\mathrm{K}\). For K⁺ and Na⁺ over normal ranges the difference is small, which is why the Hodgkin–Huxley model can use fixed conductances. For Ca²⁺, whose gradient is about 10,000-fold, the current is so curved that only GHK will do.</p>
-        </div>
+      </details>
+    </div>
         <aside class="try">
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="model:chord">Chord model in the calculator</button> The voltage does not change when you switch: the conductances shown are the chord conductances at V<sub>m</sub>. Now drag [K⁺]ₒ, then switch back to GHK and compare.</p>
@@ -848,7 +889,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Cole KS, Curtis HJ (1938).</b> Transverse electric impedance of the squid giant axon. <i>Journal of General Physiology</i> 21:757–765. <a href="https://doi.org/10.1085/jgp.21.6.757" target="_blank" rel="noopener">doi:10.1085/jgp.21.6.757</a><br><span class="why">The squid axon membrane as a capacitor of about 1 µF/cm² in parallel with a resistance.</span></li>
         <li><b>Goldman DE (1943).</b> Potential, impedance, and rectification in membranes. <i>Journal of General Physiology</i> 27:37–60. <a href="https://doi.org/10.1085/jgp.27.1.37" target="_blank" rel="noopener">doi:10.1085/jgp.27.1.37</a><br><span class="why">The constant-field current equation for ions crossing a membrane.</span></li>
         <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The Goldman–Hodgkin–Katz voltage equation, and the sodium hypothesis: the spike is a brief rise in Na⁺ permeability.</span></li>
-        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 4, 5 and 7 are theirs, including the 3× speed-up per 10 °C.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 5, 6 and 9 are theirs, including the 3× speed-up per 10 °C.</span></li>
           </ol>
         </div>
       </div>

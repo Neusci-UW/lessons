@@ -165,6 +165,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv ul,.deriv ol{margin:6px 0;padding-left:22px}
 .deriv li{margin-bottom:4px}
@@ -452,7 +457,10 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An ionotropic receptor is a channel with a transmitter switch: fast and brief, one receptor opening one pore. A metabotropic receptor is a switch with no pore. It turns on intracellular G proteins, and they do the work: open or close channels, or start enzymes that make messengers like cAMP. It is slower and lasts longer, and it amplifies, because one receptor can switch on many G proteins.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> an ionotropic receptor is a doorbell wired straight to the door: press it and the channel opens at once, briefly.</p>
+        <p>A metabotropic receptor is more like a manager who sends out messengers. It has no pore; it switches on G proteins in the cell, and they do the work: open or close channels, or start enzymes that make messengers like cAMP. It's slower, lasts longer, and amplifies, because one receptor can switch on many G proteins.</p>
+      </div>
       <h3>Most transmitters have both kinds</h3>
       <table class="map">
         <tr><th>Transmitter</th><th>Ionotropic (a channel)</th><th>Metabotropic (G-protein-coupled)</th></tr>
@@ -489,7 +497,12 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> GABA on a GABA<sub>B</sub> receptor switches on G proteins. Their βγ parts open GIRK K⁺ channels, and K⁺ leaving the cell pulls V down toward E<sub>K</sub>. It starts late, because each step takes time, and it lasts as long as the G proteins stay on. A GIRK channel needs four βγ to open, so it takes a burst of spikes, not one.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> GABA on a GABA<sub>B</sub> receptor switches on G proteins, which open K⁺ channels called GIRK. K⁺ leaving the cell pulls V down toward E<sub>K</sub>.</p>
+        <p>It starts late, because each step in the chain takes time, and it lasts as long as the G proteins stay on. A GIRK channel needs four G-protein pieces to open, so it takes a burst of spikes, not one.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Ohm’s law with the K⁺ battery</h3>
       <p>Once open, a GIRK channel is a K⁺ conductance like any other (Membrane Potential lesson). The current through all of them is the conductance times the driving force:</p>
       <div class="eq">\[ I_\mathrm{GIRK} = g_\mathrm{GIRK}(t)\,\bigl(V - E_\mathrm{K}\bigr) \]</div>
@@ -512,6 +525,7 @@ button:disabled{opacity:.45;cursor:default}
       </details>
       <h3>Timing</h3>
       <p>The GABA<sub>A</sub> conductance follows the transmitter: it rises in a millisecond and is gone in tens. The GIRK conductance waits for every step of the chain: G proteins switching on, βγ reaching the channels, four of them binding. It starts tens of milliseconds after the burst, peaks after about 100–200 ms, and lasts until α has turned its GTP back into GDP, several hundred milliseconds. In the brain a second effect adds to the need for a burst: GABA<sub>B</sub> receptors sit around the edges of the synapse, and GABA reaches them in quantity only when many vesicles are released together and it spills out.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -523,7 +537,12 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A neuromodulator often barely moves the resting voltage. What it changes is how the cell answers its other inputs: more spikes or fewer, slowing down or not. Acetylcholine does it by shutting K⁺ channels that would otherwise build up and brake the firing.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a neuromodulator often barely moves the resting voltage. What it changes is how the cell answers its other inputs, like turning the volume knob rather than playing a note.</p>
+        <p>Acetylcholine does it by shutting K⁺ channels that would otherwise build up and brake the firing, so the cell keeps firing instead of slowing down.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The M current, the brake on firing</h3>
       <p>Pyramidal cells have slow voltage-gated K⁺ channels called M channels (K<sub>V</sub>7, made of KCNQ2 and KCNQ3 subunits). They open slowly when the cell depolarizes and close slowly again, over hundreds of milliseconds. Each spike opens a few more, so during a long input the outward K⁺ current grows and the firing slows: <b>adaptation</b> (Firing Rate lesson). Their current is Ohm’s law once more:</p>
       <div class="eq">\[ I_\mathrm{M} = g_\mathrm{M}\,p_\mathrm{M}(t)\,\bigl(V - E_\mathrm{K}\bigr) \]</div>
@@ -538,6 +557,7 @@ button:disabled{opacity:.45;cursor:default}
       </details>
       <h3>Other modulators, the same idea</h3>
       <p>Noradrenaline on β receptors switches on G<sub>s</sub>, which raises cAMP; cAMP turns on protein kinase A, which shuts the Ca²⁺-activated K⁺ channels behind the slow afterhyperpolarization, another brake on firing. The cell stops adapting, as with acetylcholine. Acetylcholine comes from a few nuclei in the basal forebrain and noradrenaline from the locus coeruleus, and each sends axons all over the cortex, releasing its modulator from swellings along the way rather than at one tight synapse. That is part of how waking, attention and arousal change the way the whole cortex responds.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -549,7 +569,11 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each step of a G-protein chain can multiply the signal: one receptor switches on many G proteins, one enzyme makes many messenger molecules, one kinase changes many proteins. That is how a few molecules of a hormone or modulator can have a large effect, and why the effect can outlast the transmitter by seconds to hours.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 118" role="img" aria-label="A cascade: one receptor switches on several G proteins, each of which makes many messenger molecules" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="16" r="7" fill="var(--accent)" fill-opacity=".35"/><path d="M80.0 24.0L40.0 46.0" stroke="var(--muted)" stroke-width="1.2"/><path d="M43.5 41.1L40.0 46.0L46.0 45.7" stroke="var(--muted)" stroke-width="1.2"/><circle cx="40" cy="52" r="6" fill="var(--accent)" fill-opacity=".3"/><path d="M40 58 L28 80" stroke="var(--muted)" stroke-width="1"/><circle cx="28" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M40 58 L36 80" stroke="var(--muted)" stroke-width="1"/><circle cx="36" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M40 58 L44 80" stroke="var(--muted)" stroke-width="1"/><circle cx="44" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M40 58 L52 80" stroke="var(--muted)" stroke-width="1"/><circle cx="52" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M80.0 24.0L80.0 46.0" stroke="var(--muted)" stroke-width="1.2"/><path d="M77.4 40.6L80.0 46.0L82.6 40.6" stroke="var(--muted)" stroke-width="1.2"/><circle cx="80" cy="52" r="6" fill="var(--accent)" fill-opacity=".3"/><path d="M80 58 L68 80" stroke="var(--muted)" stroke-width="1"/><circle cx="68" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M80 58 L76 80" stroke="var(--muted)" stroke-width="1"/><circle cx="76" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M80 58 L84 80" stroke="var(--muted)" stroke-width="1"/><circle cx="84" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M80 58 L92 80" stroke="var(--muted)" stroke-width="1"/><circle cx="92" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M80.0 24.0L120.0 46.0" stroke="var(--muted)" stroke-width="1.2"/><path d="M114.0 45.7L120.0 46.0L116.5 41.1" stroke="var(--muted)" stroke-width="1.2"/><circle cx="120" cy="52" r="6" fill="var(--accent)" fill-opacity=".3"/><path d="M120 58 L108 80" stroke="var(--muted)" stroke-width="1"/><circle cx="108" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M120 58 L116 80" stroke="var(--muted)" stroke-width="1"/><circle cx="116" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M120 58 L124 80" stroke="var(--muted)" stroke-width="1"/><circle cx="124" cy="85" r="3" fill="var(--accent)" stroke="none"/><path d="M120 58 L132 80" stroke="var(--muted)" stroke-width="1"/><circle cx="132" cy="85" r="3" fill="var(--accent)" stroke="none"/><text x="80" y="110" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">1 → 3 → 12 …</text></svg>
+        <p><b>The big idea:</b> each step of a G-protein chain multiplies the signal: one receptor switches on many G proteins, one enzyme makes many messenger molecules, one kinase changes many proteins.</p>
+        <p>Like a phone tree, a few calls at the top reach hundreds of people. That's how a few molecules of a hormone or modulator can have a large effect that lasts seconds to hours.</p>
+      </div>
       <h3>Multiplying at each step</h3>
       <p>A receptor with transmitter bound switches on one G protein after another until the transmitter leaves. If the G protein’s target is an enzyme, such as adenylyl cyclase, each enzyme makes many cAMP molecules, and each protein kinase that cAMP turns on adds phosphate to many proteins. As an example with made-up but reasonable numbers: 10 G proteins per receptor, each turning on a cyclase that makes 100 cAMP, gives 1000 cAMP from one receptor, before the kinase step multiplies again. In the eye, one rhodopsin molecule hit by light switches on many G proteins in the same way, which is how a rod can respond to a single photon.</p>
       <h3>Two speeds of metabotropic signalling</h3>
@@ -563,7 +587,10 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> About a third of all prescription drugs act on G-protein-coupled receptors. Some switch a receptor on (agonists), more of them block it (antagonists). Knowing the chain, receptor → G protein → target, tells you what a drug will do and what its side effects will be.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> about a third of all prescription drugs act on these receptors. Some switch a receptor on (agonists); more of them block it (antagonists).</p>
+        <p>Knowing the chain, receptor → G protein → target, tells you what a drug will do and what its side effects will be.</p>
+      </div>
       <table class="map">
         <tr><th>Drug</th><th>Receptor (G protein)</th><th>What it does</th><th>Used for</th></tr>
         <tr><td>Baclofen</td><td>GABA<sub>B</sub>, switches on (G<sub>i/o</sub>)</td><td>opens GIRK channels and cuts transmitter release in the spinal cord</td><td>muscle spasticity (multiple sclerosis, spinal cord injury)</td></tr>
@@ -1276,6 +1303,8 @@ function ellipse(g, x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0,
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/neuromodulation.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

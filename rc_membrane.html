@@ -203,6 +203,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
 .primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
 .deriv p{margin:6px 0}
@@ -244,7 +249,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Passive properties: time. Charging a membrane, as a circuit and ion by ion</h1>
-  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor, first ion by ion and then as an electric circuit, and explain it with the theory below. Lesson 3 joins these patches in a row, as in a dendrite or axon.</p>
+  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor, first ion by ion and then as an electric circuit, and explain it with the theory below. Lesson 4 joins these patches in a row, as in a dendrite or axon.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -581,7 +586,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every open channel lets current through, and how much depends on how far the voltage is from that ion's target (its Nernst potential). Charge that comes in through one set of channels and does not go straight back out through another piles up on the membrane, and that pile-up is what changes the voltage. No pile-up, no change.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A bucket filling from a tap and draining through a hole: the water level is the voltage" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M42 62 L118 62 L112 108 L48 108 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M38 40 L44 110 L116 110 L122 40"/><path d="M42 62 L118 62" stroke="var(--accent)"/><path d="M20 14 h34 v8 h-8"/><path d="M50 24 v36" stroke="var(--accent)" stroke-width="3" stroke-dasharray="3 3"/><path d="M104 104 q16 4 22 12"/><path d="M116 108 q10 4 14 10" stroke="var(--accent)" stroke-width="2.5"/><text x="78" y="92" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">level = voltage</text><text x="30" y="10" text-anchor="start" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">in</text><text x="140" y="104" text-anchor="start" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">out</text></svg>
+        <p><b>The big idea:</b> think of the membrane as a bucket and charge as water. The voltage is how high the water stands. The ion channels are taps: some pour charge in, others let it drain out.</p>
+        <p>The level only moves when more pours in than drains out. If Na⁺ brings charge in faster than K⁺ carries it away, the extra piles up on the membrane and the voltage rises. When in and out are equal, the level stays put, even though ions keep flowing.</p>
+        <p>Each tap also slows as the voltage nears that ion's own target (its Nernst potential), and stops right at it. That's why a channel's current depends on where the voltage is now.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Ohm's law for each channel</h3>
       <p>Ohm's law says the current through a resistor is its conductance times the voltage across it, \(I = gV\) (with \(g = 1/R\)). An ion channel is a resistor in series with a battery, the ion's Nernst potential \(E\), so the voltage that drives current through it is the driving force \(V - E\):</p>
       <div class="eq">\[ I_\mathrm{Na} = g_\mathrm{Na}\,(V - E_\mathrm{Na}), \qquad I_\mathrm{K} = g_\mathrm{K}\,(V - E_\mathrm{K}) \]</div>
@@ -595,6 +607,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
       <h3>A quick number</h3>
       <p>With currents in µA/cm² and C in µF/cm², the rate comes out in mV/ms: 100 µA/cm² into 1 µF/cm² moves V at 100 mV/ms. At the default settings, opening the Na⁺ channels at rest gives \(I_\mathrm{Na} = 0.7 \times (-86 - 60) \approx -102\) µA/cm² while \(I_\mathrm{K} = 0\), so V starts climbing at about 100 mV/ms.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -605,7 +618,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The voltage does not jump to its new value; it eases toward it, quickly at first and then more and more slowly, the way a hot drink cools fast at first and slowly as it nears room temperature. The time constant τ is how long it takes to get about two-thirds of the way. More membrane (capacitance) makes it slower; more open channels make it faster.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A hot drink cooling: fast at first, then more and more slowly as it nears room temperature" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 60 h30 v30 a8 8 0 0 1 -8 8 h-14 a8 8 0 0 1 -8 -8 Z"/><path d="M44 68 h5 a6 6 0 0 1 0 12 h-5"/><path d="M22 54 q-4 -6 0 -12 M30 54 q-4 -6 0 -12 M38 54 q-4 -6 0 -12" stroke="var(--muted)"/><path d="M66 18 v84 h86" stroke-width="1.2"/><path d="M66 26 C82 70 100 88 150 92" stroke="var(--accent)" stroke-width="2.4"/><path d="M66 94 h86" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="110" y="116" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">time</text><text x="150" y="88" text-anchor="end" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">room</text></svg>
+        <p><b>The big idea:</b> the voltage doesn't jump to its new value. It eases toward it, fast at first and then more and more slowly, the way a hot drink cools quickly at first and then slowly as it nears room temperature.</p>
+        <p>It slows because the push shrinks as the voltage gets close: the nearer it is to where it's heading, the less net current is left to move it.</p>
+        <p>The <b>time constant</b>, τ (tau), is how long it takes to get about two-thirds of the way there. A bigger bucket (more capacitance) fills more slowly, so τ gets longer. Wider taps (more open channels) fill it faster, so τ gets shorter. Neither one changes where the level ends up.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Why it slows down</h3>
       <p>As V moves toward the voltage where the channel currents cancel, \(V_\infty\), those currents shrink, so the capacitor charges more and more slowly. The rate turns out to be proportional to the distance V still has to go:</p>
       <div class="eq">\[ \frac{dV}{dt} = \frac{V_\infty - V}{\tau}, \qquad \tau = \frac{C}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
@@ -621,6 +641,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{dV}{dt} = \frac{g_\mathrm{Na} + g_\mathrm{K}}{C}\left(\frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} - V\right) = \frac{V_\infty - V}{\tau} \]</div>
         <p>3. The exponential solves this: differentiating \(V_\infty + (V_0 - V_\infty)e^{-t/\tau}\) gives \(-(V_0 - V_\infty)e^{-t/\tau}/\tau = (V_\infty - V)/\tau\), and at \(t = 0\) it starts at \(V_0\).</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -632,7 +653,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The voltage settles where the current coming in through the Na⁺ channels exactly matches the current going out through the K⁺ channels. Ions keep crossing, but no extra charge piles up, so the voltage stays put. Where it settles is a weighted average of the two ions' targets.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A tug-of-war: each ion pulls the voltage toward its own target; more open channels pull harder" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="40" r="7"/><path d="M26 47 L20 70 M20 70 L28 92 M20 70 L10 90 M24 54 L8 60"/><circle cx="134" cy="40" r="7"/><path d="M134 47 L140 70 M140 70 L132 92 M140 70 L150 90 M136 54 L152 60"/><path d="M8 60 L152 60" stroke="var(--accent)" stroke-width="2.2"/><path d="M80 52 v16" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 96 H150" stroke-width="1"/><text x="26" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">Na⁺</text><text x="134" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">K⁺</text><text x="80" y="46" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
+        <p><b>The big idea:</b> the voltage settles where the charge coming in through the Na⁺ channels exactly matches the charge leaving through the K⁺ channels. Ions keep crossing, but nothing piles up, so the level holds steady.</p>
+        <p>Think of a tug-of-war. Na⁺ pulls the voltage toward its target, about +60 mV, and K⁺ pulls toward its own, about −86 mV. The side with more open channels pulls harder. The voltage ends up between the two targets, closer to the stronger side.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Steady state</h3>
       <p>V stops changing when no current is charging the capacitor, so the channel currents cancel: Na⁺ current in is matched by K⁺ current out. That happens at</p>
       <div class="eq">\[ V_\infty = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
@@ -648,6 +675,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>Real channels, and the ones in the particle model, are not perfect resistors: their currents follow the GHK current equation, so the voltage where they cancel is the GHK voltage:</p>
       <div class="eq">\[ V_\infty = \frac{RT}{F}\,\ln\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i} \]</div>
       <p>The circuit uses fixed g, so its \(V_\infty\) is close to, but not exactly, the GHK value; in the particle model the voltage settles on the GHK line.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -658,7 +686,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv wide">
-      <p class="gist"><b>In plain words:</b> Each part of the circuit drawing stands for something real in the membrane: the capacitor is the lipid bilayer, each resistor is a set of channels, and each battery is an ion's concentration difference.</p>
+      <p class="gist"><b>The big idea:</b> each part of the circuit drawing stands for something real in the membrane: the capacitor is the lipid bilayer, each resistor is a set of channels, and each battery is an ion's concentration difference.</p>
       <table class="map">
     <thead><tr><th>Circuit</th><th>Membrane</th><th>In the particle model</th></tr></thead>
     <tbody>
@@ -685,7 +713,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Cole KS, Curtis HJ (1939).</b> Electric impedance of the squid giant axon during activity. <i>Journal of General Physiology</i> 22:649–670. <a href="https://doi.org/10.1085/jgp.22.5.649" target="_blank" rel="noopener">doi:10.1085/jgp.22.5.649</a><br><span class="why">During a spike the membrane's conductance rises about forty-fold while its capacitance stays the same.</span></li>
         <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024" target="_blank" rel="noopener">doi:10.1098/rspb.1946.0024</a><br><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>
         <li><b>Nernst W (1889).</b> Die elektromotorische Wirksamkeit der Ionen. <i>Zeitschrift für physikalische Chemie</i> 4:129–181.<br><span class="why">The Nernst equation: the voltage at which an ion's concentration difference is balanced.</span></li>
-        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 4, 5 and 7 are theirs, including the 3× speed-up per 10 °C.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 5, 6 and 9 are theirs, including the 3× speed-up per 10 °C.</span></li>
       </ol>
     </div>
   </div>
@@ -1034,7 +1062,7 @@ function chipGroup(attr, onPick) {
   function switchText() {
     const g = mode === 'g';
     $('cSwitchLab').textContent = g ? 'Na⁺ channels' : mode === 'bat' ? 'Battery 1' : mode === 'full' ? 'Mixed channels' : 'Current on';   // as the particle simulation's: orange when open
-    $('cSwitch').style.setProperty('--on', g ? 'var(--na)' : 'var(--accent)');   // the same teal as Stimulate on lesson 4
+    $('cSwitch').style.setProperty('--on', g ? 'var(--na)' : 'var(--accent)');   // the same teal as Stimulate on lesson 5
   }
   function setSwitch(on) {
     if (on === sw) return;
@@ -2436,6 +2464,8 @@ function chipGroup(attr, onPick) {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/rc_membrane.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

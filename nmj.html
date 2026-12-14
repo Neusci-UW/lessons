@@ -142,6 +142,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv li{margin-bottom:4px}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -395,7 +400,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> This is the Chemical Synapse lesson's synapse, built big. One nerve impulse releases dozens of vesicles of acetylcholine at once; ACh opens receptor channels on the muscle; Na⁺ rushes in; the end-plate depolarizes well past threshold; and the muscle fibre's own Na⁺ channels fire an action potential that runs along the fibre and makes it contract.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> this is the Chemical Synapse lesson's synapse, built extra big so it never misses.</p>
+        <p>One nerve impulse releases dozens of vesicles of acetylcholine at once. ACh opens channels on the muscle, Na⁺ rushes in, the end-plate depolarizes well past threshold, and the muscle fibre fires an action potential of its own that makes it contract.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Six steps in two milliseconds</h3>
       <ol>
         <li>The nerve impulse reaches the terminal and depolarizes it.</li>
@@ -421,6 +431,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>This is the equation the simulation solves, step by step, for the end-plate. Because g<sub>ACh</sub> here is huge next to a brain synapse's, V moves a long way toward E<sub>ACh</sub>: about 45 mV in a healthy junction, when the fibre needs only 20.</p>
       <h3>Why this synapse is not like one in the brain</h3>
       <p>A neuron in the brain collects thousands of small synapses and adds them up (the Summation lesson). A muscle fibre has one junction, and that junction alone has to fire it every single time. So it is one very large synapse: hundreds of active zones, dozens of vesicles per impulse, receptors packed at about 10 000 per square micrometre on the fold crests, and the folds themselves, which put a dense patch of the muscle's Na⁺ channels right under those receptors.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -432,7 +443,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Even at rest a vesicle fuses now and then by itself and makes a blip of about a millivolt, a miniature EPP. The EPP is just many of those at once: a whole number of packets, the quanta. How big the packets are, and how many come out, tells you where a sick junction's problem is.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="Responses come in whole steps, like coins: 0, 1, 2 or 3 packets, never one and a half" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 104 H150 M14 104 V14" stroke-width="1.2"/><path d="M14 104 H44 V80 H74 V56 H104 V32 H146" stroke="var(--accent)" stroke-width="2.4"/><text x="29" y="98" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">0</text><text x="59" y="74" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">1</text><text x="89" y="50" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">2</text><text x="119" y="26" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">3</text><text x="82" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">packets released</text></svg>
+        <p><b>The big idea:</b> even at rest a vesicle fuses now and then by itself and makes a blip of about a millivolt, a miniature EPP. The full EPP is just many of those at once, like coins: a whole number of packets, the quanta.</p>
+        <p>How big the packets are, and how many come out, tells you where a sick junction's problem is.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Miniature EPPs</h3>
       <p>Fatt and Katz, recording with an intracellular electrode in a frog muscle fibre at its end-plate, saw small depolarizations arriving at random, about one a second, each a fraction of a millivolt, with the same shape as the EPP. Curare made them smaller and neostigmine made them bigger and longer, so they came from ACh acting on the receptors. Each is the ACh of one vesicle, a few thousand molecules: one <b>quantum</b>, of size q.</p>
       <h3>The EPP is built from quanta</h3>
@@ -455,6 +472,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \sigma_m = \sqrt{n\,p\,(1-p)} = \sqrt{300 \times 0.2 \times 0.8} \approx 6.9 \]</div>
         <p>So an impulse releases 60 ± 7 quanta, about ±12%: small next to a threefold margin, which is why the simulation just uses the average. At a brain synapse with n = 10 and p = 0.3, the same sum gives 3 ± 1.4 quanta, about ±50%, and some impulses release nothing at all.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -467,7 +485,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The nerve releases about three times as many quanta as it takes to reach threshold. That margin, the safety factor, is why your muscles don't skip a beat as release runs down during use, and it is what every disease of the junction eats into. Above 1 the fibre fires; below 1 it fails.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the nerve releases about three times as many packets as it takes to reach threshold, like a bridge built to carry three times its expected load.</p>
+        <p>That margin, the <b>safety factor</b>, is why your muscles don't skip a beat as release runs down during use. Every disease of the junction eats into it. Above 1 the fibre fires; below 1 it fails.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The safety factor</h3>
       <p>Wood and Slater define it as the quanta an impulse releases divided by the quanta it takes to reach threshold:</p>
       <div class="eq">\[ \text{safety factor} = \frac{m}{m_\mathrm{needed}} \]</div>
@@ -486,6 +509,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>The folds add to the margin</h3>
       <p>The junctional folds put a dense patch of the muscle's Na⁺ channels right under the receptors, so the end-plate fires at a lower threshold than the rest of the fibre. Wood and Slater found that this alone doubles the safety factor. Frogs get their margin by releasing a great deal of transmitter; mammals release less and lean on the folds.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -497,7 +521,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each impulse uses up some of the docked vesicles, and they take a second or two to come back, so later impulses release fewer quanta (depression). Each impulse also leaves a little Ca²⁺ behind, which makes the next one release more (facilitation). At a healthy junction both happen, and the safety factor covers the dip.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> each impulse uses up some of the vesicles ready to go, and they take a second or two to come back, so later impulses release fewer packets (depression). Each impulse also leaves a little Ca²⁺ behind, which makes the next one release more (facilitation).</p>
+        <p>At a healthy junction both happen, and the safety factor covers the dip.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Depression: the docked vesicles run down</h3>
       <p>Let R be the share of docking sites with a vesicle ready. An impulse releases m = n p R quanta and leaves R smaller by the fraction p; between impulses the empty sites refill, with a time constant of about 1.5 s. At 3 Hz the next impulse comes long before refilling is done, so in the simulation the quanta fall 60 → 52 → 48 → 45 → 44 and then level off, where refilling just keeps up with use. The fifth impulse releases about a quarter less than the first, and a healthy junction, with three times what it needs, never notices.</p>
       <h3>Facilitation: the Ca²⁺ left over</h3>
@@ -509,6 +538,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>Before impulse k, with R<sub>k</sub> the share of sites docked and c<sub>k</sub> the leftover Ca²⁺ (as a fraction of what one impulse brings to the release sites):</p>
         <div class="eq">\[ p_k = 1 - (1 - p)^{(1 + c_k)^4}, \qquad m_k = n\,p_k\,R_k, \qquad R \to R\,(1 - p_k), \qquad c \to c + 0.18 \]</div>
         <p>The odd-looking form of p<sub>k</sub> behaves like p (1 + c<sub>k</sub>)⁴ while that is small but can never pass 1. Between impulses c decays with a time constant of 60 ms, and empty sites refill with a time constant of 1.5 s, faster while c is high, which is how a terminal keeps up during a fast train.</p>
+      </details>
       </details>
     </div>
     <aside class="try">
@@ -522,7 +552,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each disorder breaks one link in the chain. Problems after the cleft (myasthenia gravis, curare) make each quantum do less; problems before it (Lambert–Eaton, botulinum toxin) mean fewer quanta. Either way the safety factor shrinks, and once it drops below 1 the fibre stops firing.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> each disorder breaks one link in the chain. Problems on the muscle's side (myasthenia gravis, curare) make each packet do less; problems on the nerve's side (Lambert–Eaton, botulinum toxin) mean fewer packets.</p>
+        <p>Either way the safety margin shrinks, and once it drops below 1 the fibre stops firing.</p>
+      </div>
       <h3>Myasthenia gravis</h3>
       <p>Antibodies against the ACh receptor make the muscle lose receptors and flatten the fold crests; Fambrough and colleagues counted the receptors at patients' end-plates and found far fewer. Each quantum then opens fewer channels, so the miniature EPPs are small. A rested muscle may still work, but with the margin near 1 the normal run-down during use pushes EPPs below threshold: muscles weaken as they are used, often the eyelids and eye muscles first. In patients the receptor loss is usually greater than in this simulation, and the nerve makes up part of it by releasing more quanta per impulse (Plomp and colleagues). The treatments are acetylcholinesterase blockers such as pyridostigmine, and drugs that calm the immune attack.</p>
       <h3>Lambert–Eaton syndrome</h3>
@@ -547,7 +580,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A clinician cannot record from one end-plate, but can stimulate a nerve through the skin and record the whole muscle's response, the compound muscle action potential: the muscle's version of the nerve's compound action potential in the Extracellular Recording lesson. Its size counts how many fibres fired. In myasthenia gravis it shrinks during a slow 3 Hz train (a decrement); in Lambert–Eaton syndrome it starts small and grows with fast stimulation or after a brief hard contraction (an increment).</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a clinician can't record from one end-plate, but can stimulate a nerve through the skin and record the whole muscle's response, the compound muscle action potential. Its size counts how many fibres fired.</p>
+        <p>In myasthenia gravis it shrinks during a slow 3 Hz train (a decrement); in Lambert–Eaton syndrome it starts small and grows with fast stimulation or after a brief hard squeeze (an increment).</p>
+      </div>
       <h3>One fibre is all-or-none; the muscle is not</h3>
       <p>Each fibre either fires or fails, but the fibres of one muscle are not identical: some end-plates have more receptors or release more quanta than others. In the simulation each fibre's quanta × quantal size varies around the typical fibre's by about 30%. When the junctions are weak, the fibres with the least margin fail first, so the whole muscle's response falls away one fibre at a time.</p>
       <h3>Repetitive nerve stimulation</h3>
@@ -1359,6 +1395,8 @@ buildPlan();
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/nmj.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

@@ -159,6 +159,11 @@ select{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv ul{padding-left:20px}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
@@ -403,7 +408,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Pressing the skin stretches the membrane of a nerve ending, and stretch opens channels in it. They let positive ions in, mostly Na⁺, so the ending depolarizes. Press harder and more channels open: this depolarization, the receptor potential, grows with the press, the way an EPSP grows with the transmitter released.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> pressing the skin stretches the membrane of a nerve ending, and stretch pulls channels open, like a trapdoor tugged open by a rope. They let positive ions in, mostly Na⁺, so the ending depolarizes.</p>
+        <p>Press harder and more channels open: this depolarization, the <b>receptor potential</b>, grows with the press, the way an EPSP grows with the transmitter released.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A channel opened by force</h3>
       <p>The membrane of a touch ending holds <em>mechanically gated</em> channels. The main one in touch, and in the stretch receptors of muscle, is <b>Piezo2</b>: a large protein shaped like a three-bladed propeller that sits in the membrane and opens when the membrane around it is stretched. Mice without Piezo2 in their touch endings can hardly feel light touch at all.</p>
       <p>Piezo2 is a <em>cation</em> channel: it lets through Na⁺, K⁺ and some Ca²⁺. Like the AMPA channel in The Chemical Synapse, a channel that passes both Na⁺ (battery +60 mV) and K⁺ (battery −90 mV) has a battery in between, near 0 mV. We call it E<sub>rec</sub>, the receptor channels’ reversal potential.</p>
@@ -427,6 +437,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Graded, not all-or-none</h3>
       <p>The ending itself has few voltage-gated Na⁺ channels, so it does not fire: its voltage just follows the press, bigger for a bigger press and lasting as long as the channels stay open. That is why it is called a receptor (or generator) potential, and why it survives TTX, which blocks only the voltage-gated Na⁺ channels.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -439,7 +450,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The ending doesn’t fire. Its receptor current spreads to the first node of Ranvier on its axon, where there are plenty of voltage-gated Na⁺ channels, and the node fires whenever it is pushed past threshold. The harder it is pushed, the sooner it gets back to threshold after each spike, so a bigger receptor potential means a higher firing rate.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="A tipping bucket under a tap: it fills, tips over all at once, and starts filling again" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10 h34 v8 h-8"/><path d="M44 20 v30" stroke="var(--accent)" stroke-width="3" stroke-dasharray="3 3"/><path d="M28 72 H62 L60 90 H30 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M24 52 L30 92 H60 L66 52"/><path d="M45 92 v14 M30 106 H60"/><g transform="rotate(50 118 80)"><path d="M100 52 L106 92 H136 L142 52"/></g><path d="M132 92 q8 10 6 22" stroke="var(--accent)" stroke-width="2.4"/><text x="45" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">charging</text><text x="124" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">spike!</text></svg>
+        <p><b>The big idea:</b> the ending itself doesn't fire. Its current spreads to the first node on its axon, which is packed with Na⁺ channels, and the node fires whenever it's pushed past threshold.</p>
+        <p>It's the tipping bucket from the firing-rate lesson: the harder it's pushed, the faster it refills to threshold after each spike, so a bigger receptor potential means a higher firing rate.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Where the spike starts</h3>
       <p>The receptor current flows into the ending and spreads along the axon passively, as in Passive Properties: Space, shrinking with distance. The first node of Ranvier, where the myelin starts, is close enough to feel it, and it is packed with voltage-gated Na⁺ channels. It plays the part the axon initial segment plays in Summation and the Spike Trigger Zone: the place where the graded signal becomes spikes. In the simulation the ending and the node are lumped together as one patch of membrane, which is why the receptor potential chart is the node’s voltage with its Na⁺ channels blocked.</p>
       <h3>Threshold</h3>
@@ -456,6 +473,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Recording it</h3>
       <p>Adrian and Zotterman (1926) recorded from a single stretch receptor in a frog muscle: the spikes were all the same size, and pulling harder made them come faster. Katz (1950) then recorded the receptor potential itself, from a muscle spindle, and found it graded with the stretch and still there when the spikes were blocked.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -467,7 +485,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Doubling a light touch nearly doubles the response, but doubling a firm press adds only a little: most of the channels are already open, and the ending is already close to the channels’ battery. The response is compressed: over much of its range it grows roughly with the logarithm of the stimulus, so one axon can report presses from barely felt to firm.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> doubling a light touch nearly doubles the response, but doubling a firm press adds only a little: most of the channels are already open, and the ending is already close to the channels' battery.</p>
+        <p>The response is compressed, like a volume knob that's sensitive at the low end. So one axon can report presses from barely felt to firm.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Two things run out</h3>
       <p><b>The channels.</b> The fraction open can’t go past 1. In the model it rises with the depth s of the press as</p>
       <div class="eq">\[ P_\mathrm{open} = \frac{s}{s + s_{1/2}} \]</div>
@@ -481,6 +504,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Why it helps</h3>
       <p>An axon can’t fire faster than a few hundred spikes a second, yet you can feel presses that differ a hundredfold or more. Compressing the scale, so that each tenfold step in the press adds a similar amount to the rate instead of multiplying it by ten, fits that range into the rates one axon can fire. (The model’s Merkel ending compresses even more than that above about 100 µm, where nearly all its channels are open.) It is the same compression as the decibel scale for sound, and it is why you notice a change in a stimulus by its ratio, not its size: adding one candle to a dark room is obvious, adding one to a lit stadium is not. A stronger stimulus also recruits more endings, and their axons together extend the range further.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -492,7 +516,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Some endings keep firing for as long as a stimulus lasts and report how strong it is (slowly adapting); others fire only when it changes (rapidly adapting) and report movement and vibration. A Pacinian corpuscle does its adapting mechanically: its onion of capsule layers passes on quick changes and soaks up steady pressure.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 122" role="img" aria-label="A Pacinian corpuscle: layers like an onion around the nerve ending pass on quick changes and soak up steady pressure" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="74" cy="60" rx="14" ry="9" stroke="var(--muted)" stroke-width="1.2"/><ellipse cx="74" cy="60" rx="24" ry="17" stroke="var(--muted)" stroke-width="1.2"/><ellipse cx="74" cy="60" rx="34" ry="25" stroke="var(--muted)" stroke-width="1.2"/><ellipse cx="74" cy="60" rx="44" ry="33" stroke="var(--muted)" stroke-width="1.2"/><ellipse cx="74" cy="60" rx="54" ry="41" stroke="var(--muted)" stroke-width="1.2"/><path d="M74 60 H156" stroke="var(--accent)" stroke-width="2.6"/><path d="M74.0 4.0L74.0 18.0" stroke="var(--ink)" stroke-width="1.8"/><path d="M71.4 12.6L74.0 18.0L76.6 12.6" stroke="var(--ink)" stroke-width="1.8"/><text x="130" y="52" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">axon</text></svg>
+        <p><b>The big idea:</b> some endings keep firing for as long as a stimulus lasts and report how strong it is (slowly adapting); others fire only when it changes (rapidly adapting) and report movement and vibration. That's why you stop feeling your clothes but notice the moment something brushes you.</p>
+        <p>A Pacinian corpuscle adapts mechanically: its onion-like layers pass on quick changes and soak up steady pressure.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Four touch endings in the skin of your hand</h3>
       <table class="map">
         <tr><th>Ending</th><th>Adapts</th><th>Reports best</th></tr>
@@ -516,6 +546,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Why have both?</h3>
       <p>Each kind reports something the other leaves out. Merkel endings tell you that a pen is still in your hand and how hard you hold it; Pacinian corpuscles tell you that it has just touched the paper and feel the vibration of the nib running over it. Mountcastle and his colleagues showed that the vibration a person can just feel at about 250 Hz matches what a Pacinian fibre can just detect.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -531,7 +562,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every sense uses the same plan. The stimulus opens or closes channels in a receptor cell, the change in current makes a graded receptor potential, and spikes, somewhere along the way, carry the message to the brain. What differs is what opens the channels.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> every sense uses the same plan. The stimulus opens or closes channels in a receptor cell, the change in current makes a graded receptor potential, and spikes, somewhere along the way, carry the message to the brain.</p>
+        <p>What differs is what opens the channels: stretch, light, a chemical, heat.</p>
+      </div>
       <table class="map">
         <tr><th>Sense</th><th>Receptor cell</th><th>What the stimulus does</th><th>Receptor potential</th></tr>
         <tr><td>Touch, muscle stretch</td><td>nerve endings in skin and muscle</td><td>stretch opens Piezo2 channels</td><td>depolarizing</td></tr>
@@ -1243,6 +1277,8 @@ const Calc = (() => {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/sensory.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

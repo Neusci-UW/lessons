@@ -160,6 +160,11 @@ select{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv ul{padding-left:20px}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
@@ -384,7 +389,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A bristle is a seesaw with one very long side and one very short side. Push the long side a long way and the short side moves a tiny distance, but with great force. The neuron’s dendrite sits under the short side.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A seesaw with one long arm and one short one: a big movement at the long end becomes a tiny, forceful one at the short end" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M74 72 L82 58 L90 72 Z" fill="var(--bg)"/><path d="M8 40 L104 72" stroke-width="3"/><path d="M14.0 18.0L14.0 36.0" stroke="var(--accent)" stroke-width="2"/><path d="M11.4 30.6L14.0 36.0L16.6 30.6" stroke="var(--accent)" stroke-width="2"/><path d="M104.0 66.0L104.0 58.0" stroke="var(--accent)" stroke-width="2"/><path d="M106.6 63.4L104.0 58.0L101.4 63.4" stroke="var(--accent)" stroke-width="2"/><rect x="94" y="42" width="20" height="10" rx="2" fill="var(--accent)" fill-opacity=".3" stroke="var(--accent)"/><text x="36" y="18" text-anchor="start" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">big push</text><text x="104" y="34" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">dendrite</text><text x="104" y="96" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">tiny move, big force</text></svg>
+        <p><b>The big idea:</b> a bristle is a seesaw with one very long arm and one very short one. Push the long end a long way and the short end moves only a tiny distance, but with great force.</p>
+        <p>The neuron's dendrite sits under the short end, so a visible bend of the bristle becomes a squeeze of a few nanometres.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A stiff hair on a pivot</h3>
       <p>The shaft of a bristle is hollow cuticle, stiff enough that it does not bend under a light touch. It sits in a flexible socket and turns about it. The shaft carries on a little way past the pivot, and the tip of the sensory neuron’s dendrite is held against that short arm.</p>
       <h3>Distance is divided</h3>
@@ -400,6 +411,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>Let the bar turn by a small angle θ (in radians). A point at distance r from the pivot moves r·θ. So the tip moves D = L·θ and the short arm x = a·θ. Divide one by the other and θ cancels: x / D = a / L.</p>
         <p>For the force, balance the turning effects (torques) about the pivot when the bar is still: F<sub>tip</sub>·L = F<sub>arm</sub>·a, so F<sub>arm</sub> = F<sub>tip</sub>·L / a. Multiply the two results: F<sub>arm</sub>·x = F<sub>tip</sub>·D. The work is the same at both ends.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -412,7 +424,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each channel is tied to the cell’s skeleton by a tiny spring. Moving the membrane strains the spring, and a strained spring makes the channel more likely to be open. A little movement opens a few channels, more movement opens most of them, and after that there are none left to open.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> each channel is tied to the cell's skeleton by a tiny spring, like a trapdoor on a bungee cord. Moving the membrane stretches the spring, and a stretched spring tugs the channel open.</p>
+        <p>A little movement opens a few channels, more movement opens most of them, and after that there are none left to open, so the response levels off.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A channel opened directly by force</h3>
       <p>The channels in the dendrite’s tip are not opened by a transmitter or by voltage. They are opened mechanically, which is why the neuron answers within a fraction of a millisecond: there is no chain of chemical steps to wait for. In the fly the channel is called NOMPC. It has a long coiled tail that reaches from the membrane to the bundle of microtubules in the dendrite’s core, and that tail is the spring.</p>
       <h3>Open or shut is a matter of energy</h3>
@@ -428,6 +445,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{p_\mathrm{open}}{p_\mathrm{shut}} = e^{-\Delta E/kT} \]</div>
         <p>The spring makes ΔE fall in proportion to the movement: ΔE = −z (x − x<sub>1/2</sub>), which is zero when half are open. Since p<sub>shut</sub> = 1 − p<sub>open</sub>, solving for p<sub>open</sub> gives the equation above. The same curve describes a voltage-gated channel, with charge times voltage in place of force times distance.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -440,7 +458,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An open channel is a path for current, and current through a path is set by Ohm’s law: the conductance times the driving force. The bristle sets the conductance. The cells around the dendrite set an unusually large driving force.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> an open channel is a path for current, and the current is still open channels × push (lesson 2).</p>
+        <p>The bristle sets how many channels are open. The cells around the dendrite set an unusually big push: they bathe it in a K⁺-rich fluid that acts as an extra battery.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The lymph is a battery</h3>
       <p>The tip of the dendrite is not bathed in ordinary extracellular fluid. The support cells that built the bristle wall it off and pump K⁺ into the space around it. This fluid, the receptor lymph, is rich in K⁺ and sits at about +40 mV compared with the rest of the body. So the channels in the dendrite’s tip look out on +40 mV while the neuron’s cytoplasm is near −60 mV: a driving force of about 100 mV, carried in mostly by K⁺.</p>
       <h3>Ohm’s law, once more</h3>
@@ -456,6 +479,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ g_\mathrm{rest}(V_\mathrm{m} - E_\mathrm{rest}) + g_\mathrm{R}(V_\mathrm{m} - E_\mathrm{lymph}) = 0 \]</div>
         <p>Collect the terms with V<sub>m</sub> and divide by (g<sub>rest</sub> + g<sub>R</sub>). It is the same sum as for a synapse in The Chemical Synapse, with the lymph’s battery in place of the synapse’s.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -467,7 +491,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Hold the bristle still and the channels slowly close again, as if the neuron were getting used to the new position. It reports the push loudly when it happens and quietly, or not at all, while it lasts. Let go, and for a moment it is quieter than before.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> hold the bristle still and the channels slowly close again, as if the neuron were getting used to the new position, the way you stop feeling a shirt soon after you put it on.</p>
+        <p>It reports the push loudly when it happens and quietly, or not at all, while it lasts. Let go, and for a moment it's quieter than before.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The curve slides along</h3>
       <p>The springs do not stay strained. Over tens of milliseconds they relax toward the new position, which moves the whole S-shaped curve along the x axis. In the equation, x<sub>1/2</sub> grows by an amount x<sub>a</sub>:</p>
       <div class="eq">\[ p_\mathrm{o} = \frac{1}{1 + e^{-z\,(x - x_\mathrm{a} - x_{1/2})/kT}} \]</div>
@@ -477,6 +506,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>The depolarization the channels produce is a receptor potential: graded, bigger for a bigger push, like the one in Sensory Receptors. It spreads down the dendrite to where the axon starts, and there the usual rule applies: above threshold the neuron fires, and the further above, the faster. A 30 µm push leaves p<sub>o</sub> at 0.5 after adaptation, V<sub>m</sub> heading for −41 mV, and the neuron firing steadily at about 100 spikes per second.</p>
       <h3>Why adapt?</h3>
       <p>Because the curve slides to wherever the bristle rests, its steep part is always near the present position. The neuron stays sensitive to a new small movement whether the bristle is standing free or already bent by a wing or a neighbour.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -489,7 +519,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The hair cells in your inner ear work the same way as a fly’s bristle neuron: a lever, springs on channels, and a K⁺-rich fluid as the battery. Hearing and balance are this lesson at a smaller size and a higher speed.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the hair cells in your inner ear work the same way as a fly's bristle neuron: a lever, springs on channels, and a K⁺-rich fluid as the battery.</p>
+        <p>Hearing and balance are this lesson at a smaller size and a higher speed.</p>
+      </div>
       <h3>The same three parts</h3>
       <table>
         <thead><tr><th></th><th>Fly bristle</th><th>Hair cell in your ear</th></tr></thead>
@@ -807,6 +840,8 @@ const Calc = (() => {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/bristle.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

@@ -161,6 +161,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv li{margin-bottom:6px}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -403,7 +408,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every spike lets a little K⁺ out of the neuron. For the intracellular K⁺ that is a drop in the ocean. In the extracellular space, the thin film of fluid between brain cells, it adds up fast. More extracellular K⁺ makes E<sub>K</sub> less negative, so the neurons sit closer to threshold.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> every spike lets a little K⁺ out of the neuron. For the cell's own K⁺ that's a drop in the ocean. But the space between brain cells is only a thin film of fluid, like a puddle, so there it adds up fast.</p>
+        <p>More K⁺ in that film makes E<sub>K</sub> less negative (lesson 1), so the neurons drift closer to threshold.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>An intracellular drop, an extracellular flood</h3>
       <p>To bring the voltage back down after a spike, K⁺ has to leave the cell: at least enough charge to swing the membrane’s capacitor back by about 100 mV. That is about 10<sup>−12</sup> mol of K⁺ for each cm² of membrane. For a thin axon 1 µm across, this lowers intracellular [K⁺] by about 0.04 mM, out of 140 mM: nothing.</p>
       <p>The same K⁺ goes into a much smaller space. Brain cells are packed so closely that the fluid between them is only about a fifth of the tissue (Nicholson and Syková), so the space around that axon is a quarter of its own volume. The K⁺ raises [K⁺]<sub>o</sub> by about 0.17 mM, four times as much as it lowered intracellular [K⁺], and on top of only 3 mM: a 6 % rise from a single spike if every fibre nearby fires. The simulation uses 0.05 mM per spike, as if about a third of them fire each time.</p>
@@ -431,6 +441,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \Delta[\mathrm{K^+}]_o = f\,\Delta K\,\tau, \qquad \frac{1}{\tau} = \frac{1}{\tau_d} + \frac{1}{\tau_a} \]</div>
         <p>That is Ohm’s law, V = I R, in another form: a steady input times a time constant. At 20 Hz: f ΔK = 1 mM/s, τ = 1/(1/10 + 1/1.5) = 1.30 s, so the rise is 1.3 mM, to 4.3 mM, reached within a few seconds. Without the astrocytes τ = 10 s: the rise would level off 10 mM above rest, at 13 mM, but 10 s of firing gets only 63 % of the way there, to 9.3 mM.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -442,7 +453,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Astrocytes are leaky to K⁺ and almost nothing else, and they are joined into one big network. Where extracellular K⁺ piles up, it flows into the network; it flows back out wherever K⁺ is normal, or into the blood. The network works like a wire that carries the extra K⁺ away.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> astrocytes let K⁺ through and almost nothing else, and they're joined into one big network, like a sponge soaking up a spill.</p>
+        <p>Where K⁺ piles up, it flows into the network; it flows back out wherever K⁺ is normal, or into the blood. The network works like a drain pipe that carries the extra K⁺ away.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A cell that is almost all K⁺ channels</h3>
       <p>An astrocyte’s membrane is packed with one kind of channel open at rest, the inward-rectifier K⁺ channel Kir4.1, and has almost no others. So its voltage sits close to E<sub>K</sub>, about −90 mV, and follows E<sub>K</sub> when [K⁺] around it changes. Orkand, Nicholls and Kuffler found exactly this: when nerve impulses raised the K⁺ around glial cells, the glia depolarized by the amount the Nernst equation predicts.</p>
       <h3>Ohm’s law at both ends</h3>
@@ -463,6 +479,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \text{uptake} = \frac{[\mathrm{K^+}]_o - 3\ \mathrm{mM}}{\tau_a} \]</div>
         <p>More Kir4.1 channels (bigger g), or a bigger network to share the K⁺ with, make τ<sub>a</sub> shorter. The simulation uses this straight-line form, with τ<sub>a</sub> = 1.5 s at 100 % uptake.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -473,7 +490,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Glutamate isn’t broken down in the cleft. It spreads out of the cleft within a millisecond, and transporters packed on the astrocyte wrapped around the synapse grab it before it can reach other synapses. That keeps each synapse’s message short and private. Block the transporters and a little glutamate lingers: too little for AMPA receptors, plenty for NMDA receptors.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> glutamate isn't broken down in the cleft. It spreads out within a millisecond, and pumps packed on the astrocyte wrapped around the synapse vacuum it up before it reaches other synapses.</p>
+        <p>That keeps each synapse's message short and private. Block the pumps and a little glutamate lingers: too little for AMPA receptors, but plenty for the more sensitive NMDA receptors.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Transporters, not enzymes</h3>
       <p>Acetylcholine is split by an enzyme in the cleft (The Chemical Synapse). Glutamate is instead carried into cells by transporters, mostly two on astrocytes: EAAT1 (GLAST) and EAAT2 (GLT-1), which does most of the brain’s glutamate uptake. Each glutamate is carried in together with 3 Na⁺ and 1 H⁺ while 1 K⁺ goes out, so the Na⁺ gradient that the Na⁺/K⁺ pump maintains powers the uptake. Bergles and Jahr recorded these transporters’ currents in astrocytes every time a nearby synapse released glutamate. In the astrocyte, glutamate becomes glutamine, which goes back to the neurons to be made into glutamate again.</p>
       <h3>First diffusion, then capture</h3>
@@ -493,6 +515,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{dr_\mathrm{AMPA}}{dt} = 1.1\,[\mathrm{Glu}]^2\,(1 - r_\mathrm{AMPA}) - 0.19\,r_\mathrm{AMPA}, \qquad \frac{dr_\mathrm{NMDA}}{dt} = 0.072\,[\mathrm{Glu}]\,(1 - r_\mathrm{NMDA}) - 0.0066\,r_\mathrm{NMDA} \]</div>
         <p>The charge each kind of receptor lets through is in proportion to the area under its curve; the readouts compare that area over 500 ms with the area when every transporter works.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -504,7 +527,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Glia are as numerous as neurons. Astrocytes keep the space around neurons clean and link them to the blood; oligodendrocytes and Schwann cells insulate axons with myelin; microglia defend the brain and tidy up its connections.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> glia are as numerous as neurons, and each kind has a job: astrocytes are the cleaners and suppliers, keeping the space around neurons clean and linking them to the blood; oligodendrocytes and Schwann cells are the electricians, insulating axons with myelin; microglia are the security guards and gardeners, defending the brain and pruning its connections.</p>
+      </div>
       <h3>How many?</h3>
       <p>Textbooks used to say glia outnumber neurons ten to one. Counting the cells of whole human brains gave about 86 billion neurons and about as many other cells (Azevedo and colleagues), so glia are about half the cells, not nine-tenths.</p>
       <table class="map">
@@ -1260,6 +1285,8 @@ readColors();
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/glia.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

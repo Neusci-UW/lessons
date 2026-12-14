@@ -42,6 +42,8 @@
   const LESSONS = {
     'membrane_potential.html': {
       all: 'the batteries E<sub>K</sub>, E<sub>Na</sub> and E<sub>Cl</sub> and the resting voltage: where V sits before any input, and where each open channel pulls it.' },
+    'driving_force.html': {
+      all: 'the driving force V − E: which way each ion flows through its open channels, and how hard it is pushed.' },
     'pump.html': {
       all: 'the concentration differences behind every battery: what keeps E<sub>K</sub> and E<sub>Na</sub> from running down.' },
     'rc_membrane.html': {
@@ -107,7 +109,7 @@
   // Where the lessons apply, most general first. The landing page puts these headings over its list:
   // a new one wherever the course's next lesson is in another group.
   const GROUPS = [
-    ['Whole neuron', ['membrane_potential.html', 'pump.html', 'rc_membrane.html']],
+    ['Whole neuron', ['membrane_potential.html', 'driving_force.html', 'pump.html', 'rc_membrane.html']],
     ['Dendrite and axon as cables', ['passive_space.html']],
     ['Spike', ['action_potential.html', 'hodgkin_huxley.html', 'firing.html', 'extracellular.html']],
     ['Synapse', ['synapse.html', 'vesicle_release.html', 'nmj.html', 'electrical_synapses.html', 'neuromodulation.html']],

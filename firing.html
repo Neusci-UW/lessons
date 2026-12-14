@@ -144,6 +144,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -354,7 +359,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> After a spike the voltage is back below threshold. The current you are still putting in charges the membrane back up, the same charging as the RC circuit in Passive Properties: Time. When it reaches threshold, the next spike fires, and the cycle starts again. The time that recharging takes is the gap between spikes. More current charges faster, so the gaps shrink and the rate goes up.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="A tipping bucket under a tap: it fills, tips over all at once, and starts filling again" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10 h34 v8 h-8"/><path d="M44 20 v30" stroke="var(--accent)" stroke-width="3" stroke-dasharray="3 3"/><path d="M28 72 H62 L60 90 H30 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M24 52 L30 92 H60 L66 52"/><path d="M45 92 v14 M30 106 H60"/><g transform="rotate(50 118 80)"><path d="M100 52 L106 92 H136 L142 52"/></g><path d="M132 92 q8 10 6 22" stroke="var(--accent)" stroke-width="2.4"/><text x="45" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">charging</text><text x="124" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">spike!</text></svg>
+        <p><b>The big idea:</b> picture a tipping bucket under a tap: it fills, tips over all at once, and starts filling again.</p>
+        <p>After a spike the voltage is back below threshold. The current you're still putting in charges the membrane back up, the same charging as in lesson 3. When it reaches threshold, the next spike fires and the cycle repeats. Open the tap wider (more current) and the bucket fills faster, so the spikes come closer together.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Rate, not size</h3>
       <p>Past threshold every spike is the same full size (the Hodgkin–Huxley lesson’s all-or-none). So a neuron can’t say “a stronger input” with a bigger spike. What it can change is how many spikes it fires per second: its <b>firing rate</b>.</p>
       <h3>Recharging, by Ohm’s law</h3>
@@ -372,6 +383,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ e^{-T/\tau} = \frac{V_\infty - V_\text{th}}{V_\infty - V_\text{reset}} \quad\Rightarrow\quad T = \tau \ln\frac{V_\infty - V_\text{reset}}{V_\infty - V_\text{th}}, \qquad f = \frac{1}{t_\text{ref} + T} \]</div>
         <p>When V<sub>∞</sub> is only just above V<sub>th</sub>, the bottom of the fraction is tiny, the logarithm is large, and the cell fires slowly. As I grows, the fraction approaches 1, the logarithm approaches 0, and f approaches 1/t<sub>ref</sub>. The integrate-and-fire calculator at the bottom of the page works this out for any numbers you choose.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -384,7 +396,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Run steps of different sizes and plot each one’s rate against its current: that is the cell’s f–I curve. Below the rheobase it is flat at zero. Above it the rate climbs, steeply at first, then more slowly, and it flattens out at a ceiling of a few hundred spikes per second. The slope tells you how many extra spikes per second each extra bit of current buys.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 124" role="img" aria-label="Firing rate against input current: zero until the rheobase, then rising and levelling off at a ceiling" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 104 H152 M18 104 V12" stroke-width="1.2"/><path d="M18 104 H56 C70 60 96 36 148 30" stroke="var(--accent)" stroke-width="2.4"/><path d="M18 26 H152" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="150" y="20" text-anchor="end" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">ceiling</text><text x="56" y="116" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">rheobase</text><text x="22" y="12" text-anchor="start" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">rate</text><text x="120" y="116" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">current</text></svg>
+        <p><b>The big idea:</b> give the cell steps of current of different sizes and count its spikes per second for each: plotted against current, that's the cell's <b>f–I curve</b>.</p>
+        <p>Below a minimum current, the rheobase, there are no spikes at all. Above it the rate climbs, steeply at first, then more slowly, until it levels off at a ceiling. The slope says how many extra spikes per second each extra bit of current buys.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Reading the curve</h3>
       <ul>
         <li><b>Where it leaves zero:</b> the rheobase, the smallest current that keeps the cell firing. A cell with more leak (bigger g<sub>L</sub>, smaller R) needs more current: Ohm’s law again.</li>
@@ -402,6 +420,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ T \approx \tau\,\frac{V_\text{th} - V_\text{reset}}{V_\infty - V_\text{th}} \approx \frac{C\,(V_\text{th} - V_\text{reset})}{I} \]</div>
         <p>which is just the capacitor’s rule from Passive Properties: Time: charging C by ΔV = V<sub>th</sub> − V<sub>reset</sub> with a current I takes C·ΔV/I. Then the rate rises in a straight line, f ≈ I/(C·ΔV): with C = 1 µF/cm² and ΔV = 15 mV, about 67 spikes/s per µA/cm². Last, t<sub>ref</sub> takes over and bends the line flat, toward 1/t<sub>ref</sub>.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -414,7 +433,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Right after a spike the cell can’t fire again straight away: its Na⁺ channels are still plugged by inactivation and its K⁺ channels are still open. It takes a few milliseconds to recover. However hard you push, the spikes can’t come closer than that, so the rate tops out at a few hundred spikes per second.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> right after a spike the cell needs a moment to reset, like a camera flash that has to recharge before it can fire again. Its Na⁺ channels are still plugged and its K⁺ channels still open.</p>
+        <p>However hard you push, the spikes can't come closer than that recovery time, so the rate tops out at a few hundred spikes per second.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The refractory period</h3>
       <p>As in the Hodgkin–Huxley lesson: during a spike the Na⁺ channels’ h gates close (inactivation) and the K⁺ channels’ n gates open. Until h has reopened and n has closed again, fewer Na⁺ channels are available and extra K⁺ current flows out. For about a millisecond no current can fire another spike (the <b>absolute</b> refractory period); for a few milliseconds more only a larger current can (the <b>relative</b> refractory period).</p>
       <p>A worked number: in the regular-spiking cell at 25 µA/cm² the spikes come about 3.1 ms apart, 1 ÷ 3.1 ms ≈ 320 spikes/s. Ten times the threshold current, and the rate has nearly stopped rising.</p>
@@ -427,6 +451,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ f = \frac{1}{t_\text{ref} + T} \;<\; \frac{1}{t_\text{ref}} \]</div>
         <p>With t<sub>ref</sub> = 3 ms the ceiling is 1/0.003 s ≈ 330 spikes/s. In a real cell (and in the model) t<sub>ref</sub> isn’t a fixed number: a bigger current can fire the cell earlier in the relative refractory period, which is why the rate keeps creeping up a little.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -438,7 +463,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Some K⁺ channels open so slowly that one spike barely moves them, but each spike opens a few more, and between spikes they close only slowly. Over a train of spikes they build up. The K⁺ current they let out works against your current, so each recharge takes longer and the cell slows down, though the input hasn’t changed. That is <b>adaptation</b>.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> some K⁺ channels open so slowly that one spike barely moves them, but each spike opens a few more, and they close only slowly. Over a train of spikes they build up, like a brake that tightens a little more each time.</p>
+        <p>The K⁺ current they let out works against your input, so each recharge takes longer and the cell slows down even though the input hasn't changed. That's <b>adaptation</b>.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The M current</h3>
       <p>In the model the slow channels are <b>M channels</b>, made of K<sub>V</sub>7 (KCNQ2 and KCNQ3) proteins. They open with depolarization, over tens to hundreds of milliseconds. Their current is Ohm’s law with a battery, like every channel since the Membrane Potential lesson:</p>
       <div class="eq">\[ I_M = \bar g_M\, p\,(V - E_K) \]</div>
@@ -458,6 +488,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \delta\,(1 - p) \approx p\,\frac{T}{\tau_p} \quad\Rightarrow\quad p \approx \frac{f\,\delta\,\tau_p}{1 + f\,\delta\,\tau_p}, \qquad f = \frac{1}{T} \]</div>
         <p>So the faster the cell fires, the more M channels end up open, and the more it is slowed: adaptation pushes back hardest on high rates. Because τ<sub>p</sub> is long, the build-up takes many spikes, which is why the slowing is gradual.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -470,7 +501,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Some cells fire in groups of spikes: bursts. In the bursting cell here, T-type Ca²⁺ channels open at voltages just above rest and let Ca²⁺ in. That gives a slow hump of depolarization, and a few fast Na⁺ spikes ride on top of it. But T channels inactivate if the cell sits depolarized, and only recover when it is held more negative. So the same cell bursts when it rests low and fires single spikes when it rests high.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> some cells fire in clusters of spikes: bursts. Here, T-type Ca²⁺ channels open just above rest and let Ca²⁺ in, giving a slow hump of depolarization with a few fast Na⁺ spikes riding on top, like surfers on a wave.</p>
+        <p>But T channels shut down if the cell sits depolarized, and only recover when it's held more negative. So the same cell bursts when it rests low and fires single spikes when it rests high.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The T channel</h3>
       <p>Its current is Ohm’s law with a Ca²⁺ battery, E<sub>Ca</sub> ≈ +120 mV:</p>
       <div class="eq">\[ I_T = \bar g_T\, m^2 h\,(V - E_\mathrm{Ca}) \]</div>
@@ -484,6 +520,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ m_\infty = \frac{1}{1 + e^{-(V + 59)/6.2}}, \qquad h_\infty = \frac{1}{1 + e^{(V + 83)/4}}, \qquad \frac{dh}{dt} = \frac{h_\infty(V) - h}{\tau_h(V)} \]</div>
         <p>At −84 mV, h<sub>∞</sub> = 1/(1 + e<sup>−0.25</sup>) ≈ 0.56; at −67 mV, h<sub>∞</sub> = 1/(1 + e<sup>4</sup>) ≈ 0.02. The channel conducts only when both are open, m²h, so it opens in a window: V must first sit low (to open h) and then rise (to open m). A burst closes its own window: the hump of depolarization closes h again, and the cell needs another spell at low voltage before it can burst again.</p>
       </details>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -496,7 +533,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> The firing rate is how much of the nervous system reports “how much”: how strong a touch is, how hard a muscle should pull. The shape of a cell’s f–I curve, and whether and how it adapts or bursts, decides what it does with its input. Many drugs work by changing exactly these channels.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> firing rate is how much of the nervous system says "how much": how strong a touch is, how hard a muscle should pull.</p>
+        <p>The shape of a cell's f–I curve, and whether it adapts or bursts, decides what it does with its input. Many drugs work by changing exactly these channels.</p>
+      </div>
       <h3>Rate codes</h3>
       <p>A sensory neuron fires faster for a stronger stimulus (Sensory Receptors: from Stimulus to Spikes). A motor neuron fires faster to make its muscle fibres pull harder (The Neuromuscular Junction). In each case the message is in the rate, read off by the downstream cell, which adds up the synaptic potentials the spikes cause (Summation and the Spike Trigger Zone).</p>
       <h3>Different cells for different jobs</h3>
@@ -1228,6 +1268,8 @@ const FIRE = (() => {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/firing.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

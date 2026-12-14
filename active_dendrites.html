@@ -158,6 +158,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv ul{padding-left:20px}
 .deriv li{margin-bottom:4px}
@@ -497,7 +502,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> In Passive Properties: Space each short piece of dendrite was a patch of membrane, a resistor with its battery (the leak) plus a capacitor, joined to its neighbours by the resistance of the cytoplasm. Here each piece just gets more resistors: one for each kind of channel, each with its own battery, and some of them change with the voltage, as in The Hodgkin–Huxley Model. Each one still obeys Ohm's law: its current is its conductance times its driving force, I = g (V − E).</p>
+      <div class="gist">
+        <p><b>The big idea:</b> it's the same leaky hose as in Passive Properties: Space, with one change: some of the holes now open and close by themselves as the voltage changes, as in The Hodgkin–Huxley Model.</p>
+        <p>Each kind of channel is still a resistor with its own battery, and its current is still open channels × push (lesson 2). The dendrite just has more kinds of them.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>One piece of dendrite</h3>
       <p>For piece \(k\), current arriving along the cytoplasm from its two neighbours either charges its capacitor or leaves through its channels:</p>
       <div class="eq">\[ C\,\frac{dV_k}{dt} = g_c\,(V_{k-1} - V_k) + g_c\,(V_{k+1} - V_k) - \sum_\text{channels} g_x(V_k, t)\,(V_k - E_x) \]</div>
@@ -518,6 +528,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>Each dendrite is cut into 60 pieces 10 µm long, each with the equation above. The page steps time forward by 0.025 ms (0.05 ms in part 3), writing every piece's equation at the end of the step (implicitly), so the voltages in a dendrite form a chain of equations that can be solved exactly, from the tip inward (the Thomas algorithm). The cell body's equation joins the 20 chains. The gates move by the same steps, with Traub and Miles' rates for the Na⁺ and K⁺ channels, in the form Pospischil and colleagues used for cortical neurons.</p>
         <p>Dendrites that receive the same inputs behave identically, so the page solves one of each kind and counts its current into the cell body as many times as there are of them. With inputs on 6 of the 20 dendrites, it solves one dendrite with an input (×6) and one without (×14). This is exact, not an approximation: spread inputs really are simulated on separate dendrites, and a run takes a few tens of milliseconds.</p>
       </details>
+      </details>
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
@@ -528,7 +539,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> When the cell fires, the intracellular voltage at its cell body suddenly becomes about 90 mV more positive than in the dendrites. By Ohm's law current flows along the cytoplasm from high to low, out into the dendrites, and charges them. In a passive dendrite that is all, and a quick spike fades fast. With Na⁺ channels in the dendrite, each stretch the spike reaches opens its own Na⁺ channels and adds inward current, boosting the spike as it goes. Dendrites have fewer Na⁺ channels than an axon, so the spike is boosted, not fully rebuilt, and still shrinks with distance.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> when the cell fires, its cell body suddenly jumps about 90 mV above the dendrites. Current flows from high to low, out into the dendrites, and charges them.</p>
+        <p>In a plain, passive dendrite a quick spike fades fast, like a shout down a long corridor. With some Na⁺ channels in the dendrite, each stretch the spike reaches adds a little current of its own, like people along the corridor repeating the shout more quietly. So the spike is boosted as it goes, but still shrinks with distance.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Where it starts and where it goes</h3>
       <p>A spike starts in the axon initial segment, where Na⁺ channels are densest (Summation and the Spike Trigger Zone). It runs forward down the axon, and it also spreads backwards, through the cell body and out into the dendrites. Stuart and Sakmann showed this in 1994 by recording from the cell body and the apical dendrite of the same neuron at once: the spike reached the dendrite later and smaller, and TTX on the dendrite made it much smaller still.</p>
       <h3>A quick number</h3>
@@ -544,6 +560,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </details>
       <h3>Why it matters</h3>
       <p>The back-propagating spike tells every synapse on the dendrites that the cell has just fired. Its depolarization adds to a recent EPSP and helps drive Mg²⁺ out of that synapse's NMDA receptors, letting Ca²⁺ in: the coincidence that triggers LTP in Spines and Plasticity. Because it shrinks with distance (and shrinks more when the cell fires fast, as the dendrites' Na⁺ channels inactivate), synapses far out hear less of it.</p>
+      </details>
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
@@ -555,7 +572,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> An NMDA receptor's pore is plugged by a Mg²⁺ ion at rest, and the plug falls out as the intracellular side becomes more positive. One input on a branch depolarizes it only a little. Ten inputs on the same thin branch depolarize it a lot, which unplugs their NMDA receptors, which lets in more current, which depolarizes it more: positive feedback, like Na⁺ channels at threshold, but slower and local to the branch. Spread the same inputs over many branches and none of them depolarizes enough to start it.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A loop: the voltage moves the channels, the channels move the current, and the current moves the voltage" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="64" r="36" stroke="var(--muted)" stroke-dasharray="4 4"/><path d="M107.7 39.9L114.7 52.1" stroke="var(--accent)" stroke-width="2.2"/><path d="M109.7 48.7L114.7 52.1L114.2 46.1" stroke="var(--accent)" stroke-width="2.2"/><path d="M87.0 100.0L73.0 100.0" stroke="var(--accent)" stroke-width="2.2"/><path d="M78.4 97.4L73.0 100.0L78.4 102.6" stroke="var(--accent)" stroke-width="2.2"/><path d="M45.3 52.1L52.3 39.9" stroke="var(--accent)" stroke-width="2.2"/><path d="M51.9 45.9L52.3 39.9L47.4 43.3" stroke="var(--accent)" stroke-width="2.2"/><text x="80" y="22" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">voltage</text><text x="126" y="104" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">channels</text><text x="34" y="104" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">current</text></svg>
+        <p><b>The big idea:</b> an NMDA receptor's pore is corked by a Mg²⁺ ion at rest, and the cork pops out as the voltage rises.</p>
+        <p>One input on a branch barely nudges the voltage. Ten inputs on the same thin branch nudge it a lot, which pops their corks, which lets in more current, which raises the voltage more: a runaway loop, like Na⁺ channels at threshold but slower and confined to that branch.</p>
+        <p>Spread the same ten inputs over many branches and none of them gets enough of a nudge to start it. Where inputs land matters, not just how many.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>The Mg²⁺ block</h3>
       <p>The share of NMDA receptors free of Mg²⁺ depends on the voltage and on the extracellular Mg²⁺ concentration. The page uses Jahr and Stevens' fit (V in mV):</p>
       <div class="eq">\[ B(V) = \frac{1}{1 + \dfrac{[\text{Mg}^{2+}]}{3.57\ \text{mM}}\; e^{-0.062\,V}}, \qquad I_\text{NMDA} = \bar g_\text{NMDA}(t)\; B(V)\,(V - 0) \]</div>
@@ -569,6 +593,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{dI_\text{NMDA}}{dV} = \bar g\,B\,\bigl[\,1 + 0.062\,V\,(1 - B)\,\bigr] \]</div>
         <p>The bracket is negative whenever \(V\,(1 - B) < -16\) mV, which with 1 mM Mg²⁺ holds from rest up to about −27 mV. There the current becomes <i>more</i> inward as V rises: a negative slope. Every other current in the branch (the leak, the cell body pulling back along the dendrite) has a positive slope and opposes it. When the inputs' \(\bar g\) is small, the positive slopes win and the branch settles near rest; when it is large enough, the total slope turns negative and any push sets off the run-up, which stops only where the NMDA current's slope turns positive again, near −25 mV. The calculator below draws this I–V curve and shades its negative-slope part.</p>
       </details>
+      </details>
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
@@ -581,7 +606,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> HCN channels work backwards from most voltage-gated channels: they open when the voltage goes down, and close, slowly, when it goes up. Their battery is near −30 mV, so at rest the few that are open let in a small inward current, I<sub>h</sub>. An EPSP far out depolarizes the membrane and, over tens of ms, closes some of them. Losing inward current pulls the voltage back down, cutting the EPSP short, so far-off EPSPs stay brief and pile up less.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> HCN channels work backwards: they open when the voltage goes down and close, slowly, when it goes up. At rest the few that are open let in a small inward current.</p>
+        <p>An EPSP far out raises the voltage and, over tens of milliseconds, closes some of them. Losing that inward current pulls the voltage back down, like a shock absorber, cutting the EPSP short. So far-off inputs stay brief and pile up less.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Two effects</h3>
       <ul>
         <li><b>At rest,</b> the open HCN channels are extra conductance, a leakier membrane. Far out (350 µm) they add about 0.017 mS/cm² to the leak's 0.05, so the membrane's time constant falls from about 20 ms to \(1/(0.05 + 0.017) \approx 15\) ms.</li>
@@ -592,6 +622,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>The HCN current obeys Ohm's law, with q the share of channels open:</p>
         <div class="eq">\[ I_h = \bar g_h\, q\, (V - E_h), \qquad \frac{dq}{dt} = \frac{q_\infty(V) - q}{\tau_q}, \qquad q_\infty(V) = \frac{1}{1 + e^{(V + 82)/8}} \]</div>
         <p>Near rest, \(V - E_h \approx -32\) mV: \(I_h\) is inward. When an EPSP raises V, \(q_\infty\) falls and q follows it over \(\tau_q \approx 40\) ms. The change in current is \(\Delta I_h \approx \bar g_h\,(V - E_h)\,\Delta q\): a negative driving force times a negative \(\Delta q\), a positive (outward) change. It grows over tens of ms, so it arrives as the EPSP is falling, and pulls it down. Block the channels and both effects go: the membrane is less leaky, rest drops to the leak's −70 mV, and nothing hurries the EPSPs' tails.</p>
+      </details>
       </details>
     </div>
     <aside class="try" aria-label="Try it">
@@ -604,7 +635,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A neuron is not a bag that simply adds up its inputs. Its dendrites amplify some inputs and damp others, depending on where they land and when, and they tell their synapses when the cell has fired. That shapes what a neuron computes, how its synapses learn, and how several common drugs act.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a neuron isn't a bag that simply adds up its inputs. Its dendrites amplify some inputs and damp others, depending on where they land and when, and they tell their synapses when the cell has fired.</p>
+        <p>That shapes what a neuron computes, how its synapses learn, and how several common drugs act.</p>
+      </div>
       <h3>Learning</h3>
       <p>A synapse strengthens (LTP) when its NMDA receptors pass enough Ca²⁺, which takes glutamate and depolarization at once. The back-propagating spike supplies the depolarization when the cell fires just after the synapse: input, then output, strengthens the input (Spines and Plasticity). An NMDA spike can supply it too, without the cell firing at all, which may let inputs that arrive together on one branch strengthen together.</p>
       <h3>Computing</h3>
@@ -1465,6 +1499,8 @@ const fmtSpeed = s => (s < 1 ? s.toFixed(2) : s < 10 ? s.toFixed(1) : s.toFixed(
 })();
 </script>
 <!-- Fill-in boxes for every slider -->
+<script src="cards/active_dendrites.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

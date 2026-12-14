@@ -162,6 +162,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .worked{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
@@ -373,7 +378,13 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> At rest, Na⁺ trickles in and K⁺ trickles out through the leak channels, all the time. The concentrations stay put only because the pump carries the same amounts back, using ATP. Think of a leaky boat with a bilge pump: the water level is steady because the pumping matches the leaking, not because nothing moves.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 126" role="img" aria-label="A leaky boat with a bilge pump: the water level stays steady because pumping matches leaking" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 60 H150 L130 98 H30 Z" fill="var(--bg)"/><path d="M24 84 H136 L130 98 H30 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M70 98 v10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="2 3"/><path d="M112 86 V40 H138 V48"/><path d="M138 50 q4 10 10 14" stroke="var(--accent)" stroke-width="2.4"/><rect x="104" y="64" width="16" height="16" rx="2"/><text x="66" y="120" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">leak in</text><text x="120" y="34" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">pump out</text></svg>
+        <p><b>The big idea:</b> at rest, Na⁺ trickles in and K⁺ trickles out through the leak channels, all the time. The concentrations stay put only because the pump carries the same amounts back, using ATP.</p>
+        <p>Think of a leaky boat with a bilge pump: the water level is steady because the pumping matches the leaking, not because nothing moves.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Each leak is Ohm’s law</h3>
       <p>As in the Membrane Potential lesson, each ion’s channels are a resistor (conductance g) in series with a battery (that ion’s Nernst potential E). The current through them is Ohm’s law: the conductance times the driving force, how far V is from that battery.</p>
       <div class="eq">\[ I_\text{Na} = g_\text{Na}\,(V - E_\text{Na}), \qquad I_\text{K} = g_\text{K}\,(V - E_\text{K}) \]</div>
@@ -389,6 +400,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
         <p>For a cell body of radius 10 µm (10⁻³ cm), A/Vol = 3000 cm⁻¹, and 1 µA/cm² of one ion changes its concentration by 10⁻⁶ / 96,485 × 3000 = 3.1 × 10⁻⁸ mol/cm³ each second: 0.031 mM per second.</p>
         <p>Without the pump, the Na⁺ leak of 1.86 µA/cm² would add 1.86 × 0.031 = 0.058 mM a second, about 3.5 mM a minute. [Na⁺]<sub>i</sub> starts at 12 mM, so it would nearly double in 4 minutes; [K⁺]<sub>i</sub>, losing as much K⁺ but starting at 140 mM, would drop by only a tenth. A thin axon of radius 0.5 µm has twenty times the area per volume, so the same leak changes it twenty times faster.</p>
       </details>
+      </details>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
       <p><button class="chip" data-try="rest">At rest</button> Na⁺ in and Na⁺ out are the same line.</p>
@@ -400,7 +412,12 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each cycle pushes three positive charges out and brings two back, so one net positive charge leaves. The pump is therefore a small, steady outward current. That current alone makes the intracellular side a few millivolts more negative, but the pump’s bigger job is indirect: keeping the batteries E<sub>Na</sub> and E<sub>K</sub> where they are.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> each pump cycle pushes three positive charges out and brings two back, so one net positive charge leaves. The pump is therefore a small, steady outward current.</p>
+        <p>That current alone makes the intracellular side a few millivolts more negative. The pump's much bigger job is indirect: keeping the batteries E<sub>Na</sub> and E<sub>K</sub> charged.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Add it to the balance of currents</h3>
       <p>At a steady voltage all the currents across the membrane add to zero (otherwise the membrane’s capacitor would keep charging). With the pump’s current included:</p>
       <div class="eq">\[ g_\text{Na}(V - E_\text{Na}) + g_\text{K}(V - E_\text{K}) + I_\text{pump} = 0 \]</div>
@@ -418,6 +435,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       </details>
       <h3>How to see the pump’s current</h3>
       <p>Block the pump suddenly and V jumps up by that share at once, long before any concentration has had time to change. A fast jump like this, followed by a slow drift, is the mark of an electrogenic pump.</p>
+      </details>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
       <p><button class="chip" data-try="ouabain">Block the pump</button> The 10 mV jump at 1 minute is the pump’s own current going.</p>
@@ -428,7 +446,12 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Block the pump and nothing collapses at once. Na⁺ creeps in and K⁺ creeps out, the batteries E<sub>Na</sub> and E<sub>K</sub> slowly shrink, and the cell depolarizes, faster and faster. How fast depends on the cell’s size: small cells and thin axons run down first. If Cl⁻ can cross, the cell also swells.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> block the pump and nothing collapses at once, just as a boat whose pump fails doesn't sink in a second.</p>
+        <p>Na⁺ creeps in and K⁺ creeps out, the batteries E<sub>Na</sub> and E<sub>K</sub> slowly shrink, and the cell depolarizes, faster and faster. Small cells and thin axons, small boats, run down first. If Cl⁻ can cross, the cell also swells.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A fast part and a slow part</h3>
       <p>At once, the pump’s own current is gone: V jumps about 10 mV. Then, over tens of minutes, the concentrations run down. E<sub>Na</sub> falls first: [Na⁺]<sub>i</sub> starts small, so each millimole that leaks in is a big fraction of it. E<sub>K</sub> falls later, because [K⁺]<sub>i</sub> starts large.</p>
       <div class="worked"><b>Worked number</b> (this cell, radius 10 µm). After 10 minutes without the pump, [Na⁺]<sub>i</sub> has gone from 12 to 37 mM and E<sub>Na</sub> from +66 to +36 mV, while E<sub>K</sub> has moved only from −95 to −90 mV. After 30 minutes V is about −57 mV, after an hour about −39 mV, and in about two hours both batteries are flat and V is near 0.</div>
@@ -441,6 +464,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
         <div class="eq">\[ \text{Vol} = \frac{\text{total amount of intracellular particles}}{298\ \text{mM}} \]</div>
         <p>When the pump stops and Cl⁻ can cross, Na⁺ and Cl⁻ come in, the amount of particles grows, and so does the volume: in the simulation, by about 7 % in an hour and 25 % in two. With nothing to stop it, the trapped anions would keep drawing ions and water in (the Donnan effect) until the cell was several times its size.</p>
       </details>
+      </details>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
       <p><button class="chip" data-try="ouabain">Block the pump</button> E<sub>Na</sub> falls first, E<sub>K</sub> later.</p>
@@ -452,7 +476,12 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every spike lets a little Na⁺ in and a little K⁺ out. One spike changes almost nothing, but thousands add up. The extra intracellular Na⁺ speeds up the pump, and the faster pump, being electrogenic, makes the cell more negative until it has cleared the Na⁺: a hyperpolarization that lasts minutes.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> every spike lets a little Na⁺ in and a little K⁺ out. One spike changes almost nothing, but thousands add up.</p>
+        <p>The extra Na⁺ makes the pump work harder, like a bilge pump that speeds up when the water rises. Because the pump carries current, the harder it works the more negative the cell gets, until the Na⁺ is cleared: a hyperpolarization that lasts minutes.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>How much Na⁺ one spike lets in</h3>
       <p>The membrane is a capacitor of about 1 µF/cm². To swing it by about 100 mV takes 1 µF/cm² × 0.1 V = 0.1 µC/cm² of charge, the least Na⁺ a spike could let in. Real spikes let in more, because some Na⁺ channels are still open while the K⁺ channels open and let charge back out; Carter and Bean measured how much more in several kinds of neuron (from about a quarter more in pyramidal cells to more in fast-spiking ones). This simulation uses 0.15 µC/cm², and the same amount of K⁺ leaves.</p>
       <div class="worked"><b>Worked number.</b> In a cell of radius 10 µm, 0.15 µC/cm² changes [Na⁺]<sub>i</sub> by 0.15 × 0.031 = 0.0047 mM. One spike: nothing. A burst of 4,000 spikes: 19 mM, taking [Na⁺]<sub>i</sub> from 12 mM to about 29 mM (the pump clears some during the 80 seconds of the burst).</div>
@@ -467,6 +496,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
         <div class="eq">\[ \Delta V = \underbrace{\tfrac{0.0136}{0.0633}(-23.5)}_{E_\text{Na}\ \text{smaller}:\ -5.1} + \underbrace{\tfrac{0.0497}{0.0633}(+3.5)}_{E_\text{K}\ \text{smaller}:\ +2.7} \underbrace{-\ \tfrac{0.29}{0.0633}}_{\text{faster pump}:\ -4.6} \approx -7.0\ \text{mV} \]</div>
         <p>In a real nerve, the K⁺ that leaves during the burst also piles up in the extracellular fluid around the fibres, which pushes the other way; this simulation’s bath is big and stirred, so that is left out.</p>
       </details>
+      </details>
     </div>
     <aside class="try"><span class="sect-title">Try it</span>
       <p><button class="chip" data-try="burst">4,000 spikes at 50 Hz</button> About 7 mV down, back over a quarter of an hour.</p>
@@ -478,7 +508,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Every pump cycle uses one ATP. The brain spends most of its energy pumping back the Na⁺ that its signals let in, so when its blood supply stops, the pump is the first thing to fail, and the batteries start to run down. Drugs and blood K⁺ levels that change the pump or E<sub>K</sub> matter for the heart as much as for nerves.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> every pump cycle burns one ATP. The brain spends most of its energy pumping back the Na⁺ its signals let in.</p>
+        <p>So when the blood supply stops, as in a stroke, the pump fails first and the batteries start to run down. Drugs and blood K⁺ levels that change the pump or E<sub>K</sub> matter for the heart as much as for nerves.</p>
+      </div>
       <h3>The cost</h3>
       <p>One net charge out per cycle, one ATP per cycle: 0.62 µA/cm² is 0.62 × 10⁻⁶ / 1.6 × 10⁻¹⁹ = 3.9 × 10¹² cycles per second per cm², about 39,000 per µm². This cell, with 1,260 µm² of membrane, splits about 49 million ATP each second just to stand still, and more when it fires. Attwell and Laughlin added up such costs for the grey matter of the brain and found that most of its signalling energy goes into pumping out the Na⁺ let in by spikes and synaptic currents. The brain is 2 % of the body’s weight but uses about a fifth of its energy at rest.</p>
       <h3>Stroke</h3>
@@ -1155,6 +1188,8 @@ const calcSet = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(ne
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/pump.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

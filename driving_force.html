@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="frames.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driving Force</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
+<script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<style>
+/* Same look as membrane_potential.html and rc_membrane.html. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
+  --k:#6b3fb8; --na:#d07a1f; --cl:#2e8b57; --a:#9aa29e;
+  --pos:#d1373f; --neg:#2861c8; --warm:#b4582a;
+  --font-body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+    --k:#a88cf2; --na:#f0a350; --cl:#5fc98d; --a:#69726e;
+    --pos:#f0646b; --neg:#6b9cf2; --warm:#e0915e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
+  --k:#a88cf2; --na:#f0a350; --cl:#5fc98d; --a:#69726e;
+  --pos:#f0646b; --neg:#6b9cf2; --warm:#e0915e;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
+.wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:90ch}
+.part{font-size:18px;font-weight:600;margin:4px 0 0;text-wrap:balance}
+.pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
+.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
+.introbox li::marker{color:var(--muted)}
+.draftnote{border:1px dashed var(--warm);color:var(--warm);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--surface);max-width:110ch;margin:0}
+.draftnote b{font-family:var(--font-mono);font-weight:500;letter-spacing:.05em}
+.draftnote ul{margin:4px 0 0;padding-left:18px}
+.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{display:flex;flex-direction:column;gap:12px}
+canvas{display:block;width:100%;border-radius:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+[role=tabpanel][hidden]{display:none}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.help h4{margin:0 0 4px;font-size:13.5px;font-weight:600}
+.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
+.help li{margin-bottom:8px}
+.help li::marker{color:var(--muted)}
+.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px;accent-color:var(--accent)}
+.runbar output{font-family:var(--font-mono);font-size:13px;min-width:80px;font-variant-numeric:tabular-nums}
+.runlab{font-size:14px;font-weight:600}
+.tstate{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+/* Part 1: ladder + I–V on the left, controls and readouts on the right */
+.lab{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1200px){.lab{grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr)}}
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:700px){.pics{grid-template-columns:1fr}}
+.pic{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sidecol{display:flex;flex-direction:column;gap:20px;min-width:0}
+.gion{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.gion:first-of-type{border-top:0;padding-top:0}
+.gh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.gr{display:grid;grid-template-columns:96px minmax(0,1fr) 108px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.gr input[type=range]{width:100%;accent-color:var(--accent)}
+.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.cl{background:var(--cl)}
+.ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.ro b{display:block;font-family:var(--font-mono);font-weight:500;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.flow{font-size:13px}
+.ibar{position:relative;height:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);overflow:hidden}
+.ibar::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--muted)}
+.ibar span{position:absolute;top:0;bottom:0}
+.netline{font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.netline b{font-family:var(--font-mono);font-weight:500}
+/* Part 2: spike charts on the left, ladder at this moment on the right */
+.aplab{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1100px){.aplab{grid-template-columns:minmax(0,2fr) minmax(280px,1fr)}}
+.apnow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:12.5px;color:var(--muted)}
+.apnow b{display:block;font-family:var(--font-mono);font-weight:500;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.phase{font-weight:600;font-size:15px}
+#apCharts{cursor:crosshair;touch-action:none}
+#ladder,#ladder2{cursor:ns-resize;touch-action:none}
+#ladder2{cursor:default}
+/* theory, styled like rc_membrane.html */
+.theory{display:flex;flex-direction:column;gap:16px}
+.theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
+.tabpane{display:grid;grid-template-columns:minmax(0,72ch);gap:32px;align-items:start;padding-top:4px}
+.deriv{max-width:72ch}
+.deriv p{margin:6px 0}
+.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
+.deriv.wide{max-width:none}
+.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
+.gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
+.fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
+.fullderiv[open] summary{margin-bottom:6px}
+.primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
+.primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
+.mj-fail{display:none}
+.no-mathjax .mj-fail{display:block;color:var(--pos)}
+.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
+.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.reflist .why{color:var(--muted);font-size:13.5px}
+.reflist a{color:var(--accent)}
+/* calculator, styled like the RC calculator */
+.calc{display:flex;flex-direction:column;gap:12px}
+.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
+.calc-out{display:flex;flex-direction:column;gap:12px}
+.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.calc .es{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
+.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
+.gformula .res{font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Driving force: what pushes ions through an open channel</h1>
+  <p>An open channel is only half the story. How hard an ion is pushed through it, and which way, depends on how far the membrane potential is from that ion's equilibrium potential. Set the voltage yourself, then watch the pushes change from moment to moment during an action potential. The next lesson asks what that current does to the voltage over time.</p>
+  <div class="intro">
+    <section class="introbox" aria-labelledby="goalsTitle">
+      <span class="sect-title" id="goalsTitle">You'll be able to</span>
+      <ul>
+        <li>say which way an ion flows through its open channels at any voltage, from where V<sub>m</sub> sits compared with that ion's E</li>
+        <li>explain why the current needs both open channels and a driving force, and why either one alone gives none (I = g (V<sub>m</sub> − E))</li>
+        <li>follow the Na⁺ and K⁺ driving forces through an action potential, and explain why the biggest push is not always the biggest current</li>
+      </ul>
+    </section>
+  </div>
+</header>
+<script src="neuronmap.js"></script>
+
+<div class="draftnote"><b>DRAFT</b> · In the course, marked DRAFT. Still to check:
+  <ul>
+    <li>The spike uses Hodgkin and Huxley's squid-axon channels at 6.3 °C, shifted to rest at −70 mV and run with the batteries of lesson 1 (E<sub>K</sub> −89 mV, E<sub>Na</sub> +61 mV). Its shape and timing are a squid axon's, slowed by the cold, not a mammalian neuron's.</li>
+    <li>Channels are treated as simple resistors (Ohm's law). Real channels bend away from straight I–V lines (GHK); that is mentioned, not shown.</li>
+    <li>The references and their DOIs have not been checked.</li>
+  </ul>
+</div>
+
+<h2 class="pagesec" id="simulation">Simulation</h2>
+<!-- =================== Part 1: set the voltage =================== -->
+<h3 class="part">1 · Set the voltage, see the push</h3>
+<div class="lab">
+  <section class="card stage" id="v-card">
+    <div class="tabs" role="tablist" aria-label="Set the voltage">
+      <button type="button" role="tab" id="tab-v" aria-controls="pane-v" aria-selected="true">Voltage and currents</button>
+      <button type="button" role="tab" id="tab-vhelp" aria-controls="pane-vhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-vcav" aria-controls="pane-vcav" aria-selected="false" tabindex="-1">Caveats</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-v" aria-labelledby="tab-v">
+      <div class="pics">
+        <div class="pic">
+          <span class="sect-title">Voltage ladder</span>
+          <canvas id="ladder" aria-label="A vertical voltage scale with each ion's equilibrium potential and the membrane potential; arrows show each ion's driving force. Drag the membrane potential up or down."></canvas>
+        </div>
+        <div class="pic">
+          <span class="sect-title">Current vs voltage</span>
+          <canvas id="iv" aria-label="Each ion's current plotted against membrane potential: a straight line through its equilibrium potential. A dot marks the current at the voltage you set."></canvas>
+        </div>
+      </div>
+      <div class="runbar">
+        <label for="vSet" class="runlab">V<sub>m</sub></label>
+        <input type="range" id="vSet" min="-120" max="80" step="1" value="-70">
+        <output id="vSetOut" for="vSet"></output>
+        <button type="button" id="letGo">Let go</button>
+        <span class="tstate" id="clampState">held</span>
+      </div>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-vhelp" aria-labelledby="tab-vhelp" hidden>
+      <h4>Voltage ladder</h4>
+      <ul>
+        <li>Up is more positive. The black line is the membrane potential, V<sub>m</sub>; drag it, or use the slider under the pictures.</li>
+        <li>Each coloured dashed line is one ion's equilibrium (Nernst) potential: E<sub>K</sub>, E<sub>Na</sub>, E<sub>Cl</sub>. At that voltage the ion's electrical pull balances its concentration difference.</li>
+        <li>Each arrow runs from V<sub>m</sub> toward that ion's E. Its length is the driving force, V<sub>m</sub> − E, written beside it. The arrow shows which way that ion's current would pull the voltage. Its thickness grows with the number of open channels; with no channels open it is faint, because a push with no open channel moves nothing.</li>
+      </ul>
+      <h4>Current vs voltage</h4>
+      <ul>
+        <li>Across: the membrane potential. Up: current, µA/cm². Above zero is outward current (positive charge leaving the cell), below zero is inward.</li>
+        <li>Each ion's line crosses zero at its own E, where its driving force is zero. Its steepness is its conductance: more open channels, steeper line.</li>
+        <li>The grey dashed line is the total. Where it crosses zero, the currents cancel: that is where the voltage settles if you let go (the resting potential, from lesson 1).</li>
+        <li>The dots mark each current at the V<sub>m</sub> you set.</li>
+      </ul>
+      <h4>Let go</h4>
+      <ul>
+        <li>Normally the voltage is held where you set it, as a voltage clamp would. Let go and it drifts to where the total current is zero. How fast it gets there is the next lesson's question; here it is slowed down so you can watch. Move the slider to hold it again.</li>
+      </ul>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-vcav" aria-labelledby="tab-vcav" hidden>
+      <ul>
+        <li>Each channel is treated as a resistor with a battery, so each line is straight. Real channels follow the GHK current equation and bend, most for ions with very lopsided concentrations, like Ca²⁺.</li>
+        <li>Concentrations stay fixed: the few ions that cross while you watch don't change them (lesson 1).</li>
+        <li>When you let go, the voltage moves with a membrane capacitance of 1 µF/cm², slowed down about a thousand times so that it takes a second or two.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="sidecol">
+    <section class="card stage" id="ion-controls">
+      <span class="sect-title">Channels and concentrations</span>
+      <div class="gion" data-ion="k">
+        <div class="gh"><span class="dot k"></span>K⁺</div>
+        <div class="gr"><label for="gK">Open channels</label><input type="range" id="gK" min="0" max="3" step="0.01" value="1"><output id="gKOut"></output></div>
+        <div class="gr"><label for="kOut">Extracellular K⁺</label><input type="range" id="kOut" min="1" max="20" step="0.5" value="5"><output id="kOutOut"></output></div>
+        <div class="ro"><span>E<sub>K</sub><b id="eK">—</b></span><span>Driving force<b id="dfK">—</b></span><span>Current<b id="iK">—</b></span></div>
+        <div class="ibar" aria-hidden="true"><span id="barK"></span></div>
+        <div class="flow" id="flowK"></div>
+      </div>
+      <div class="gion" data-ion="na">
+        <div class="gh"><span class="dot na"></span>Na⁺</div>
+        <div class="gr"><label for="gNa">Open channels</label><input type="range" id="gNa" min="0" max="3" step="0.01" value="0.12"><output id="gNaOut"></output></div>
+        <div class="ro"><span>E<sub>Na</sub><b id="eNa">—</b></span><span>Driving force<b id="dfNa">—</b></span><span>Current<b id="iNa">—</b></span></div>
+        <div class="ibar" aria-hidden="true"><span id="barNa"></span></div>
+        <div class="flow" id="flowNa"></div>
+      </div>
+      <div class="gion" data-ion="cl">
+        <div class="gh"><span class="dot cl"></span>Cl⁻</div>
+        <div class="gr"><label for="gCl">Open channels</label><input type="range" id="gCl" min="0" max="2" step="0.01" value="0.4"><output id="gClOut"></output></div>
+        <div class="ro"><span>E<sub>Cl</sub><b id="eCl">—</b></span><span>Driving force<b id="dfCl">—</b></span><span>Current<b id="iCl">—</b></span></div>
+        <div class="ibar" aria-hidden="true"><span id="barCl"></span></div>
+        <div class="flow" id="flowCl"></div>
+      </div>
+      <div class="netline" id="netLine"></div>
+      <button type="button" id="resetV">Back to rest</button>
+    </section>
+  </div>
+</div>
+
+<!-- =================== Part 2: during a spike =================== -->
+<h3 class="part">2 · During an action potential</h3>
+<div class="aplab">
+  <section class="card stage" id="ap-card">
+    <div class="tabs" role="tablist" aria-label="Action potential">
+      <button type="button" role="tab" id="tab-ap" aria-controls="pane-ap" aria-selected="true">Spike</button>
+      <button type="button" role="tab" id="tab-aphelp" aria-controls="pane-aphelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-apcav" aria-controls="pane-apcav" aria-selected="false" tabindex="-1">Caveats</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-ap" aria-labelledby="tab-ap">
+      <canvas id="apCharts" aria-label="Four charts on one time axis during an action potential: membrane potential with E Na and E K, the Na and K driving forces, the Na and K conductances, and the Na and K currents. A cursor marks the moment shown on the right; drag across the charts to move it."></canvas>
+      <div class="runbar">
+        <button type="button" id="apPlay" class="primary">Play</button>
+        <button type="button" id="apRestart">Restart</button>
+        <label for="apT" class="runlab">Time</label>
+        <input type="range" id="apT" min="0" max="16" step="0.01" value="0">
+        <output id="apTOut" for="apT"></output>
+        <label for="apSpeed" class="runlab">Speed</label>
+        <input type="range" id="apSpeed" min="0.25" max="3" step="0.25" value="1" style="flex:0 1 120px;min-width:90px">
+        <output id="apSpeedOut" for="apSpeed" style="min-width:40px"></output>
+      </div>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-aphelp" aria-labelledby="tab-aphelp" hidden>
+      <ul>
+        <li><b>Membrane potential:</b> the spike, with E<sub>Na</sub> (orange) and E<sub>K</sub> (purple) dashed. The shaded gaps at the cursor are the two driving forces: the distance from V<sub>m</sub> to each E.</li>
+        <li><b>Driving force:</b> V<sub>m</sub> − E for each ion, in mV. Below zero the push on that ion is inward; above zero, outward. When V<sub>m</sub> crosses an ion's E, its line crosses zero and the push flips.</li>
+        <li><b>Open channels:</b> each conductance, mS/cm². This is the part that opens and closes with voltage and time (lesson 6 shows how).</li>
+        <li><b>Current:</b> conductance × driving force, µA/cm²; below zero is inward. Compare it with the two charts above: a large current needs both.</li>
+        <li>Drag across the charts, or use the Time slider, to move the cursor. The ladder beside them shows the same moment.</li>
+      </ul>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-apcav" aria-labelledby="tab-apcav" hidden>
+      <ul>
+        <li>The spike is Hodgkin and Huxley's model of the squid giant axon at 6.3 °C, shifted to rest at −70 mV, with the equilibrium potentials of lesson 1. A mammalian spike is about five times shorter.</li>
+        <li>It is started by a 1 ms pulse of current at 1 ms. The leak current is left out of the charts; it is small and changes little.</li>
+        <li>Concentrations don't change during one spike, so E<sub>Na</sub> and E<sub>K</sub> stay put. Only V<sub>m</sub> moves, and that alone changes both driving forces.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="card stage" id="ap-now">
+    <span class="sect-title">At this moment</span>
+    <span class="phase" id="apPhase">Rest</span>
+    <canvas id="ladder2" aria-label="The voltage ladder at the cursor's moment: V m, E Na and E K, with the two driving-force arrows"></canvas>
+    <div class="apnow">
+      <span>V<sub>m</sub><b id="apV">—</b></span><span>Time<b id="apTime">—</b></span>
+      <span>Na⁺ driving force<b id="apDfNa">—</b></span><span>K⁺ driving force<b id="apDfK">—</b></span>
+      <span>Na⁺ current<b id="apINa">—</b></span><span>K⁺ current<b id="apIK">—</b></span>
+    </div>
+  </section>
+</div>
+
+<!-- =================== Theory =================== -->
+<h2 class="pagesec" id="theory-section">Theory</h2>
+<details class="fullderiv primer">
+  <summary>New to electricity? The ideas this lesson uses</summary>
+  <dl class="defs">
+    <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. The membrane potential, V<sub>m</sub>, is the intracellular side compared with the extracellular side, in millivolts (mV).</dd>
+    <dt>Current (I)</dt><dd>Charge on the move: here, ions crossing through channels. Positive current means positive charge leaving the cell (outward).</dd>
+    <dt>Conductance (g)</dt><dd>How easily current flows: more open channels, more conductance. Resistance is the opposite, 1/g.</dd>
+    <dt>Equilibrium potential (E)</dt><dd>For each ion, the membrane potential at which its electrical pull exactly balances its concentration difference, so it has no net flow (lesson 1). Also called its Nernst or reversal potential.</dd>
+  </dl>
+</details>
+<section class="card theory" id="dftheory">
+  <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
+  <div class="tabs" role="tablist" aria-label="Theory">
+    <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">What driving force is</button>
+    <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Channels × push</button>
+    <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Which way ions move</button>
+    <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">During a spike</button>
+    <button type="button" role="tab" id="tab-th5" aria-controls="pane-th5" aria-selected="false" tabindex="-1">At rest</button>
+    <button type="button" role="tab" id="tab-refs" aria-controls="pane-refs" aria-selected="false" tabindex="-1">References</button>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
+    <div class="deriv">
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A ball on a slope: the farther it is from the bottom, the harder it rolls; at the bottom, E, it stays put" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20 Q80 150 150 20" stroke-width="2"/><circle cx="38" cy="58" r="8" fill="var(--accent)" fill-opacity=".35"/><path d="M48.0 66.0L66.0 82.0" stroke="var(--accent)" stroke-width="2"/><path d="M60.2 80.4L66.0 82.0L63.7 76.5" stroke="var(--accent)" stroke-width="2"/><path d="M80 86 v10" stroke="var(--muted)"/><text x="80" y="108" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">E: no push</text><text x="34" y="40" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
+        <p><b>The big idea:</b> every ion has a voltage where it is perfectly happy: its equilibrium potential, E. At that voltage the pull of its concentration difference and the pull of the voltage cancel, so it has no reason to move either way.</p>
+        <p>The farther the membrane potential is from that voltage, the harder the ion is pushed to move. That push is the <b>driving force</b>. It is simply the distance between where the voltage is and where that ion would like it to be.</p>
+        <p>Think of a ball on a slope with its lowest point at E. Put the ball far up the slope and it rolls hard; put it near the bottom and it barely moves; put it at the bottom and it stays. On the other side of the bottom, it rolls the other way.</p>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>The driving force is a subtraction</h3>
+        <p>For an ion with equilibrium potential \(E_\mathrm{ion}\), the driving force is</p>
+        <div class="eq">\[ \text{driving force} = V_m - E_\mathrm{ion} \]</div>
+        <p>It is measured in millivolts, and it has a sign: the sign says which way the push is (next tabs).</p>
+        <h3>A quick number</h3>
+        <p>At rest, \(V_m = -70\) mV. With \(E_\mathrm{K} = -89\) mV and \(E_\mathrm{Na} = +61\) mV:</p>
+        <div class="eq">\[ V_m - E_\mathrm{K} = -70 - (-89) = +19\ \text{mV}, \qquad V_m - E_\mathrm{Na} = -70 - 61 = -131\ \text{mV} \]</div>
+        <p>K⁺ is pushed gently; Na⁺ is pushed about seven times harder.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
+    <div class="deriv">
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="Water through a pipe needs an open valve and pressure behind it: flow = opening × pressure" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 52 H62 M6 76 H62 M98 52 H154 M98 76 H154"/><path d="M62 46 L98 82 M62 82 L98 46" stroke-width="1.4"/><path d="M62 46 V82 M98 46 V82"/><path d="M80 64 V30 M70 30 H90" stroke-width="2"/><path d="M6 54 H62 V74 H6 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M110.0 64.0L148.0 64.0" stroke="var(--accent)" stroke-width="2"/><path d="M142.6 66.6L148.0 64.0L142.6 61.4" stroke="var(--accent)" stroke-width="2"/><text x="30" y="44" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">pressure</text><text x="80" y="22" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">valve: open channels</text><text x="128" y="96" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">flow</text></svg>
+        <p><b>The big idea:</b> current needs two things at once: open channels, and a push. A strong push through closed channels moves nothing, like a crowd pressing against a locked door. Wide-open channels with no push move nothing either, like an open door with nobody wanting to go through.</p>
+        <p>So the current is the number of open channels times the push. Double either and the current doubles. This is Ohm's law, the same rule as for a resistor: current = conductance × voltage across it.</p>
+        <p>On the current-vs-voltage chart this makes each ion a straight line. It crosses zero at that ion's E (no push), and it is steeper the more channels are open.</p>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>Ohm's law for one kind of channel</h3>
+        <p>Ohm's law for a resistor is \(I = gV\). A channel is a resistor in series with a battery (the ion's \(E\)), so the voltage that drives current through it is the driving force:</p>
+        <div class="eq">\[ I_\mathrm{ion} = g_\mathrm{ion}\,(V_m - E_\mathrm{ion}) \]</div>
+        <p>With g in mS/cm² and voltages in mV, the current comes out in µA/cm².</p>
+        <h3>A quick number</h3>
+        <p>At rest, \(g_\mathrm{K} = 1\) and \(g_\mathrm{Na} = 0.12\) mS/cm² (the simulation's defaults):</p>
+        <div class="eq">\[ I_\mathrm{K} = 1 \times (+19) = +19\ \mu\text{A/cm}^2, \qquad I_\mathrm{Na} = 0.12 \times (-131) \approx -16\ \mu\text{A/cm}^2 \]</div>
+        <p>Na⁺ has seven times the push but about an eighth of the open channels, so its current is a little smaller than K⁺'s.</p>
+        <details class="fullderiv">
+          <summary>Why the line is straight, and when it isn't</summary>
+          <p>\(I = g(V - E)\) is a straight line in V with slope g and zero at E. That assumes each channel behaves like a fixed resistor. Real open channels follow the GHK current equation, whose line bends: it passes current more easily toward the side with the higher concentration. For K⁺ and Na⁺ near the voltages neurons use, the straight line is close; for Ca²⁺, whose concentration is 10,000 times higher extracellularly, it bends a lot.</p>
+        </details>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
+    <div class="deriv">
+      <div class="gist">
+        <p><b>The big idea:</b> an ion's current always pulls the membrane potential toward that ion's E. If V<sub>m</sub> is below E<sub>Na</sub>, Na⁺ flows in and drags the voltage up toward E<sub>Na</sub>. If V<sub>m</sub> is above E<sub>K</sub>, K⁺ flows out and drags it down toward E<sub>K</sub>.</p>
+        <p>Cross an ion's E and its flow flips. That's why E is also called the <b>reversal potential</b>: it's where that ion's current reverses direction.</p>
+        <p>One catch: Cl⁻ is negative. Cl⁻ ions moving into the cell carry negative charge in, which counts as an <i>outward</i> current. The rule above still holds: Cl⁻ current always pulls V<sub>m</sub> toward E<sub>Cl</sub>.</p>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>Reading the sign</h3>
+        <p>With outward current counted as positive, the sign of \(I_\mathrm{ion} = g(V_m - E_\mathrm{ion})\) is the sign of the driving force:</p>
+        <table class="map">
+          <thead><tr><th>Driving force</th><th>Current</th><th>Cation (K⁺, Na⁺)</th><th>Anion (Cl⁻)</th><th>V<sub>m</sub> pulled</th></tr></thead>
+          <tbody>
+            <tr><td>V<sub>m</sub> − E &gt; 0</td><td>outward (+)</td><td>flows out of the cell</td><td>flows into the cell</td><td>down, toward E</td></tr>
+            <tr><td>V<sub>m</sub> − E &lt; 0</td><td>inward (−)</td><td>flows into the cell</td><td>flows out of the cell</td><td>up, toward E</td></tr>
+            <tr><td>V<sub>m</sub> = E</td><td>none</td><td>no net flow</td><td>no net flow</td><td>not at all</td></tr>
+          </tbody>
+        </table>
+        <p>Why toward E: outward current removes positive charge from the intracellular side, making V<sub>m</sub> more negative; it happens only when V<sub>m</sub> is above E. Inward current does the reverse. Either way the gap \(V_m - E\) shrinks.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
+    <div class="deriv">
+      <div class="gist">
+        <p><b>The big idea:</b> during a spike the batteries don't change, but V<sub>m</sub> sweeps from −70 mV to nearly +50 mV and back in a few milliseconds. Every millivolt it moves changes both driving forces at once.</p>
+        <p><b>On the way up,</b> Na⁺ channels open while Na⁺ has a huge push, so Na⁺ rushes in. But the higher the voltage climbs, the closer it gets to E<sub>Na</sub> and the weaker the Na⁺ push becomes. Na⁺ is wearing out its own push. That's one reason the spike tops out a little below E<sub>Na</sub>.</p>
+        <p><b>At the top,</b> the K⁺ push is now the strongest it ever gets: V<sub>m</sub> is far above E<sub>K</sub>. As K⁺ channels open, K⁺ pours out and brings the voltage down.</p>
+        <p><b>At the bottom,</b> V<sub>m</sub> sinks close to E<sub>K</sub>, the K⁺ push fades to almost nothing, and the voltage stops just short of E<sub>K</sub>: the undershoot.</p>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>The same rule, moment by moment</h3>
+        <p>At every instant each current is still conductance × driving force, with both changing in time:</p>
+        <div class="eq">\[ I_\mathrm{Na}(t) = g_\mathrm{Na}(t)\,\big(V_m(t) - E_\mathrm{Na}\big), \qquad I_\mathrm{K}(t) = g_\mathrm{K}(t)\,\big(V_m(t) - E_\mathrm{K}\big) \]</div>
+        <h3>Numbers from the simulation</h3>
+        <table class="map">
+          <thead><tr><th>Moment</th><th>V<sub>m</sub></th><th>Na⁺ push, V<sub>m</sub> − E<sub>Na</sub></th><th>K⁺ push, V<sub>m</sub> − E<sub>K</sub></th></tr></thead>
+          <tbody>
+            <tr><td>Rest</td><td>−70 mV</td><td>−131 mV (strong, inward)</td><td>+19 mV (weak, outward)</td></tr>
+            <tr><td>Peak</td><td>≈ +49 mV</td><td>≈ −11 mV (almost gone)</td><td>≈ +138 mV (strongest)</td></tr>
+            <tr><td>Undershoot</td><td>≈ −88 mV</td><td>≈ −149 mV (strongest, but channels shut)</td><td>≈ +1 mV (almost gone)</td></tr>
+          </tbody>
+        </table>
+        <p>The Na⁺ push is largest at the undershoot, when its channels are closed and inactivated, so almost no Na⁺ flows. The push alone never sets the current.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
+    <div class="deriv">
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A tug-of-war: each ion pulls the voltage toward its own target; more open channels pull harder" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="40" r="7"/><path d="M26 47 L20 70 M20 70 L28 92 M20 70 L10 90 M24 54 L8 60"/><circle cx="134" cy="40" r="7"/><path d="M134 47 L140 70 M140 70 L132 92 M140 70 L150 90 M136 54 L152 60"/><path d="M8 60 L152 60" stroke="var(--accent)" stroke-width="2.2"/><path d="M80 52 v16" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 96 H150" stroke-width="1"/><text x="26" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">K⁺</text><text x="134" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">Na⁺</text><text x="80" y="46" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
+        <p><b>The big idea:</b> at rest, Na⁺ has a huge push and K⁺ a small one, yet the voltage doesn't move. That's because far more K⁺ channels are open. A small push through many channels balances a big push through a few: the K⁺ current out matches the Na⁺ current in.</p>
+        <p>The resting potential is the voltage where all the currents add up to zero. Move V<sub>m</sub> away from it and the pushes change until the currents no longer cancel, and the net current drives V<sub>m</sub> back.</p>
+        <p>Change a battery and the balance point moves. Raise extracellular K⁺ (hyperkalemia) and E<sub>K</sub> becomes less negative: the K⁺ push at −70 mV shrinks, and the cell depolarizes until the currents balance again. Try the Extracellular K⁺ slider.</p>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>Zero net current</h3>
+        <p>At rest the currents cancel:</p>
+        <div class="eq">\[ g_\mathrm{K}(V_m - E_\mathrm{K}) + g_\mathrm{Na}(V_m - E_\mathrm{Na}) + g_\mathrm{Cl}(V_m - E_\mathrm{Cl}) = 0 \]</div>
+        <p>Solving for V<sub>m</sub> gives lesson 1's chord conductance formula, each E weighted by its share of the open channels:</p>
+        <div class="eq">\[ V_m = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div>
+        <h3>Hyperkalemia in numbers</h3>
+        <p>\(E_\mathrm{K} = 61.5\ \text{mV} \times \log_{10}([\mathrm{K}^+]_o / [\mathrm{K}^+]_i)\). With 140 mM intracellular K⁺, raising extracellular K⁺ from 5 to 10 mM moves E<sub>K</sub> from −89 to −70 mV, and at the defaults V<sub>m</sub> from about −71 to about −58 mV.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane refs" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
+    <div class="deriv wide">
+      <h3>Where these ideas come from</h3>
+      <p>The original papers behind this lesson. Most are free to read through the DOI links.</p>
+      <ol class="reflist">
+        <li><b>Nernst W (1889).</b> Die elektromotorische Wirksamkeit der Ionen. <i>Zeitschrift für physikalische Chemie</i> 4:129–181.<br><span class="why">The Nernst equation: the voltage at which an ion's concentration difference is balanced.</span></li>
+        <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">Lowering extracellular Na⁺ makes the spike smaller: the peak heads toward E<sub>Na</sub>.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> Currents carried by sodium and potassium ions through the membrane of the giant axon of Loligo. <i>Journal of Physiology</i> 116:449–472. <a href="https://doi.org/10.1113/jphysiol.1952.sp004717" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004717</a><br><span class="why">Each ion's current as conductance × (V − E), and the Na⁺ current reversing at E<sub>Na</sub>.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The model behind Part 2's spike.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- =================== Calculator =================== -->
+<section class="card calc" id="df-calc">
+  <div class="calc-head">
+    <span class="sect-title">Driving force calculator</span>
+    <div class="seg" role="group" aria-label="Ion">
+      <button type="button" data-cion="k" aria-pressed="true">K⁺</button>
+      <button type="button" data-cion="na" aria-pressed="false">Na⁺</button>
+      <button type="button" data-cion="cl" aria-pressed="false">Cl⁻</button>
+      <button type="button" data-cion="ca" aria-pressed="false">Ca²⁺</button>
+    </div>
+  </div>
+  <div class="calc-body">
+    <div class="gsliders">
+      <div class="gr"><label for="cOut">Extracellular</label><input type="range" id="cOut"><output id="cOutOut"></output></div>
+      <div class="gr"><label for="cIn">Intracellular</label><input type="range" id="cIn"><output id="cInOut"></output></div>
+      <div class="gr"><label for="cV">V<sub>m</sub></label><input type="range" id="cV" min="-120" max="80" step="1" value="-70"><output id="cVOut"></output></div>
+      <div class="gr"><label for="cG">Open channels</label><input type="range" id="cG" min="0" max="3" step="0.01" value="1"><output id="cGOut"></output></div>
+    </div>
+    <div class="calc-out">
+      <div class="out"><span class="big" id="cDF">—</span><span class="tstate">driving force</span></div>
+      <div class="es"><span>E <b id="cE">—</b></span><span>Current <b id="cI">—</b></span><span id="cDir"></span></div>
+      <div class="gformula" id="cFormula"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+// ---------- shared: colours, canvas sizing, text with real subscripts ----------
+const $ = id => document.getElementById(id);
+const COL = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['bg','surface','ink','muted','line','accent','k','na','cl','pos','neg']) COL[k] = cs.getPropertyValue('--' + k).trim();
+  for (const f of colorHooks) f();
+}
+const colorHooks = [];
+function fit(cv, aspect) {          // size a canvas to its CSS width at device resolution; returns a 2D context in CSS pixels
+  const w = cv.clientWidth || 300, h = Math.round(w * aspect), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+// text with a true subscript: fillSub(c, 'E', 'Na', x, y, align)
+function fillSub(c, base, sub, x, y, align = 'left', size = 12) {
+  c.font = `${size}px ${getComputedStyle(document.body).fontFamily}`;
+  const subFont = `${Math.round(size * 0.75)}px ${getComputedStyle(document.body).fontFamily}`;
+  const wb = c.measureText(base).width; c.font = subFont; const ws = sub ? c.measureText(sub).width : 0;
+  const total = wb + ws, x0 = align === 'right' ? x - total : align === 'center' ? x - total / 2 : x;
+  c.textAlign = 'left';
+  c.font = `${size}px ${getComputedStyle(document.body).fontFamily}`; c.fillText(base, x0, y);
+  if (sub) { c.font = subFont; c.fillText(sub, x0 + wb, y + size * 0.3); }
+  return total;
+}
+const fmtS = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const nernst = (out, inn, z) => 61.5 / z * Math.log10(out / inn);   // mV at 37 °C
+const ION = {
+  k:  { name: 'K⁺',  sub: 'K',  z: 1, out: 5,   inn: 140 },
+  na: { name: 'Na⁺', sub: 'Na', z: 1, out: 145, inn: 15 },
+  cl: { name: 'Cl⁻', sub: 'Cl', z: -1, out: 110, inn: 10 }
+};
+// which way the ions themselves move, from the sign of the current (outward current is +)
+function flowWords(ion, I) {
+  if (Math.abs(I) < 0.05) return 'No net flow.';
+  const cation = ion.z > 0, outward = I > 0;
+  const ionsOut = cation ? outward : !outward;
+  return `${outward ? 'Outward' : 'Inward'} current: ${ion.name} ions move ${ionsOut ? 'out of' : 'into'} the cell, pulling V<sub>m</sub> ${outward ? 'down' : 'up'} toward E<sub>${ion.sub}</sub>.`;
+}
+
+// a vertical voltage ladder: E lines, V line, an arrow per ion from V toward its E
+const LAD = { lo: -120, hi: 80 };
+function drawLadder(cv, V, items, opts = {}) {
+  const { c, w, h } = fit(cv, opts.aspect || 1.1);
+  const top = 14, bot = h - 14, left = 46;
+  const y = v => top + (LAD.hi - v) / (LAD.hi - LAD.lo) * (bot - top);
+  c.strokeStyle = COL.line; c.fillStyle = COL.muted; c.lineWidth = 1; c.font = '11px ' + getComputedStyle(document.body).fontFamily;
+  c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let v = -120; v <= 80; v += 20) { c.beginPath(); c.moveTo(left - 4, y(v)); c.lineTo(left, y(v)); c.stroke(); c.fillText(v + (v === 0 ? ' mV' : ''), left - 7, y(v)); }
+  c.beginPath(); c.moveTo(left, top); c.lineTo(left, bot); c.stroke();
+  const colW = (w - left - 70) / items.length;
+  // E lines
+  items.forEach(it => {
+    c.strokeStyle = COL[it.key]; c.setLineDash([5, 4]); c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(left, y(it.E)); c.lineTo(w - 8, y(it.E)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = COL[it.key]; c.textBaseline = 'alphabetic';
+    fillSub(c, 'E', it.sub, w - 8, y(it.E) - 4, 'right', 12);
+  });
+  // V line
+  c.strokeStyle = COL.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(left, y(V)); c.lineTo(w - 8, y(V)); c.stroke();
+  c.fillStyle = COL.ink; c.textBaseline = 'alphabetic';
+  fillSub(c, 'V', 'm', left + 6, y(V) - 6, 'left', 13);
+  // arrows: from V toward E, thickness by conductance
+  items.forEach((it, k) => {
+    const x = left + 40 + colW * (k + 0.5), y0 = y(V), y1 = y(it.E), d = y1 - y0;
+    const gmax = opts.gmax || 3, thick = it.g > 0 ? 2 + 7 * Math.min(1, it.g / gmax) : 1.5;
+    c.globalAlpha = it.g > 0 ? 1 : 0.3;
+    c.strokeStyle = COL[it.key]; c.fillStyle = COL[it.key]; c.lineWidth = thick;
+    if (Math.abs(d) > 8) {
+      const s = Math.sign(d), head = Math.min(12, Math.abs(d) * 0.4) + thick;
+      c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1 - s * head); c.stroke();
+      c.beginPath(); c.moveTo(x, y1); c.lineTo(x - head * 0.6, y1 - s * head); c.lineTo(x + head * 0.6, y1 - s * head); c.closePath(); c.fill();
+    } else { c.beginPath(); c.arc(x, y0, 3, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = `500 12px ${getComputedStyle(document.body).fontFamily}`;
+    c.fillText(fmtS(V - it.E) + ' mV', x + thick / 2 + 6, (y0 + y1) / 2);
+  });
+  return { y, top, bot };
+}
+
+// ---------- Part 1: set the voltage ----------
+(() => {
+  const st = { V: -70, held: true };
+  const g = () => ({ k: +$('gK').value, na: +$('gNa').value, cl: +$('gCl').value });
+  const Es = () => ({ k: nernst(+$('kOut').value, ION.k.inn, 1), na: nernst(ION.na.out, ION.na.inn, 1), cl: nernst(ION.cl.out, ION.cl.inn, -1) });
+  const vRest = () => { const G = g(), E = Es(), s = G.k + G.na + G.cl; return s > 0 ? (G.k * E.k + G.na * E.na + G.cl * E.cl) / s : st.V; };
+  const KEYS = ['k', 'na', 'cl'];
+
+  function drawIV(G, E) {
+    const cv = $('iv'), { c, w, h } = fit(cv, 1);      // square plot box
+    const L = 46, R = 10, T = 12, B = 30, pw = w - L - R, ph = h - T - B;
+    // data-fitted current axis: the largest current any shown line reaches over the voltage range
+    let imax = 5;
+    for (const k of KEYS) for (const v of [LAD.lo, LAD.hi]) imax = Math.max(imax, Math.abs(G[k] * (v - E[k])));
+    const tot = v => KEYS.reduce((a, k) => a + G[k] * (v - E[k]), 0);
+    for (const v of [LAD.lo, LAD.hi]) imax = Math.max(imax, Math.abs(tot(v)));
+    const step = [5, 10, 20, 25, 50, 100, 200, 250, 500][[5, 10, 20, 25, 50, 100, 200, 250, 500].findIndex(s => imax / s <= 4)] || 1000;
+    imax = Math.ceil(imax / step) * step;
+    const x = v => L + (v - LAD.lo) / (LAD.hi - LAD.lo) * pw, y = i => T + (imax - i) / (2 * imax) * ph;
+    c.strokeStyle = COL.line; c.lineWidth = 1; c.fillStyle = COL.muted; c.font = '11px ' + getComputedStyle(document.body).fontFamily;
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let v = -120; v <= 80; v += 40) { c.beginPath(); c.moveTo(x(v), T); c.lineTo(x(v), T + ph); c.stroke(); c.fillText(v, x(v), T + ph + 4); }
+    c.fillText('V (mV)', L + pw / 2, T + ph + 16);
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (let i = -imax; i <= imax + 1e-9; i += step) { c.beginPath(); c.moveTo(L, y(i)); c.lineTo(L + pw, y(i)); c.stroke(); c.fillText(i, L - 5, y(i)); }
+    c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(L, y(0)); c.lineTo(L + pw, y(0)); c.stroke();
+    c.save(); c.translate(11, T + ph / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('I (µA/cm²)', 0, 0); c.restore();
+    c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
+    const line = (f, col, dash, lw) => { c.strokeStyle = col; c.setLineDash(dash); c.lineWidth = lw; c.beginPath(); c.moveTo(x(LAD.lo), y(f(LAD.lo))); c.lineTo(x(LAD.hi), y(f(LAD.hi))); c.stroke(); c.setLineDash([]); };
+    line(tot, COL.muted, [6, 4], 1.5);
+    for (const k of KEYS) line(v => G[k] * (v - E[k]), COL[k], [], 2);
+    c.strokeStyle = COL.ink; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x(st.V), T); c.lineTo(x(st.V), T + ph); c.stroke(); c.setLineDash([]);
+    for (const k of KEYS) { c.fillStyle = COL[k]; c.beginPath(); c.arc(x(st.V), y(G[k] * (st.V - E[k])), 4.5, 0, 7); c.fill(); }
+    c.restore();
+  }
+
+  function update() {
+    const G = g(), E = Es();
+    $('vSet').value = Math.round(st.V); $('vSetOut').textContent = fmtS(st.V, 0) + ' mV';
+    $('clampState').textContent = st.held ? 'held' : 'free';
+    $('gKOut').textContent = G.k.toFixed(2) + ' mS/cm²'; $('gNaOut').textContent = G.na.toFixed(2) + ' mS/cm²'; $('gClOut').textContent = G.cl.toFixed(2) + ' mS/cm²';
+    $('kOutOut').textContent = (+$('kOut').value).toFixed(1) + ' mM';
+    let net = 0, imax = 1;
+    const I = {};
+    for (const k of KEYS) { I[k] = G[k] * (st.V - E[k]); net += I[k]; imax = Math.max(imax, Math.abs(I[k])); }
+    const S = { k: 'K', na: 'Na', cl: 'Cl' };
+    for (const k of KEYS) {
+      $('e' + S[k]).textContent = fmtS(E[k], 0) + ' mV';
+      $('df' + S[k]).textContent = fmtS(st.V - E[k], 0) + ' mV';
+      $('i' + S[k]).textContent = fmtS(I[k], 1) + ' µA/cm²';
+      const bar = $('bar' + S[k]), f = Math.min(1, Math.abs(I[k]) / Math.max(imax, 20)) * 50;
+      bar.style.background = COL[k]; bar.style.width = f + '%';
+      bar.style.left = I[k] >= 0 ? '50%' : (50 - f) + '%';
+      $('flow' + S[k]).innerHTML = G[k] === 0 ? `Channels closed: a push of ${fmtS(st.V - E[k], 0)} mV, but no current.` : flowWords(ION[k], I[k]);
+    }
+    const vr = vRest();
+    $('netLine').innerHTML = `Net current <b>${fmtS(net, 1)} µA/cm²</b> · currents cancel at <b>${fmtS(vr, 0)} mV</b>`;
+    drawLadder($('ladder'), st.V, KEYS.map(k => ({ key: k, sub: S[k], E: E[k], g: G[k] })), { gmax: 3 });
+    drawIV(G, E);
+  }
+
+  // let go: the voltage drifts to where the currents cancel, slowed down to watch
+  let raf = 0, last = 0;
+  function step(now) {
+    if (st.held) { raf = 0; return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const G = g(), gs = G.k + G.na + G.cl, vr = vRest();
+    const tauReal = Math.max(0.15, Math.min(2.5, 0.6 / Math.max(gs, 0.05)));   // seconds on screen, longer with fewer open channels
+    st.V += (vr - st.V) * (1 - Math.exp(-dt / tauReal));
+    update();
+    if (Math.abs(vr - st.V) < 0.05) { st.V = vr; update(); raf = 0; return; }
+    raf = requestAnimationFrame(step);
+  }
+  function letGo() { st.held = false; update(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } }
+  if (window.Frames) Frames.sim(() => !st.held && raf !== 0, null);
+
+  $('vSet').addEventListener('input', () => { st.held = true; st.V = +$('vSet').value; update(); });
+  $('letGo').addEventListener('click', letGo);
+  $('resetV').addEventListener('click', () => { $('gK').value = 1; $('gNa').value = 0.12; $('gCl').value = 0.4; $('kOut').value = 5; st.V = -70; st.held = true; update(); });
+  for (const id of ['gK', 'gNa', 'gCl', 'kOut']) $(id).addEventListener('input', () => { update(); if (!st.held && !raf) letGo(); });
+  // drag V on the ladder
+  const lad = $('ladder');
+  const setFromY = e => {
+    const r = lad.getBoundingClientRect(), top = 14, bot = r.height - 14;
+    const v = LAD.hi - (e.clientY - r.top - top) / (bot - top) * (LAD.hi - LAD.lo);
+    st.held = true; st.V = Math.max(LAD.lo, Math.min(LAD.hi, Math.round(v))); update();
+  };
+  lad.addEventListener('pointerdown', e => { lad.setPointerCapture(e.pointerId); setFromY(e); });
+  lad.addEventListener('pointermove', e => { if (lad.hasPointerCapture(e.pointerId)) setFromY(e); });
+  colorHooks.push(update);
+  addEventListener('resize', update);
+  window.__dfUpdate = update;
+})();
+
+// ---------- Part 2: driving forces through an action potential ----------
+(() => {
+  // Hodgkin–Huxley (squid, 6.3 °C), rate functions shifted so rest sits at −70 mV, batteries from lesson 1
+  const EK = nernst(ION.k.out, ION.k.inn, 1), ENa = nernst(ION.na.out, ION.na.inn, 1), VR = -70;
+  const GNA = 120, GK = 36, GL = 0.3, T_END = 16, DT = 0.005;
+  function rates(V) {
+    const u = V - VR - 65;
+    const am = Math.abs(u + 40) < 1e-6 ? 1 : 0.1 * (u + 40) / (1 - Math.exp(-(u + 40) / 10));
+    const bm = 4 * Math.exp(-(u + 65) / 18), ah = 0.07 * Math.exp(-(u + 65) / 20), bh = 1 / (1 + Math.exp(-(u + 35) / 10));
+    const an = Math.abs(u + 55) < 1e-6 ? 0.1 : 0.01 * (u + 55) / (1 - Math.exp(-(u + 55) / 10));
+    const bn = 0.125 * Math.exp(-(u + 65) / 80);
+    return [am, bm, ah, bh, an, bn];
+  }
+  let [am, bm, ah, bh, an, bn] = rates(VR);
+  let m = am / (am + bm), h = ah / (ah + bh), n = an / (an + bn);
+  const EL = VR + (GNA * m ** 3 * h * (VR - ENa) + GK * n ** 4 * (VR - EK)) / GL;
+  const T = [], V = [], gNa = [], gK = [];
+  let v = VR;
+  for (let i = 0; i <= T_END / DT; i++) {
+    const t = i * DT;
+    if (i % 4 === 0) { T.push(t); V.push(v); gNa.push(GNA * m ** 3 * h); gK.push(GK * n ** 4); }
+    [am, bm, ah, bh, an, bn] = rates(v);
+    m += DT * (am * (1 - m) - bm * m); h += DT * (ah * (1 - h) - bh * h); n += DT * (an * (1 - n) - bn * n);
+    const I = t >= 1 && t < 2 ? 20 : 0;
+    v += DT * (I - GNA * m ** 3 * h * (v - ENa) - GK * n ** 4 * (v - EK) - GL * (v - EL));
+  }
+  const N = T.length, dfNa = V.map(x => x - ENa), dfK = V.map(x => x - EK);
+  const iNa = V.map((x, k) => gNa[k] * (x - ENa)), iK = V.map((x, k) => gK[k] * (x - EK));
+  const iPeak = V.indexOf(Math.max(...V));
+  const st = { t: 0, playing: false };
+  const idx = t => Math.max(0, Math.min(N - 1, Math.round(t / (T[1] - T[0]))));
+  function phase(k) {
+    if (T[k] < 1) return 'Rest';
+    if (T[k] < 2 && V[k] < -50) return 'Stimulus: a push of current';
+    if (k < iPeak) return V[k] < -55 ? 'Nearing threshold' : 'Rising phase: Na⁺ rushes in';
+    if (k - iPeak < 15) return 'Peak';
+    if (V[k] > VR) return 'Falling phase: K⁺ pours out';
+    return V[k] < -80 ? 'Undershoot: close to E<sub>K</sub>' : 'Recovering toward rest';
+  }
+
+  const ROWS = [
+    { title: 'Membrane potential', unit: 'mV', series: [{ d: V, col: 'ink' }], lines: [{ v: ENa, col: 'na', lab: ['E', 'Na'] }, { v: EK, col: 'k', lab: ['E', 'K'] }], lo: -110, hi: 80 },
+    { title: 'Driving force, V − E', unit: 'mV', series: [{ d: dfNa, col: 'na', lab: 'Na⁺' }, { d: dfK, col: 'k', lab: 'K⁺' }], zero: true },
+    { title: 'Open channels', unit: 'mS/cm²', series: [{ d: gNa, col: 'na', lab: 'Na⁺' }, { d: gK, col: 'k', lab: 'K⁺' }] },
+    { title: 'Current, g × (V − E)', unit: 'µA/cm²', series: [{ d: iNa, col: 'na', lab: 'Na⁺' }, { d: iK, col: 'k', lab: 'K⁺' }], zero: true }
+  ];
+  for (const r of ROWS) if (r.lo === undefined) {
+    let lo = Infinity, hi = -Infinity;
+    for (const s of r.series) for (const x of s.d) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    if (r.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    const pad = (hi - lo) * 0.08; r.lo = lo - pad; r.hi = hi + pad;
+  }
+  const L = 64, R = 14, GAP = 26, TOP = 18, BOTTOM = 30;
+  function draw() {
+    const cv = $('apCharts'), { c, w, h } = fit(cv, 0.95);
+    const rh = (h - TOP - BOTTOM - GAP * (ROWS.length - 1)) / ROWS.length, pw = w - L - R;
+    const x = t => L + t / T_END * pw, k0 = idx(st.t);
+    const font = getComputedStyle(document.body).fontFamily;
+    ROWS.forEach((r, ri) => {
+      const top = TOP + ri * (rh + GAP), y = val => top + (r.hi - val) / (r.hi - r.lo) * rh;
+      c.fillStyle = COL.ink; c.font = `600 12px ${font}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillText(`${r.title} (${r.unit})`, L, top - 5);
+      // legend on the right
+      let lx = L + pw;
+      [...r.series].reverse().forEach(s => { if (!s.lab) return; c.font = `12px ${font}`; const tw = c.measureText(s.lab).width; lx -= tw; c.fillStyle = COL[s.col]; c.fillText(s.lab, lx, top - 5); lx -= 22; c.fillRect(lx + 6, top - 10, 12, 3); });
+      c.strokeStyle = COL.line; c.lineWidth = 1; c.strokeRect(L, top, pw, rh);
+      // y ticks: ends and zero
+      c.fillStyle = COL.muted; c.font = `11px ${font}`; c.textAlign = 'right'; c.textBaseline = 'middle';
+      const ticks = [r.lo, r.hi].map(t => Math.round(t)); if (r.lo < 0 && r.hi > 0) ticks.push(0);
+      ticks.forEach(t => { c.fillText(t, L - 6, y(t)); });
+      if (r.lo < 0 && r.hi > 0) { c.strokeStyle = COL.muted; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(L, y(0)); c.lineTo(L + pw, y(0)); c.stroke(); c.setLineDash([]); }
+      (r.lines || []).forEach(ln => {
+        c.strokeStyle = COL[ln.col]; c.setLineDash([5, 4]); c.lineWidth = 1.3; c.beginPath(); c.moveTo(L, y(ln.v)); c.lineTo(L + pw, y(ln.v)); c.stroke(); c.setLineDash([]);
+        c.fillStyle = COL[ln.col]; c.textBaseline = 'alphabetic'; fillSub(c, ln.lab[0], ln.lab[1], L + pw - 6, y(ln.v) - 4, 'right', 12);
+      });
+      // driving-force gaps at the cursor on the voltage chart
+      if (ri === 0) {
+        const xc = x(T[k0]);
+        c.globalAlpha = 0.22;
+        c.fillStyle = COL.na; c.fillRect(xc - 9, Math.min(y(V[k0]), y(ENa)), 8, Math.abs(y(V[k0]) - y(ENa)));
+        c.fillStyle = COL.k; c.fillRect(xc + 1, Math.min(y(V[k0]), y(EK)), 8, Math.abs(y(V[k0]) - y(EK)));
+        c.globalAlpha = 1;
+      }
+      c.save(); c.beginPath(); c.rect(L, top, pw, rh); c.clip();
+      r.series.forEach(s => {
+        c.strokeStyle = COL[s.col]; c.lineWidth = 2; c.beginPath();
+        for (let k = 0; k < N; k++) { const px = x(T[k]), py = y(s.d[k]); k ? c.lineTo(px, py) : c.moveTo(px, py); }
+        c.stroke();
+        c.fillStyle = COL[s.col]; c.beginPath(); c.arc(x(T[k0]), y(s.d[k0]), 4, 0, 7); c.fill();
+      });
+      c.restore();
+      // cursor
+      c.strokeStyle = COL.accent; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x(T[k0]), top); c.lineTo(x(T[k0]), top + rh); c.stroke();
+    });
+    // time axis
+    const yb = h - BOTTOM;
+    c.fillStyle = COL.muted; c.font = `11px ${font}`; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let t = 0; t <= T_END; t += 2) c.fillText(t, x(t), yb + 4);
+    c.fillText('Time (ms)', L + pw / 2, yb + 16);
+    // the moment, in numbers and on the ladder
+    $('apT').value = st.t; $('apTOut').textContent = st.t.toFixed(2) + ' ms';
+    $('apV').textContent = fmtS(V[k0], 1) + ' mV'; $('apTime').textContent = T[k0].toFixed(2) + ' ms';
+    $('apDfNa').textContent = fmtS(dfNa[k0], 0) + ' mV'; $('apDfK').textContent = fmtS(dfK[k0], 0) + ' mV';
+    $('apINa').textContent = fmtS(iNa[k0], 1) + ' µA/cm²'; $('apIK').textContent = fmtS(iK[k0], 1) + ' µA/cm²';
+    $('apPhase').innerHTML = phase(k0);
+    drawLadder($('ladder2'), V[k0], [{ key: 'na', sub: 'Na', E: ENa, g: gNa[k0] }, { key: 'k', sub: 'K', E: EK, g: gK[k0] }], { gmax: 15, aspect: 1.05 });
+  }
+
+  let raf = 0, last = 0;
+  const MS_PER_S = 1.6;       // simulated ms per second on screen, at speed 1
+  function tick(now) {
+    if (!st.playing) { raf = 0; return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    st.t += dt * MS_PER_S * +$('apSpeed').value;
+    if (st.t >= T_END) { st.t = T_END; setPlaying(false); }
+    draw();
+    raf = st.playing ? requestAnimationFrame(tick) : 0;
+  }
+  function setPlaying(p) {
+    st.playing = p; $('apPlay').textContent = p ? 'Pause' : 'Play';
+    if (p) { if (st.t >= T_END) st.t = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  }
+  if (window.Frames) Frames.sim(() => st.playing, 'apPlay');
+  $('apPlay').addEventListener('click', () => setPlaying(!st.playing));
+  $('apRestart').addEventListener('click', () => { st.t = 0; draw(); setPlaying(true); });
+  $('apT').addEventListener('input', () => { st.t = +$('apT').value; setPlaying(false); draw(); });
+  const speedOut = () => { $('apSpeedOut').textContent = (+$('apSpeed').value) + '×'; };
+  $('apSpeed').addEventListener('input', speedOut); speedOut();
+  const cv = $('apCharts');
+  const scrub = e => { const r = cv.getBoundingClientRect(); st.t = Math.max(0, Math.min(T_END, (e.clientX - r.left - L) / (r.width - L - R) * T_END)); setPlaying(false); draw(); };
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); scrub(e); });
+  cv.addEventListener('pointermove', e => { if (cv.hasPointerCapture(e.pointerId)) scrub(e); });
+  colorHooks.push(draw);
+  addEventListener('resize', draw);
+})();
+
+// ---------- calculator ----------
+(() => {
+  const CI = {
+    k:  { name: 'K⁺',  sub: 'K',  z: 1,  out: [1, 20, 0.5, 5],     inn: [50, 200, 1, 140] },
+    na: { name: 'Na⁺', sub: 'Na', z: 1,  out: [50, 200, 1, 145],   inn: [5, 50, 0.5, 15] },
+    cl: { name: 'Cl⁻', sub: 'Cl', z: -1, out: [50, 150, 1, 110],   inn: [2, 60, 0.5, 10] },
+    ca: { name: 'Ca²⁺', sub: 'Ca', z: 2, out: [0.5, 5, 0.1, 2],    inn: [0.00005, 0.001, 0.00005, 0.0001] }
+  };
+  let cur = 'k';
+  const unitC = v => v < 0.01 ? (v * 1e6).toFixed(0) + ' nM' : v < 1 ? (v * 1000).toFixed(0) + ' µM' : v.toFixed(1) + ' mM';
+  function setRanges() {
+    const ion = CI[cur];
+    [['cOut', ion.out], ['cIn', ion.inn]].forEach(([id, [lo, hi, st, v]]) => { const e = $(id); e.min = lo; e.max = hi; e.step = st; e.value = v; });
+    document.querySelectorAll('[data-cion]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cion === cur)));
+  }
+  function calc() {
+    const ion = CI[cur], out = +$('cOut').value, inn = +$('cIn').value, V = +$('cV').value, g = +$('cG').value;
+    const E = nernst(out, inn, ion.z), df = V - E, I = g * df;
+    $('cOutOut').textContent = unitC(out); $('cInOut').textContent = unitC(inn);
+    $('cVOut').textContent = fmtS(V, 0) + ' mV'; $('cGOut').textContent = g.toFixed(2) + ' mS/cm²';
+    $('cDF').textContent = fmtS(df, 0) + ' mV';
+    $('cE').innerHTML = `${fmtS(E, 0)} mV`;
+    $('cI').textContent = fmtS(I, 1) + ' µA/cm²';
+    $('cDir').innerHTML = g === 0 ? 'Channels closed: no current.' : flowWords(ion, I);
+    const zs = ion.z === 1 ? '' : ion.z === -1 ? '−1 × ' : ion.z + ' × ';
+    $('cFormula').innerHTML =
+      `E<sub>${ion.sub}</sub> = (61.5 mV / ${ion.z === 1 ? '1' : ion.z === -1 ? '(−1)' : ion.z}) × log<sub>10</sub>(${unitC(out)} / ${unitC(inn)}) = ${fmtS(E, 1)} mV<br>` +
+      `driving force = V<sub>m</sub> − E<sub>${ion.sub}</sub> = ${fmtS(V, 0)} − (${fmtS(E, 1)}) = <span class="res">${fmtS(df, 1)} mV</span><br>` +
+      `I<sub>${ion.sub}</sub> = g × driving force = ${g.toFixed(2)} × ${fmtS(df, 1)} = <span class="res">${fmtS(I, 1)} µA/cm²</span>`;
+  }
+  document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cion; setRanges(); calc(); }));
+  for (const id of ['cOut', 'cIn', 'cV', 'cG']) $(id).addEventListener('input', calc);
+  setRanges(); calc();
+})();
+
+// ---------- tabs ----------
+(() => {
+  function showTab(tab) {
+    tab.parentElement.querySelectorAll('[role=tab]').forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    colorHooks.forEach(f => f());   // a canvas shown for the first time needs its size
+  }
+  document.querySelectorAll('[role=tablist]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role=tab]')];
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => showTab(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(k + d + tabs.length) % tabs.length]; showTab(n); n.focus(); }
+      });
+    });
+  });
+})();
+
+readColors();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(readColors, 0));
+new MutationObserver(() => setTimeout(readColors, 0)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+<script src="cards/driving_force.js"></script>
+<script src="flashcards.js"></script>
+<script src="sliders.js"></script>
+<script src="feedback.js" data-kind="lesson"></script>
+</body>
+</html>

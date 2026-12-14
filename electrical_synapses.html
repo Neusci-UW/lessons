@@ -176,6 +176,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -489,7 +494,13 @@ canvas.chart{width:100%}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A gap junction is a patch of channels that joins the cytoplasm of one cell to the cytoplasm of the next. To the current it is just a resistor between the two cells: current flows through it from the cell at the higher voltage to the cell at the lower, in either direction, as Ohm’s law says.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="Two buckets joined by a pipe: water flows from the higher level to the lower, either way" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50 H58 V96 H14 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M10 30 L14 98 H58 L62 30"/><path d="M102 76 H146 V96 H102 Z" fill="var(--accent)" fill-opacity=".22" stroke="none"/><path d="M98 30 L102 98 H146 L150 30"/><path d="M58 86 H102 M58 94 H102"/><path d="M66.0 76.0L94.0 76.0" stroke="var(--accent)" stroke-width="1.8"/><path d="M88.6 78.6L94.0 76.0L88.6 73.4" stroke="var(--accent)" stroke-width="1.8"/><text x="36" y="116" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">cell 1</text><text x="124" y="116" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">cell 2</text><text x="80" y="108" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">gap junction</text></svg>
+        <p><b>The big idea:</b> a gap junction is a patch of channels that joins the cytoplasm of one cell to the next, like two buckets joined by a pipe near the bottom.</p>
+        <p>Current flows through it from the cell at the higher voltage to the one at the lower, in either direction, just as water flows from the fuller bucket to the emptier one.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Channels that join two cells</h3>
       <p>Each cell builds half a channel, a <em>connexon</em>: a ring of six connexin proteins. Where two cells come within a few nanometres of each other, their connexons line up and dock, making one pore that runs from cytoplasm to cytoplasm. It is wide enough for ions and small molecules such as ATP, cAMP and IP<sub>3</sub>. Hundreds of these channels cluster in a patch, the gap junction.</p>
       <p>Different cells use different connexins. Neurons use mainly connexin 36. Heart muscle uses connexin 43, which is how each beat spreads through the whole heart. Mutations in the connexin of Schwann cells (connexin 32) cause an inherited neuropathy, X-linked Charcot–Marie–Tooth disease, and mutations in connexin 26 of the inner ear are a common cause of inherited deafness.</p>
@@ -511,6 +522,7 @@ canvas.chart{width:100%}
       </details>
       <h3>Fast and two-way</h3>
       <p>Nothing has to be released, cross a gap and bind, so there is no synaptic delay: cell 2 starts to change the moment cell 1 does. Escape circuits use this, from the crayfish’s tail flip, where Furshpan and Potter found the first electrical synapse, to the goldfish’s Mauthner cell. Most gap junctions conduct equally both ways. The crayfish’s does not: it is a rectifier, passing current from the giant fibre to the motor neuron but hardly back.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -523,7 +535,12 @@ canvas.chart{width:100%}
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Cell 2’s capacitor has to be charged through the junction. A slow change has time to charge it; a spike, over in a millisecond, does not. So slow changes cross the junction well and spikes arrive as small, rounded bumps. And two coupled cells tug on each other’s timing until they fire together.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the second cell's bucket has to fill through that narrow pipe. A slow change has time to fill it; a spike, over in a millisecond, doesn't. So slow changes cross the junction well, and spikes arrive as small, rounded bumps.</p>
+        <p>And two coupled cells tug on each other's timing until they fire together, like people walking side by side falling into step.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A low-pass filter</h3>
       <p>The junction and cell 2’s membrane are an RC circuit, as in Passive Properties: Time. For a quick change, the capacitor acts like one more conductance beside cell 2’s leak, of about C divided by how long the change lasts. For a spike lasting about 1 ms, that is 1 µF/cm² ÷ 1 ms = 1 mS/cm², ten times the leak. Put it in the voltage divider:</p>
       <div class="eq">\[ CC_\text{fast} \approx \frac{g_c}{g_c + g_\mathrm{in} + C/\Delta t} \]</div>
@@ -536,6 +553,7 @@ canvas.chart{width:100%}
       <h3>Firing together</h3>
       <p>When the faster cell fires, its spike pushes current through the junction into the slower cell, nudging it toward threshold so that it fires a little sooner. Between spikes, the slower cell sits lower and holds the faster one back. Spike by spike, each cell pulls the other’s timing toward its own, until they fire together. With weak coupling the two cells still settle at the same rate, but with the faster one a little ahead.</p>
       <p>In the cortex, fast-spiking inhibitory interneurons are joined to one another by connexin 36 junctions, and networks of them fire in synchrony; in mice without connexin 36 that synchrony is largely lost. Synchrony of inhibitory cells helps produce the brain’s fast rhythms. Gap junctions also couple cells in the retina and in the inferior olive, and they let heart and gut muscle contract as one.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -547,7 +565,12 @@ canvas.chart{width:100%}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A synapse onto an axon terminal can turn that terminal’s release down before it happens. The Cl⁻ channels it opens leak away the current that the arriving spike uses to charge the terminal, and the slight depolarization they cause inactivates some of the terminal’s Na⁺ channels. The spike in the terminal is smaller, fewer Ca²⁺ channels open, and because release follows Ca²⁺ so steeply, release falls a lot.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> a synapse onto an axon terminal can turn down that terminal's release before it happens.</p>
+        <p>The Cl⁻ channels it opens are extra holes in the bucket: they leak away the current the arriving spike needs, and they knock out some of the terminal's Na⁺ channels. The spike in the terminal is smaller, fewer Ca²⁺ channels open, and because release follows Ca²⁺ so steeply, release falls a lot.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Where it happens</h3>
       <p>The best-known case is in the spinal cord. Interneurons make GABA synapses on the terminals of sensory axons, such as the stretch-receptor axons that excite motor neurons in the knee-jerk reflex. These terminals keep intracellular Cl⁻ high, so E<sub>Cl</sub> sits above their resting voltage. When the GABA<sub>A</sub> channels open, Cl⁻ flows out and the terminal depolarizes by a few mV: <em>primary afferent depolarization</em>, or PAD. Eccles and colleagues found that the reflex was inhibited for as long as the sensory terminals stayed depolarized, while the motor neuron itself showed no IPSP.</p>
       <h3>Ohm’s law at the terminal</h3>
@@ -568,6 +591,7 @@ canvas.chart{width:100%}
       <p>Measured against the Ca²⁺ that actually enters a terminal, the power is between about 2.5 and 4 depending on the synapse and how the Ca²⁺ is cut; this lesson uses 4. Try other powers in the calculator below.</p>
       <h3>One input at a time</h3>
       <p>An IPSP on the soma or a dendrite (postsynaptic inhibition) makes the whole cell less likely to fire, whatever excites it. Presynaptic inhibition turns down one input and leaves the cell’s other inputs alone. The spinal cord uses it to adjust how much each kind of sensory input gets through, for example during movement.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -581,7 +605,12 @@ canvas.chart{width:100%}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Terminals also carry metabotropic receptors. When they bind transmitter, whether the terminal’s own (autoreceptors) or another cell’s, a G protein closes some of the terminal’s Ca²⁺ channels. The spike is unchanged, but fewer channels let in less Ca²⁺, and release falls far more.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> terminals also carry receptors that act more like a thermostat than a switch. When they bind transmitter, the terminal's own (autoreceptors) or another cell's, a G protein closes some of the terminal's Ca²⁺ channels.</p>
+        <p>The spike itself is unchanged, but less Ca²⁺ gets in, and release falls far more. A terminal can turn itself down when it has been releasing a lot.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>G-protein βγ subunits close Ca²⁺ channels</h3>
       <p>A metabotropic receptor activates a G protein, which splits into an α subunit and a βγ pair. The βγ pair binds the terminal’s Ca²⁺ channels (the N and P/Q types that trigger release) and makes them much harder to open. With a third of the channels out of action, the same spike lets in two thirds of the Ca²⁺:</p>
       <div class="eq">\[ \left(\tfrac{2}{3}\right)^4 \approx 0.20 \]</div>
@@ -590,6 +619,7 @@ canvas.chart{width:100%}
       <p>Many terminals have receptors for their own transmitter, which turn release down when a lot has been released: negative feedback. Noradrenaline acts on α<sub>2</sub> receptors on noradrenergic terminals, dopamine on D<sub>2</sub> receptors on dopaminergic ones, and GABA on GABA<sub>B</sub> receptors on GABAergic ones.</p>
       <h3>Receptors for other cells’ transmitters, and drugs</h3>
       <p>Terminals also carry receptors for other cells’ transmitters. In the spinal cord, the terminals of pain fibres have μ-opioid receptors: the body’s own enkephalins, and morphine and other opioids, cut the release of glutamate and substance P from them, one of the ways opioids relieve pain. Baclofen, used for muscle spasticity, acts on GABA<sub>B</sub> receptors, including those on the terminals of sensory axons in the spinal cord. And many neurons release endocannabinoids that travel backward to CB<sub>1</sub> receptors on the terminals that excite them.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -1427,6 +1457,8 @@ function arrowH(c, x0, x1, y, col, w = 3) {   // a horizontal arrow from x0 to x
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/electrical_synapses.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

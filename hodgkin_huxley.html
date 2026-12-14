@@ -174,6 +174,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .deriv{max-width:72ch}
 .gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
 .gist b{color:var(--accent);font-weight:600}
+.gist p{margin:0 0 8px}.gist p:last-child{margin:0}
+.mathbox{margin-top:4px}
+.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist::after{content:"";display:block;clear:both}
+@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .deriv p{margin:6px 0}
 .deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .mj-fail{display:none}
@@ -223,12 +228,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Voltage-gated channels: the Hodgkin–Huxley model</h1>
-  <p>In lesson 2 you opened the Na⁺ channels with a switch, and the membrane charged like a capacitor toward a new voltage. In a real neuron nobody flips that switch: the voltage itself opens the channels. Replace the switch with gates that respond to voltage, as Hodgkin and Huxley did in 1952, and the same circuit fires an action potential: the spike you watched travel in lesson 4, taken apart in one patch of membrane.</p>
+  <p>In lesson 3 you opened the Na⁺ channels with a switch, and the membrane charged like a capacitor toward a new voltage. In a real neuron nobody flips that switch: the voltage itself opens the channels. Replace the switch with gates that respond to voltage, as Hodgkin and Huxley did in 1952, and the same circuit fires an action potential: the spike you watched travel in lesson 5, taken apart in one patch of membrane.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>describe a voltage-gated channel as lesson 2's resistor and battery whose conductance depends on the voltage: g<sub>Na</sub> = ḡ<sub>Na</sub>m³h and g<sub>K</sub> = ḡ<sub>K</sub>n⁴</li>
+        <li>describe a voltage-gated channel as lesson 3's resistor and battery whose conductance depends on the voltage: g<sub>Na</sub> = ḡ<sub>Na</sub>m³h and g<sub>K</sub> = ḡ<sub>K</sub>n⁴</li>
         <li>explain threshold: the point where the Na⁺ channels that depolarization opens let in more current than the K⁺ channels let out, so the depolarization feeds itself</li>
         <li>explain why a spike is all-or-none and why it ends by itself: Na⁺ channels inactivate (h) and K⁺ channels open (n)</li>
         <li>predict how the conductances and Nernst potentials change the resting voltage, the threshold and the spike</li>
@@ -242,10 +247,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <section class="introbox" aria-labelledby="startTitle">
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
-    <li><button class="chip" data-hhtry="switch">1 · The switch, as in lesson 2</button> Open the Na⁺ channels by hand: the voltage climbs to a new steady value, V<sub>∞</sub>, and stays there until you close them.</li>
+    <li><button class="chip" data-hhtry="switch">1 · The switch, as in lesson 3</button> Open the Na⁺ channels by hand: the voltage climbs to a new steady value, V<sub>∞</sub>, and stays there until you close them.</li>
     <li><button class="chip" data-hhtry="nav">2 · Let the voltage open them</button> Replace the switch with gates. A short pulse of current depolarizes the membrane (makes the intracellular side less negative) and the Na⁺ channels open by themselves. Most then close again (inactivation), but the voltage gets stuck high.</li>
     <li><button class="chip" data-hhtry="hh">3 · Add voltage-gated K⁺ channels</button> The complete active membrane, Hodgkin and Huxley's model: K⁺ channels open late and bring the voltage down fast. An action potential.</li>
-    <li><button class="chip" data-hhtry="weak">4 · Too weak</button> A smaller pulse stops short of threshold: the voltage just leaks back, like lesson 2's RC circuit.</li>
+    <li><button class="chip" data-hhtry="weak">4 · Too weak</button> A smaller pulse stops short of threshold: the voltage just leaks back, like lesson 3's RC circuit.</li>
     <li><button class="chip" data-hhtry="ttx">5 · Block the Na⁺ channels</button> With TTX, the pufferfish toxin that blocks the voltage-gated Na⁺ channels, even a large pulse only charges the capacitor.</li>
   </ol>
 </section>
@@ -259,7 +264,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
       <div class="btns" role="group" aria-label="Na⁺ channels">
-        <button class="chip" data-mode="sw" aria-pressed="false">Na⁺ channels on a switch (lesson 2)</button>
+        <button class="chip" data-mode="sw" aria-pressed="false">Na⁺ channels on a switch (lesson 3)</button>
         <button class="chip" data-mode="nav" aria-pressed="false">Voltage-gated Na⁺</button>
         <button class="chip" data-mode="hh" aria-pressed="true">Complete Active Membrane</button>
       </div>
@@ -294,12 +299,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The drawing:</b> as in lesson 2, the bottom wire is the intracellular side and the top wire the extracellular side (ground). Each channel type is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
-        <li><b>Na⁺ channels on a switch:</b> lesson 2's circuit exactly: a fixed g<sub>Na</sub> that you switch in and out, and leak channels for K⁺, Na⁺ and Cl⁻ that are always open.</li>
-        <li><b>Voltage-gated:</b> the switch is gone. The Na⁺ resistor has an arrow through it: its conductance is ḡ<sub>Na</sub>m³h, set by the gates, which follow the voltage. The K⁺ gated branch (Complete Active Membrane) is ḡ<sub>K</sub>n⁴. The three leak branches stay as in lesson 2. The bar beside each shows its g as a fraction of ḡ.</li>
+        <li><b>The drawing:</b> as in lesson 3, the bottom wire is the intracellular side and the top wire the extracellular side (ground). Each channel type is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
+        <li><b>Na⁺ channels on a switch:</b> lesson 3's circuit exactly: a fixed g<sub>Na</sub> that you switch in and out, and leak channels for K⁺, Na⁺ and Cl⁻ that are always open.</li>
+        <li><b>Voltage-gated:</b> the switch is gone. The Na⁺ resistor has an arrow through it: its conductance is ḡ<sub>Na</sub>m³h, set by the gates, which follow the voltage. The K⁺ gated branch (Complete Active Membrane) is ḡ<sub>K</sub>n⁴. The three leak branches stay as in lesson 3. The bar beside each shows its g as a fraction of ḡ.</li>
         <li><b>The membrane slice:</b> under the circuit, the same membrane as a cartoon: a thin slice of the axon, opened out. Each channel sits under its branch. The gates are the channel’s own walls narrowing the pore: the m and n gates close its inner mouth, and Na⁺ inactivation (h) pinches it partway down; ions pass through each pore as fast as that branch’s current flows. The lipid bilayer itself is the capacitor, with its charge on either face.</li>
         <li><b>Electrode (left branch):</b> a current source, like a stimulating electrode in the cell. Stimulate sends one pulse of the size and length you set. Positive pulses push positive charge into the cell.</li>
-        <li><b>Dots:</b> moving positive charge, as in lesson 2. Current is positive when it flows from intracellular to extracellular.</li>
+        <li><b>Dots:</b> moving positive charge, as in lesson 3. Current is positive when it flows from intracellular to extracellular.</li>
         <li><b>Voltage chart:</b> shaded while the switch is closed or the pulse is on. Dashed lines: E<sub>K</sub> and E<sub>Na</sub>; dotted: rest; teal dashed: threshold (with gates) or V<sub>∞</sub> (with the switch).</li>
         <li><b>Under the hood:</b> Conductances shows g<sub>Na</sub> and g<sub>K</sub>. Currents shows the currents, outward positive: the stimulus, each ion's current and the capacitor's, I<sub>C</sub>. In the Complete Active Membrane each ion's line is its gated and leak channels together, and a dotted line, I<sub>total</sub>, adds every current up. Gates shows m, h and n between 0 and 1.</li>
       </ul>
@@ -337,13 +342,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="row" data-for="nav hh"><label for="hGNaM"><i class="dot na"></i>ḡ<sub>Na</sub></label><input type="range" id="hGNaM" min="0" max="150" step="1" value="120"><output id="hGNaMo" for="hGNaM"></output>
           <span class="hint">conductance if every gate were open</span></div>
         <div class="row"><label for="hGNaL"><i class="dot na"></i>g<sub>Na,leak</sub></label><input type="range" id="hGNaL" min="0" max="0.2" step="0.005" value="0.06"><output id="hGNaLo" for="hGNaL"></output>
-          <span class="hint">a few always open, as in lesson 2</span></div>
+          <span class="hint">a few always open, as in lesson 3</span></div>
         <div class="row"><label for="hENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="hENa" min="0" max="90" step="1" value="60"><output id="hENao" for="hENa"></output></div>
       </div>
       <div class="sgroup">
         <span class="gtitle">K⁺ channels</span>
         <div class="row"><label for="hGKL"><i class="dot k"></i>g<sub>K,leak</sub></label><input type="range" id="hGKL" min="0.05" max="3" step="0.05" value="0.5"><output id="hGKLo" for="hGKL"></output>
-          <span class="hint">leak channels, always open, as in lesson 2</span></div>
+          <span class="hint">leak channels, always open, as in lesson 3</span></div>
         <div class="row" data-for="hh"><label for="hGKM"><i class="dot k"></i>ḡ<sub>K</sub></label><input type="range" id="hGKM" min="0" max="60" step="1" value="36"><output id="hGKMo" for="hGKM"></output>
           <span class="hint">voltage-gated</span></div>
         <div class="row"><label for="hEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="hEK" min="-110" max="-50" step="1" value="-86"><output id="hEKo" for="hEK"></output></div>
@@ -421,7 +426,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-clamphelp" aria-labelledby="tab-clamphelp" hidden>
       <ul>
-        <li><b>The circuit:</b> the membrane above, as in lesson 2: the capacitor C, the voltage-gated Na⁺ and K⁺ branches (each a resistor that thickens as its gates open, in series with its battery, E<sub>Na</sub> or E<sub>K</sub>), and the leak channels together as one branch. The last branch is the amplifier.</li>
+        <li><b>The circuit:</b> the membrane above, as in lesson 3: the capacitor C, the voltage-gated Na⁺ and K⁺ branches (each a resistor that thickens as its gates open, in series with its battery, E<sub>Na</sub> or E<sub>K</sub>), and the leak channels together as one branch. The last branch is the amplifier.</li>
         <li><b>Arrows:</b> the current through each branch, pointing up when positive charge flows into the cell. Their length shows the size.</li>
         <li><b>Voltage clamp</b> holds V at the holding voltage, then steps it to the command voltage V<sub>C</sub> and holds it there, supplying whatever current the channels let through. That current, flipped, is the membrane current: Hodgkin and Huxley's experiment.</li>
         <li><b>Current clamp</b> injects a step of current I<sub>inj</sub> from the electrode and lets V go where it will, as the circuit above does with its pulse.</li>
@@ -485,11 +490,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <dt>mV</dt><dd>millivolts, for voltage. V is intracellular measured relative to extracellular.</dd>
     <dt>ms</dt><dd>milliseconds, for time. A spike here lasts about a millisecond (the channels are Hodgkin and Huxley's, sped up to 25 °C, for the mammalian neuron; at the squid axon's 6.3 °C a spike lasts about 8× longer).</dd>
     <dt>µA/cm²</dt><dd>microamps per cm² of membrane, for current, positive when it flows outward. 1000 µA/cm² is 1 mA/cm².</dd>
-    <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance. Lesson 2's channels were around 1; open voltage-gated Na⁺ channels reach tens.</dd>
+    <dt>mS/cm²</dt><dd>millisiemens per cm², for conductance. Lesson 3's channels were around 1; open voltage-gated Na⁺ channels reach tens.</dd>
     <dt>µF/cm²</dt><dd>microfarads per cm², for capacitance. Real membranes are about 1.</dd>
     <dt>m, h, n</dt><dd>gates: the fraction of each kind of gate that is open, from 0 to 1. No units.</dd>
   </dl>
-  <p class="caption">As in lesson 2: µA/cm² divided by µF/cm² is mV/ms, so 100 µA/cm² into 1 µF/cm² moves V at 100 mV/ms.</p>
+  <p class="caption">As in lesson 3: µA/cm² divided by µF/cm² is mV/ms, so 100 µA/cm² into 1 µF/cm² moves V at 100 mV/ms.</p>
 </section>
 
 <h2 class="pagesec" id="theory-section">Theory</h2>
@@ -506,8 +511,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> In lesson 2 you opened the Na⁺ channels by hand. In a real neuron the channels open and close by themselves as the voltage changes. That makes a loop: the voltage changes the channels, the channels change the current, and the current changes the voltage. This loop is all it takes to make an action potential.</p>
-      <h3>Lesson 2's circuit</h3>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A loop: the voltage moves the channels, the channels move the current, and the current moves the voltage" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="64" r="36" stroke="var(--muted)" stroke-dasharray="4 4"/><path d="M107.7 39.9L114.7 52.1" stroke="var(--accent)" stroke-width="2.2"/><path d="M109.7 48.7L114.7 52.1L114.2 46.1" stroke="var(--accent)" stroke-width="2.2"/><path d="M87.0 100.0L73.0 100.0" stroke="var(--accent)" stroke-width="2.2"/><path d="M78.4 97.4L73.0 100.0L78.4 102.6" stroke="var(--accent)" stroke-width="2.2"/><path d="M45.3 52.1L52.3 39.9" stroke="var(--accent)" stroke-width="2.2"/><path d="M51.9 45.9L52.3 39.9L47.4 43.3" stroke="var(--accent)" stroke-width="2.2"/><text x="80" y="22" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">voltage</text><text x="126" y="104" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">channels</text><text x="34" y="104" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">current</text></svg>
+        <p><b>The big idea:</b> in lesson 3 you opened the Na⁺ channels by hand. In a real neuron the channels open and close by themselves as the voltage changes.</p>
+        <p>That makes a loop: the voltage moves the channels, the channels move the current, and the current moves the voltage. Like a microphone held too close to its speaker, a loop like that can run away with itself. That runaway is the action potential.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
+      <h3>Lesson 3's circuit</h3>
       <p>Each channel type is a resistor and a battery, so its current follows Ohm's law with the driving force V − E, and the capacitor takes whatever the channels don't:</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g_\mathrm{Na}\,(V - E_\mathrm{Na}) - g_\mathrm{K}\,(V - E_\mathrm{K}) - g_\mathrm{Cl}\,(V - E_\mathrm{Cl}) \]</div>
       <p>With fixed g's, V moves exponentially to the conductance-weighted average of the batteries, \(V_\infty\), with time constant \(\tau = C/(g_\mathrm{Na} + g_\mathrm{K} + g_\mathrm{Cl})\). At rest K⁺ has by far the largest g, so V sits near E<sub>K</sub>, pulled a little up by the small Na⁺ leak. Open the Na⁺ channels and it stays at the new \(V_\infty\) for as long as they are open.</p>
@@ -515,21 +526,29 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>The one change</h3>
       <p>Hodgkin and Huxley kept that equation and changed one thing: alongside the leaks, there are Na⁺ and K⁺ channels whose g is not a fixed number but depends on the voltage, and on how long it has been there.</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,\bar g_\mathrm{Na}\,m^3 h\,(V - E_\mathrm{Na}) \;-\; \bar g_\mathrm{K}\,n^4\,(V - E_\mathrm{K}) \;-\; I_\mathrm{leak} \;+\; I_\mathrm{stim} \]</div>
-      <p>where I<sub>leak</sub> is lesson 2's three leaks together:</p>
+      <p>where I<sub>leak</sub> is lesson 3's three leaks together:</p>
       <div class="eq">\[ I_\mathrm{leak} = g_\mathrm{K,leak}\,(V - E_\mathrm{K}) + g_\mathrm{Na,leak}\,(V - E_\mathrm{Na}) + g_\mathrm{Cl}\,(V - E_\mathrm{Cl}) \]</div>
-      <p>\(\bar g\) (“g-bar”) is the conductance if every channel were open. The gates m, h and n are numbers between 0 and 1 that open and close as the voltage changes. That is the whole model: lesson 2's circuit with resistors that the voltage turns up and down.</p>
+      <p>\(\bar g\) (“g-bar”) is the conductance if every channel were open. The gates m, h and n are numbers between 0 and 1 that open and close as the voltage changes. That is the whole model: lesson 3's circuit with resistors that the voltage turns up and down.</p>
       <p>The result is a loop the switch never had. The voltage sets the gates, the gates set the currents, and the currents set the voltage.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
-      <p><button class="chip" data-hhtry="switch">The switch</button> Lesson 2's circuit: V settles at V<sub>∞</sub> and stays.</p>
+      <p><button class="chip" data-hhtry="switch">The switch</button> Lesson 3's circuit: V settles at V<sub>∞</sub> and stays.</p>
       <p><button class="chip" data-hhtry="nav">Gates instead</button> The same Na⁺ channels, now opened by the voltage. Most shut themselves again, but not enough to bring V back down.</p>
     </aside>
   </div>
 
   <div class="tabpane" role="tabpanel" id="pane-th2" aria-labelledby="tab-th2" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Each channel has gates, parts of the protein that open or close as the voltage changes. A Na⁺ channel has a fast gate that opens when the cell depolarizes (m) and a slower one that then plugs it (h). A K⁺ channel has one slow gate (n). That difference in speed, Na⁺ on fast and off slowly while K⁺ comes on slowly, gives the spike its shape.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A channel with two gates: a fast door that opens, and a slower plug on a chain that then blocks it" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 30 H62 V96 H20 Z M98 30 H140 V96 H98 Z" fill="var(--bg)"/><path d="M62 32 L84 22" stroke="var(--accent)" stroke-width="3"/><path d="M80 96 q-6 10 0 18" stroke="var(--muted)"/><circle cx="80" cy="86" r="9" fill="var(--accent)" fill-opacity=".3"/><text x="110" y="16" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">m: fast door</text><text x="122" y="112" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">h: slow plug</text></svg>
+        <p><b>The big idea:</b> each channel has gates: parts of the protein that swing open or shut as the voltage changes.</p>
+        <p>A Na⁺ channel has a fast door that opens when the cell depolarizes (called m) and a slower plug on a chain that then blocks it (called h). A K⁺ channel has one slow door (n).</p>
+        <p>That difference in timing gives the spike its shape: Na⁺ comes on fast and shuts itself off, while K⁺ comes on late and brings the voltage back down.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>Three kinds of gate</h3>
       <ul>
         <li><b>m</b>, the Na⁺ <em>activation</em> gate, opens when V rises, and fast: in a fraction of a millisecond. A channel needs three m gates open, so its share is m³.</li>
@@ -537,7 +556,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>n</b>, the K⁺ gate, opens when V rises, slowly, like h. Four are needed (n⁴). K⁺ channels do not inactivate.</li>
       </ul>
       <h3>How a gate moves</h3>
-      <p>For every voltage each gate has a value it heads toward, \(x_\infty(V)\), and a time constant, \(\tau_x(V)\), just like lesson 2's capacitor heading to \(V_\infty\):</p>
+      <p>For every voltage each gate has a value it heads toward, \(x_\infty(V)\), and a time constant, \(\tau_x(V)\), just like lesson 3's capacitor heading to \(V_\infty\):</p>
       <div class="eq">\[ \frac{dx}{dt} = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x = m,\ h,\ n \]</div>
       <p>So at a steady voltage each gate relaxes exponentially, but the target and the speed change whenever V does. m's τ is about ten times shorter than h's and n's; that difference in speed is what makes a spike.</p>
       <details class="fullderiv">
@@ -545,6 +564,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>They wrote each gate as many independent gates flipping open at a rate α(V) and shut at a rate β(V) (per ms). The fraction open changes by the gates opening minus the gates closing:</p>
         <div class="eq">\[ \frac{dx}{dt} = \alpha_x(V)\,(1 - x) - \beta_x(V)\,x \]</div>
         <p>which is the same equation with \(x_\infty = \alpha/(\alpha + \beta)\) and \(\tau_x = 1/(\alpha + \beta)\). They fitted α and β for each gate to their voltage-clamp recordings; the voltage-clamp calculator below uses them, at the temperature of the cell picked in the simulation: 6.3 °C for the squid axon, as they measured; 20 °C for the frog fibre; and 25 °C for the mammalian neuron, with the K⁺ gate 10 mV more positive, as in mammalian neurons. The gates speed up about 3× for every 10 °C, so at 25 °C they are 7.8× faster than in the squid experiments.</p>
+      </details>
       </details>
     </div>
     <aside class="try">
@@ -556,9 +576,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A small push up is pulled back down, mostly by K⁺ leaving the cell. A bigger push opens enough Na⁺ channels that the Na⁺ coming in wins, and the rise then feeds itself. The voltage where Na⁺ starts to win is the threshold. Past it the cell always gives the same full spike: all-or-none.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A ball near the top of a hill: a small push rolls back, a push over the top runs away on its own" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 104 Q48 104 80 44 Q112 104 152 104" stroke-width="2"/><circle cx="54" cy="80" r="7" fill="var(--accent)" fill-opacity=".35"/><path d="M44.0 66.0L34.0 84.0" stroke="var(--muted)" stroke-width="1.6"/><path d="M34.3 78.0L34.0 84.0L38.9 80.5" stroke="var(--muted)" stroke-width="1.6"/><path d="M80 30 v10" stroke="var(--muted)" stroke-dasharray="2 2"/><text x="80" y="24" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">threshold</text><path d="M98.0 64.0L116.0 90.0" stroke="var(--accent)" stroke-width="2"/><path d="M110.8 87.0L116.0 90.0L115.1 84.1" stroke="var(--accent)" stroke-width="2"/></svg>
+        <p><b>The big idea:</b> picture a ball near the top of a hill. A small push and it rolls back; push it over the top and it runs away down the other side on its own.</p>
+        <p>A small depolarization is pulled back down, mostly by K⁺ leaving the cell. A bigger one opens enough Na⁺ channels that Na⁺ coming in wins, and the rise then feeds itself. The top of the hill is the <b>threshold</b>.</p>
+        <p>Past it the cell always gives the same full spike, however hard you pushed: all-or-none.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
       <h3>A tug of war</h3>
-      <p>Push V up a little from rest. Two things happen at once. The K⁺ current outward grows, because V is now further from E<sub>K</sub>: that pulls V back down (lesson 2). And a few more m gates open, so the Na⁺ current inward grows, which pushes V further up.</p>
+      <p>Push V up a little from rest. Two things happen at once. The K⁺ current outward grows, because V is now further from E<sub>K</sub>: that pulls V back down (lesson 3). And a few more m gates open, so the Na⁺ current inward grows, which pushes V further up.</p>
       <p>For a small push, the K⁺ current wins and V returns to rest. But m opens steeply with voltage, and each mV opens more of them than the last. At some voltage the extra Na⁺ current inward overtakes the extra K⁺ current outward. From there the rise feeds itself: more V, more m, more Na⁺, more V. That voltage is the <b>threshold</b>.</p>
       <h3>All-or-none</h3>
       <p>Once the loop is running, the spike goes nearly to E<sub>Na</sub> whatever started it, because the Na⁺ channels, not the stimulus, are now driving it. A stimulus either reaches threshold and gets the full spike, or doesn't and gets a small RC response that leaks away.</p>
@@ -568,6 +595,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ I_\mathrm{fast}(V) = \bar g_\mathrm{Na}\,m_\infty(V)^3 h_0\,(V - E_\mathrm{Na}) + \bar g_\mathrm{K}\,n_0^4\,(V - E_\mathrm{K}) + I_\mathrm{leak}(V) \]</div>
         <p>It is zero at rest and outward just above it, so a small push is pushed back. Further up, the Na⁺ term takes over and the total crosses zero again, going inward: past that crossing the current pushes V on up. That second crossing is the threshold. The calculator below draws this curve. It slightly underestimates the real threshold, because h and n do start to move during the rise.</p>
         <p>The same curve with h and n as a spike leaves them gives the threshold during recovery: smaller h<sub>0</sub> shrinks the Na⁺ term, larger n<sub>0</sub> grows the K⁺ term, and the second crossing moves up or disappears.</p>
+      </details>
       </details>
     </div>
     <aside class="try">
@@ -580,11 +608,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> Rest; a push past threshold; Na⁺ rushes in and the voltage shoots up; the Na⁺ channels plug themselves and K⁺ channels open, which brings the voltage back down, briefly below rest; then a short recovery, the refractory period, when firing again is harder or impossible.</p>
+      <div class="gist">
+        <p><b>The big idea:</b> the spike in five beats: rest; a push past threshold; Na⁺ rushes in and the voltage shoots up; the Na⁺ channels plug themselves and K⁺ channels open, bringing the voltage back down, briefly below rest; then a short recovery, the refractory period, when firing again is harder or impossible.</p>
+      </div>
       <h3>1. Rest</h3>
       <p>Nearly all m gates are shut and most h gates are open, ready. The leaks hold V near −70 mV: mostly the K⁺ leak, pulling toward E<sub>K</sub>, with a little Na⁺ leak pulling it some 15 mV above.</p>
       <h3>2. The stimulus</h3>
-      <p>The electrode's current charges the capacitor, as in lesson 2: V rises at I/C.</p>
+      <p>The electrode's current charges the capacitor, as in lesson 3: V rises at I/C.</p>
       <h3>3. The rising phase</h3>
       <p>Past threshold, m opens within a fraction of a millisecond. g<sub>Na</sub> jumps a thousandfold, the Na⁺ current inward charges the capacitor, and V rushes toward E<sub>Na</sub>. It cannot pass E<sub>Na</sub>: there the Na⁺ driving force is zero.</p>
       <h3>4. The peak and the fall</h3>
@@ -608,7 +638,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
   <div class="tabpane" role="tabpanel" id="pane-th5" aria-labelledby="tab-th5" hidden>
     <div class="deriv">
-      <p class="gist"><b>In plain words:</b> A voltage clamp is an amplifier that holds the membrane at a voltage you choose, however hard the channels try to move it. To hold it there it has to supply exactly the current the channels let through, so that current is something you can read off a meter. Holding V still is what let Hodgkin and Huxley see the Na⁺ and K⁺ channels one voltage at a time, and build the whole model from those recordings.</p>
+      <div class="gist">
+        <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="Cruise control: holding the speed fixed, the engine effort tells you how steep the hill is" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 104 L154 64" stroke-width="1.4"/><g transform="translate(0 -3.4) rotate(-15 74 89)"><path d="M44 84 l8 -16 h30 l10 10 h12 v6 Z"/><circle cx="56" cy="84" r="5" fill="var(--surface)"/><circle cx="94" cy="84" r="5" fill="var(--surface)"/></g><rect x="108" y="10" width="44" height="26" rx="4" stroke="var(--accent)"/><text x="130" y="27" text-anchor="middle" fill="var(--accent)" stroke="none" font-size="10" font-weight="600" font-family="var(--font-body)">50 km/h</text><text x="30" y="30" text-anchor="start" fill="var(--ink)" stroke="none" font-size="10" font-weight="600" font-family="var(--font-body)">hold V</text><text x="30" y="44" text-anchor="start" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">read the current</text></svg>
+        <p><b>The big idea:</b> a voltage clamp works like cruise control. Cruise control holds your speed fixed, and how hard the engine has to work tells you how steep the hill is.</p>
+        <p>The clamp holds the membrane at a voltage you choose, however hard the channels try to move it. To do that it must supply exactly the current the channels let through, so that current shows up on a meter.</p>
+        <p>Holding the voltage still is what let Hodgkin and Huxley watch the Na⁺ and K⁺ channels one voltage at a time, and build their whole model from those recordings.</p>
+      </div>
+      <details class="fullderiv mathbox">
+      <summary>Show the math</summary>
 
       <h3>Why hold the voltage still?</h3>
       <p>The gates follow the voltage, and the voltage follows the currents through the gates. In a spike everything changes at once, so you cannot tell what the Na⁺ channels would do at, say, −20 mV: by the time you look, V has moved on. Clamp V at −20 mV and the loop is cut. The gates now settle toward their values for −20 mV, each at its own speed, and you can watch them do it.</p>
@@ -618,7 +655,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>Hodgkin and Huxley did it in the squid giant axon, about half a millimetre across: wide enough to slide a fine silver wire through its cytoplasm, so the whole length of membrane they measured was held at the same voltage.</p>
 
       <h3>What you measure</h3>
-      <p>Current into the membrane goes two places: onto the capacitor (that is what changes V) or out through the channels. With V held still nothing more goes onto the capacitor, so everything the amplifier supplies is going through the channels. As in lesson 2, each kind of channel follows Ohm's law: current = conductance × driving force.</p>
+      <p>Current into the membrane goes two places: onto the capacitor (that is what changes V) or out through the channels. With V held still nothing more goes onto the capacitor, so everything the amplifier supplies is going through the channels. As in lesson 3, each kind of channel follows Ohm's law: current = conductance × driving force.</p>
       <div class="eq">\[ I_\mathrm{amp} = \underbrace{C\,\frac{dV}{dt}}_{=\,0\ \text{when held}} + I_\mathrm{Na} + I_\mathrm{K} + I_\mathrm{leak} \]</div>
       <p>The one exception is the instant of the step itself: moving V to its new value means putting charge on the capacitor, a brief spike of current that is over in microseconds. The simulation leaves it out.</p>
 
@@ -639,6 +676,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
       <h3>Voltage clamp and current clamp</h3>
       <p>The clamp simulation above does both. <b>Current clamp</b> is what an electrode in a living cell usually does: inject a current you choose and watch V do what it likes; that is how you see spikes. <b>Voltage clamp</b> turns it round: you choose V and watch the current; that is how you see the channels.</p>
+      </details>
     </div>
     <aside class="try">
       <span class="sect-title">Try it</span>
@@ -959,7 +997,7 @@ function chipGroup(attr, onPick) {
   bs.forEach(b => b.addEventListener('click', () => { bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(b.dataset[attr]); }));
 }
 
-// The membrane as a circuit, drawn as in lesson 2 (rc_membrane.html): the outside (extracellular, ground) rail on
+// The membrane as a circuit, drawn as in lesson 3 (rc_membrane.html): the outside (extracellular, ground) rail on
 // top and the inside (intracellular) rail at the bottom; each branch a resistor in series with its battery; the
 // capacitor at the left, the amplifier at the right. Branch currents are counted from inside to outside
 // (+ = outward), and their arrows point up when outward.
@@ -1062,7 +1100,7 @@ function drawClampCircuit(c, W, H, o) {
 // The shared model: Hodgkin–Huxley channels with resting (leak) conductances, at the cell's temperature (KIN).
 // A patch of membrane: C dV/dt = −Σ g_i (V − E_i), with fixed leak g for K⁺, Na⁺ and Cl⁻, the gated Na⁺
 // (ḡ m³h) and K⁺ (ḡ n⁴) conductances, and the synapse's g_syn(t) with its battery at 0 mV.
-// Units: µF/cm², mS/cm², mV, ms, µA/cm². Same gating rates as lesson 4 (V measured from −65 mV).
+// Units: µF/cm², mS/cm², mV, ms, µA/cm². Same gating rates as lesson 5 (V measured from −65 mV).
 // =====================================================================================
 const KTM = 25.7;                                              // RT/F (mV)
 // The gates' kinetics, set by the cell menu: temperature T (the gates speed up 3× for every 10 °C above Hodgkin and
@@ -1149,7 +1187,7 @@ const trainEvents = (n, dt, g, t0 = 1) => Array.from({ length: n }, (_, k) => ({
 const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
 
 // =====================================================================================
-// The circuit, in three steps from lesson 2: Na⁺ channels on a switch (lesson 2's circuit), Na⁺ channels opened by
+// The circuit, in three steps from lesson 3: Na⁺ channels on a switch (lesson 3's circuit), Na⁺ channels opened by
 // voltage (m and h gates), and the full Hodgkin–Huxley membrane (voltage-gated K⁺ added). Each branch current is
 // counted from inside to outside; the capacitor takes whatever the others don't. Units: µF/cm², mS/cm², mV, ms, µA/cm².
 // =====================================================================================
@@ -1201,7 +1239,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
     buildSegs(); actLabel();
   }
 
-  // ---------- moving charges, as in lesson 2 ----------
+  // ---------- moving charges, as in lesson 3 ----------
   const SP = 20, Q0 = 4, KPX = SP / Q0, MAXSTEP = 0.3 * SP;
   let segs = [], SB = [], SI = [], SO = [], XS = [];
   const SKIP = { stim: [[MID - 26, MID + 26]], na: [[MID - 34, MID + 34], [MID - 82, MID - 62], [MID + 68, MID + 116]], k: [[MID - 34, MID + 34], [MID - 82, MID - 62]], kl: [[MID - 34, MID + 34], [MID - 82, MID - 62]], cap: [[MID - 8, MID + 8]] };
@@ -1276,7 +1314,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
     actLabel();
   }
 
-  // ---------- drawing: lesson 2's symbols ----------
+  // ---------- drawing: lesson 3's symbols ----------
   function wire(x0, y0, x1, y1) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
   function label(t_, x, y, col, align = 'left', font = '500 12.5px "IBM Plex Sans", sans-serif') { c.font = font; c.fillStyle = col || C.ink; c.textAlign = align; fillSub(c, t_, x, y); }
   function blank(x, y0, y1) { c.fillStyle = C.surface; c.fillRect(x - 3, y0, 6, y1 - y0); }
@@ -1440,7 +1478,7 @@ const fmtG = (v, d = 2) => v.toFixed(d) + ' mS/cm²';
   }
   const CAPS = {
     sw: { g: 'With the switch, g<sub>Na</sub> is whatever you set: on or off, nothing in between. Dashed: the K⁺ leak.',
-          i: 'As in lesson 2: when the switch closes, the Na⁺ current first charges the capacitor (I<sub>C</sub>); once V reaches V<sub>∞</sub>, Na⁺ in is matched by K⁺ out.' },
+          i: 'As in lesson 3: when the switch closes, the Na⁺ current first charges the capacitor (I<sub>C</sub>); once V reaches V<sub>∞</sub>, Na⁺ in is matched by K⁺ out.' },
     nav: { n: 'Shaded: the pulse. Past threshold m jumps open within a fraction of a millisecond, then h falls and plugs most of the channels. But with no K⁺ gates, the few Na⁺ channels left open outweigh the leaks, and V sticks near −13 mV. Press Reset.',
            g: 'g<sub>Na</sub> = ḡ<sub>Na</sub>m³h: it shoots up as m opens and falls back as h closes, but not to zero: about 0.5 mS/cm² stay open, about as much as the K⁺ leak (dashed).',
            i: 'The pulse (grey) charges the capacitor until the Na⁺ current takes over. Afterwards a small Na⁺ current in exactly balances the leak current out (dashed), so V stays put.' },
@@ -2227,6 +2265,8 @@ function kTags(c, list) {
 </script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
+<script src="cards/hodgkin_huxley.js"></script>
+<script src="flashcards.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>
