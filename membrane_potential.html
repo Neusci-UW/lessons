@@ -1949,7 +1949,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     if (moving) {
       const cRef = Math.max(1, ...bulk.in, ...bulk.out);
       const pm = pumpRate * PUMP_PX;   // the pump's ions per step, on the channels' scale: 3 Na⁺ up and out, 2 K⁺ down and in
-      memO = MemSlice.step(memO, [...[0, 1, 2].map(s => -nLeak[s] * unitI(KT, s, vAvg, bulk.in, bulk.out) / Zs[s] / cRef), -3 * pm, 2 * pm]);
+      // the Speed setting scales every column; the fastest is capped below half the ions' spacing, past which it would seem to stand still or run backwards
+      const f = Math.min(4, speed / SPEED0);
+      memO = MemSlice.step(memO, [...[0, 1, 2].map(s => -nLeak[s] * unitI(KT, s, vAvg, bulk.in, bulk.out) / Zs[s] / cRef), -3 * pm, 2 * pm].map(v => v * f), Math.min(9, 6 * f));
     }
     const nb = Math.ceil(3 * lambda / BIN), bIn = Math.floor((XIN - 1) / BIN);
     let qi = 0;
