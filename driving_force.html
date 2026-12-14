@@ -47,9 +47,6 @@ header p{margin:0;color:var(--muted);max-width:90ch}
 .introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .introbox ul{margin:0;padding-left:18px;font-size:13.5px}
 .introbox li::marker{color:var(--muted)}
-.draftnote{border:1px dashed var(--warm);color:var(--warm);border-radius:8px;padding:7px 12px;font-size:13.5px;background:var(--surface);max-width:110ch;margin:0}
-.draftnote b{font-family:var(--font-mono);font-weight:500;letter-spacing:.05em}
-.draftnote ul{margin:4px 0 0;padding-left:18px}
 .sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
 .stage{display:flex;flex-direction:column;gap:12px}
@@ -175,8 +172,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
-.calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
-@media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
+.calc-body{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}   /* sliders and working above the chart, at every width */
 .calc-out{display:flex;flex-direction:column;gap:12px}
 .calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -184,8 +180,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 .calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
 .gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
 .gformula .res{font-size:14px;font-weight:600}
+/* the calculator's working: each quantity keeps one colour from line to line */
+.gformula .qkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.gformula .qkey i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:currentColor}
+.gformula .qe{color:var(--qion)}.gformula .qdf{color:var(--accent)}.gformula .qg{color:var(--neg)}.gformula .qa{color:var(--muted)}
 .calc .tabs{margin-top:4px}
-#cChart{max-width:460px}
+#cChart{max-width:460px;display:block;margin:0 auto}
 /* units, as in membrane_potential.html */
 .units{display:flex;flex-direction:column;gap:8px}
 .unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
@@ -196,7 +196,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
-<div class="floatbar" role="group" aria-label="Simulation">
+<div class="floatbar" data-for="ap" role="group" aria-label="Simulation">
   <button type="button" data-copy="apPlay" class="primary"></button>
   <button type="button" data-copy="apRestart"></button>
   <label for="apTFloat" class="runlab">Time</label>
@@ -205,6 +205,16 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <label for="apSpeedFloat" class="runlab">Speed</label>
   <input type="range" id="apSpeedFloat" data-copy="apSpeed">
   <output for="apSpeedFloat" style="width:52px;min-width:52px"></output>
+</div>
+<div class="floatbar" data-for="syn" role="group" aria-label="Simulation" hidden>
+  <button type="button" data-copy="synPlay" class="primary"></button>
+  <button type="button" data-copy="synRestart"></button>
+  <label for="synTFloat" class="runlab">Time</label>
+  <input type="range" id="synTFloat" data-copy="synT">
+  <output for="synTFloat"></output>
+  <label for="synSpeedFloat" class="runlab">Speed</label>
+  <input type="range" id="synSpeedFloat" data-copy="synSpeed">
+  <output for="synSpeedFloat" style="width:52px;min-width:52px"></output>
 </div>
 <div class="wrap">
 <header>
@@ -225,13 +235,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </header>
 <script src="neuronmap.js"></script>
 
-<div class="draftnote"><b>DRAFT</b> · In the course, marked DRAFT. Still to check:
-  <ul>
-    <li>The spike uses Hodgkin and Huxley's squid-axon channels at 6.3 °C, shifted to rest at −70 mV and run with the equilibrium potentials of lesson 1 (E<sub>K</sub> −89 mV, E<sub>Na</sub> +61 mV). Its shape and timing are a squid axon's, slowed by the cold, not a mammalian neuron's.</li>
-    <li>Channels are treated as simple resistors (Ohm's law). Real channels bend away from straight I–V lines (GHK); that is mentioned, not shown.</li>
-    <li>The references and their DOIs have not been checked.</li>
-  </ul>
-</div>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
 <div class="lab">
@@ -315,15 +318,19 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <canvas id="synCell" aria-label="A cell drawn as a ring of membrane with K⁺ leak channels and synaptic receptor channels; the receptors open briefly after transmitter is released, and ions stream through them in the direction of the synaptic driving force"></canvas>
         </div>
         <div class="pic">
-          <span class="sect-title">After one release of transmitter</span>
+          <span class="sect-title">Frog neuromuscular junction</span>
           <canvas id="synCharts" aria-label="Four charts on one time axis after one release of transmitter: membrane potential with the synapse's equilibrium potential, the synaptic driving force, the synaptic conductance and the synaptic current. Drag across the charts to move the cursor."></canvas>
         </div>
       </div>
       <div class="runbar">
         <button type="button" id="synPlay" class="primary">Play</button>
-        <label for="synV0" class="runlab">Starting V<sub>m</sub></label>
-        <input type="range" id="synV0" min="-100" max="20" step="1" value="-70">
-        <output id="synV0Out" for="synV0"></output>
+        <button type="button" id="synRestart">Restart</button>
+        <label for="synT" class="runlab">Time</label>
+        <input type="range" id="synT" min="0" max="25" step="0.01" value="0">
+        <output id="synTOut" for="synT"></output>
+        <label for="synSpeed" class="runlab">Speed</label>
+        <input type="range" id="synSpeed" min="0.25" max="3" step="0.25" value="1" style="flex:0 1 120px;min-width:90px">
+        <output id="synSpeedOut" for="synSpeed" style="width:52px;min-width:52px"></output>
       </div>
     </div>
 
@@ -359,7 +366,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>The membrane</h4>
         <ul>
           <li>A side view of the membrane: extracellular on top, intracellular below. Each coloured pair is one channel, for the ion of its colour, pinched shut at the intracellular end or open.</li>
-          <li>The more open channels an ion has (its slider), the more of its channels are open in the drawing. Ions move through an open channel along its arrow, up for out of the cell. The farther V<sub>m</sub> is from that ion's E, the longer the arrow and the faster the ions; at E they stop.</li>
+          <li>The more open channels an ion has (its slider), the more of its channels are open in the drawing. Ions move through an open channel along its arrow, up for out of the cell. The arrow's thickness is the current through that one channel: thicker the farther V<sub>m</sub> is from that ion's E and the more conductance each open channel carries. At E the ions stop.</li>
           <li>The dots in the two baths show where each ion is concentrated: K⁺ intracellular, Na⁺ and Cl⁻ extracellular.</li>
         </ul>
         <h4>Voltage ladder</h4>
@@ -390,14 +397,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div data-view="syn" hidden>
         <h4>The membrane</h4>
         <ul>
-          <li>The cell as a ring of membrane: K⁺ leak channels, always open, and synaptic receptors between them. Their pores pass Na⁺ and K⁺, drawn as orange and purple pores.</li>
-          <li>Transmitter opens the receptors for a few milliseconds; ions stream through the open ones along the synaptic driving force.</li>
+          <li>A frog muscle fibre's endplate as a ring of membrane: leak channels, always open (mostly K⁺, one Na⁺), and acetylcholine receptors between them. Each arrow's thickness shows the current through that one channel. Each receptor is one pore that passes both Na⁺ and K⁺: its walls are orange and purple, and a curved arrow for each ion shows it flowing its own way, Na⁺ in and K⁺ out at rest.</li>
+          <li>Acetylcholine from the nerve terminal opens the receptors for a few milliseconds; ions stream through the open ones along their driving forces.</li>
         </ul>
         <h4>The charts</h4>
         <ul>
-          <li>One release of transmitter at 2 ms. Top: V<sub>m</sub>, with E<sub>Na</sub> and E<sub>K</sub>.</li>
+          <li>One nerve impulse at 2 ms. Top: V<sub>m</sub>, the endplate potential, with E<sub>Na</sub> and E<sub>K</sub>.</li>
           <li>Then each ion's driving force, its synaptic conductance, and its current, as in the Action potential view. Above zero is outward.</li>
-          <li>The Na⁺ and K⁺ currents cancel near 0 mV, so V<sub>m</sub> heads toward 0 mV. Change the starting V<sub>m</sub>: the same conductances give a large net current far from 0 mV, none at it, and a reversed one beyond it.</li>
+          <li>Through the receptors, the Na⁺ and K⁺ currents cancel at −15 mV, so V<sub>m</sub> heads toward −15 mV. The farther V<sub>m</sub> sits from −15 mV, the larger the net current the same conductances give.</li>
         </ul>
       </div>
       <div data-view="ap" hidden>
@@ -408,7 +415,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </ul>
         <h4>The charts</h4>
         <ul>
-          <li><b>Membrane potential:</b> the spike, with E<sub>Na</sub> (orange) and E<sub>K</sub> (purple) dashed. The shaded gaps at the cursor are the two driving forces: the distance from V<sub>m</sub> to each E.</li>
+          <li><b>Membrane potential:</b> the spike, with E<sub>Na</sub> (orange) and E<sub>K</sub> (purple) dashed. Each driving force is the distance from V<sub>m</sub> to that E.</li>
           <li><b>Driving force:</b> V<sub>m</sub> − E for each ion, in mV. Below zero the push on that ion is inward; above zero, outward. When V<sub>m</sub> crosses an ion's E, its line crosses zero and the push flips.</li>
           <li><b>Conductance:</b> each ion's, in mS/cm². This is the part that opens and closes with voltage and time (lesson 6 shows how).</li>
           <li><b>Current:</b> conductance × driving force, µA/cm²; below zero is inward. Compare it with the two charts above: a large current needs both.</li>
@@ -426,7 +433,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <ul>
           <li>A cell seen as a ring of membrane: intracellular in the middle, extracellular around it. Purple pairs are K⁺ channels, orange Na⁺; every one is drawn, all open.</li>
           <li>The more channels, the smaller each is drawn; with many, the arrows give way to the streaming ions alone.</li>
-          <li>Ions move through each channel along its arrow: away from the middle is outward. The farther V<sub>m</sub> is from that ion's E, the longer the arrow and the faster the ions; at its E they stop.</li>
+          <li>Ions move through each channel along its arrow: away from the middle is outward. The farther V<sub>m</sub> is from that ion's E, the thicker the arrow and the faster the ions; at its E they stop.</li>
         </ul>
         <h4>Current vs voltage</h4>
         <ul>
@@ -453,18 +460,20 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul data-view="v">
         <li>Each ion's current comes from Ohm's law, I = g × (V<sub>m</sub> − E): g from that ion's Conductance slider, in mS/cm², and E from the Nernst equation at 37 °C with lesson 1's concentrations (K⁺ 140 mM intracellular; Na⁺ 15 and 145 mM; Cl⁻ 10 and 110 mM). Extracellular K⁺ is the one concentration you can change.</li>
         <li>While V<sub>m</sub> is held, nothing else changes: it is a voltage clamp. Let go and V<sub>m</sub> moves along an exponential toward the voltage where the currents add up to zero, with a membrane capacitance of 1 µF/cm², slowed about a thousand times so that it takes a second or two. With fewer open channels it moves more slowly.</li>
-        <li>The cartoon draws three channels of each kind (fewer on a narrow screen) and opens about one for every 0.5 mS/cm² on that ion's slider: at least one whenever the slider is above zero, at most three.</li>
+        <li>The cartoon draws three channels of each kind (fewer on a narrow screen) and opens about one for every 0.5 mS/cm² on that ion's slider: at least one whenever the slider is above zero, at most three. Each open channel carries its share of the conductance, and its arrow's thickness follows its current, full at 50 µA/cm² through one channel.</li>
       </ul>
       <ul data-view="ap" hidden>
-        <li>The spike is worked out once, when the page loads, from Hodgkin and Huxley's equations for the Na⁺ and K⁺ channels, in steps of 0.005 ms for 16 ms. A 1 ms push of current at 1 ms starts it.</li>
+        <li>The spike is worked out once, when the page loads, from Hodgkin and Huxley's equations for the Na⁺ and K⁺ channels, in steps of 0.005 ms for 16 ms. A 1 ms push of current at 1 ms starts it. The model also has Hodgkin and Huxley's small fixed leak (0.3 mS/cm²); it is left off the charts because next to the spike's channels it barely registers.</li>
         <li>Play replays it at 1.6 ms of spike per second, times the Speed. The charts and the cartoon both show the moment under the cursor.</li>
         <li>The cartoon opens Na⁺ and K⁺ channels in proportion to each conductance at that moment, all three at the largest it reaches during the spike.</li>
       </ul>
       <ul data-view="syn" hidden>
-        <li>One compartment with a membrane capacitance of 1 µF/cm² and a leak of 0.1 mS/cm² (a 10 ms time constant). A steady current, as from an electrode, holds V<sub>m</sub> at the starting value until the synapse opens.</li>
-        <li>At 2 ms one release of transmitter opens the receptors: the synaptic conductance rises and falls along an alpha function, peaking at 0.5 mS/cm², 1.5 ms after release.</li>
-        <li>The receptor's pore passes Na⁺ and K⁺, split about 59 : 41 so the two currents cancel at 0 mV: an excitatory synapse.</li>
-        <li>Each ion's current is g × (V<sub>m</sub> − E), as everywhere in this lesson. The dashed total is their sum; its driving force is V<sub>m</sub> − E<sub>syn</sub>, where E<sub>syn</sub> is the voltage at which they cancel.</li>
+        <li>The frog neuromuscular junction (sartorius muscle), as recorded by Fatt and Katz, at 20 °C, with curare in the bath so the endplate potential stays below the muscle's threshold and no muscle action potential follows.</li>
+        <li>Frog muscle concentrations: K⁺ 139 mM intracellular and 2.5 mM extracellular (E<sub>K</sub> −102 mV); Na⁺ 12 and 120 mM (E<sub>Na</sub> +58 mV).</li>
+        <li>One compartment with a membrane capacitance of 1 µF/cm² and leak channels: K⁺ at 0.1 mS/cm² and Na⁺ at about 0.008 mS/cm², sized so their currents cancel at −90 mV, the resting potential. So at rest K⁺ has the larger conductance, and its outward current is balanced by Na⁺'s inward one.</li>
+        <li>At 2 ms one nerve impulse releases acetylcholine: the receptors' conductance rises and falls along an alpha function, peaking at 0.2 mS/cm², 0.8 ms after release.</li>
+        <li>The acetylcholine receptor's pore passes Na⁺ and K⁺, split about 54 : 46 so its current reverses at −15 mV, the value Takeuchi and Takeuchi measured at the frog endplate.</li>
+        <li>Each ion's conductance is its leak plus its share of the receptors', and its current is g × (V<sub>m</sub> − E), as everywhere in this lesson. The dashed totals are the sums of the two ions' conductances and currents. There is no total driving force: each ion's push acts through its own conductance, so adding pushes means nothing.</li>
         <li>Play replays it at 3 ms per second, looping. The charts and the cartoon both show the moment under the cursor.</li>
       </ul>
       <ul data-view="ch" hidden>
@@ -478,10 +487,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul>
         <li data-view="v">Each channel is treated as a resistor with a battery, so each line is straight. Real channels follow the GHK current equation and bend, most for ions with very lopsided concentrations, like Ca²⁺.</li>
         <li data-view="v">Concentrations stay fixed: the few ions that cross while you watch don't change them (lesson 1).</li>
-        <li data-view="ap" hidden>The spike is Hodgkin and Huxley's model of the squid giant axon at 6.3 °C, shifted to rest at −70 mV, with the equilibrium potentials of lesson 1. A mammalian spike is about five times shorter.</li>
+        <li data-view="ap" hidden>The spike is Hodgkin and Huxley's model of the squid giant axon at 6.3 °C, with the squid's own equilibrium potentials (E<sub>K</sub> −77 mV, E<sub>Na</sub> +50 mV), not lesson 1's mammalian ones. A mammalian spike is about five times shorter.</li>
         <li data-view="ap" hidden>The leak current is left out of the charts; it is small and changes little.</li>
         <li data-view="ap" hidden>Concentrations don't change during one spike, so E<sub>Na</sub> and E<sub>K</sub> stay put. Only V<sub>m</sub> moves, and that alone changes both driving forces.</li>
-        <li data-view="syn" hidden>Real excitatory receptors (AMPA receptors) pass Na⁺ and K⁺ through one pore and a little Ca²⁺; real cells also have NMDA receptors, slower and blocked by Mg²⁺ near rest. Inhibitory synapses (Cl⁻ receptors, with E<sub>Cl</sub> near rest) are not shown here. One synapse moves a real cell body by well under 1 mV; this one is drawn far larger, as many synapses acting at once, so the curves are easy to read.</li>
+        <li data-view="syn" hidden>Without curare the endplate potential is several times larger and always sets off a muscle action potential; the muscle's own Na⁺ and K⁺ channels are left out here. In real frog muscle most of the resting conductance is Cl⁻, not K⁺; this model leaves Cl⁻ out. A real muscle fibre is long, so the endplate potential also spreads and fades along it; here the fibre is one compartment. The acetylcholine receptor also passes a little Ca²⁺.</li>
         <li data-view="ch" hidden>Real channels open and shut at random, so one channel's current is a series of square steps, and only a fraction are open at any moment. Here they are all held open, to show how conductance adds up channel by channel.</li>
         <li>The membrane drawings are cartoons. A real K⁺ channel is four protein subunits around one pore; one open channel passes millions of ions a second (0.8 pA is about 5 million), far more than the few drawn; and a real cell has thousands of channels, not a handful.</li>
       </ul>
@@ -719,7 +728,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4">
       <div class="deriv">
         <div class="gist">
-          <p><b>The big idea:</b> during a spike the equilibrium potentials don't change, but V<sub>m</sub> sweeps from −70 mV to nearly +50 mV and back in a few milliseconds. Every millivolt it moves changes both driving forces at once.</p>
+          <p><b>The big idea:</b> during a spike the equilibrium potentials don't change, but V<sub>m</sub> sweeps from −65 mV to about +40 mV and back in a few milliseconds. Every millivolt it moves changes both driving forces at once.</p>
           <p><b>On the way up,</b> Na⁺ channels open while Na⁺ has a huge push, so Na⁺ rushes in. But the higher the voltage climbs, the closer it gets to E<sub>Na</sub> and the weaker the Na⁺ push becomes. Na⁺ is wearing out its own push. That's one reason the spike tops out a little below E<sub>Na</sub>.</p>
           <p><b>At the top,</b> the K⁺ push is now the strongest it ever gets: V<sub>m</sub> is far above E<sub>K</sub>. As K⁺ channels open, K⁺ pours out and brings the voltage down.</p>
           <p><b>At the bottom,</b> V<sub>m</sub> sinks close to E<sub>K</sub>, the K⁺ push fades to almost nothing, and the voltage stops just short of E<sub>K</sub>: the undershoot.</p>
@@ -733,14 +742,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <table class="map">
             <thead><tr><th>Moment</th><th>V<sub>m</sub></th><th>Na⁺ push, V<sub>m</sub> − E<sub>Na</sub></th><th>K⁺ push, V<sub>m</sub> − E<sub>K</sub></th></tr></thead>
             <tbody>
-              <tr><td>Rest</td><td>−70 mV</td><td>−131 mV (strong, inward)</td><td>+19 mV (weak, outward)</td></tr>
-              <tr><td>Peak</td><td>≈ +49 mV</td><td>≈ −11 mV (almost gone)</td><td>≈ +138 mV (strongest)</td></tr>
-              <tr><td>Undershoot</td><td>≈ −88 mV</td><td>≈ −149 mV (strongest, but channels shut)</td><td>≈ +1 mV (almost gone)</td></tr>
+              <tr><td>Rest</td><td>−65 mV</td><td>−115 mV (strong, inward)</td><td>+12 mV (weak, outward)</td></tr>
+              <tr><td>Peak</td><td>≈ +41 mV</td><td>≈ −9 mV (almost gone)</td><td>≈ +118 mV (strongest)</td></tr>
+              <tr><td>Undershoot</td><td>≈ −76 mV</td><td>≈ −126 mV (strongest, but channels shut)</td><td>≈ +1 mV (almost gone)</td></tr>
             </tbody>
           </table>
           <p>The Na⁺ push is largest at the undershoot, when its channels are closed and inactivated, so almost no Na⁺ flows. The push alone never sets the current.</p>
           <h3>Where it falls short</h3>
-          <p>The numbers come from a squid axon model at 6.3 °C, shifted to rest at −70 mV. A mammalian neuron's spike is faster and its channels differ in detail, but the pattern of pushes is the same: Na⁺'s fades on the way up, and K⁺'s fades at the bottom.</p>
+          <p>The numbers are Hodgkin and Huxley's squid giant axon at 6.3 °C, with the squid's own equilibrium potentials. A mammalian neuron's spike is faster and its channels differ in detail, but the pattern of pushes is the same: Na⁺'s fades on the way up, and K⁺'s fades at the bottom.</p>
         </details>
       </div>
       <aside class="try">
@@ -788,6 +797,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Hodgkin AL, Huxley AF (1952).</b> Currents carried by sodium and potassium ions through the membrane of the giant axon of Loligo. <i>Journal of Physiology</i> 116:449–472. <a href="https://doi.org/10.1113/jphysiol.1952.sp004717" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004717</a><br><span class="why">Each ion's current as conductance × (V − E), and the Na⁺ current reversing at E<sub>Na</sub>.</span></li>
         <li><b>Neher E, Sakmann B (1976).</b> Single-channel currents recorded from membrane of denervated frog muscle fibres. <i>Nature</i> 260:799–802. <a href="https://doi.org/10.1038/260799a0" target="_blank" rel="noopener">doi:10.1038/260799a0</a><br><span class="why">The first recordings of one channel opening and shutting: square steps of a few pA.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The model behind the Action potential view's spike.</span></li>
+        <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intra-cellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a></li>
+        <li><b>Takeuchi A, Takeuchi N (1960).</b> On the permeability of end-plate membrane during the action of transmitter. <i>Journal of Physiology</i> 154:52–67. <a href="https://doi.org/10.1113/jphysiol.1960.sp006564" target="_blank" rel="noopener">doi:10.1113/jphysiol.1960.sp006564</a></li>
       </ol>
     </div>
   </div>
@@ -1063,7 +1074,7 @@ function drawMembrane(cv, groups, t) {
     for (let i = 0; i < nOut; i++) { c.beginPath(); c.arc(spots[Math.floor((i + 0.5) * spots.length / nOut)], Y(i % 2 ? 40 : 30), 4 * s, 0, TAU); c.fill(); }
     for (let i = 0; i < nIn; i++) { c.beginPath(); c.arc(spots[Math.floor((i + 0.5) * spots.length / nIn)], Y(i % 2 ? 128 : 140), 4 * s, 0, TAU); c.fill(); }
     c.globalAlpha = 1;
-    const mag = Math.min(1, Math.abs(g.df) / 100), dir = Math.sign(g.df) * Math.sign(ion.z);   // dir +1: the ions move out (up)
+    const mag = g.mag ?? Math.min(1, Math.abs(g.df) / 100), dir = Math.sign(g.df) * Math.sign(ion.z);   // dir +1: the ions move out (up); mag 0–1: the current through one channel
     g.chans.forEach((ch, i) => {                                // a channel: pinched shut at the intracellular end, or open
       const px = g.xs[i], bot = ch.open ? 13.5 : 5.6;
       c.strokeStyle = col; c.globalAlpha = 0.5; c.lineCap = 'round'; c.lineWidth = 11 * s;
@@ -1072,9 +1083,11 @@ function drawMembrane(cv, groups, t) {
       if (!ch.open) return;
       c.fillStyle = col;
       if (Math.abs(g.df) < 2) { c.beginPath(); c.arc(px, Y(80), 4.6 * s, 0, TAU); c.fill(); return; }   // at E: no net flow
-      const half = (16 + 36 * mag) * s, y0 = Y(80) + dir * half, y1 = Y(80) - dir * half;           // the arrow grows with the push
-      c.strokeStyle = col; c.lineWidth = 2 * s; c.lineCap = 'butt';
-      c.beginPath(); c.moveTo(px, y0); c.lineTo(px, y1); c.moveTo(px - 5 * s, y1 + dir * 7 * s); c.lineTo(px, y1); c.lineTo(px + 5 * s, y1 + dir * 7 * s); c.stroke();
+      // one length for every arrow; its thickness shows the current through that one channel
+      const half = 34 * s, y0 = Y(80) + dir * half, y1 = Y(80) - dir * half, lw = (0.8 + 4.2 * mag) * s, ah = 4 * s + 1.3 * lw;
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'butt'; c.lineJoin = 'miter';
+      c.beginPath(); c.moveTo(px, y0); c.lineTo(px, y1 + dir * ah * 0.5); c.stroke();
+      c.beginPath(); c.moveTo(px - ah, y1 + dir * ah * 1.4); c.lineTo(px, y1); c.lineTo(px + ah, y1 + dir * ah * 1.4); c.stroke();
       for (let j = 0; j < 2; j++) { const f = ((t * (0.4 + 1.6 * mag) + ch.ph + j / 2) % 1 + 1) % 1; c.beginPath(); c.arc(px, y0 + (y1 - y0) * f, 4.6 * s, 0, TAU); c.fill(); }
     });
   }
@@ -1130,25 +1143,37 @@ function drawRing(cv, chans, t, title, opts = {}) {   // opts.baths: the ions to
   c.globalAlpha = 1;
   // the channels; local frame: x along the membrane, −y outward (extracellular); a shut one is pinched at its intracellular end
   const dot = 2.4, L = Math.max(M + 3, 34 * u);
+  // a mixed channel (ch.mix: [{ ion, df }, …]) passes more than one ion through one pore: its two walls take the two
+  // colours and each ion streams along its own side, along its own driving force
   chans.forEach((ch, i) => {
-    const a = i / n * TAU - Math.PI / 2, col = COL[ch.ion], ion = ION[ch.ion];
+    const a = i / n * TAU - Math.PI / 2, parts = ch.mix || [{ ion: ch.ion, df: ch.df, mag: ch.mag }];
+    const colL = COL[parts[0].ion], colR = COL[parts[parts.length - 1].ion];
     c.save(); c.translate(cx + Rm * Math.cos(a), cy + Rm * Math.sin(a)); c.rotate(a + Math.PI / 2);
     const bot = ch.open ? 13.5 : 4;
-    c.strokeStyle = col; c.globalAlpha = 0.5; c.lineCap = 'round'; c.lineWidth = Math.max(1.5, 11 * u);
-    c.beginPath(); c.moveTo(-15 * u, -L); c.lineTo(-bot * u, L); c.moveTo(15 * u, -L); c.lineTo(bot * u, L); c.stroke();
-    c.globalAlpha = 1; c.fillStyle = col;
+    c.globalAlpha = 0.5; c.lineCap = 'round'; c.lineWidth = Math.max(1.5, 11 * u);
+    c.strokeStyle = colL; c.beginPath(); c.moveTo(-15 * u, -L); c.lineTo(-bot * u, L); c.stroke();
+    c.strokeStyle = colR; c.beginPath(); c.moveTo(15 * u, -L); c.lineTo(bot * u, L); c.stroke();
+    c.globalAlpha = 1;
     if (!ch.open) { c.restore(); return; }
-    if (Math.abs(ch.df) < 2) { c.beginPath(); c.arc(0, 0, dot, 0, TAU); c.fill(); c.restore(); return; }   // at E: no net flow
-    const mag = Math.min(1, Math.abs(ch.df) / 100), dir = Math.sign(ch.df) * Math.sign(ion.z);   // dir +1: the ions move out
-    const half = M + 6 + 18 * mag, y0 = dir * half, y1 = -dir * half;
-    if (slot > 14) {                                                 // the arrow, while there is room for it
-      c.strokeStyle = col; c.lineWidth = 1; c.lineCap = 'butt';
-      c.beginPath(); c.moveTo(0, y0); c.lineTo(0, y1); c.moveTo(-2.5, y1 + dir * 3.5); c.lineTo(0, y1); c.lineTo(2.5, y1 + dir * 3.5); c.stroke();
-    }
     // a fixed random phase and pace for each channel, so neighbours don't fire in sequence around the ring
     const rnd = k => { const v = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-    const ph = rnd(1), pace = 0.75 + 0.5 * rnd(2);
-    for (let j = 0; j < 2; j++) { const f = ((t * (0.4 + 1.6 * mag) * pace + ph + j / 2) % 1 + 1) % 1; c.beginPath(); c.arc(0, y0 + (y1 - y0) * f, dot, 0, TAU); c.fill(); }
+    parts.forEach((pt, pi) => {
+      // one ion: a straight path down the pore's middle; two: curved arrows, close in the pore and splaying apart in the baths, )(
+      const col = COL[pt.ion], ion = ION[pt.ion], side = parts.length > 1 ? (pi ? 1 : -1) : 0, ex = side * 9, cx2 = -side * 5;
+      c.fillStyle = col;
+      if (Math.abs(pt.df) < 2) { c.beginPath(); c.arc(side * 2, 0, dot, 0, TAU); c.fill(); return; }   // at E: no net flow
+      const mag = pt.mag ?? Math.min(1, Math.abs(pt.df) / 100), dir = Math.sign(pt.df) * Math.sign(ion.z);   // dir +1: the ions move out; mag 0–1 sets the arrow's thickness and the ions' pace
+      const half = M + 14, y0 = dir * half, y1 = -dir * half, lw = 0.6 + 2.6 * mag, ah = 2.5 + 1.2 * lw;   // one length for every arrow
+      const at = f => [((1 - f) ** 2 + f * f) * ex + 2 * (1 - f) * f * cx2, y0 + (y1 - y0) * f];   // a quadratic from (ex, y0) to (ex, y1)
+      if (slot > 14) {                                               // the arrow, while there is room for it
+        c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'butt'; c.lineJoin = 'miter';
+        c.beginPath(); c.moveTo(ex, y0); c.quadraticCurveTo(cx2, 0, ex, y1); c.stroke();
+        const tx = ex - cx2, ty = y1, tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl;   // the curve's direction at its end
+        c.beginPath(); c.moveTo(ex - ux * ah * 1.4 - uy * ah, y1 - uy * ah * 1.4 + ux * ah); c.lineTo(ex, y1); c.lineTo(ex - ux * ah * 1.4 + uy * ah, y1 - uy * ah * 1.4 - ux * ah); c.stroke();
+      }
+      const ph = rnd(1 + 3 * pi), pace = 0.75 + 0.5 * rnd(2 + 3 * pi);
+      for (let j = 0; j < 2; j++) { const f = ((t * (0.4 + 1.6 * mag) * pace + ph + j / 2) % 1 + 1) % 1, [px, py] = at(f); c.beginPath(); c.arc(px, py, dot, 0, TAU); c.fill(); }
+    });
     c.restore();
   });
 }
@@ -1161,7 +1186,7 @@ const viewHooks = [], TRY = {};     // TRY: each chip's action (data-try), fille
 function setView(v) {               // a view brings its own controls, How to read, How it works and caveats
   VIEW = v;
   document.querySelectorAll('[data-view]:not([role=tab])').forEach(el => { el.hidden = el.dataset.view !== v; });
-  const fb = document.querySelector('.floatbar'); if (fb) fb.hidden = v !== 'ap';   // the floating bar holds the spike's controls
+  document.querySelectorAll('.floatbar[data-for]').forEach(fb => { fb.hidden = fb.dataset.for !== v; });   // each animated view has its own floating bar
   if (v !== 'ap' && $('apPlay').textContent === 'Pause') $('apPlay').click();
   if (v !== 'syn' && window.synPause) synPause();
   viewHooks.forEach(f => f(v));
@@ -1200,7 +1225,12 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function drawCart() {
     const G = g(), E = Es();
-    drawMembrane($('vCartoon'), KEYS.map(k => ({ ion: k, df: st.V - E[k], chans: threeChans(G[k] > 0 ? Math.max(1, Math.min(3, Math.round(G[k] / 0.5))) : 0) })), flowT);
+    // each open channel carries its ion's conductance shared among the open ones drawn; its current, g × (V − E), sets the arrow's
+    // thickness, full at 50 µA/cm² through one channel (1 mS/cm² × 50 mV)
+    drawMembrane($('vCartoon'), KEYS.map(k => {
+      const n = G[k] > 0 ? Math.max(1, Math.min(3, Math.round(G[k] / 0.5))) : 0;
+      return { ion: k, df: st.V - E[k], mag: n ? Math.min(1, Math.abs(G[k] / n * (st.V - E[k])) / 50) : 0, chans: threeChans(n) };
+    }), flowT);
   }
   function anim(now) {                // the ions keep streaming while this view shows (frames.js rests it when idle)
     if (VIEW !== 'v' || still) { animRaf = 0; return; }
@@ -1276,8 +1306,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
 
 // ---------- view 2: driving forces through an action potential ----------
 (() => {
-  // Hodgkin–Huxley (squid, 6.3 °C), rate functions shifted so rest sits at −70 mV, batteries from lesson 1
-  const EK = nernst(ION.k.out, ION.k.inn, 1), ENa = nernst(ION.na.out, ION.na.inn, 1), VR = -70;
+  // Hodgkin and Huxley's squid giant axon at 6.3 °C, as they gave it: rest −65 mV, E_K −77 mV, E_Na +50 mV (E_L works out at −54.4)
+  const EK = -77, ENa = 50, VR = -65;
   const GNA = 120, GK = 36, GL = 0.3, T_END = 16, DT = 0.005;
   function rates(V) {
     const u = V - VR - 65;
@@ -1311,14 +1341,14 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   const st = { t: 0, playing: false };
   const idx = t => Math.max(0, Math.min(N - 1, Math.round(t / (T[1] - T[0]))));
 
-  // the totals: both conductances together, their summed current, and the driving force of the pair, V − E_both, where
-  // E_both = (g_Na E_Na + g_K E_K) / (g_Na + g_K) is the voltage at which the two currents cancel; total I = total g × (V − E_both)
-  const gT = gNa.map((g, k) => g + gK[k]), iT = iNa.map((i, k) => i + iK[k]), dfT = iT.map((i, k) => gT[k] > 1e-6 ? i / gT[k] : NaN);
+  // the totals: both conductances together and their summed current (no total driving force: adding pushes means nothing).
+  // The model's small fixed leak (0.3 mS/cm²) is left off the charts: next to these channels it doesn't show.
+  const gT = gNa.map((g, k) => g + gK[k]), iT = iNa.map((i, k) => i + iK[k]);
   const TOT = { col: 'ink', lab: 'total', dash: true };
   const ROWS = [
     { title: 'Membrane potential', unit: 'mV', series: [{ d: V, col: 'ink' }], lines: [{ v: ENa, col: 'na', lab: ['E', 'Na'] }, { v: EK, col: 'k', lab: ['E', 'K'] }], lo: -110, hi: 80 },
-    { title: 'Driving force, V − E', unit: 'mV', series: [{ d: dfNa, col: 'na', lab: 'Na⁺' }, { d: dfK, col: 'k', lab: 'K⁺' }, { ...TOT, d: dfT }], zero: true },
-    { title: 'Conductance', unit: 'mS/cm²', series: [{ d: gNa, col: 'na', lab: 'Na⁺' }, { d: gK, col: 'k', lab: 'K⁺' }, { ...TOT, d: gT }] },
+    { title: 'Driving force, V − E', unit: 'mV', series: [{ d: dfNa, col: 'na', lab: 'Na⁺' }, { d: dfK, col: 'k', lab: 'K⁺' }], zero: true },
+    { title: 'Conductance, g', unit: 'mS/cm²', series: [{ d: gNa, col: 'na', lab: 'Na⁺' }, { d: gK, col: 'k', lab: 'K⁺' }, { ...TOT, d: gT }] },
     { title: 'Current, g × (V − E)', unit: 'µA/cm²', series: [{ d: iNa, col: 'na', lab: 'Na⁺' }, { d: iK, col: 'k', lab: 'K⁺' }, { ...TOT, d: iT }], zero: true }
   ];
   for (const r of ROWS) if (r.lo === undefined) {
@@ -1331,7 +1361,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   function draw() {
     // each row's plot box at most 4 wide to 1 tall: the canvas is as tall as that needs
     const cv = $('apCharts'), cw0 = cv.clientWidth || 380, rows = ROWS.length;
-    const { c, w, h } = fit(cv, (TOP + BOTTOM + GAP * (rows - 1) + rows * (cw0 - L - R) / 2.5) / cw0);   // about 420 px tall beside the cell, so the view fits a laptop screen
+    const { c, w, h } = fit(cv, (TOP + BOTTOM + GAP * (rows - 1) + rows * (cw0 - L - R) / 1.85) / cw0);   // about 420 px tall beside the cell, so the view fits a laptop screen
     const rh = (h - TOP - BOTTOM - GAP * (ROWS.length - 1)) / ROWS.length, pw = w - L - R;
     const x = t => L + t / T_END * pw, k0 = idx(st.t);
     const font = getComputedStyle(document.body).fontFamily;
@@ -1345,10 +1375,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
       const titleEnd = L + c.measureText(`${r.title} (${r.unit})`).width + 14;
       c.font = `12px ${font}`;
       const legendW = r.series.reduce((a, x) => a + (x.lab ? c.measureText(x.lab).width + 22 : 0), 0);
-      if (lx - legendW > titleEnd) [...r.series].reverse().forEach(s => {
-        if (!s.lab) return; c.font = `12px ${font}`; const tw = c.measureText(s.lab).width; lx -= tw; c.fillStyle = COL[s.col]; c.fillText(s.lab, lx, top - 5); lx -= 22;
-        if (s.dash) { c.fillRect(lx + 6, top - 10, 4, 3); c.fillRect(lx + 13, top - 10, 5, 3); } else c.fillRect(lx + 6, top - 10, 12, 3);
-      });
+      // the legend sits above the plot when it clears the title; otherwise inside the plot's top right corner, on a backing
+      const legendFits = lx - legendW > titleEnd;
+      const legend = (x0, ly) => { let lx = x0; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; [...r.series].reverse().forEach(s => {
+        if (!s.lab) return; c.font = `12px ${font}`; const tw = c.measureText(s.lab).width; lx -= tw; c.fillStyle = COL[s.col]; c.fillText(s.lab, lx, ly); lx -= 22;
+        if (s.dash) { c.fillRect(lx + 6, ly - 5, 4, 3); c.fillRect(lx + 13, ly - 5, 5, 3); } else c.fillRect(lx + 6, ly - 5, 12, 3);
+      }); };
+      if (legendFits) legend(L + pw, top - 5);
       c.strokeStyle = COL.line; c.lineWidth = 1; c.strokeRect(L, top, pw, rh);
       // y ticks: ends and zero
       c.fillStyle = COL.muted; c.font = `11px ${font}`; c.textAlign = 'right'; c.textBaseline = 'middle';
@@ -1359,14 +1392,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
         c.strokeStyle = COL[ln.col]; c.setLineDash([5, 4]); c.lineWidth = 1.3; c.beginPath(); c.moveTo(L, y(ln.v)); c.lineTo(L + pw, y(ln.v)); c.stroke(); c.setLineDash([]);
         c.fillStyle = COL[ln.col]; c.textBaseline = 'alphabetic'; fillSub(c, ln.lab[0], ln.lab[1], L + pw - 6, y(ln.v) - 4, 'right', 12);
       });
-      // driving-force gaps at the cursor on the voltage chart
-      if (ri === 0) {
-        const xc = x(T[k0]);
-        c.globalAlpha = 0.22;
-        c.fillStyle = COL.na; c.fillRect(xc - 9, Math.min(y(V[k0]), y(ENa)), 8, Math.abs(y(V[k0]) - y(ENa)));
-        c.fillStyle = COL.k; c.fillRect(xc + 1, Math.min(y(V[k0]), y(EK)), 8, Math.abs(y(V[k0]) - y(EK)));
-        c.globalAlpha = 1;
-      }
       c.save(); c.beginPath(); c.rect(L, top, pw, rh); c.clip();
       r.series.forEach(s => {
         c.strokeStyle = COL[s.col]; c.lineWidth = s.dash ? 1.5 : 2; c.setLineDash(s.dash ? [5, 4] : []); c.beginPath();
@@ -1378,6 +1403,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
       c.restore();
       // cursor
       c.strokeStyle = COL.accent; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x(T[k0]), top); c.lineTo(x(T[k0]), top + rh); c.stroke();
+      if (!legendFits && r.series.some(q => q.lab)) { c.fillStyle = COL.surface; c.globalAlpha = 0.85; c.fillRect(L + pw - legendW - 6, top + 1, legendW + 5, 17); c.globalAlpha = 1; legend(L + pw - 4, top + 14); }
     });
     // time axis
     const yb = h - BOTTOM;
@@ -1427,15 +1453,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
 
 // ---------- view 4: a synaptic potential ----------
 (() => {
-  // one compartment: C dV/dt = −g_L (V − V0) − Σ g_ion(t) (V − E_ion). A steady current (as from an electrode) holds V_m at
-  // the starting value V0, so the leak's effect is a pull back to V0. One release of transmitter at 2 ms opens the
-  // receptors along an alpha function: rising, then decaying with time constant τ.
-  // EPSP: the receptor's pore passes Na⁺ and K⁺, split so the two currents cancel at 0 mV (g_Na : g_K = −E_K : E_Na).
+  // the frog neuromuscular junction (sartorius, Fatt & Katz 1951), at room temperature, curare keeping the endplate potential
+  // below threshold. One compartment: C dV/dt = −Σ g_ion(t) (V − E_ion). At rest only leak channels are open: a K⁺ leak and
+  // a smaller Na⁺ leak, sized so the currents cancel at V0 = −90 mV. One nerve impulse at 2 ms releases acetylcholine, which
+  // opens the receptors along an alpha function. Each ion's g is its leak plus its share of the receptors'.
+  // The receptor's pore passes Na⁺ and K⁺, split so its current reverses at −15 mV (Takeuchi & Takeuchi 1960).
   const DT = 0.025, T_END = 25, N = Math.round(T_END / DT) + 1, T0 = 2, GL = 0.1, CM = 1;
-  const E = { na: nernst(ION.na.out, ION.na.inn, 1), k: nernst(ION.k.out, ION.k.inn, 1), cl: nernst(ION.cl.out, ION.cl.inn, -1) };
-  const fNa = -E.k / (E.na - E.k);
-  const SYN = { e: { tau: 1.5, gmax: 0.5, parts: [{ ion: 'na', f: fNa }, { ion: 'k', f: 1 - fNa }] } };
-  const st = { kind: 'e', V0: -70, t: 0, playing: false };
+  // frog muscle at 20 °C (58.2 mV per tenfold): K⁺ 139 mM intracellular, 2.5 extracellular; Na⁺ 12 and 120 mM
+  const E = { na: 58.2 * Math.log10(120 / 12), k: 58.2 * Math.log10(2.5 / 139) }, EREV = -15;
+  const fNa = (EREV - E.k) / (E.na - E.k);
+  const SYN = { e: { tau: 0.8, gmax: 0.2, parts: [{ ion: 'na', f: fNa }, { ion: 'k', f: 1 - fNa }] } };
+  const st = { kind: 'e', V0: -90, t: 0, playing: false };
+  const LEAK = { k: GL, na: GL * (st.V0 - E.k) / (E.na - st.V0) };   // the resting K⁺ and Na⁺ conductances: no net current at V0
   const T = Float64Array.from({ length: N }, (_, k) => k * DT);
   let V, gs, P;                     // P: per ion { ion, g, df, I }
   function run() {
@@ -1447,32 +1476,34 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
       const u = (T[k] - T0) / s.tau, g = u > 0 ? s.gmax * u * Math.exp(1 - u) : 0;
       V[k] = v; gs[k] = g;
       let itot = 0;
-      for (const p of P) { p.g[k] = p.f * g; p.df[k] = v - E[p.ion]; p.I[k] = p.g[k] * p.df[k]; itot += p.I[k]; }
-      v += DT * (-GL * (v - st.V0) - itot) / CM;
+      for (const p of P) { p.g[k] = LEAK[p.ion] + p.f * g; p.df[k] = v - E[p.ion]; p.I[k] = p.g[k] * p.df[k]; itot += p.I[k]; }
+      v += DT * -itot / CM;
     }
   }
   const idx = t => Math.max(0, Math.min(N - 1, Math.round(t / DT)));
-  // the cell: 16 K⁺ leak channels, always open, and 12 receptor pores that open in a scattered order as g_syn rises
+  // the cell: 16 leak channels, always open (15 K⁺, 1 Na⁺, about the leaks' ratio), and 12 receptor pores that open in a
+  // scattered order as g_syn rises
   const RN = 12, RING = [];
   for (let i = 0; i < 28; i++) RING.push({ syn: i % 7 === 1 || i % 7 === 3 || i % 7 === 5, rank: 0 });
+  RING.filter(r => !r.syn).forEach((r, i) => { r.ion = i === 7 ? 'na' : 'k'; });
+  // the current through one channel of each kind, for the arrows: each kind's conductance shared among its channels
+  const NL = { k: RING.filter(r => !r.syn && r.ion === 'k').length, na: RING.filter(r => !r.syn && r.ion === 'na').length };
   RING.filter(r => r.syn).map((r, i) => [r, Math.sin(i * 41.3 + 2) * 1e4 % 1]).sort((p, q) => p[1] - q[1]).forEach(([r], i) => r.rank = i);
   RING.filter(r => r.syn).forEach((r, i) => r.slot = i);
   const L = 64, R = 14, GAP = 26, TOP = 18, BOTTOM = 30;
   function draw() {
     const s = SYN[st.kind], k0 = idx(st.t);
-    // with two ions, a dashed total: summed conductance, summed current, and the pair's driving force V − E_syn,
-    // where E_syn = Σ g E / Σ g is where the currents cancel (0 mV here); total I = total g × (V − E_syn)
+    // a dashed total: summed conductance and summed current
     let tot = null;
     if (P.length > 1) {
-      const g = gs, I = Float64Array.from(V, (_, k) => P.reduce((a, p) => a + p.I[k], 0));
-      const Esyn = P.reduce((a, p) => a + p.f * E[p.ion], 0);   // fixed by the receptor's Na⁺ : K⁺ split, so defined before release too
-      tot = { g, I, df: Float64Array.from(V, v => v - Esyn) };
+      const g = Float64Array.from(V, (_, k) => P.reduce((a, p) => a + p.g[k], 0)), I = Float64Array.from(V, (_, k) => P.reduce((a, p) => a + p.I[k], 0));
+      tot = { g, I };
     }
-    const ser = key => [...P.map(p => ({ d: p[key], col: p.ion, lab: ION[p.ion].name })), ...(tot ? [{ d: tot[key], col: 'ink', lab: 'total', dash: true }] : [])];
+    const ser = key => [...P.map(p => ({ d: p[key], col: p.ion, lab: ION[p.ion].name })), ...(tot && key !== 'df' ? [{ d: tot[key], col: 'ink', lab: 'total', dash: true }] : [])];   // no total driving force: adding pushes means nothing
     const ROWS = [
       { title: 'Membrane potential', unit: 'mV', series: [{ d: V, col: 'ink' }], lines: P.map(p => ({ v: E[p.ion], col: p.ion, lab: ['E', ION[p.ion].sub] })), lo: -110, hi: 80 },
       { title: 'Driving force, V − E', unit: 'mV', series: ser('df'), zero: true },
-      { title: 'Conductance', unit: 'mS/cm²', series: ser('g'), zero: true },
+      { title: 'Conductance, g', unit: 'mS/cm²', series: ser('g'), zero: true },
       { title: 'Current, g × (V − E)', unit: 'µA/cm²', series: ser('I'), zero: true }
     ];
     for (const r of ROWS) if (r.lo === undefined) {
@@ -1483,7 +1514,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
     }
     // each row's plot box at most 4 wide to 1 tall: the canvas is as tall as that needs
     const cv = $('synCharts'), cw0 = cv.clientWidth || 380, rows = ROWS.length;
-    const { c, w, h } = fit(cv, (TOP + BOTTOM + GAP * (rows - 1) + rows * (cw0 - L - R) / 2.5) / cw0);
+    const { c, w, h } = fit(cv, (TOP + BOTTOM + GAP * (rows - 1) + rows * (cw0 - L - R) / 1.85) / cw0);
     const rh = (h - TOP - BOTTOM - GAP * (rows - 1)) / rows, pw = w - L - R, x = t => L + t / T_END * pw;
     const font = getComputedStyle(document.body).fontFamily;
     ROWS.forEach((r, ri) => {
@@ -1495,10 +1526,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
       const titleEnd = L + c.measureText(`${r.title} (${r.unit})`).width + 14;
       c.font = `12px ${font}`;
       const legendW = r.series.reduce((a, x) => a + (x.lab ? c.measureText(x.lab).width + 22 : 0), 0);
-      if (lx - legendW > titleEnd) [...r.series].reverse().forEach(q => {
-        if (!q.lab) return; c.font = `12px ${font}`; const tw = c.measureText(q.lab).width; lx -= tw; c.fillStyle = COL[q.col]; c.fillText(q.lab, lx, top - 5); lx -= 22;
-        if (q.dash) { c.fillRect(lx + 6, top - 10, 4, 3); c.fillRect(lx + 13, top - 10, 5, 3); } else c.fillRect(lx + 6, top - 10, 12, 3);
-      });
+      // the legend sits above the plot when it clears the title; otherwise inside the plot's top right corner, on a backing
+      const legendFits = lx - legendW > titleEnd;
+      const legend = (x0, ly) => { let lx = x0; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; [...r.series].reverse().forEach(q => {
+        if (!q.lab) return; c.font = `12px ${font}`; const tw = c.measureText(q.lab).width; lx -= tw; c.fillStyle = COL[q.col]; c.fillText(q.lab, lx, ly); lx -= 22;
+        if (q.dash) { c.fillRect(lx + 6, ly - 5, 4, 3); c.fillRect(lx + 13, ly - 5, 5, 3); } else c.fillRect(lx + 6, ly - 5, 12, 3);
+      }); };
+      if (legendFits) legend(L + pw, top - 5);
       c.strokeStyle = COL.line; c.lineWidth = 1; c.strokeRect(L, top, pw, rh);
       c.fillStyle = COL.muted; c.font = `11px ${font}`; c.textAlign = 'right'; c.textBaseline = 'middle';
       const nice = v => Math.abs(v) >= 10 ? Math.round(v) : +v.toFixed(Math.abs(v) >= 1 ? 1 : 2);
@@ -1509,11 +1543,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
         c.strokeStyle = COL[ln.col]; c.setLineDash([5, 4]); c.lineWidth = 1.3; c.beginPath(); c.moveTo(L, y(ln.v)); c.lineTo(L + pw, y(ln.v)); c.stroke(); c.setLineDash([]);
         c.fillStyle = COL[ln.col]; c.textBaseline = 'alphabetic'; fillSub(c, ln.lab[0], ln.lab[1], L + pw - 6, y(ln.v) - 4, 'right', 12);
       });
-      if (ri === 0) {                                                // the driving forces at the cursor, as bars from V_m to each E
-        const xc = x(T[k0]); c.globalAlpha = 0.22;
-        P.forEach((p, j) => { c.fillStyle = COL[p.ion]; c.fillRect(xc + (P.length === 1 ? -4 : j ? 1 : -9), Math.min(y(V[k0]), y(E[p.ion])), 8, Math.abs(y(V[k0]) - y(E[p.ion]))); });
-        c.globalAlpha = 1;
-      }
       c.save(); c.beginPath(); c.rect(L, top, pw, rh); c.clip();
       r.series.forEach(q => {
         c.strokeStyle = COL[q.col]; c.lineWidth = q.dash ? 1.5 : 2; c.setLineDash(q.dash ? [5, 4] : []); c.beginPath();
@@ -1524,32 +1553,40 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
       });
       c.restore();
       c.strokeStyle = COL.accent; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x(T[k0]), top); c.lineTo(x(T[k0]), top + rh); c.stroke();
+      if (!legendFits && r.series.some(q => q.lab)) { c.fillStyle = COL.surface; c.globalAlpha = 0.85; c.fillRect(L + pw - legendW - 6, top + 1, legendW + 5, 17); c.globalAlpha = 1; legend(L + pw - 4, top + 14); }
     });
     const yb = h - BOTTOM;
     c.fillStyle = COL.muted; c.font = `11px ${font}`; c.textAlign = 'center'; c.textBaseline = 'top';
     for (let t = 0; t <= T_END; t += 5) c.fillText(t, x(t), yb + 4);
     c.fillText('Time (ms)', L + pw / 2, yb + 16);
-    // receptors: alternate Na⁺ and K⁺ pores
-    const nOpen = Math.round(RN * gs[k0] / s.gmax);
+    // receptors: each one pore passing both Na⁺ (in) and K⁺ (out), drawn in both colours
+    // each arrow's thickness follows the current through that one channel, scaled to the largest in the run
+    const nOpen = Math.round(RN * gs[k0] / s.gmax), v = V[k0];
+    const leakI = ion => LEAK[ion] / NL[ion] * (v - E[ion]);
+    const synI = ion => (nOpen ? s.parts.find(p => p.ion === ion).f * gs[k0] / nOpen : 0) * (v - E[ion]);
+    if (!st.iRef) { st.iRef = 1e-9; for (let k = 0; k < N; k++) { const n = Math.max(1, Math.round(RN * gs[k] / s.gmax)); for (const p of s.parts) st.iRef = Math.max(st.iRef, Math.abs(p.f * gs[k] / n * (V[k] - E[p.ion])), Math.abs(LEAK[p.ion] / NL[p.ion] * (V[k] - E[p.ion]))); } }
+    const m = i => Math.min(1, Math.abs(i) / st.iRef);
     drawRing($('synCell'), RING.map(r => {
-      if (!r.syn) return { ion: 'k', open: true, df: V[k0] - E.k };
-      const ion = r.slot % 2 ? 'k' : 'na';
-      return { ion, open: r.rank < nOpen, df: V[k0] - E[ion] };
+      if (!r.syn) return { ion: r.ion, open: true, df: v - E[r.ion], mag: m(leakI(r.ion)) };
+      return { ion: 'na', mix: [{ ion: 'na', df: v - E.na, mag: m(synI('na')) }, { ion: 'k', df: v - E.k, mag: m(synI('k')) }], open: r.rank < nOpen };
     }), st.t / 3, null, { baths: ['k', 'na'] });
-    $('synV0Out').textContent = fmtS(st.V0, 0) + ' mV';
+    $('synT').value = st.t; $('synTOut').textContent = st.t.toFixed(2) + ' ms';
   }
   // play: 3 ms of the synaptic potential per second on screen, looping
   let raf = 0, last = 0;
   function tick(now) {
     if (!st.playing) { raf = 0; return; }
-    st.t = (st.t + Math.min(0.1, (now - last) / 1000) * 3) % T_END; last = now;
+    st.t = (st.t + Math.min(0.1, (now - last) / 1000) * 3 * +$('synSpeed').value) % T_END; last = now;
     draw(); raf = requestAnimationFrame(tick);
   }
   function setPlaying(p) { st.playing = p; $('synPlay').textContent = p ? 'Pause' : 'Play'; if (p && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
   window.synPause = () => setPlaying(false);
   if (window.Frames) Frames.sim(() => st.playing, 'synPlay');
   $('synPlay').addEventListener('click', () => setPlaying(!st.playing));
-  $('synV0').addEventListener('input', () => { st.V0 = +$('synV0').value; run(); draw(); });
+  $('synRestart').addEventListener('click', () => { st.t = 0; draw(); setPlaying(true); });
+  $('synT').addEventListener('input', () => { st.t = +$('synT').value; setPlaying(false); draw(); });
+  const synSpeedOut = () => { $('synSpeedOut').textContent = (+$('synSpeed').value) + '×'; };
+  $('synSpeed').addEventListener('input', synSpeedOut); synSpeedOut();
   const cv = $('synCharts');
   const scrub = e => { const r = cv.getBoundingClientRect(); st.t = Math.max(0, Math.min(T_END, (e.clientX - r.left - L) / (r.width - L - R) * T_END)); setPlaying(false); draw(); };
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); scrub(e); });
@@ -1602,13 +1639,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
     $('cI').textContent = fmtS(I, 1) + ' µA/cm²';
     $('cGt').textContent = fmtG(Gt); $('cIt').textContent = fmtA(It);
     $('cDir').innerHTML = g === 0 ? 'Channels closed: no current.' : flowWords(ion, I);
+    // each quantity in one colour all the way down: E in the ion's, driving force teal, conductance blue, area grey
+    const qe = t => `<span class="qe">${t}</span>`, qdf = t => `<span class="qdf">${t}</span>`, qg = t => `<span class="qg">${t}</span>`, qa = t => `<span class="qa">${t}</span>`;
+    const Es = `E<sub>${ion.sub}</sub>`, Is = `I<sub>${ion.sub}</sub>`;
+    $('cFormula').style.setProperty('--qion', `var(--${ion.col})`);
     $('cFormula').innerHTML =
-      `E<sub>${ion.sub}</sub> = (61.5 mV / ${ion.z === 1 ? '1' : ion.z === -1 ? '(−1)' : ion.z}) × log<sub>10</sub>(${unitC(out)} / ${unitC(inn)}) = ${fmtS(E, 1)} mV<br>` +
-      `driving force = V<sub>m</sub> − E<sub>${ion.sub}</sub> = ${fmtS(V, 0)} − (${fmtS(E, 1)}) = <span class="res">${fmtS(df, 1)} mV</span><br>` +
-      `I<sub>${ion.sub}</sub> per area = g × driving force = ${g.toFixed(2)} × ${fmtS(df, 1)} = <span class="res">${fmtS(I, 1)} µA/cm²</span><br>` +
-      `area = π × d² = π × (${d} µm)² = ${Math.round(area).toLocaleString('en-US')} µm² = ${sci(area * 1e-8)} cm²<br>` +
-      `G = g × area = ${g.toFixed(2)} mS/cm² × ${sci(area * 1e-8)} cm² = <span class="res">${fmtG(Gt)}</span><br>` +
-      `I<sub>${ion.sub}</sub> = G × driving force = ${fmtG(Gt)} × ${fmtS(df, 1)} mV = <span class="res">${fmtA(It)}</span>`;
+      `<div class="qkey" aria-label="Colour key"><span class="qe"><i></i>equilibrium potential, ${Es}</span><span class="qdf"><i></i>driving force</span><span class="qg"><i></i>conductance, g and G</span><span class="qa"><i></i>area</span></div>` +
+      `${qe(Es)} = (61.5 mV / ${ion.z === 1 ? '1' : ion.z === -1 ? '(−1)' : ion.z}) × log<sub>10</sub>(${unitC(out)} / ${unitC(inn)}) = ${qe(fmtS(E, 1) + ' mV')}<br>` +
+      `${qdf('driving force')} = V<sub>m</sub> − ${qe(Es)} = ${fmtS(V, 0)} − (${qe(fmtS(E, 1))}) = <span class="res qdf">${fmtS(df, 1)} mV</span><br>` +
+      `${Is} per area = ${qg('g')} × ${qdf('driving force')} = ${qg(g.toFixed(2))} × ${qdf(fmtS(df, 1))} = <span class="res">${fmtS(I, 1)} µA/cm²</span><br>` +
+      `${qa('area')} = π × d² = π × (${d} µm)² = ${Math.round(area).toLocaleString('en-US')} µm² = ${qa(sci(area * 1e-8) + ' cm²')}<br>` +
+      `${qg('G')} = ${qg('g')} × ${qa('area')} = ${qg(g.toFixed(2) + ' mS/cm²')} × ${qa(sci(area * 1e-8) + ' cm²')} = <span class="res qg">${fmtG(Gt)}</span><br>` +
+      `${Is} = ${qg('G')} × ${qdf('driving force')} = ${qg(fmtG(Gt))} × ${qdf(fmtS(df, 1) + ' mV')} = <span class="res">${fmtA(It)}</span>`;
     drawChart(ion, E, V, Gt);
   }
   document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cion; setRanges(); calc(); }));

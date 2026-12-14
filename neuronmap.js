@@ -43,7 +43,7 @@
     'membrane_potential.html': {
       all: 'the equilibrium potentials E<sub>K</sub>, E<sub>Na</sub> and E<sub>Cl</sub> and the resting voltage: where V<sub>m</sub> sits before any input, and where each open channel pulls it.' },
     'driving_force.html': {
-      all: 'the driving force V − E: which way each ion flows through its open channels, and how hard it is pushed.' },
+      all: 'the driving force V − E: which way each ion flows through its open channels, and how hard it is pushed; and the conductance g: how many of those channels are open, so how much current the push drives (I = g (V − E)), and G = g × area for a whole cell.' },
     'pump.html': {
       all: 'the concentration differences behind every equilibrium potential: what keeps E<sub>K</sub> and E<sub>Na</sub> from running down.' },
     'rc_membrane.html': {
