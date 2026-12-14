@@ -481,7 +481,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <div class="help" role="tabpanel" id="pane-tracehelp" aria-labelledby="tab-tracehelp" hidden>
         <h4>Membrane potential</h4>
         <ul>
-          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 20 steps; the chart shows the last 10,000 steps, and the ← → arrows show more or fewer.</li>
+          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages a few steps (more when you zoom out); the chart shows the last 10,000 steps, and the ← → arrows show more or fewer.</li>
           <li><b>Dashed lines:</b> each ion's Nernst potential, the voltage at which that ion alone would be at equilibrium.</li>
           <li><b>Dotted line:</b> the GHK prediction from the current channel numbers and concentrations.</li>
           <li>The trace settles between the dashed lines, nearest the ion with the most channels. The small wobble is noise from the limited number of ions.</li>
@@ -1172,9 +1172,20 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   let qmv = 11, lambda = 40 /* Debye length, px: fixed */, vSum = 0, speed = 60, tintOn = true, chargeColor = false, densTau = 1500;
   const cIn = [0,0,0,0], cOut = [0,0,0,0];
   const crossings = [];
-  const trace = []; const TRACE_LEN = 2500, SAMPLE = 20, VIEW = 500; let sampleAcc = 0;   // VIEW: samples shown before any zoom, the last 10,000 steps
+  const trace = []; const TRACE_LEN = 2500, SAMPLE = 20, VIEW = 500; let sampleAcc = 0;
+  const VBUF = TRACE_LEN * SAMPLE, vbuf = new Float32Array(VBUF); let vN = 0;   // every step's voltage, for the trace; vN counts steps recorded
+  // VIEW: samples shown before any zoom, the last 10,000 steps
   // net outward charge through the K⁺, Na⁺ and Cl⁻ channels and the pumps in each sample, beside trace; xAcc counts the sample in progress
-  const icur = [[], [], [], []], xAcc = [0, 0, 0, 0];
+  // ibuf: that charge in every step (same ring as vbuf); iSeen: which kinds have carried any since the reset
+  const ibuf = [0, 1, 2, 3].map(() => new Int16Array(VBUF)), xAcc = [0, 0, 0, 0], iSeen = [false, false, false, false];
+  // The steps both traces draw for a view whose left edge is sample n0, at dx px per sample: steps are averaged in bins
+  // of b steps (about 2 px each, a power of 2), aligned to the step count so finished bins never change. The newest
+  // step sits at the right edge; step t is (vN-1-t)/SAMPLE samples left of it.
+  function stepBins(n0, dx) {
+    const oldest = Math.max(0, vN - VBUF), tLo = Math.max(oldest, Math.floor(vN - 1 - (TRACE_LEN - n0) * SAMPLE));
+    const b = Math.max(1, 2 ** Math.round(Math.log2(2 * SAMPLE / dx)));
+    return { oldest, t0: Math.max(oldest, Math.floor(tLo / b) * b), b, xOf: t => L + (TRACE_LEN - 1 - (vN - 1 - t) / SAMPLE - n0) * dx };
+  }
 
   // field arrays (1 px resolution)
   const hist = new Float32Array(W + 1), E = new Float32Array(W + 1), Esm = new Float32Array(W + 1), kap = new Float32Array(W + 1);
@@ -1230,7 +1241,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     cTot = inN.reduce((a, b) => a + b, 0) / XIN;
     setKappa();
     V = vAvg = vSum = 0; steps = 0; stepAcc = 0; sampleAcc = 0;
-    crossings.length = 0; trace.length = 0; icur.forEach(a => { a.length = 0; }); xAcc.fill(0); rhoSm.fill(0); Esm.fill(0); dens.fill(0);
+    crossings.length = 0; trace.length = 0; vN = 0; iSeen.fill(false); xAcc.fill(0); rhoSm.fill(0); Esm.fill(0); dens.fill(0);
     sanitize();
     binAndField(); countSides();
     if (typeof updatePatchInfo === 'function') updatePatchInfo();
@@ -1340,8 +1351,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     computeField();
     smoothProfiles(0.0005);
     sampleAcc++; vSum += V;
+    { const j = vN % VBUF; vbuf[j] = V; for (let k = 0; k < 4; k++) { ibuf[k][j] = xAcc[k]; if (xAcc[k]) iSeen[k] = true; xAcc[k] = 0; } vN++; }
     if (sampleAcc >= SAMPLE) { const vm = vSum / SAMPLE; sampleAcc = 0; vSum = 0; trace.push(vm); if (trace.length > TRACE_LEN) trace.shift();
-      for (let k = 0; k < 4; k++) { icur[k].push(xAcc[k]); if (icur[k].length > TRACE_LEN) icur[k].shift(); xAcc[k] = 0; }
       vAvg += (vm - vAvg) * 0.05; }
   }
 
@@ -1940,42 +1951,49 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i-1].y < 13) labels[i].y = labels[i-1].y + 13;
     labels.forEach(l => { tctx.globalAlpha = Math.max(l.alpha, 0.6); tctx.fillStyle = l.c; tctx.textAlign = 'left'; fillSub(tctx, l.text, TW - R + 6, Math.min(l.y, TH - 6)); });
     tctx.globalAlpha = 1;
-    if (trace.length > 1) {
-      // the sample in progress is drawn as a live tip, and the trace slides left as it fills, so the chart moves every frame
-      const f = sampleAcc / SAMPLE, dx = (TW - R - L) / (n1 - n0), x0 = L + (TRACE_LEN - trace.length - n0 - f) * dx;
-      const tipX = x0 + (trace.length - 1 + f) * dx, tipV = sampleAcc ? vSum / sampleAcc : trace[trace.length - 1];
+    if (vN > 1) {
+      // drawn from every step's voltage in zoom-sized bins (stepBins), so it moves on every step at any speed
+      const { oldest, t0: tb, b, xOf } = stepBins(n0, (TW - R - L) / (n1 - n0));
       tctx.save(); tctx.beginPath(); tctx.rect(L, T, TW - R - L, TH - T - B); tctx.clip();
       tctx.strokeStyle = C.ink; tctx.lineWidth = 2; tctx.lineJoin = 'round'; tctx.beginPath();
-      trace.forEach((v, i) => { const x = x0 + i * dx, y = ty(v); i ? tctx.lineTo(x, y) : tctx.moveTo(x, y); });
-      if (sampleAcc) tctx.lineTo(tipX, ty(tipV));
+      let first = true, lx = 0, lv = 0;
+      for (let t0 = Math.floor(tb / b) * b; t0 < vN; t0 += b) {
+        const a = Math.max(t0, oldest), e = Math.min(t0 + b, vN);
+        let sum = 0; for (let t = a; t < e; t++) sum += vbuf[t % VBUF];
+        lv = sum / (e - a); lx = xOf((a + e - 1) / 2);
+        first ? tctx.moveTo(lx, ty(lv)) : tctx.lineTo(lx, ty(lv)); first = false;
+      }
       tctx.stroke(); tctx.restore();
-      tctx.fillStyle = C.ink; tctx.beginPath(); tctx.arc(tipX, ty(tipV), 3.5, 0, 6.283); tctx.fill();
+      tctx.fillStyle = C.ink; tctx.beginPath(); tctx.arc(lx, ty(lv), 3.5, 0, 6.283); tctx.fill();
     }
     tctx.textBaseline = 'alphabetic';
   }
 
   // ---------- current trace ----------
-  // Each ion's current: the net outward charge through its channels over the last IWIN samples (1,000 steps), on the
+  // Each ion's current: the net outward charge through its channels over the last IWIN steps, on the
   // voltage trace's time axis (same x range, so the zoom arrows are linked). The vertical range fits the data shown.
-  const IWIN = 50;
+  const IWIN = 1000;
   ChartZoom.bind(itrc, () => drawCurrent());
   function drawCurrent() {
     const [m0, m1] = ChartZoom.x(itrc, TRACE_LEN - VIEW, TRACE_LEN - 1, 'right');
-    const len = icur[0].length, dx = (TW - R - L) / (m1 - m0);
-    const series = [0, 1, 2].filter(s => nLeak[s] > 0 || icur[s].some(v => v));
-    if (nPump || icur[3].some(v => v)) series.push(3);
-    // the windowed sums for the samples in view, and the net
-    const lo = Math.max(0, Math.floor(m0) - (TRACE_LEN - len)), vals = [[], [], [], []], net = [];
+    const dx = (TW - R - L) / (m1 - m0);
+    const series = [0, 1, 2].filter(s => nLeak[s] > 0 || iSeen[s]);
+    if (nPump || iSeen[3]) series.push(3);
+    // the same zoom-sized bins of steps as the voltage trace (stepBins); each bin shows the mean of the IWIN-step
+    // windowed sums over its steps, kept as running sums so each step costs one add and one subtract
+    const { oldest, t0: tb, b, xOf } = stepBins(m0, dx), vals = [[], [], [], []], net = [], xs = [];
     let top = 4;
-    const run = [0, 0, 0, 0];   // running window sums, so each sample costs one add and one subtract
-    for (const s of series) for (let j = Math.max(0, lo - IWIN); j < lo; j++) run[s] += icur[s][j];
-    for (let i = lo; i < len; i++) {
-      let n = 0;
-      for (const s of series) {
-        run[s] += icur[s][i]; if (i - IWIN >= 0) run[s] -= icur[s][i - IWIN];
-        const a = run[s]; vals[s].push(a); n += a; top = Math.max(top, Math.abs(a));
+    if (vN > 1) {
+      const ws = Math.max(oldest, tb - IWIN + 1), run = [0, 0, 0, 0], bin = [0, 0, 0, 0];
+      for (const s of series) for (let t = ws; t < tb; t++) run[s] += ibuf[s][t % VBUF];
+      let a = tb;
+      for (let t = tb; t < vN; t++) {
+        for (const s of series) { run[s] += ibuf[s][t % VBUF]; if (t - IWIN >= ws) run[s] -= ibuf[s][(t - IWIN) % VBUF]; bin[s] += run[s]; }
+        if ((t + 1) % b && t < vN - 1) continue;
+        const k = t + 1 - a; let n = 0;
+        for (const s of series) { const v = bin[s] / k; vals[s].push(v); n += v; top = Math.max(top, Math.abs(v)); bin[s] = 0; }
+        net.push(n); top = Math.max(top, Math.abs(n)); xs.push(xOf((a + t) / 2)); a = t + 1;
       }
-      net.push(n); top = Math.max(top, Math.abs(n));
     }
     const p10 = Math.pow(10, Math.floor(Math.log10(top * 1.15))), f = top * 1.15 / p10;
     const span = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10;
@@ -1992,7 +2010,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     ictx.save(); ictx.translate(13, T + (TH - T - B) / 2); ictx.rotate(-Math.PI / 2); ictx.textAlign = 'center';
     ictx.fillText('e per 1,000 steps (outward +)', 0, 0); ictx.restore();
     ictx.textAlign = 'left'; ictx.fillText('last ' + Math.round((m1 - m0 + 1) * SAMPLE).toLocaleString() + ' steps', L, TH - 7);
-    const x0 = L + (TRACE_LEN - len + lo - m0) * dx, cols = [C.k, C.na, C.cl, C.accent], names = ['I_K', 'I_Na', 'I_Cl', 'I_pump'];
+    const cols = [C.k, C.na, C.cl, C.accent], names = ['I_K', 'I_Na', 'I_Cl', 'I_pump'];
     const lines = series.map(s => ({ d: vals[s], c: cols[s], w: 1.6, label: names[s] })).concat([{ d: net, c: C.ink, w: 2, label: 'net' }]);
     const labels = [];
     ictx.save(); ictx.beginPath(); ictx.rect(L, T, TW - R - L, TH - T - B); ictx.clip();
@@ -2000,19 +2018,19 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (const ln of lines) {
       if (ln.d.length < 2) continue;
       ictx.strokeStyle = ln.c; ictx.lineWidth = ln.w; ictx.beginPath();
-      ln.d.forEach((v, i) => { const x = x0 + i * dx, y = iy(v); i ? ictx.lineTo(x, y) : ictx.moveTo(x, y); });
+      ln.d.forEach((v, i) => { const y = iy(v); i ? ictx.lineTo(xs[i], y) : ictx.moveTo(xs[i], y); });
       ictx.stroke();
     }
     ictx.restore();
     for (const ln of lines) {
       if (!ln.d.length) continue;
-      const v = ln.d[ln.d.length - 1];
+      const v = Math.round(ln.d[ln.d.length - 1]);
       labels.push({ y: iy(v), text: ln.label + ' ' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), c: ln.c });
     }
     labels.sort((a, b) => a.y - b.y);
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i-1].y < 13) labels[i].y = labels[i-1].y + 13;
     labels.forEach(l => { ictx.fillStyle = l.c; ictx.textAlign = 'left'; fillSub(ictx, l.text, TW - R + 6, Math.min(l.y, TH - 6)); });
-    if (net.length) { ictx.fillStyle = C.ink; ictx.beginPath(); ictx.arc(x0 + (net.length - 1) * dx, iy(net[net.length - 1]), 3.5, 0, 6.283); ictx.fill(); }
+    if (net.length) { ictx.fillStyle = C.ink; ictx.beginPath(); ictx.arc(xs[xs.length - 1], iy(net[net.length - 1]), 3.5, 0, 6.283); ictx.fill(); }
     ictx.textBaseline = 'alphabetic';
   }
   const paneVm = document.getElementById('pane-vm'), paneI = document.getElementById('pane-icur');
