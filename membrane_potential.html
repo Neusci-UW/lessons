@@ -481,7 +481,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <div class="help" role="tabpanel" id="pane-tracehelp" aria-labelledby="tab-tracehelp" hidden>
         <h4>Membrane potential</h4>
         <ul>
-          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 100 steps; the chart shows the last 10,000 steps, and the ← → arrows show more or fewer.</li>
+          <li><b>Black line:</b> the membrane potential, intracellular relative to extracellular. Each point averages 20 steps; the chart shows the last 10,000 steps, and the ← → arrows show more or fewer.</li>
           <li><b>Dashed lines:</b> each ion's Nernst potential, the voltage at which that ion alone would be at equilibrium.</li>
           <li><b>Dotted line:</b> the GHK prediction from the current channel numbers and concentrations.</li>
           <li>The trace settles between the dashed lines, nearest the ion with the most channels. The small wobble is noise from the limited number of ions.</li>
@@ -1172,7 +1172,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   let qmv = 11, lambda = 40 /* Debye length, px: fixed */, vSum = 0, speed = 60, tintOn = true, chargeColor = false, densTau = 1500;
   const cIn = [0,0,0,0], cOut = [0,0,0,0];
   const crossings = [];
-  const trace = []; const TRACE_LEN = 500, SAMPLE = 100, VIEW = 100; let sampleAcc = 0;   // VIEW: samples shown before any zoom, the last 10,000 steps
+  const trace = []; const TRACE_LEN = 2500, SAMPLE = 20, VIEW = 500; let sampleAcc = 0;   // VIEW: samples shown before any zoom, the last 10,000 steps
   // net outward charge through the K⁺, Na⁺ and Cl⁻ channels and the pumps in each sample, beside trace; xAcc counts the sample in progress
   const icur = [[], [], [], []], xAcc = [0, 0, 0, 0];
 
@@ -1954,7 +1954,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // ---------- current trace ----------
   // Each ion's current: the net outward charge through its channels over the last IWIN samples (1,000 steps), on the
   // voltage trace's time axis (same x range, so the zoom arrows are linked). The vertical range fits the data shown.
-  const IWIN = 10;
+  const IWIN = 50;
   ChartZoom.bind(itrc, () => drawCurrent());
   function drawCurrent() {
     const [m0, m1] = ChartZoom.x(itrc, TRACE_LEN - VIEW, TRACE_LEN - 1, 'right');
@@ -1964,11 +1964,13 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     // the windowed sums for the samples in view, and the net
     const lo = Math.max(0, Math.floor(m0) - (TRACE_LEN - len)), vals = [[], [], [], []], net = [];
     let top = 4;
+    const run = [0, 0, 0, 0];   // running window sums, so each sample costs one add and one subtract
+    for (const s of series) for (let j = Math.max(0, lo - IWIN); j < lo; j++) run[s] += icur[s][j];
     for (let i = lo; i < len; i++) {
       let n = 0;
       for (const s of series) {
-        let a = 0; for (let j = Math.max(0, i - IWIN + 1); j <= i; j++) a += icur[s][j];
-        vals[s].push(a); n += a; top = Math.max(top, Math.abs(a));
+        run[s] += icur[s][i]; if (i - IWIN >= 0) run[s] -= icur[s][i - IWIN];
+        const a = run[s]; vals[s].push(a); n += a; top = Math.max(top, Math.abs(a));
       }
       net.push(n); top = Math.max(top, Math.abs(n));
     }
