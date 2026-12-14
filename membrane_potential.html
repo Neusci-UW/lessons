@@ -307,16 +307,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   <div class="floattray" id="simSettings" aria-label="Settings" data-defaults-then="reset" hidden>
         <div class="prow">
           <fieldset>
-            <legend class="sect-title">Presets</legend>
-            <div class="btns">
-              <button class="chip" data-preset="k">K⁺ only</button>
-              <button class="chip" data-preset="rest">Resting neuron</button>
-              <button class="chip" data-preset="na">Na⁺ only</button>
-              <button class="chip" data-preset="cl">Cl⁻ only</button>
-              <button class="chip" data-preset="none">All closed</button>
-            </div>
-          </fieldset>
-          <fieldset>
             <legend class="sect-title">Concentrations</legend>
             <div class="btns"><button id="defSquid">Squid defaults</button><button id="defMammal">Mammal defaults</button><button id="concApply">Apply typed values</button></div>
           </fieldset>
@@ -428,7 +418,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Dots:</b> each one is a single ion; the Key tab below shows which colour is which. Intracellular (within the cell) is on the left, extracellular on the right.</li>
         <li><b>Membrane:</b> the vertical band in the middle. Ions cross only through channels, each coloured by the ion it lets through.</li>
         <li><b>Rings:</b> an ion that has just crossed the membrane.</li>
-        <li><b>Pump:</b> the wider protein with no pore through it (two to begin with; set how many with Pump in Settings, the gear in the bar at the bottom right). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. Choosing a preset takes the pumps away again.</li>
+        <li><b>Pump:</b> the wider protein with no pore through it (two to begin with; set how many with Pump in Settings, the gear in the bar at the bottom right). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. The try-it buttons in the theory take the pumps away again.</li>
         <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the intracellular face of the membrane and a red layer the extracellular face: that is the charge Q that makes the voltage.</li>
         <li><b>View:</b> zoom with the buttons at the top right of the simulation (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
         <li><b>Ion sliders</b> (in Settings, the gear in the bar at the bottom right): each sets how many leak channels that ion has in the patch. The channels are all alike and always open, so an ion's permeability P is proportional to its channels. Its conductance is not: that also depends on its concentrations and on V<sub>m</sub>. Copy from simulation, in the calculator, shows the conductance these channels give.</li>
@@ -529,7 +519,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <span class="caption">Each ion's charge spread as a Gaussian and summed.</span>
       </div>
     </div>
-    <p class="caption">Each channel has a selectivity filter at its outer mouth. The sliders set how many of each there are.</p>
+    <p class="caption">Each channel narrows to a selectivity filter just wide enough for one ion. The sliders set how many of each there are.</p>
     </div>
   </aside>
 
@@ -1289,10 +1279,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       let nx = x + sg * GTAB[rs & 0xffff] + Dl * Z[s] * (E[xi] - 0.5 * kap[xi] * Z[s]) + (pr ? 0 : dDx[xi] * DIFF[s]);
       let ny = py[i] + sg * GTAB[(rs >>> 16) & 0xffff];
       if (pr) {
-        // inside the lumen: the whole sphere stays inside; it leaves only through either mouth
-        const lo = pr.y0 + RAD[s], hi = pr.y1 - RAD[s];
-        if (ny < lo) ny = 2 * lo - ny; if (ny > hi) ny = 2 * hi - ny;
-        if (ny < lo || ny > hi) ny = py[i];
+        // inside the lumen: the filter is one ion wide, so ions pass single file down its middle; it leaves only through either mouth
+        ny = pr.yc;
         if (nx <= XIN - BW - RAD[s] || nx >= XOUT + BW + RAD[s]) {
           pore[i] = -1;
           const ns = nx <= XIN ? -1 : 1;
@@ -1308,7 +1296,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           const p2 = k >= 0 ? pores[k] : null;
           const wy = wrapY(ny);
           if (p2 && p2.s === s && wy >= p2.y0 + RAD[s] && wy <= p2.y1 - RAD[s] &&
-              (left ? nx > XIN - BW - RAD[s] : nx < XOUT + BW + RAD[s])) { pore[i] = k; ny = wy; }
+              (left ? nx > XIN - BW - RAD[s] : nx < XOUT + BW + RAD[s])) { pore[i] = k; ny = p2.yc; }   // the funnel at the mouth (PH wide) leads it to the middle
           else { nx = x; ny = py[i]; }
         }
       }
@@ -1677,20 +1665,23 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         ctx.fillStyle = P.state ? C.bath : C.cyto;
         ctx.beginPath(); ctx.arc(P.state ? XOUT + BW : XIN - BW, P.yc, 5.5, 0, 6.283); ctx.fill();
       });
-      // leak channels, textbook cartoon: body spanning the bilayer, open lumen, selectivity filter at the extracellular mouth
+      // leak channels, textbook cartoon: body spanning the bilayer, a lumen that funnels down to a one-ion-wide selectivity filter
       pores.forEach(p => {
         if (p.yc + BH < ly0 || p.yc - BH > ly1) return;
         const col = C.sp[p.s];
         const bx = XIN - BW, bw = XOUT - XIN + 2 * BW, by = p.yc - BH / 2;
         ctx.fillStyle = C.tint[p.s]; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.roundRect(bx, by, bw, BH, BH * 0.32); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = C.surface; ctx.fillRect(bx, p.y0, bw, p.y1 - p.y0);
-        // selectivity filter: teeth narrowing the extracellular mouth
-        const fx = XOUT + 2, th = 2.2;   // shallow teeth, so ions in the lumen never overlap them
-        ctx.fillStyle = col; ctx.beginPath();
-        ctx.moveTo(fx - 5, p.y0); ctx.lineTo(fx, p.y0 + th); ctx.lineTo(fx + 5, p.y0);
-        ctx.moveTo(fx - 5, p.y1); ctx.lineTo(fx, p.y1 - th); ctx.lineTo(fx + 5, p.y1);
-        ctx.fill();
+        // the lumen: a funnel at each mouth narrowing to the selectivity filter, just wider than the ion it passes
+        const fw = RAD[p.s] + 0.6, ex = bx + bw;
+        ctx.fillStyle = C.surface; ctx.beginPath();
+        ctx.moveTo(bx, p.y0); ctx.lineTo(bx + BW, p.yc - fw); ctx.lineTo(ex - BW, p.yc - fw); ctx.lineTo(ex, p.y0);
+        ctx.lineTo(ex, p.y1); ctx.lineTo(ex - BW, p.yc + fw); ctx.lineTo(bx + BW, p.yc + fw); ctx.lineTo(bx, p.y1);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();   // the filter's walls
+        ctx.moveTo(bx, p.y0); ctx.lineTo(bx + BW, p.yc - fw); ctx.lineTo(ex - BW, p.yc - fw); ctx.lineTo(ex, p.y0);
+        ctx.moveTo(bx, p.y1); ctx.lineTo(bx + BW, p.yc + fw); ctx.lineTo(ex - BW, p.yc + fw); ctx.lineTo(ex, p.y1);
+        ctx.stroke();
         // ion badge when zoomed in
         if (z >= 1.8) {
           const cx = XOUT + BW + 7.5, cy = by + 4.5;
@@ -2137,9 +2128,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   $('chargeColor').addEventListener('change', e => chargeColor = e.target.checked);
 
   const presets = { k: [300, 0, 0], rest: [300, 12, 100], na: [0, 300, 0], cl: [0, 0, 300], none: [0, 0, 0] };   // µS/cm²
-  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
-    setPumps(0); setConductances(presets[b.dataset.preset].map(v => v / 1000));   // a preset is channels only
-  }));
+  const applyPreset = k => { setPumps(0); setConductances(presets[k].map(v => v / 1000)); };   // channels only
   const densBtns = document.querySelectorAll('[data-density]');
   function setDensityUI() { densBtns.forEach(b => b.setAttribute('aria-pressed', String(parseFloat(b.dataset.density) === density))); }
   densBtns.forEach(b => b.addEventListener('click', () => {
@@ -2477,7 +2466,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   const into = id => $(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
   document.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => {
     const [what, arg] = b.dataset.try.split(':');
-    if (what === 'preset') { document.querySelector(`[data-preset="${arg}"]`).click(); showTab($('tab-sim')); showTab($('tab-vm')); setRunning(true); into('sim-trace'); }
+    if (what === 'preset') { applyPreset(arg); showTab($('tab-sim')); showTab($('tab-vm')); setRunning(true); into('sim-trace'); }
     else if (what === 'model') { setModel(arg); into('ghk-calc'); }
     else if (what === 'show') into(arg);
     else if (what === 'cap') {   // the Membrane C slider is in mV per ion, the inverse of capacitance
@@ -2495,7 +2484,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       showTab($('tab-sim')); showTab($('tab-vm')); setRunning(true); into('sim-trace');
     }
     else if (what === 'currents') {
-      document.querySelector('[data-preset="rest"]').click(); showTab($('tab-sim')); showTab($('tab-icur')); setRunning(true); into('sim-trace');
+      applyPreset('rest'); showTab($('tab-sim')); showTab($('tab-icur')); setRunning(true); into('sim-trace');
     }
   }));
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(calcGHK, 0));
@@ -2593,6 +2582,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 <script src="flashcards.js"></script>
 <script src="quizzes/membrane_potential.js"></script>
 <script src="lessonquiz.js"></script>
+<script src="quests/membrane_potential.js"></script>
+<script src="lessonquest.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>
