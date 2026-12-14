@@ -10,14 +10,14 @@ Click the card (or press Space) to turn it over, then mark it "Got it" or "Again
 the back of the pile, so it comes round once more; "Got it" takes it out. The cards a student has got are
 kept in the browser (localStorage, by deck and card id), so the pile is the same after a reload.
 
-A cards file may add a second deck, FLASHCARDS.advanced = { deck, title, cards }: the same ideas as real math.
-The panel then shows a Basics / Math switch; each deck keeps its own pile, and the last one chosen is remembered.
+A cards file may add a second deck, FLASHCARDS.advanced = { deck, title, cards }: the same ideas with the equations.
+The panel then shows a Basics / In depth switch; each deck keeps its own pile, and the last one chosen is remembered.
 Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the page has it. */
 (() => {
   const base = window.FLASHCARDS;
   if (!base || !base.cards || !base.cards.length) return;
   const decks = [{ label: 'Basics', deck: base.deck, title: base.title, cards: base.cards }];
-  if (base.advanced && base.advanced.cards && base.advanced.cards.length) decks.push({ label: 'Math', ...base.advanced });
+  if (base.advanced && base.advanced.cards && base.advanced.cards.length) decks.push({ label: 'In depth', ...base.advanced });
   const PICK = 'flashcards-pick:' + base.deck;
   let which = 0;
   try { which = Math.min(decks.length - 1, Math.max(0, +localStorage.getItem(PICK) || 0)); } catch (e) { /* no storage */ }
@@ -101,7 +101,7 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
     const done = total - pile.length, card = pile[0], el = $('.fc-card');
     untypeset(el);
     $('.fc-head b').textContent = data.title;
-    panel.classList.toggle('fc-wide', which > 0);  // the math deck's display equations need the room
+    panel.classList.toggle('fc-wide', which > 0);  // the in-depth deck's display equations need the room
     panel.querySelectorAll('.fc-decks button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === which)));
     open.querySelector('.fc-n').textContent = done + '/' + total;
     $('.fc-count').textContent = done + ' of ' + total + ' got';

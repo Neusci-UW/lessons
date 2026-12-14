@@ -5,7 +5,7 @@ A page loads its quiz, then this file, after flashcards.js:
   <script src="quizzes/membrane_potential.js"></script>
   <script src="lessonquiz.js"></script>
 The quiz file sets window.LESSON_QUIZ = { quiz, title, basic: { title, questions }, advanced: { title, questions } };
-its header gives a question's parts. With both sets the panel shows a Basics / Math switch.
+its header gives a question's parts. With both sets the panel shows a Basics / In depth switch.
 
 A question shows its Bloom's level. "Use the lesson" scrolls to the part of the page that answers it and sets
 it up (opens a tab, presses a Try it chip, picks a calculator cell). A wrong answer says so and points back at
@@ -16,7 +16,7 @@ are kept in the browser (localStorage, by quiz and question id). Text may hold T
   if (!base || !base.basic) return;
   const sets = [{ label: 'Basics', key: base.quiz, ...base.basic }];
   if (base.advanced && base.advanced.questions && base.advanced.questions.length)
-    sets.push({ label: 'Math', key: base.quiz + '_math', ...base.advanced });
+    sets.push({ label: 'In depth', key: base.quiz + '_math', ...base.advanced });
   const PICK = 'lessonquiz-pick:' + base.quiz;
   let which = 0;
   try { which = Math.min(sets.length - 1, Math.max(0, +localStorage.getItem(PICK) || 0)); } catch (e) { /* no storage */ }

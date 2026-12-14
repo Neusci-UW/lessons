@@ -2,7 +2,7 @@
 student has marked "Got it" is saved under it), a question q and an answer a, both HTML. Symbols take real
 subscripts: V<sub>m</sub>, E<sub>K</sub>.
 
-advanced is a second deck, "The math": the same ideas as equations, written in TeX (\( \) inline, \[ \] display)
+advanced is a second deck, "In depth": the same ideas as equations, written in TeX (\( \) inline, \[ \] display)
 for MathJax, inside String.raw so backslashes stay single. */
 window.FLASHCARDS = {
   deck: 'membrane_potential',
@@ -59,7 +59,7 @@ window.FLASHCARDS = {
   ],
   advanced: {
     deck: 'membrane_potential_math',
-    title: 'Membrane potential: the math',
+    title: 'Membrane potential in depth',
     cards: [
       { id: 'nernstderive', q: String.raw`Derive the Nernst potential from the condition that an ion is at equilibrium across the membrane.`,
         a: String.raw`At equilibrium the electrochemical potential \(\mu = RT\ln c + zF\phi\) is the same on both sides:

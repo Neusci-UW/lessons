@@ -118,7 +118,7 @@ window.LESSON_QUIZ = {
     ]
   },
   advanced: {
-    title: 'Membrane potential: the math quiz',
+    title: 'Membrane potential in depth: quiz',
     questions: [
       { id: 'm-nernst', level: 'Remember',
         q: String.raw`Which is the Nernst equation for ion \(s\)? (\(E_s\) is intracellular minus extracellular.)`,
