@@ -2,7 +2,10 @@
  "newt": "visibility",
  "rules": {
   "lesson:membrane": "shown",
+  "page:acq": "shown",
   "page:board": "shown",
+  "page:simple": "shown",
+  "page:start": "shown",
   "quest:circuit": "shown"
  }
 }
