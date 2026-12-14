@@ -3,7 +3,7 @@ student has marked "Got it" is saved under it), a question q and an answer a, bo
 number cards say the idea in words too. Symbols take real subscripts: V<sub>m</sub>, E<sub>K</sub>. */
 window.FLASHCARDS = {
   deck: "passive_space",
-  title: "Passive properties: space",
+  title: "Space",
   cards: [
     { id: "row", q: "How do you build a dendrite or axon out of lesson 3’s patches?",
       a: "Put RC patches in a row and join neighbours by the resistance of the cytoplasm between them, like buckets joined by narrow pipes." },

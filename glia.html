@@ -389,7 +389,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <dt>mV</dt><dd>millivolts. V is intracellular measured relative to extracellular. E<sub>K</sub> moves 18.5 mV each time extracellular [K⁺] doubles (at body temperature).</dd>
         <dt>s, ms</dt><dd>seconds for K⁺ (it builds up and clears over seconds); milliseconds for glutamate (gone from the cleft in about 1 ms) and its receptors (AMPA a few ms, NMDA hundreds).</dd>
         <dt>Hz</dt><dd>spikes per second, for the firing rate.</dd>
-        <dt>τ</dt><dd>a time constant: the time to get about two-thirds (63 %) of the way to where something is heading, as in Passive Properties: Time.</dd>
+        <dt>τ</dt><dd>a time constant: the time to get about two-thirds (63 %) of the way to where something is heading, as in the Time lesson.</dd>
       </dl>
     </div>
   </div>
@@ -437,7 +437,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <summary>Show the model of extracellular [K⁺]</summary>
         <p>Firing adds K⁺ at a rate f ΔK (f spikes per second, ΔK = 0.05 mM each). Diffusion away into the rest of the brain removes it with a slow time constant τ<sub>d</sub> = 10 s; astrocytes remove it with a faster one, τ<sub>a</sub> = 1.5 s (at 100 % uptake):</p>
         <div class="eq">\[ \frac{d[\mathrm{K^+}]_o}{dt} = f\,\Delta K \;-\; \frac{[\mathrm{K^+}]_o - 3\ \mathrm{mM}}{\tau_d} \;-\; \frac{[\mathrm{K^+}]_o - 3\ \mathrm{mM}}{\tau_a} \]</div>
-        <p>It is a leaky bucket, the same as charging the membrane’s capacitor in Passive Properties: Time. With steady firing [K⁺]<sub>o</sub> settles where removal equals input, and gets there with the combined time constant τ:</p>
+        <p>It is a leaky bucket, the same as charging the membrane’s capacitor in the Time lesson. With steady firing [K⁺]<sub>o</sub> settles where removal equals input, and gets there with the combined time constant τ:</p>
         <div class="eq">\[ \Delta[\mathrm{K^+}]_o = f\,\Delta K\,\tau, \qquad \frac{1}{\tau} = \frac{1}{\tau_d} + \frac{1}{\tau_a} \]</div>
         <p>That is Ohm’s law, V = I R, in another form: a steady input times a time constant. At 20 Hz: f ΔK = 1 mM/s, τ = 1/(1/10 + 1/1.5) = 1.30 s, so the rise is 1.3 mM, to 4.3 mM, reached within a few seconds. Without the astrocytes τ = 10 s: the rise would level off 10 mM above rest, at 13 mM, but 10 s of firing gets only 63 % of the way there, to 9.3 mM.</p>
       </details>

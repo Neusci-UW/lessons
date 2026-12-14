@@ -256,7 +256,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="help" role="tabpanel" id="pane-axhelp" aria-labelledby="tab-axhelp" hidden>
     <ul>
       <li><b>The picture:</b> a stretch of unmyelinated axon in fluid, coloured by its membrane potential: blue at rest, red at the top of a spike. Press Fire a spike: a spike started off to the left travels to the right, past an extracellular electrode. The picture is not to scale: the axon is drawn much wider than it is, and the electrode's distance is drawn on a squeezed scale so that 15 µm and 2 mm both fit.</li>
-      <li><b>The arrows</b> are the current crossing the membrane at each place, at this moment: green where it leaves the axon, orange where it enters. Ahead of the spike the membrane is being charged (current out, the capacitive current from Passive Properties: Time); in the spike Na⁺ rushes in; behind it K⁺ flows out.</li>
+      <li><b>The arrows</b> are the current crossing the membrane at each place, at this moment: green where it leaves the axon, orange where it enters. Ahead of the spike the membrane is being charged (current out, the capacitive current from the Time lesson); in the spike Na⁺ rushes in; behind it K⁺ flows out.</li>
       <li><b>Intracellular chart:</b> the membrane potential at the point of the axon nearest the electrode, as an intracellular electrode would record it there.</li>
       <li><b>Extracellular chart:</b> the voltage at the electrode, relative to a far-away reference electrode, in µV (millionths of a volt). The dashed line is the membrane current next to the electrode, outward up, scaled to the same height: the recording follows it. The faint line is the sweep before, for comparison; the axis fits the latest sweep.</li>
       <li><b>Settings:</b> how far the electrode is from the middle of the axon; the axon's diameter (wider axons also conduct faster); the extracellular fluid (brain tissue resists current about four times more than saline); and amplifier noise, 5 µV rms, about what a good extracellular amplifier adds.</li>
@@ -427,13 +427,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Why three phases</h3>
       <p>As a spike travels along an axon, three things happen at once along its length (The Action Potential Travels shows them on its currents chart):</p>
       <ul>
-        <li><b>Ahead of the spike</b> current flows out through the membrane: it has come through the axon's cytoplasm from the spike and is charging the next patch's capacitor, the charging of Passive Properties: Time.</li>
+        <li><b>Ahead of the spike</b> current flows out through the membrane: it has come through the axon's cytoplasm from the spike and is charging the next patch's capacitor, the charging of the Time lesson.</li>
         <li><b>At the spike</b> Na⁺ flows in.</li>
         <li><b>Behind the spike</b> K⁺ flows out as the membrane repolarizes.</li>
       </ul>
       <p>An electrode beside the axon feels each of these in turn as the spike goes by: outward current (positive), then inward (negative, the biggest), then outward again (positive). That is the triphasic extracellular spike. Its shape follows the membrane current next to the electrode, the dashed line on the Extracellular chart, not the membrane potential.</p>
       <details class="fullderiv"><summary>Show the derivation</summary>
-        <p>The cable equation of Passive Properties: Space says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the membrane potential bends along the axon:</p>
+        <p>The cable equation of the Space lesson says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the membrane potential bends along the axon:</p>
         <div class="eq">\[ i_\mathrm{m} = \frac{1}{r_\mathrm{i}}\,\frac{\partial^2 V}{\partial x^2}, \qquad r_\mathrm{i} = \frac{4\rho_\mathrm{i}}{\pi d^2} \]</div>
         <p>where r<sub>i</sub> is the resistance of the cytoplasm per unit length, for an axon of diameter d and cytoplasm resistivity ρ<sub>i</sub>. (Current only leaves where the current in the cytoplasm changes, and by Ohm's law along the cytoplasm, that current is set by the slope of V.) For a spike travelling at speed θ without changing shape, V(x, t) = S(t − x/θ), where S(t) is the spike recorded at one place; so \( \partial^2 V/\partial x^2 = S''/\theta^2 \). Each bit of axon dx is a point source of current i<sub>m</sub> dx, and the potentials of point sources add up:</p>
         <div class="eq">\[ \phi(t) = \frac{\rho}{4\pi}\int \frac{i_\mathrm{m}(x,t)}{\sqrt{x^2 + h^2}}\,dx = \frac{\rho\, d^2}{16\,\rho_\mathrm{i}\,\theta^2}\int \frac{S''(t - x/\theta)}{\sqrt{x^2 + h^2}}\,dx \]</div>
@@ -457,7 +457,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
       <h3>A voltage divider</h3>
-      <p>Follow the current of one spike round its loop. The membrane is a big resistor (Passive Properties: Time); the cytoplasm is a smaller one; the extracellular fluid, with its huge cross-section, is the smallest of all. The same current flows through each part of a loop, so by Ohm's law each part takes a share of the voltage in proportion to its resistance. The fluid's share is tiny. That is why 100 mV intracellular becomes tens to hundreds of microvolts extracellular, and why extracellular recordings need amplifiers.</p>
+      <p>Follow the current of one spike round its loop. The membrane is a big resistor (the Time lesson); the cytoplasm is a smaller one; the extracellular fluid, with its huge cross-section, is the smallest of all. The same current flows through each part of a loop, so by Ohm's law each part takes a share of the voltage in proportion to its resistance. The fluid's share is tiny. That is why 100 mV intracellular becomes tens to hundreds of microvolts extracellular, and why extracellular recordings need amplifiers.</p>
       <p>It also says how to get a bigger signal: make the extracellular path resist more. Brain tissue, with cells crowding the fluid into narrow gaps, has about four times the resistivity of saline, and gives four times the signal. In a nerve chamber, lifting the nerve out of the fluid into air or oil leaves only a thin film of fluid around it, and the CAP grows from microvolts to millivolts.</p>
       <h3>Falling off with distance</h3>
       <p>Measured in this model on a 10 µm axon in brain tissue, the size of the extracellular spike (peak to peak) is <b id="nD50">—</b> µV at 50 µm, <b id="nD300">—</b> µV at 300 µm and <b id="nD1000">—</b> µV at 1 mm. It falls in three stages:</p>

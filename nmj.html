@@ -426,7 +426,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>which is the conductance-weighted average, the same chord-conductance equation as in the Membrane Potential lesson. With E<sub>Na</sub> = +60 mV, E<sub>K</sub> = −95 mV and g<sub>Na</sub> about 1.4 times g<sub>K</sub>: E<sub>ACh</sub> = (1.4 × 60 − 95) / 2.4 ≈ −5 mV.</p>
       </details>
       <h3>From current to voltage</h3>
-      <p>The end-plate current joins the circuit from the Passive Properties: Time lesson: it charges the membrane's capacitor, while the resting conductance leaks it away.</p>
+      <p>The end-plate current joins the circuit from the Time lesson: it charges the membrane's capacitor, while the resting conductance leaks it away.</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g_\mathrm{rest}\,(V - E_\mathrm{rest}) \;-\; g_\mathrm{ACh}(t)\,(V - E_\mathrm{ACh}) \]</div>
       <p>This is the equation the simulation solves, step by step, for the end-plate. Because g<sub>ACh</sub> here is huge next to a brain synapse's, V moves a long way toward E<sub>ACh</sub>: about 45 mV in a healthy junction, when the fibre needs only 20.</p>
       <h3>Why this synapse is not like one in the brain</h3>
@@ -809,7 +809,7 @@ function Phi(x) {
 <script>
 // =====================================================================================
 // The model: one end-plate, treated as one patch of membrane (mV, ms, mS/cm², µF/cm²), as in the
-// Passive Properties: Time lesson:
+// Time lesson:
 //     C dV/dt = −g_rest (V − E_rest) − g_ACh(t) (V − E_ACh)
 // Every quantum adds the same brief conductance (a two-exponential pulse, 0.2 ms rise, decay τ_d), scaled by the
 // share of receptors still working and free. One quantum alone makes a miniature EPP of about 1.2 mV.

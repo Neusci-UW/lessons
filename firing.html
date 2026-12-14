@@ -341,7 +341,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <dt>µF/cm²</dt><dd>microfarads per cm², for capacitance. Real membranes are about 1, as here.</dd>
     <dt>p, m, h, n</dt><dd>gates: the fraction of each kind of gate that is open, from 0 to 1. No units.</dd>
   </dl>
-  <p class="caption">As in Passive Properties: Time, µA/cm² divided by µF/cm² is mV/ms: 4 µA/cm² into 1 µF/cm² would move V at 4 mV/ms if no current leaked out.</p>
+  <p class="caption">As in the Time lesson, µA/cm² divided by µF/cm² is mV/ms: 4 µA/cm² into 1 µF/cm² would move V at 4 mV/ms if no current leaked out.</p>
 </section>
 
 <h2 class="pagesec" id="theory-section">Theory</h2>
@@ -371,7 +371,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Recharging, by Ohm’s law</h3>
       <p>Between spikes, the Na⁺ and fast K⁺ channels are mostly shut, and the membrane is a resistor (the leak, R = 1/g<sub>L</sub>) and a capacitor (C), with your current I flowing in. The current pushes V toward a new level, Ohm’s law’s V = I·R above rest:</p>
       <div class="eq">\[ V_\infty = V_\text{rest} + I R = V_\text{rest} + \frac{I}{g_L} \]</div>
-      <p>and V climbs toward it along the same curve as the capacitor in Passive Properties: Time, fast at first and then more slowly, with time constant τ = RC = C/g<sub>L</sub>. If V<sub>∞</sub> is above threshold, V gets there and fires; after the spike it starts again from below. If V<sub>∞</sub> is below threshold, V just settles there and the cell stays silent.</p>
+      <p>and V climbs toward it along the same curve as the capacitor in the Time lesson, fast at first and then more slowly, with time constant τ = RC = C/g<sub>L</sub>. If V<sub>∞</sub> is above threshold, V gets there and fires; after the spike it starts again from below. If V<sub>∞</sub> is below threshold, V just settles there and the cell stays silent.</p>
       <h3>A worked number: the threshold current</h3>
       <p>So the smallest current that keeps a cell firing, its <b>rheobase</b>, is the one that just lifts V<sub>∞</sub> to threshold: the voltage gap divided by R. In the regular-spiking cell, g<sub>L</sub> = 0.1 mS/cm² (R = 10 kΩ·cm²), rest is −70 mV and steady firing needs V to reach about −50 mV, 20 mV higher:</p>
       <div class="eq">\[ I_\text{rh} \approx (V_\text{th} - V_\text{rest})\,g_L = 20\ \text{mV} \times 0.1\ \text{mS/cm}^2 = 2.0\ \mu\text{A/cm}^2 \]</div>
@@ -418,7 +418,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ f = \frac{1}{t_\text{ref} + \tau \ln\dfrac{V_\infty - V_\text{reset}}{V_\infty - V_\text{th}}} \]</div>
         <p>Just above rheobase the logarithm blows up, so f rises from 0 very steeply. For large I the fraction is close to 1, and ln(1 + x) ≈ x gives</p>
         <div class="eq">\[ T \approx \tau\,\frac{V_\text{th} - V_\text{reset}}{V_\infty - V_\text{th}} \approx \frac{C\,(V_\text{th} - V_\text{reset})}{I} \]</div>
-        <p>which is just the capacitor’s rule from Passive Properties: Time: charging C by ΔV = V<sub>th</sub> − V<sub>reset</sub> with a current I takes C·ΔV/I. Then the rate rises in a straight line, f ≈ I/(C·ΔV): with C = 1 µF/cm² and ΔV = 15 mV, about 67 spikes/s per µA/cm². Last, t<sub>ref</sub> takes over and bends the line flat, toward 1/t<sub>ref</sub>.</p>
+        <p>which is just the capacitor’s rule from the Time lesson: charging C by ΔV = V<sub>th</sub> − V<sub>reset</sub> with a current I takes C·ΔV/I. Then the rate rises in a straight line, f ≈ I/(C·ΔV): with C = 1 µF/cm² and ΔV = 15 mV, about 67 spikes/s per µA/cm². Last, t<sub>ref</sub> takes over and bends the line flat, toward 1/t<sub>ref</sub>.</p>
       </details>
       </details>
     </div>
@@ -585,7 +585,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="calc-head">
     <span class="sect-title">Integrate-and-fire calculator</span>
   </div>
-  <p class="caption">The simplest cell that fires repeatedly: the RC membrane of Passive Properties: Time plus one rule. When V reaches threshold, count a spike, hold V at a reset value for the refractory period, then let it charge again. Change the numbers and see the gap between spikes and the rate.</p>
+  <p class="caption">The simplest cell that fires repeatedly: the RC membrane of the Time lesson plus one rule. When V reaches threshold, count a spike, hold V at a reset value for the refractory period, then let it charge again. Change the numbers and see the gap between spikes and the rate.</p>
   <div class="calc-body">
     <div class="gsliders">
       <div class="gion">

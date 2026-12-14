@@ -3,7 +3,7 @@ student has marked "Got it" is saved under it), a question q and an answer a, bo
 number cards say the idea in words too. Symbols take real subscripts: V<sub>m</sub>, E<sub>K</sub>. */
 window.FLASHCARDS = {
   deck: "rc_membrane",
-  title: "Passive properties: time",
+  title: "Time",
   cards: [
     { id: "bucket", q: "Picture the membrane as a bucket of water. What are the water, the level and the taps?",
       a: "The water is charge, the level is the voltage, and the ion channels are taps: some pour charge in, others let it drain out. The level only moves when more pours in than drains out." },

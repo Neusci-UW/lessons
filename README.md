@@ -10,8 +10,8 @@ and shows the pages on its Lessons tabs.
 | `index.html` | Landing page: a clickable map of a neuron (each part: what it does, its rule, which lessons cover it) and the lessons in the course’s order, each with its steps on the map |
 | `course.html` | Choose lessons: tick which lessons are in the course and drag them into order; saves `course.js` |
 | `membrane_potential.html` | Exploring the membrane potential: ions crossing a membrane one by one, Q = C·V, Nernst, chord conductance and GHK, with a GHK calculator |
-| `rc_membrane.html` | Passive properties: time. Charging a membrane: the membrane as an RC circuit, then the same thing ion by ion, with an RC calculator |
-| `passive_space.html` | Passive properties: space. Lesson 3's RC patches in a row (a cable), in lesson 3's four circuits, with each patch's membrane currents over time: the length constant λ and the time constant τ together, with a cable calculator |
+| `rc_membrane.html` | Time. Charging a membrane: the membrane as an RC circuit, then the same thing ion by ion, with an RC calculator |
+| `passive_space.html` | Space. Lesson 3's RC patches in a row (a cable), in lesson 3's four circuits, with each patch's membrane currents over time: the length constant λ and the time constant τ together, with a cable calculator |
 | `action_potential.html` | The action potential travelling along an axon: a cell body and axon built from Hodgkin–Huxley patches joined by the cytoplasm, with a menu of real cells (motor neuron, pain fibre, frog nerve, squid giant axon), myelin, electrodes and a conduction-velocity calculator |
 | `synapse.html` | The chemical synapse: a presynaptic terminal, cleft and spine vesicle by vesicle (Ca²⁺ entry, chance release, facilitation and depression, receptors), then the synapse as a conductance with its own battery in current and voltage clamp, with a synaptic current calculator |
 | `summation.html` | Summation and the spike trigger zone: the membrane as a capacitor adding inputs up, a neuron from dendrite to axon initial segment, and a summation calculator |
@@ -24,7 +24,7 @@ full, self-contained lesson page; its DRAFT banner lists what still needs checki
 
 | Page | What it covers |
 |---|---|
-| `driving_force.html` | Driving force: set V<sub>m</sub> and see each ion's push (V − E), current as open channels × push on an I–V chart, then the Na⁺ and K⁺ pushes through a Hodgkin–Huxley spike, with a driving force calculator. In the course, marked DRAFT |
+| `driving_force.html` | Driving force and conductance: set V<sub>m</sub> and see each ion's push (V − E), current as open channels × push on an I–V chart, then the Na⁺ and K⁺ pushes through a Hodgkin–Huxley spike, with a driving force calculator. In the course, marked DRAFT |
 | `pump.html` | The Na⁺/K⁺ pump: concentrations free to change over minutes; ouabain, a burst of spikes, cell size, hyperkalemia |
 | `firing.html` | Firing rate and patterns: the f–I curve, the refractory ceiling, adaptation by the M current, regular- and fast-spiking cells |
 | `extracellular.html` | Recording from outside: the triphasic extracellular spike, and a nerve’s compound action potential (Aα, Aβ, Aδ, C), local anaesthetics, demyelination |

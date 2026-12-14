@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="frames.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Driving Force</title>
+<title>Driving force and conductance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -118,6 +118,7 @@ button:disabled{opacity:.5;cursor:default}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
 .gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
+.gist .sketch.wide{float:none;display:block;width:100%;max-width:440px;margin:12px auto 0}
 .gist::after{content:"";display:block;clear:both}
 @media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
@@ -164,8 +165,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </div>
 <div class="wrap">
 <header>
-  <h1>Driving force: what pushes ions through an open channel</h1>
-  <p>An open channel is only half the story. How hard an ion is pushed through it, and which way, depends on how far the membrane potential is from that ion's equilibrium potential. Set the voltage yourself, then watch the pushes change from moment to moment during an action potential. The next lesson asks what that current does to the voltage over time.</p>
+  <h1>Driving force and conductance: what pushes ions through open channels, and how many are open</h1>
+  <p>An open channel is only half the story. How hard an ion is pushed through it, and which way, depends on how far the membrane potential is from that ion's equilibrium potential. Set the voltage yourself, then watch the pushes change from moment to moment during an action potential. Then go down to single channels and see how their tiny, flickering currents add up to a conductance. The next lesson asks what that current does to the voltage over time.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -173,6 +174,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>say which way an ion flows through its open channels at any voltage, from where V<sub>m</sub> sits compared with that ion's E</li>
         <li>explain why the current needs both open channels and a driving force, and why either one alone gives none (I = g (V<sub>m</sub> − E))</li>
         <li>follow the Na⁺ and K⁺ driving forces through an action potential, and explain why the biggest push is not always the biggest current</li>
+        <li>build a conductance from its channels (g = N × P<sub>open</sub> × γ), and say which part changes when channels open and which stays put</li>
       </ul>
     </section>
   </div>
@@ -326,6 +328,86 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </section>
 </div>
 
+<!-- =================== Part 3: one channel, then many =================== -->
+<h3 class="part">3 · One channel, then many</h3>
+<div class="lab">
+  <section class="card stage" id="ch-card">
+    <div class="tabs" role="tablist" aria-label="One channel, then many">
+      <button type="button" role="tab" id="tab-ch" aria-controls="pane-ch" aria-selected="true">Channels</button>
+      <button type="button" role="tab" id="tab-chhelp" aria-controls="pane-chhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-chcav" aria-controls="pane-chcav" aria-selected="false" tabindex="-1">Caveats</button>
+    </div>
+    <div class="stage" role="tabpanel" id="pane-ch" aria-labelledby="tab-ch">
+      <div class="pic">
+        <span class="sect-title">The membrane</span>
+        <canvas id="chPatch" aria-label="A side view of the patch, extracellular on top and intracellular below: K⁺ channels in the lipid membrane open and shut with the simulation, and K⁺ ions stream through the open ones in the direction of the driving force"></canvas>
+      </div>
+      <div class="pics" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)">
+        <div class="pic">
+          <span class="sect-title">Current through the patch</span>
+          <canvas id="chTrace" aria-label="The current through a patch of membrane over the last 200 milliseconds: square steps when one channel opens and shuts, a smooth line when many are summed"></canvas>
+        </div>
+        <div class="pic">
+          <span class="sect-title">Current vs voltage</span>
+          <canvas id="chIV" aria-label="The K⁺ current plotted against membrane potential: a straight line through E K whose steepness is the conductance of the channels open now; a dashed line for all of them open"></canvas>
+        </div>
+      </div>
+      <div class="runbar">
+        <button type="button" id="chPlay" class="primary">Play</button>
+        <label for="chV" class="runlab">V<sub>m</sub></label>
+        <input type="range" id="chV" min="-120" max="80" step="1" value="-50">
+        <output id="chVOut" for="chV"></output>
+      </div>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-chhelp" aria-labelledby="tab-chhelp" hidden>
+      <h4>The membrane</h4>
+      <ul>
+        <li>A side view of the patch: extracellular on top, intracellular below. The gray pairs are K⁺ channels, pinched shut at the intracellular end or open.</li>
+        <li>The channels open and shut with the trace below: each step up is one more channel opening. With 100 or 10,000 channels, this is a stretch of ten, with the same share open.</li>
+        <li>K⁺ moves through an open channel along its arrow: up is outward. The farther V<sub>m</sub> is from E<sub>K</sub>, the longer the arrow and the faster the ions; at E<sub>K</sub> they stop.</li>
+      </ul>
+      <h4>Current through the patch</h4>
+      <ul>
+        <li>Across: the last 200 ms. Up: the K⁺ current through the patch, in pA or nA; above zero is outward.</li>
+        <li>With one channel, each step up is the channel opening and each step down is it shutting. The height of a step is that one channel's current.</li>
+        <li>With more channels the steps pile up. The scale runs up and down to the current with every channel open at this V<sub>m</sub>, so the trace's height is the fraction open.</li>
+      </ul>
+      <h4>Current vs voltage</h4>
+      <ul>
+        <li>Across: the membrane potential. Up: the patch's current, in pA or nA, scaled to every channel open.</li>
+        <li>The solid line is the channels open right now; its steepness is their conductance. The dashed line is every channel open.</li>
+        <li>Both lines cross zero at E<sub>K</sub>. The dot is the current at the V<sub>m</sub> you set.</li>
+      </ul>
+    </div>
+    <div class="stage help" role="tabpanel" id="pane-chcav" aria-labelledby="tab-chcav" hidden>
+      <ul>
+        <li>Each channel has two states, open and shut, and switches at random with fixed rates: it stays open about 2 ms at a time. Real K⁺ channels have more states, and their rates depend on voltage (lesson 6); here the fraction open is set by hand and does not change with V<sub>m</sub>.</li>
+        <li>One channel conducts 20 pS, and its current is a straight line through E<sub>K</sub>, like part 1's.</li>
+        <li>Time runs about 15 times slower than real time while playing, so single openings are wide enough to see.</li>
+        <li>Real recordings of one channel have noise on top of the steps, and an amplifier filter that rounds their corners.</li>
+        <li>The membrane drawing is a cartoon. A real K⁺ channel is four protein subunits around one pore, and one open channel passes millions of K⁺ ions a second (0.8 pA is about 5 million), far more than the few drawn.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="sidecol">
+    <section class="card stage" id="ch-controls">
+      <span class="sect-title">The patch</span>
+      <div class="gr"><label>Channels, N</label>
+        <div class="seg" role="group" aria-label="Number of channels">
+          <button type="button" data-chn="1" aria-pressed="true">1</button><button type="button" data-chn="10" aria-pressed="false">10</button><button type="button" data-chn="100" aria-pressed="false">100</button><button type="button" data-chn="10000" aria-pressed="false">10,000</button>
+        </div><span></span>
+      </div>
+      <div class="gr"><label for="chPo">Fraction open</label><input type="range" id="chPo" min="0" max="1" step="0.01" value="0.3"><output id="chPoOut" for="chPo"></output></div>
+      <div class="ro">
+        <span>One channel<b id="chI1">—</b></span><span>Open now<b id="chOpen">—</b></span><span>g<b id="chG">—</b></span>
+        <span>E<sub>K</sub><b id="chEK">—</b></span><span>Driving force<b id="chDF">—</b></span><span>Current<b id="chI">—</b></span>
+      </div>
+      <p class="flow" id="chWords"></p>
+    </section>
+  </div>
+</div>
+
 <!-- =================== Theory =================== -->
 <h2 class="pagesec" id="theory-section">Theory</h2>
 <details class="fullderiv primer">
@@ -342,6 +424,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabs" role="tablist" aria-label="Theory">
     <button type="button" role="tab" id="tab-th1" aria-controls="pane-th1" aria-selected="true">What driving force is</button>
     <button type="button" role="tab" id="tab-th2" aria-controls="pane-th2" aria-selected="false" tabindex="-1">Channels × push</button>
+    <button type="button" role="tab" id="tab-th6" aria-controls="pane-th6" aria-selected="false" tabindex="-1">What g is made of</button>
     <button type="button" role="tab" id="tab-th3" aria-controls="pane-th3" aria-selected="false" tabindex="-1">Which way ions move</button>
     <button type="button" role="tab" id="tab-th4" aria-controls="pane-th4" aria-selected="false" tabindex="-1">During a spike</button>
     <button type="button" role="tab" id="tab-th5" aria-controls="pane-th5" aria-selected="false" tabindex="-1">At rest</button>
@@ -391,6 +474,37 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <details class="fullderiv">
           <summary>Why the line is straight, and when it isn't</summary>
           <p>\(I = g(V - E)\) is a straight line in V with slope g and zero at E. That assumes each channel behaves like a fixed resistor. Real open channels follow the GHK current equation, whose line bends: it passes current more easily toward the side with the higher concentration. For K⁺ and Na⁺ near the voltages neurons use, the straight line is close; for Ca²⁺, whose concentration is 10,000 times higher extracellularly, it bends a lot.</p>
+        </details>
+      </details>
+    </div>
+  </div>
+
+  <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
+    <div class="deriv">
+      <div class="gist">
+        <p><b>The big idea:</b> a conductance is a count. Each open channel is one tiny pore, and each passes the same tiny current, set by the push. The membrane's conductance for an ion, g, is how many of its channels there are, times the fraction open right now, times what one open channel conducts.</p>
+        <p>Those three parts change on very different clocks. The number of channels changes over hours to days, as the cell makes or removes them. What one channel conducts is fixed by its shape. The fraction open can change in a millisecond: that is what voltage, transmitters and drugs act on. So when g changes quickly, it is almost always channels opening or shutting.</p>
+        <p>The push is a different matter. E depends on concentrations, which hardly move, so V<sub>m</sub> − E changes only as V<sub>m</sub> moves. Opening channels changes the steepness of the current-vs-voltage line; it never moves the point where the line crosses zero.</p>
+        <p>One channel flickers open and shut at random, so its current is a series of square steps. Thousands of them together add up to the smooth current that Ohm's law describes: part 3 shows both.</p>
+        <svg class="sketch wide" viewBox="0 0 320 122" role="img" aria-label="Four K⁺ channels in the membrane, extracellular on top: one shut, so no current; three open, with K⁺ flowing out when V m is above E K, in when it is below, and no net flow at E K" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.0 44.5V52.5M4.0 63.5V55.5M11.0 44.5V52.5M11.0 63.5V55.5M18.0 44.5V52.5M18.0 63.5V55.5M60.0 44.5V52.5M60.0 63.5V55.5M67.0 44.5V52.5M67.0 63.5V55.5M74.0 44.5V52.5M74.0 63.5V55.5M81.0 44.5V52.5M81.0 63.5V55.5M88.0 44.5V52.5M88.0 63.5V55.5M95.0 44.5V52.5M95.0 63.5V55.5M102.0 44.5V52.5M102.0 63.5V55.5M137.0 44.5V52.5M137.0 63.5V55.5M144.0 44.5V52.5M144.0 63.5V55.5M151.0 44.5V52.5M151.0 63.5V55.5M158.0 44.5V52.5M158.0 63.5V55.5M165.0 44.5V52.5M165.0 63.5V55.5M172.0 44.5V52.5M172.0 63.5V55.5M179.0 44.5V52.5M179.0 63.5V55.5M221.0 44.5V52.5M221.0 63.5V55.5M228.0 44.5V52.5M228.0 63.5V55.5M235.0 44.5V52.5M235.0 63.5V55.5M242.0 44.5V52.5M242.0 63.5V55.5M249.0 44.5V52.5M249.0 63.5V55.5M256.0 44.5V52.5M256.0 63.5V55.5M263.0 44.5V52.5M263.0 63.5V55.5M298.0 44.5V52.5M298.0 63.5V55.5M305.0 44.5V52.5M305.0 63.5V55.5M312.0 44.5V52.5M312.0 63.5V55.5" stroke="var(--muted)" stroke-width="1" stroke-opacity=".6"/><path d="M6.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M6.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M13.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M13.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M20.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M20.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M62.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M62.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M69.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M69.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M76.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M76.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M83.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M83.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M90.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M90.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M97.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M97.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M104.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M104.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M139.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M139.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M146.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M146.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M153.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M153.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M160.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M160.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M167.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M167.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M174.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M174.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M181.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M181.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M223.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M223.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M230.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M230.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M237.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M237.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M244.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M244.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M251.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M251.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M258.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M258.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M265.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M265.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M300.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M300.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M307.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M307.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M314.3 42a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0M314.3 66a2.3 2.3 0 1 0 -4.6 0a2.3 2.3 0 1 0 4.6 0" fill="var(--muted)" fill-opacity=".7" stroke="none"/><g fill="var(--k)" fill-opacity=".5" stroke="none"><circle cx="66" cy="18" r="2.6"/><circle cx="146" cy="22" r="2.6"/><circle cx="226" cy="16" r="2.6"/><circle cx="306" cy="20" r="2.6"/><circle cx="58" cy="84" r="2.6"/><circle cx="70" cy="88" r="2.6"/><circle cx="98" cy="85" r="2.6"/><circle cx="104" cy="86" r="2.6"/><circle cx="136" cy="83" r="2.6"/><circle cx="160" cy="88" r="2.6"/><circle cx="178" cy="84" r="2.6"/><circle cx="216" cy="87" r="2.6"/><circle cx="240" cy="83" r="2.6"/><circle cx="258" cy="88" r="2.6"/><circle cx="296" cy="84" r="2.6"/><circle cx="312" cy="88" r="2.6"/></g><path d="M30 34L36.4 74M50 34L43.6 74" stroke="var(--muted)" stroke-width="7"/><path d="M110 34L111 74M130 34L129 74" stroke="var(--muted)" stroke-width="7"/><path d="M190 34L191 74M210 34L209 74" stroke="var(--muted)" stroke-width="7"/><path d="M270 34L271 74M290 34L289 74" stroke="var(--muted)" stroke-width="7"/><path d="M120 80V28M116.5 33L120 28L123.5 33" stroke="var(--k)" stroke-width="1.6"/><path d="M200 28V80M196.5 75L200 80L203.5 75" stroke="var(--k)" stroke-width="1.6"/><g fill="var(--k)" stroke="none"><circle cx="120" cy="50" r="3.2"/><circle cx="200" cy="58" r="3.2"/><circle cx="280" cy="54" r="3.2"/></g><text x="2" y="11" text-anchor="start" fill="var(--muted)" stroke="none" font-size="8" font-weight="400" font-family="var(--font-body)">Extracellular</text><text x="2" y="91" text-anchor="start" fill="var(--muted)" stroke="none" font-size="8" font-weight="400" font-family="var(--font-body)">Intracellular</text><text x="40" y="105" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">Shut</text><text x="40" y="117" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">no current</text><text x="120" y="105" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">V<tspan dy="2.5" font-size="6.5">m</tspan><tspan dy="-2.5"> above E</tspan><tspan dy="2.5" font-size="6.5">K</tspan></text><text x="120" y="117" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">K⁺ flows out</text><text x="200" y="105" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">V<tspan dy="2.5" font-size="6.5">m</tspan><tspan dy="-2.5"> below E</tspan><tspan dy="2.5" font-size="6.5">K</tspan></text><text x="200" y="117" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">K⁺ flows in</text><text x="280" y="105" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">V<tspan dy="2.5" font-size="6.5">m</tspan><tspan dy="-2.5"> = E</tspan><tspan dy="2.5" font-size="6.5">K</tspan></text><text x="280" y="117" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="9" font-weight="400" font-family="var(--font-body)">no net flow</text></svg>
+      </div>
+      <details class="fullderiv mathbox">
+        <summary>Show the math</summary>
+        <h3>Three numbers multiplied</h3>
+        <div class="eq">\[ g_\mathrm{ion} = N \times P_\mathrm{open} \times \gamma \]</div>
+        <p>N is the number of channels, P<sub>open</sub> the fraction open (between 0 and 1), and γ (gamma) the conductance of one open channel, usually 1 to 300 pS (picosiemens, 10⁻¹² S). The current is then</p>
+        <div class="eq">\[ I_\mathrm{ion} = N \, P_\mathrm{open} \, \gamma \, (V_m - E_\mathrm{ion}) \]</div>
+        <h3>A quick number</h3>
+        <p>One K⁺ channel of 20 pS at V<sub>m</sub> = −50 mV, with E<sub>K</sub> = −89 mV:</p>
+        <div class="eq">\[ i = 20\ \text{pS} \times 39\ \text{mV} \approx 0.8\ \text{pA} \]</div>
+        <p>That is about 5 million K⁺ ions a second (1 pA is 6 million charges a second), through one pore.</p>
+        <h3>From one channel to a membrane</h3>
+        <p>Part 1's resting g<sub>K</sub> is 1 mS/cm². With 20 pS per channel, the number open is</p>
+        <div class="eq">\[ N P_\mathrm{open} = \frac{1\times10^{-3}\ \text{S/cm}^2}{20\times10^{-12}\ \text{S}} = 5\times10^{7}\ \text{per cm}^2 \]</div>
+        <p>About one open K⁺ channel every 2 µm²: thousands on a typical cell body, all flickering, adding up to a steady current.</p>
+        <details class="fullderiv">
+          <summary>Why the sum is smooth</summary>
+          <p>The number open at any moment varies by chance around N·P<sub>open</sub>, with a spread of \(\sqrt{N P_\mathrm{open}(1-P_\mathrm{open})}\). Compared with the mean, that spread shrinks as \(1/\sqrt{N}\): about 150% of the mean for one channel at P<sub>open</sub> = 0.3, 15% for 100 channels, 1.5% for 10,000. That is why a whole cell's current looks smooth, and why recording one channel needs a tiny patch of membrane (Neher and Sakmann's patch clamp).</p>
         </details>
       </details>
     </div>
@@ -476,6 +590,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Nernst W (1889).</b> Die elektromotorische Wirksamkeit der Ionen. <i>Zeitschrift für physikalische Chemie</i> 4:129–181.<br><span class="why">The Nernst equation: the voltage at which an ion's concentration difference is balanced.</span></li>
         <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">Lowering extracellular Na⁺ makes the spike smaller: the peak heads toward E<sub>Na</sub>.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> Currents carried by sodium and potassium ions through the membrane of the giant axon of Loligo. <i>Journal of Physiology</i> 116:449–472. <a href="https://doi.org/10.1113/jphysiol.1952.sp004717" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004717</a><br><span class="why">Each ion's current as conductance × (V − E), and the Na⁺ current reversing at E<sub>Na</sub>.</span></li>
+        <li><b>Neher E, Sakmann B (1976).</b> Single-channel currents recorded from membrane of denervated frog muscle fibres. <i>Nature</i> 260:799–802. <a href="https://doi.org/10.1038/260799a0" target="_blank" rel="noopener">doi:10.1038/260799a0</a><br><span class="why">The first recordings of one channel opening and shutting: square steps of a few pA.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The model behind Part 2's spike.</span></li>
       </ol>
     </div>
@@ -515,7 +630,7 @@ const $ = id => document.getElementById(id);
 const COL = {};
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ['bg','surface','ink','muted','line','accent','k','na','cl','pos','neg']) COL[k] = cs.getPropertyValue('--' + k).trim();
+  for (const k of ['bg','surface','ink','muted','line','accent','k','na','cl','a','pos','neg']) COL[k] = cs.getPropertyValue('--' + k).trim();
   for (const f of colorHooks) f();
 }
 const colorHooks = [];
@@ -854,6 +969,163 @@ function drawLadder(cv, V, items, opts = {}) {
   document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cion; setRanges(); calc(); }));
   for (const id of ['cOut', 'cIn', 'cV', 'cG']) $(id).addEventListener('input', calc);
   setRanges(); calc();
+})();
+
+// ---------- Part 3: one channel, then many ----------
+(() => {
+  // two-state K⁺ channels (shut ⇄ open) switching at random; mean open time 2 ms, so the opening rate sets the fraction open
+  const GAMMA = 20, EK = nernst(ION.k.out, ION.k.inn, 1), DT = 0.1, WIN = 200, M = Math.round(WIN / DT), SIM_PER_FRAME = 2;
+  const st = { N: 1, po: 0.3, V: -50, n: 0, playing: false, buf: new Float32Array(M), k: 0 };
+  const iOne = V => GAMMA * (V - EK) / 1000;                  // pA through one open channel (pS × mV / 1000)
+  function binom(m, p) {
+    if (p <= 0 || m <= 0) return 0;
+    if (p >= 1) return m;
+    if (m < 60) { let s = 0; for (let i = 0; i < m; i++) if (Math.random() < p) s++; return s; }
+    const mu = m * p, sd = Math.sqrt(m * p * (1 - p)), u = 1 - Math.random(), v = Math.random();
+    return Math.max(0, Math.min(m, Math.round(mu + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v))));
+  }
+  function step() {
+    const { N, po } = st;
+    if (po <= 0) st.n = 0;
+    else if (po >= 1) st.n = N;
+    else {
+      const close = 0.5 * DT, open = Math.min(1, 0.5 * po / (1 - po) * DT);
+      st.n += binom(N - st.n, open) - binom(st.n, close);
+    }
+    st.buf[st.k] = st.n * iOne(st.V); st.k = (st.k + 1) % M;
+  }
+  function refill() { st.n = binom(st.N, st.po); for (let i = 0; i < M; i++) step(); }
+  const fmtI = pA => { const a = Math.abs(pA); return a >= 1000 ? fmtS(pA / 1000, a >= 10000 ? 1 : 2) + ' nA' : fmtS(pA, a >= 10 ? 0 : 2) + ' pA'; };
+  const fmtG = pS => pS >= 1000 ? (pS / 1000).toFixed(pS >= 10000 ? 0 : 1) + ' nS' : pS.toFixed(0) + ' pS';
+  const font = () => getComputedStyle(document.body).fontFamily;
+
+  function drawTrace() {
+    const { c, w, h } = fit($('chTrace'), 0.62);
+    const L = 52, R = 10, T = 10, B = 30, pw = w - L - R, ph = h - T - B;
+    const full = st.N * Math.max(Math.abs(iOne(st.V)), iOne(EK + 10));   // every channel open, at this V
+    const y = i => T + (full - i) / (2 * full) * ph, x = t => L + t / WIN * pw;
+    c.strokeStyle = COL.line; c.lineWidth = 1; c.fillStyle = COL.muted; c.font = '11px ' + font();
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let t = 0; t <= WIN; t += 50) { c.beginPath(); c.moveTo(x(t), T); c.lineTo(x(t), T + ph); c.stroke(); c.fillText(t - WIN, x(t), T + ph + 4); }
+    c.fillText('Time (ms)', L + pw / 2, T + ph + 16);
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const f of [-1, -0.5, 0, 0.5, 1]) { c.beginPath(); c.moveTo(L, y(f * full)); c.lineTo(L + pw, y(f * full)); c.stroke(); c.fillText(f === 0 ? '0' : fmtI(f * full), L - 5, y(f * full)); }
+    c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(L, y(0)); c.lineTo(L + pw, y(0)); c.stroke();
+    c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
+    c.strokeStyle = COL.k; c.lineWidth = st.N === 1 ? 1.5 : 1.2; c.beginPath();
+    for (let i = 0; i < M; i++) { const px = x(i * DT), py = y(st.buf[(st.k + i) % M]); i ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke(); c.restore();
+  }
+  function drawIV() {
+    const { c, w, h } = fit($('chIV'), 1);      // square plot box
+    const L = 52, R = 10, T = 12, B = 30, pw = w - L - R, ph = h - T - B;
+    const imax = st.N * Math.max(Math.abs(iOne(LAD.lo)), Math.abs(iOne(LAD.hi)));
+    const x = v => L + (v - LAD.lo) / (LAD.hi - LAD.lo) * pw, y = i => T + (imax - i) / (2 * imax) * ph;
+    c.strokeStyle = COL.line; c.lineWidth = 1; c.fillStyle = COL.muted; c.font = '11px ' + font();
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let v = -120; v <= 80; v += 40) { c.beginPath(); c.moveTo(x(v), T); c.lineTo(x(v), T + ph); c.stroke(); c.fillText(v, x(v), T + ph + 4); }
+    c.fillText('V (mV)', L + pw / 2, T + ph + 16);
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    for (const f of [-1, -0.5, 0, 0.5, 1]) { c.beginPath(); c.moveTo(L, y(f * imax)); c.lineTo(L + pw, y(f * imax)); c.stroke(); c.fillText(f === 0 ? '0' : fmtI(f * imax), L - 5, y(f * imax)); }
+    c.strokeStyle = COL.muted; c.beginPath(); c.moveTo(L, y(0)); c.lineTo(L + pw, y(0)); c.stroke();
+    c.save(); c.beginPath(); c.rect(L, T, pw, ph); c.clip();
+    const line = (n, dash, lw) => { c.strokeStyle = COL.k; c.setLineDash(dash); c.lineWidth = lw; c.beginPath(); c.moveTo(x(LAD.lo), y(n * iOne(LAD.lo))); c.lineTo(x(LAD.hi), y(n * iOne(LAD.hi))); c.stroke(); c.setLineDash([]); };
+    line(st.N, [6, 4], 1.2);
+    line(st.n, [], 2);
+    c.strokeStyle = COL.ink; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x(st.V), T); c.lineTo(x(st.V), T + ph); c.stroke(); c.setLineDash([]);
+    c.fillStyle = COL.k; c.beginPath(); c.arc(x(st.V), y(st.n * iOne(st.V)), 4.5, 0, 7); c.fill();
+    c.restore();
+    c.fillStyle = COL.k; c.textBaseline = 'alphabetic'; fillSub(c, 'E', 'K', x(EK) + 4, T + ph - 6, 'left', 12);
+  }
+  function update() {
+    const I1 = iOne(st.V), I = st.n * I1;
+    $('chVOut').textContent = fmtS(st.V, 0) + ' mV';
+    $('chPoOut').textContent = st.po.toFixed(2);
+    $('chI1').textContent = fmtI(I1);
+    $('chOpen').textContent = st.n.toLocaleString('en-US') + ' of ' + st.N.toLocaleString('en-US');
+    $('chG').textContent = fmtG(st.n * GAMMA);
+    $('chEK').textContent = fmtS(EK, 0) + ' mV';
+    $('chDF').textContent = fmtS(st.V - EK, 0) + ' mV';
+    $('chI').textContent = fmtI(I);
+    $('chWords').innerHTML = st.n === 0 ? `No channel open: a push of ${fmtS(st.V - EK, 0)} mV, but no current.`
+      : `${st.n.toLocaleString('en-US')} open × ${fmtI(I1)} each = <b>${fmtI(I)}</b>. ${flowWords(ION.k, I)}`;
+    syncVis(); drawPatch(); drawTrace(); drawIV();
+  }
+
+  // membrane cartoon: a side view of the patch. Up to 10 channels are drawn; with more, a stretch of 10 with the same share open.
+  const VIS_MAX = 10;
+  const BATH = [[.07, 12], [.33, 16], [.61, 22], [.04, 118], [.15, 128], [.27, 116], [.38, 130], [.47, 120], [.58, 127], [.69, 117], [.8, 129], [.91, 121], [.97, 113]];
+  let vis = [], flowT = 0, lastNow = 0;
+  function syncVis() {
+    const K = Math.min(st.N, VIS_MAX);
+    if (vis.length !== K) vis = Array.from({ length: K }, () => ({ open: false, ph: Math.random() }));
+    const want = st.N <= VIS_MAX ? st.n : Math.round(K * st.n / st.N);
+    let have = vis.filter(v => v.open).length;
+    while (have !== want) {                       // open (or shut) channels picked at random until the count matches
+      const pool = vis.filter(v => v.open === have > want);
+      pool[Math.floor(Math.random() * pool.length)].open = have < want;
+      have += have < want ? 1 : -1;
+    }
+  }
+  function drawPatch() {
+    const cv = $('chPatch'), cw = cv.clientWidth || 600;
+    const { c, w, h } = fit(cv, Math.min(150, Math.max(104, cw * 0.1)) / cw);
+    const s = h / 140, Y = v => v * s, TAU = 2 * Math.PI;   // drawn in 140 units of height
+    const xs = vis.map((_, i) => (i + 0.5) * w / vis.length), near = (x, r) => xs.some(cx => Math.abs(x - cx) < r * s);
+    c.font = '11px ' + font(); c.fillStyle = COL.muted; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText('Extracellular', 2, Y(10)); c.fillText('Intracellular', 2, Y(132));
+    const tails = new Path2D(), heads = new Path2D(), sp = 9 * s, hr = 3.6 * s;   // lipids: two rows of heads, tails meeting in the middle
+    for (let x = sp / 2; x < w; x += sp) {
+      if (near(x, 24)) continue;
+      for (const d of [-1.5 * s, 1.5 * s]) { tails.moveTo(x + d, Y(53)); tails.lineTo(x + d, Y(70)); tails.moveTo(x + d, Y(91)); tails.lineTo(x + d, Y(74)); }
+      heads.moveTo(x + hr, Y(50)); heads.arc(x, Y(50), hr, 0, TAU);
+      heads.moveTo(x + hr, Y(94)); heads.arc(x, Y(94), hr, 0, TAU);
+    }
+    c.globalAlpha = 0.45; c.strokeStyle = COL.muted; c.lineWidth = Math.max(1, s); c.stroke(tails);
+    c.globalAlpha = 0.7; c.fillStyle = COL.muted; c.fill(heads);
+    c.globalAlpha = 0.5; c.fillStyle = COL.k;                // K⁺ in the two baths: far more on the intracellular side
+    for (const [fx, y] of BATH) { const x = fx * w; if (near(x, 22)) continue; c.beginPath(); c.arc(x, Y(y), 3.4 * s, 0, TAU); c.fill(); }
+    c.globalAlpha = 1;
+    const df = st.V - EK, mag = Math.min(1, Math.abs(df) / 100), dir = Math.sign(df);
+    vis.forEach((v, i) => {                                  // a channel: pinched shut at the intracellular end, or open
+      const x = xs[i], bot = v.open ? 13.5 : 5.6;
+      c.strokeStyle = COL.a; c.lineCap = 'round'; c.lineWidth = 11 * s;
+      c.beginPath(); c.moveTo(x - 15 * s, Y(40)); c.lineTo(x - bot * s, Y(104)); c.moveTo(x + 15 * s, Y(40)); c.lineTo(x + bot * s, Y(104)); c.stroke();
+      if (!v.open) return;
+      c.fillStyle = COL.k;
+      if (Math.abs(df) < 2) { c.beginPath(); c.arc(x, Y(72), 4.2 * s, 0, TAU); c.fill(); return; }   // at E_K: no net flow
+      const half = (14 + 34 * mag) * s, y0 = Y(72) + dir * half, y1 = Y(72) - dir * half;           // arrow length grows with the driving force
+      c.strokeStyle = COL.k; c.lineWidth = 2 * s; c.lineCap = 'butt';
+      c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.moveTo(x - 5 * s, y1 + dir * 7 * s); c.lineTo(x, y1); c.lineTo(x + 5 * s, y1 + dir * 7 * s); c.stroke();
+      for (let j = 0; j < 2; j++) { const f = (flowT * (0.4 + 1.6 * mag) + v.ph + j / 2) % 1; c.beginPath(); c.arc(x, y0 + (y1 - y0) * f, 4.2 * s, 0, TAU); c.fill(); }
+    });
+  }
+
+  function loop(now) {
+    if (!st.playing) return;
+    if (lastNow) flowT += Math.min(0.1, (now - lastNow) / 1000);
+    lastNow = now;
+    for (let i = 0; i < SIM_PER_FRAME / DT; i++) step();
+    update();
+    requestAnimationFrame(loop);
+  }
+  $('chPlay').addEventListener('click', () => {
+    st.playing = !st.playing; $('chPlay').textContent = st.playing ? 'Pause' : 'Play';
+    lastNow = 0;
+    if (st.playing) requestAnimationFrame(loop);
+  });
+  if (window.Frames) Frames.sim(() => st.playing, 'chPlay');
+  const changed = () => { if (!st.playing) refill(); update(); };
+  $('chV').addEventListener('input', () => { st.V = +$('chV').value; changed(); });
+  $('chPo').addEventListener('input', () => { st.po = +$('chPo').value; changed(); });
+  document.querySelectorAll('[data-chn]').forEach(b => b.addEventListener('click', () => {
+    st.N = +b.dataset.chn;
+    document.querySelectorAll('[data-chn]').forEach(q => q.setAttribute('aria-pressed', String(q === b)));
+    refill(); update();
+  }));
+  refill();
+  colorHooks.push(update);
+  addEventListener('resize', update);
 })();
 
 // ---------- tabs ----------

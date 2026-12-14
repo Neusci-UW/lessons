@@ -3,7 +3,7 @@ student has marked "Got it" is saved under it), a question q and an answer a, bo
 subscripts: V<sub>m</sub>, E<sub>K</sub>. */
 window.FLASHCARDS = {
   deck: 'driving_force',
-  title: 'Driving force',
+  title: 'Driving force and conductance',
   cards: [
     { id: 'what', q: 'What is an ion’s driving force, in plain words?',
       a: 'How hard that ion is pushed through its open channels: the distance between where the membrane potential is and that ion’s equilibrium potential, E.<br><br>As a formula: driving force = V<sub>m</sub> − E.' },

@@ -182,7 +182,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <p class="draftnote" id="draftNote"><b>DRAFT</b> · Not yet in the course. Still to check before students see it: the new picture of the cell (20 identical, unbranched dendrites drawn side by side); the model's simplifications (the spike starts in the cell body, with no axon; one kind of K⁺ channel; input sizes and the HCN gradient chosen for teaching, not fitted to one cell); and the medical examples under Theory › Why it matters, which cite no paper here.</p>
 <header>
   <h1>Active dendrites: the cable fights back</h1>
-  <p>Passive Properties: Space treated a dendrite as a leaky cable: every input shrinks and slows on its way to the cell body, and inputs simply add. Real dendrites also carry voltage-gated channels, so the cable can push back. A spike in the cell body runs back out into the dendrites, kept going by their Na⁺ channels. A handful of inputs close together on one thin branch can set off a local spike of their own, through NMDA receptors. And HCN channels, open at rest, keep far-away inputs brief. Some of the adding-up happens in the dendrites, before the cell body sees anything.</p>
+  <p>The Space lesson treated a dendrite as a leaky cable: every input shrinks and slows on its way to the cell body, and inputs simply add. Real dendrites also carry voltage-gated channels, so the cable can push back. A spike in the cell body runs back out into the dendrites, kept going by their Na⁺ channels. A handful of inputs close together on one thin branch can set off a local spike of their own, through NMDA receptors. And HCN channels, open at rest, keep far-away inputs brief. Some of the adding-up happens in the dendrites, before the cell body sees anything.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -203,7 +203,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
     <li><button class="chip" data-adtry="bap">1 · A spike runs backwards</button> Fire the cell body and watch the spike spread out into the dendrites in slow motion, shrinking a little but kept alive by their Na⁺ channels.</li>
-    <li><button class="chip" data-adtry="ttx">2 · Block the dendrites' Na⁺ channels</button> The same spike now spreads only passively, as in Passive Properties: Space, and has mostly faded by 200 µm.</li>
+    <li><button class="chip" data-adtry="ttx">2 · Block the dendrites' Na⁺ channels</button> The same spike now spreads only passively, as in the Space lesson, and has mostly faded by 200 µm.</li>
     <li><button class="chip" data-adtry="cluster">3 · Inputs on one branch</button> Fire 1, 2, 3 … 12 inputs all on one spot of one dendrite. Past about four, the EPSP jumps: an NMDA spike. The cell body gets more than the sum.</li>
     <li><button class="chip" data-adtry="spread">4 · The same inputs, spread out</button> One input on each of 1, 2, 3 … 12 dendrites. Each branch sees one input's small bump, no NMDA receptors unplug, and the cell body gets the simple sum.</li>
     <li><button class="chip" data-adtry="apv">5 · Block NMDA receptors</button> With APV, inputs on one branch add up to a little less than their sum, never more.</li>
@@ -261,7 +261,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="help" role="tabpanel" id="pane-baplook" aria-labelledby="tab-baplook" hidden>
       <ul>
         <li>Fire with the starting 7 mS/cm². The spike is about 88 mV tall at the cell body and still about 60 mV at 300–400 µm. In slow motion, the farther sites peak later: the spike travels out along the dendrites.</li>
-        <li>Set ḡ<sub>Na</sub> to 0 (the dendrites' Na⁺ channels blocked, the cell body's left alone) and Fire again. The cell body still fires, but only about 10 mV reaches 400 µm. The spike now spreads passively, as in Passive Properties: Space, and a 1 ms spike is too quick to charge much of the dendrites' membrane on the way.</li>
+        <li>Set ḡ<sub>Na</sub> to 0 (the dendrites' Na⁺ channels blocked, the cell body's left alone) and Fire again. The cell body still fires, but only about 10 mV reaches 400 µm. The spike now spreads passively, as in the Space lesson, and a 1 ms spike is too quick to charge much of the dendrites' membrane on the way.</li>
         <li>Compare the two lines on the height chart: the passive one falls steeply from the start; with Na⁺ channels the fall levels off, because each stretch of dendrite adds current of its own as the spike reaches it.</li>
         <li>Raise ḡ<sub>Na</sub> to 20 mS/cm²: the spike hardly shrinks at all and travels like a spike in an axon. Real pyramidal-cell dendrites sit in between: the spike is boosted but still shrinks with distance.</li>
         <li>Watch the thin black line: behind the spike the voltage dips below rest, as K⁺ channels open in the cell body and dendrites.</li>
@@ -503,7 +503,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
       <div class="gist">
-        <p><b>The big idea:</b> it's the same leaky hose as in Passive Properties: Space, with one change: some of the holes now open and close by themselves as the voltage changes, as in The Hodgkin–Huxley Model.</p>
+        <p><b>The big idea:</b> it's the same leaky hose as in the Space lesson, with one change: some of the holes now open and close by themselves as the voltage changes, as in The Hodgkin–Huxley Model.</p>
         <p>Each kind of channel is still a resistor with its own battery, and its current is still open channels × push (lesson 2). The dendrite just has more kinds of them.</p>
       </div>
       <details class="fullderiv mathbox">
@@ -548,11 +548,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Where it starts and where it goes</h3>
       <p>A spike starts in the axon initial segment, where Na⁺ channels are densest (Summation and the Spike Trigger Zone). It runs forward down the axon, and it also spreads backwards, through the cell body and out into the dendrites. Stuart and Sakmann showed this in 1994 by recording from the cell body and the apical dendrite of the same neuron at once: the spike reached the dendrite later and smaller, and TTX on the dendrite made it much smaller still.</p>
       <h3>A quick number</h3>
-      <p>The dendrites here are 1.2 µm thick, with membrane resistance \(R_m = 1/(0.05\ \text{mS/cm}^2) = 20\,000\ \Omega\,\text{cm}^2\) and cytoplasm \(R_i = 150\ \Omega\,\text{cm}\). As in Passive Properties: Space:</p>
+      <p>The dendrites here are 1.2 µm thick, with membrane resistance \(R_m = 1/(0.05\ \text{mS/cm}^2) = 20\,000\ \Omega\,\text{cm}^2\) and cytoplasm \(R_i = 150\ \Omega\,\text{cm}\). As in the Space lesson:</p>
       <div class="eq">\[ \lambda = \sqrt{\frac{d\,R_m}{4\,R_i}} = \sqrt{\frac{1.2\times10^{-4}\ \text{cm} \times 20\,000\ \Omega\,\text{cm}^2}{600\ \Omega\,\text{cm}}} \approx 0.063\ \text{cm} = 632\ \mu\text{m} \]</div>
       <p>A <i>steady</i> voltage change would keep \(e^{-300/632} \approx 62\%\) of its size 300 µm out. The spike, with the dendrites' Na⁺ channels blocked, keeps only about 17% there in the simulation. A spike lasts about 1 ms, much less than the membrane's time constant (\(\tau = R_m C = 20\) ms), so most of the current that flows out is spent charging the capacitance of the first stretch of dendrite, and little gets farther: a quick signal fades faster than a steady one. With ḡ<sub>Na</sub> = 7 mS/cm², about two thirds of the spike reaches 300–400 µm.</p>
       <details class="fullderiv"><summary>Show the derivation: why a quick signal fades faster</summary>
-        <p>The cable equation of Passive Properties: Space, with V measured from rest, is</p>
+        <p>The cable equation of the Space lesson, with V measured from rest, is</p>
         <div class="eq">\[ \lambda^2\,\frac{\partial^2 V}{\partial x^2} = V + \tau\,\frac{\partial V}{\partial t} \]</div>
         <p>For a voltage that wobbles in time as \(e^{i\omega t}\) (frequency \(f = \omega/2\pi\)), \(\partial V/\partial t = i\omega V\), and the equation becomes \(\lambda^2 V'' = (1 + i\omega\tau)\,V\). Its solution falls with distance as \(e^{-x/\lambda_f}\), with</p>
         <div class="eq">\[ \lambda_f = \frac{\lambda}{\operatorname{Re}\sqrt{1 + i\,\omega\tau}} \]</div>

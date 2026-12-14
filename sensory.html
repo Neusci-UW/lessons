@@ -458,14 +458,14 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
       <h3>Where the spike starts</h3>
-      <p>The receptor current flows into the ending and spreads along the axon passively, as in Passive Properties: Space, shrinking with distance. The first node of Ranvier, where the myelin starts, is close enough to feel it, and it is packed with voltage-gated Na⁺ channels. It plays the part the axon initial segment plays in Summation and the Spike Trigger Zone: the place where the graded signal becomes spikes. In the simulation the ending and the node are lumped together as one patch of membrane, which is why the receptor potential chart is the node’s voltage with its Na⁺ channels blocked.</p>
+      <p>The receptor current flows into the ending and spreads along the axon passively, as in the Space lesson, shrinking with distance. The first node of Ranvier, where the myelin starts, is close enough to feel it, and it is packed with voltage-gated Na⁺ channels. It plays the part the axon initial segment plays in Summation and the Spike Trigger Zone: the place where the graded signal becomes spikes. In the simulation the ending and the node are lumped together as one patch of membrane, which is why the receptor potential chart is the node’s voltage with its Na⁺ channels blocked.</p>
       <h3>Threshold</h3>
       <p>The node fires once the receptor potential lifts it about 20 mV above rest (in the model, a press of about 16 µm on the Merkel ending). A light press gives a smaller receptor potential and no spikes at all: the brain hears nothing, however long it lasts.</p>
       <h3>More current, more spikes per second</h3>
       <p>After each spike the node’s voltage falls back below threshold, and the receptor current has to charge the membrane up again before the next spike. A bigger current charges it faster, so the spikes come closer together. This is the f–I relation of Firing Rate and Firing Patterns, with the current coming from the stimulus instead of an electrode. The spike train is the code: each spike is the same size, and the stimulus strength is in how often they come.</p>
       <details class="fullderiv">
         <summary>Show why a bigger current fires faster</summary>
-        <p>Treat the node between spikes as the RC circuit of Passive Properties: Time. After a spike V starts again near rest, and the receptor current charges the membrane toward its steady value, rest plus the receptor potential ΔV<sub>rec</sub>, with time constant τ:</p>
+        <p>Treat the node between spikes as the RC circuit of the Time lesson. After a spike V starts again near rest, and the receptor current charges the membrane toward its steady value, rest plus the receptor potential ΔV<sub>rec</sub>, with time constant τ:</p>
         <div class="eq">\[ V(t) - E_\mathrm{rest} = \Delta V_\mathrm{rec}\,\bigl(1 - e^{-t/\tau}\bigr) \]</div>
         <p>It reaches threshold, ΔV<sub>th</sub> above rest, when</p>
         <div class="eq">\[ t_\mathrm{th} = \tau \ln\frac{\Delta V_\mathrm{rec}}{\Delta V_\mathrm{rec} - \Delta V_\mathrm{th}} \]</div>
