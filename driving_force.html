@@ -12,6 +12,7 @@
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="lesson.css">
 <style>
 /* Same look as membrane_potential.html and rc_membrane.html. */
 :root{
@@ -36,42 +37,16 @@
   --pos:#f0646b; --neg:#6b9cf2; --warm:#e0915e;
   color-scheme: dark;
 }
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
 .wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--muted);max-width:90ch}
 .pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
-.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
-.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
-.introbox li::marker{color:var(--muted)}
-.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.stage{display:flex;flex-direction:column;gap:12px}
 canvas{display:block;width:100%;border-radius:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
 #sim-stage > .tabs{gap:0}
 #sim-stage > .tabs button{padding:8px 10px}   /* seven tabs on one row at laptop width */
-[role=tabpanel][hidden]{display:none}
-button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.help h4{margin:0 0 4px;font-size:13.5px;font-weight:600}
-.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
-.help li{margin-bottom:8px}
-.help li::marker{color:var(--muted)}
-.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px;accent-color:var(--accent)}
 .runbar output{font-family:var(--font-mono);font-size:13px;min-width:80px;font-variant-numeric:tabular-nums}
-.runlab{font-size:14px;font-weight:600}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
 .runbar.two{display:grid;grid-template-columns:auto minmax(0,1fr) auto}   /* two sliders, one per row */
 .runbar.two input[type=range]{max-width:none}
 #pane-ch .runbar.two{grid-template-columns:auto minmax(0,1fr) auto auto}   /* a fourth column for Let go, on the V_m row */
@@ -92,9 +67,6 @@ button:disabled{opacity:.5;cursor:default}
 .gion:first-of-type{border-top:0;padding-top:0}
 .gh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .gr{display:grid;grid-template-columns:96px minmax(0,1fr) 108px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.gr input[type=range]{width:100%;accent-color:var(--accent)}
-.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 /* the Driving force view's channel controls, one compact row per ion under the V_m bar */
 .ionbar{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto auto minmax(60px,1fr) auto;align-items:center;gap:6px 10px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--muted)}
 .ionbar input[type=range]{width:100%;accent-color:var(--accent)}
@@ -104,7 +76,6 @@ button:disabled{opacity:.5;cursor:default}
 .chbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
 .floattray .ionbar input[type=range],.floattray .chbar input[type=range]{width:100%}
 .ih{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);min-width:44px}
-.dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.cl{background:var(--cl)}
 .ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;font-size:12.5px;color:var(--muted)}
 .ro b{display:block;font-family:var(--font-mono);font-weight:500;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
 .flow{font-size:13px}
@@ -115,7 +86,6 @@ button:disabled{opacity:.5;cursor:default}
 .help .apnow,.help .ro{max-width:560px;margin-bottom:10px}
 /* the key, as in membrane_potential.html */
 .side{display:flex;flex-direction:column;gap:12px}
-.panel{display:flex;flex-direction:column;gap:16px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
 .lgrp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .lgrp .sect-title{margin-bottom:2px}
@@ -129,7 +99,6 @@ button:disabled{opacity:.5;cursor:default}
 #apCharts{cursor:crosshair;touch-action:none}
 #ladder{cursor:ns-resize;touch-action:none}
 /* theory, styled like rc_membrane.html */
-.theory{display:flex;flex-direction:column;gap:16px}
 .theory h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
 .theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
 .tgroup{display:flex;flex-direction:column;gap:14px}
@@ -138,66 +107,26 @@ button:disabled{opacity:.5;cursor:default}
 .subtabs button[aria-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
 .tabpane.refs{grid-template-columns:minmax(0,1fr)}
-@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
-.tabpane .deriv h3:first-child{margin-top:4px}
-.chip{font-size:13px;padding:5px 10px;border-radius:999px}
-.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
-.try p{margin:0}
-.try .chip{display:block;margin-bottom:4px;text-align:left}
 .try{display:none}   /* the Try it boxes are hidden for now, as in membrane_potential.html: delete this line to bring them back */
-.deriv{max-width:72ch}
 .deriv p{margin:6px 0}
-.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .deriv.wide{max-width:none}
-.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
-.gist b{color:var(--accent);font-weight:600}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
-.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
 .gist .sketch.wide{float:none;display:block;width:100%;max-width:440px;margin:12px auto 0}
-.gist::after{content:"";display:block;clear:both}
-@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
 .fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
-.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
-.fullderiv[open] summary{margin-bottom:6px}
-.primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
-.primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
-.mj-fail{display:none}
-.no-mathjax .mj-fail{display:block;color:var(--pos)}
-.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
 table.map{width:100%;border-collapse:collapse;font-size:14px}
 table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
-.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.reflist .why{color:var(--muted);font-size:13.5px}
-.reflist a{color:var(--accent)}
 /* calculator, styled like the RC calculator */
-.calc{display:flex;flex-direction:column;gap:12px}
-.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
 .calc-body{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}   /* sliders and working above the chart, at every width */
-.calc-out{display:flex;flex-direction:column;gap:12px}
-.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .calc .es{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
-.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
-.gformula .res{font-size:14px;font-weight:600}
 /* the calculator's working: each quantity keeps one colour from line to line */
 .gformula .qkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
 .gformula .qkey i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:currentColor}
 .gformula .qe{color:var(--qion)}.gformula .qdf{color:var(--accent)}.gformula .qg{color:var(--neg)}.gformula .qa{color:var(--muted)}
 .calc .tabs{margin-top:4px}
 #cChart{max-width:460px;display:block;margin:0 auto}
-/* units, as in membrane_potential.html */
-.units{display:flex;flex-direction:column;gap:8px}
-.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
-.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
-.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
-.unitlist dt{font-family:var(--font-mono);font-weight:500}
-.unitlist dd{margin:0;color:var(--muted)}
 </style>
 </head>
 <body>

@@ -15,6 +15,7 @@
 <script src="closeupdetail.js"></script>
 <script src="filtercloseup.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="lesson.css">
 <style>
 /* Layout: lab-instrument page. Simulation with its settings under it on the left; charge profile and trace on the right; stacks on narrow screens. */
 :root{
@@ -43,17 +44,10 @@
   --cyto:#161d27; --bath:#13211d; --mem:#6c6046; --memdark:#8d7d58;
   color-scheme: dark;
 }
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
 .wrap{max-width:2400px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 header h1{font-family:var(--font-display);font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--muted);max-width:90ch}
 .pagesec{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
-.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
-.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
-.introbox li::marker{color:var(--muted)}
 /* The simulation (with the charge chart under it, on its horizontal axis), the voltage trace and the tabbed
    settings panel. Narrow: stacked in that order. Wide: two columns, simulation with the voltage trace under it |
    the settings (Key, Ions, Model, then Start here and Units). The simulation column is a little wider than the
@@ -74,8 +68,6 @@ header p{margin:0;color:var(--muted);max-width:90ch}
 .prow > .row{flex:1 1 360px;max-width:560px}
 .ions3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 fieldset.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px 32px;align-items:start}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.stage{display:flex;flex-direction:column;gap:12px}
 canvas{display:block;width:100%;height:auto;border-radius:6px}
 #sim{cursor:grab;touch-action:none}
 /* the charge chart sits under the simulation on the same horizontal axis, set apart by a gap, its own frame and a
@@ -97,10 +89,8 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 #zoomLabel{font-family:var(--font-mono);color:var(--muted);min-width:38px;text-align:right;padding-right:3px;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .toolbar .spacer{flex:1}
-.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .runbar input[type=range]{flex:1 1 220px;min-width:160px;max-width:420px}
 .runbar output{font-family:var(--font-mono);font-size:13px;min-width:96px;font-variant-numeric:tabular-nums}
-.runlab{font-size:14px;font-weight:600}
 .runhint{font-size:12.5px;color:var(--muted);flex:1 1 220px}
 .ion{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
 .ion .l1{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -125,10 +115,7 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .lion.k{background:var(--k)}.lion.na{background:var(--na)}.lion.cl{background:var(--cl)}.lion.a{background:var(--a);width:24px;height:24px}
 .lbar{height:14px;border-radius:4px;border:1px solid var(--line);background:linear-gradient(90deg,var(--neg),transparent 50%,var(--pos))}
 .lticks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.cl{background:var(--cl)}.dot.a{background:var(--a);width:12px;height:12px}
-.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
-.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
+.dot.a{background:var(--a);width:12px;height:12px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
@@ -136,7 +123,6 @@ th{font-weight:500;color:var(--muted);font-size:12.5px}
 td .sub{color:var(--muted);font-size:12px;margin-left:6px}
 td.mono{font-family:var(--font-mono)}
 .tablewrap{overflow-x:auto}
-.panel{display:flex;flex-direction:column;gap:16px}
 .vbox{display:flex;flex-direction:column;gap:2px}
 .vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 .vrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -160,16 +146,10 @@ legend{padding:0;margin-bottom:8px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
 button.wide{width:100%}
 button.fire{border-color:var(--na)}
 button.fire:hover{background:color-mix(in srgb, var(--na) 14%, var(--surface))}
-.chip{font-size:13px;padding:5px 10px;border-radius:999px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 hr{border:0;border-top:1px solid var(--line);margin:0}
 table.conc{font-size:13.5px}
 table.conc th,table.conc td{padding:4px 6px}
@@ -177,20 +157,9 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 .ghk{display:flex;flex-direction:column;gap:20px}
 .ghk h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
 .ghk h3{font-size:15px;font-weight:600;margin:18px 0 4px}
-.deriv{max-width:72ch}
-.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
-.gist b{color:var(--accent);font-weight:600}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
-.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
-.gist::after{content:"";display:block;clear:both}
-@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
-.primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
-.primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
-.mj-fail{display:none}
-.no-mathjax .mj-fail{display:block;color:var(--pos)}
 .deriv p{margin:6px 0}
-.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
 .defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px;margin:8px 0}
 .defs dt{font-family:var(--font-mono)}
 .defs dd{margin:0;color:var(--muted)}
@@ -201,11 +170,6 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 .eqs mjx-container[display="true"]{text-align:left !important;margin:6px 0 !important}
 @media (max-width:1500px){.eqs{column-gap:40px}.eqs mjx-container{font-size:92% !important}}
 @media (min-width:1900px){.eqs{column-gap:96px}.eqs mjx-container{font-size:125% !important}}
-.theory{display:flex;flex-direction:column;gap:16px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
 .steady{display:flex;flex-direction:column;gap:14px}
 .steady .lead{margin:0;max-width:90ch}
 .subtabs{border-bottom:0;gap:6px}
@@ -213,18 +177,11 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 .subtabs button[aria-selected=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start}
 .tabpane[hidden]{display:none}
-@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
-.tabpane .deriv h3:first-child{margin-top:4px}
 .deriv ul{margin:6px 0;padding-left:18px}
 .deriv li{margin-bottom:6px}
 .deriv li::marker{color:var(--muted)}
-.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
-.try p{margin:0}
-.try .chip{display:block;margin-bottom:4px;text-align:left}
 .try{display:none}   /* the Try it boxes are hidden for now: delete this line to bring them back */
 .fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
-.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
-.fullderiv[open] summary{margin-bottom:6px}
 table.cmp th,table.cmp td{text-align:left;white-space:normal;vertical-align:top}
 table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .gsliders{display:flex;flex-direction:column}
@@ -241,31 +198,18 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .gion:first-child{border-top:0;padding-top:0}
 .gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
 .gr{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.gr input[type=range]{width:100%;accent-color:var(--accent)}
-.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.calc{display:flex;flex-direction:column;gap:12px}
-.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
 .gcell{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
 .gcell label{font-weight:600}
 .gcell select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);max-width:100%}
 .gcell .caption{flex-basis:100%}
 .gr[hidden]{display:none}
-.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
-.gformula .res{font-size:14px;font-weight:600}
 .calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
 @media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
-.calc-out{display:flex;flex-direction:column;gap:12px}
 .calc .grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px 8px;align-items:center;font-size:13.5px}
 .calc .grid .h{color:var(--muted);font-size:12px;font-weight:500;text-align:right}
 .calc input{width:100%;font:inherit;font-family:var(--font-mono);font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
-.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .calc .es{display:flex;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .calc .es b{font-family:var(--font-mono);font-weight:500}
-
 .qbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
 .qions{margin:6px 0 0}
 .qlab{white-space:nowrap}
@@ -280,28 +224,13 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .ion .unit{display:inline-block;min-width:4.7em}
 #qInBar{right:50%}
 #qOutBar{left:50%}
-.units{display:flex;flex-direction:column;gap:8px}
-.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
-.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
-.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
-.unitlist dt{font-family:var(--font-mono);font-weight:500}
-.unitlist dd{margin:0;color:var(--muted)}
 /* "How to read" tabs on each graph */
 .charts .tabs button{padding:6px 10px;font-size:14px}
-.help h4{margin:0 0 4px;font-size:13.5px;font-weight:600}
-.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
-.help li{margin-bottom:8px}
-.help li::marker{color:var(--muted)}
-[role=tabpanel][hidden]{display:none}
-
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .notes h2{font-size:16px;font-weight:600;margin:0 0 8px}
 .notes ul{margin:0;padding-left:18px}
 .notes li{margin-bottom:6px;max-width:68ch}
 .notes li::marker{color:var(--muted)}
-.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.reflist .why{color:var(--muted);font-size:13.5px}
-.reflist a{color:var(--accent)}
 </style>
 </head>
 <body>

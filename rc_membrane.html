@@ -14,6 +14,7 @@
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
+<link rel="stylesheet" href="lesson.css">
 <style>
 /* Same look as membrane_potential.html: the ions on top, the same thing as a circuit below. */
 :root{
@@ -41,9 +42,6 @@
   --cyto:#161d27; --bath:#13211d; --mem:#6c6046; --memdark:#8d7d58;
   color-scheme: dark;
 }
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;padding:24px 20px 48px}
 .wrap{max-width:1640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 header h1{font-weight:600;font-size:26px;letter-spacing:-0.01em;margin:0 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--muted);max-width:80ch}
@@ -51,60 +49,21 @@ header p{margin:0;color:var(--muted);max-width:80ch}
 /* page sections, intro, tabs, help and units: the same look as membrane_potential.html */
 .pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 header p{max-width:90ch}
-.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px 16px;margin-top:12px;max-width:1500px}
-.introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
-.introbox ul{margin:0;padding-left:18px;font-size:13.5px}
-.introbox li::marker{color:var(--muted)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 .steps .chip{margin-right:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font-weight:500;padding:8px 14px;margin-bottom:-1px}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
-[role=tabpanel][hidden]{display:none}
 .tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
-@media (max-width:1000px){.tabpane{grid-template-columns:minmax(0,1fr)}}
-.tabpane .deriv h3:first-child{margin-top:4px}
 .deriv.wide{max-width:none;grid-column:1 / -1}
-.theory{display:flex;flex-direction:column;gap:16px}
-.try{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:13.5px;position:sticky;top:16px}
-.try p{margin:0}
-.try .chip{display:block;margin-bottom:4px;text-align:left}
 .try{display:none}   /* the Try it boxes are hidden for now: delete this line to bring them back */
-.help h4{margin:0 0 4px;font-size:13.5px;font-weight:600}
-.help ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;max-width:90ch}
-.help li{margin-bottom:8px}
-.help li::marker{color:var(--muted)}
 .fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
-.fullderiv summary{cursor:pointer;font-weight:500;color:var(--accent)}
-.fullderiv[open] summary{margin-bottom:6px}
-.units{display:flex;flex-direction:column;gap:8px}
-.unitcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 32px}
-.unithead{margin:0 0 4px;font-size:13px;font-weight:600}
-.unitlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px}
-.unitlist dt{font-family:var(--font-mono);font-weight:500}
-.unitlist dd{margin:0;color:var(--muted)}
 /* RC calculator, styled like the GHK calculator in membrane_potential.html */
 .gsliders{display:flex;flex-direction:column}
 .gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
 .gion:first-child{border-top:0;padding-top:0}
 .gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
 .gr{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.gr input[type=range]{width:100%;accent-color:var(--accent)}
-.gr output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.calc{display:flex;flex-direction:column;gap:12px}
-.calc-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{border:0;border-radius:0;font-size:13px;padding:5px 12px}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
 .gr[hidden]{display:none}
-.gformula{font-family:var(--font-mono);font-size:12.5px;line-height:1.85;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow-x:auto;white-space:nowrap}
-.gformula .res{font-size:14px;font-weight:600}
 .calc-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
 @media (max-width:1000px){.calc-body{grid-template-columns:1fr}}
-.calc-out{display:flex;flex-direction:column;gap:12px}
-.calc .out{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.calc .big{font-family:var(--font-mono);font-size:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .calc .es{display:flex;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .calc .es b{font-family:var(--font-mono);font-weight:500}
 .gion[hidden]{display:none}
@@ -113,23 +72,15 @@ header p{max-width:90ch}
 .cgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
 @media (max-width:900px){.cgrid{grid-template-columns:1fr}}
 .ccol{display:flex;flex-direction:column;gap:12px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.stage{display:flex;flex-direction:column;gap:12px}
 canvas{display:block;width:100%;height:auto;border-radius:6px}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .toolbar .spacer{flex:1}
-.runbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px}
 .runbar output{font-family:var(--font-mono);font-size:13px;min-width:96px;font-variant-numeric:tabular-nums}
-.runlab{font-size:14px;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.cl{background:var(--cl)}.dot.a{background:var(--a);width:12px;height:12px}
+.dot.a{background:var(--a);width:12px;height:12px}
 .dot.pos{background:var(--pos)}.dot.neg{background:var(--neg);border-radius:2px}
-.sect-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0}
-.caption{font-size:13px;color:var(--muted);margin:0;max-width:90ch}
-.panel{display:flex;flex-direction:column;gap:16px}
 .top.stacked{grid-template-columns:1fr}
 .panel.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px 32px;align-items:start}
 .panel.wide fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 28px;align-items:start}
@@ -158,27 +109,12 @@ legend{padding:0;margin-bottom:8px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-size:14px;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
-button:hover{border-color:var(--accent)}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
 /* theory card, styled like the GHK derivation in membrane_potential.html */
 .theory h2{font-size:20px;font-weight:600;margin:0 0 4px;text-wrap:balance}
 .theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
-.deriv{max-width:72ch}
-.gist{margin:0 0 14px;padding:9px 13px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;line-height:1.55}
-.gist b{color:var(--accent);font-weight:600}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
-.gist .sketch{float:right;width:168px;height:auto;margin:2px 0 8px 18px}
-.gist::after{content:"";display:block;clear:both}
-@media (max-width:560px){.gist .sketch{float:none;display:block;margin:0 auto 8px}}
-.primer .defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:4px 0 2px;font-size:14px}
-.primer .defs dt{font-weight:600}.primer .defs dd{margin:0}
 .deriv p{margin:6px 0}
-.deriv .eq{overflow-x:auto;margin:8px 0;padding:4px 0}
-.mj-fail{display:none}
-.no-mathjax .mj-fail{display:block;color:var(--pos)}
 /* on/off switch for the ion simulation's Na⁺ channels: label, track, state in words */
 button.toggle{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;font-weight:600}
 button.toggle .track{width:42px;height:24px;border-radius:12px;background:var(--muted);position:relative;transition:background .15s;flex:none}
@@ -189,16 +125,11 @@ button.toggle .tstate{font-family:var(--font-mono);font-size:13px;font-weight:40
 @media (prefers-reduced-motion:reduce){button.toggle .track,button.toggle .thumb{transition:none}}
 /* a button that stays down while it is on (the circuit's current, or its Na⁺ channels), filled in its colour */
 button.latch[aria-pressed=true]{background:var(--on,var(--accent));border-color:var(--on,var(--accent));color:var(--surface);font-weight:500}
-.chip{font-size:13px;padding:5px 10px;border-radius:999px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .charthead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
 table.map{width:100%;border-collapse:collapse;font-size:14px}
 table.map th,table.map td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
-.reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.reflist .why{color:var(--muted);font-size:13.5px}
-.reflist a{color:var(--accent)}
 .runbar .swline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 100%;font-size:13.5px;color:var(--muted)}
 .runbar input[type=number]{width:68px;font:13px var(--font-mono);padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
 </style>
