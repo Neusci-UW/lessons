@@ -51,7 +51,7 @@ window.FLASHCARDS = {
     { id: 'ghk', q: 'How is the GHK equation different from the chord conductance equation?',
       a: 'GHK starts from the ions: it uses each ion’s <b>permeability</b> and its intracellular and extracellular concentrations. The chord equation starts from the circuit: it uses each ion’s <b>conductance</b> and equilibrium potential. Both say V<sub>m</sub> lies nearest the most permeable ion.' },
     { id: 'ghkcl', q: 'Why does Cl<sup>−</sup> come out “upside down” in the GHK equation?',
-      a: 'Cl<sup>−</sup> is negative, so the voltage pushes it the opposite way from K<sup>+</sup> and Na<sup>+</sup>. A negative intracellular voltage pushes Cl<sup>−</sup> out, where it pushes K<sup>+</sup> in.<br><br>In the formula: Cl<sup>−</sup> is written with its intracellular concentration on top and its extracellular one below, the reverse of the cations.' },
+      a: 'Cl<sup>−</sup> is negative, so the voltage pushes it the opposite way from K<sup>+</sup> and Na<sup>+</sup>. A negative V<sub>m</sub> pushes Cl<sup>−</sup> out, where it pushes K<sup>+</sup> in.<br><br>In the formula: Cl<sup>−</sup> is written with its intracellular concentration on top and its extracellular one below, the reverse of the cations.' },
     { id: 'hyperk', q: 'Blood K<sup>+</sup> rises (hyperkalemia). What happens to E<sub>K</sub> and to the resting potential?',
       a: 'E<sub>K</sub> becomes less negative, because the K<sup>+</sup> gradient is smaller. The resting potential follows it: cells depolarize.' },
     { id: 'gna', q: 'Na<sup>+</sup> channels open, so g<sub>Na</sub> rises. Which way does V<sub>m</sub> move?',
@@ -76,7 +76,7 @@ Switching \(\ln\) to \(\log_{10}\) multiplies by \(\ln 10 \approx 2.303\): \(26.
         a: String.raw`\[ E_\text{K} = 26.7\ln\frac{5}{140} = 26.7 \times (-3.33) \approx -89\ \text{mV} \]` },
       { id: 'ecl', q: String.raw`\([\text{Cl}^-]_o = 110\) mM, \([\text{Cl}^-]_i = 10\) mM. Find \(E_\text{Cl}\), and say what \(z = -1\) does.`,
         a: String.raw`\[ E_\text{Cl} = \frac{61.5}{-1}\log_{10}\frac{110}{10} = -61.5 \times 1.04 \approx -64\ \text{mV} \]
-The negative \(z\) flips the sign: an anion concentrated extracellularly is held back by a <em>negative</em> intracellular voltage.` },
+The negative \(z\) flips the sign: an anion concentrated extracellularly is held back by a <em>negative</em> \(V_m\).` },
       { id: 'np', q: String.raw`Write the Nernst–Planck flux and name its two terms.`,
         a: String.raw`\[ J_s = -D_s\left(\frac{dc_s}{dx} + \frac{z_sF}{RT}\,c_s\,\frac{d\phi}{dx}\right) \]
 First term: diffusion (Fick's law). Second: drift of charge in the field. Setting \(J_s = 0\) and integrating gives the Boltzmann distribution \(c_s \propto e^{-z_sF\phi/RT}\), and so the Nernst potential.` },

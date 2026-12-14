@@ -7,7 +7,7 @@ window.FLASHCARDS = {
   cards: [
     { id: "stream", q: "What does an extracellular electrode measure?",
       a: "The small voltage drop that membrane current makes as it flows through the salty fluid around the cell, like feeling a stream most where it pours from a pipe." },
-    { id: "current", q: "Does an extracellular electrode see the cell’s intracellular voltage?",
+    { id: "current", q: "Does an extracellular electrode see the cell’s membrane potential?",
       a: "No. It sees the current crossing the membrane nearby, so the signal is small and its shape differs from the intracellular spike." },
     { id: "small", q: "Why is an extracellular spike so much smaller than an intracellular one?",
       a: "The membrane resists far more than the fluid, so nearly all the voltage drop is across the membrane and only a sliver is left in the fluid." },

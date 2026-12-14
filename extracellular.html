@@ -174,7 +174,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>explain with Ohm's law why an extracellular spike is tiny (microvolts) and shaped like the current crossing the membrane, not like the intracellular voltage</li>
+        <li>explain with Ohm's law why an extracellular spike is tiny (microvolts) and shaped like the current crossing the membrane, not like the membrane potential</li>
         <li>explain why it shrinks with distance, so an electrode only hears the cells close to it, and the big ones best</li>
         <li>read a compound action potential: the sum of many fibres, with waves for the Aα, Aβ, Aδ and C groups arriving at their own speeds, and growing as a stronger shock recruits more fibres</li>
         <li>measure a conduction velocity from two latencies, and say why one latency is not enough</li>
@@ -266,7 +266,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="help" role="tabpanel" id="pane-axlook" aria-labelledby="tab-axlook" hidden>
     <ul>
       <li>Compare the two charts during a spike. Intracellular: a single big bump, about 100 mV. Extracellular: three small phases, positive, negative, positive. Each phase comes when that kind of current is next to the electrode: out ahead of the spike, in at the spike, out behind it. The extracellular trace follows the dashed current line, not the voltage.</li>
-      <li>The big negative phase lines up with the steepest rise of the intracellular voltage, not with its peak.</li>
+      <li>The big negative phase lines up with the steepest rise of the membrane potential, not with its peak.</li>
       <li>Move the electrode away and fire again. Plot Peak-to-peak size against Electrode distance on log scales: a straight stretch means a power law. Close to the axon it falls slowly; beyond about a millimetre it falls far faster, because the currents going in and out cancel when seen from far away.</li>
       <li>Try different diameters at the same distance. Wider axons carry more current and give bigger extracellular spikes. In the brain this is why recordings are dominated by big cells close to the electrode.</li>
       <li>Switch between saline and brain tissue. The same current gives about four times the voltage in tissue: Ohm's law, V = IR, with a bigger R.</li>
@@ -276,7 +276,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="help" role="tabpanel" id="pane-axcav" aria-labelledby="tab-axcav" hidden>
     <ul>
       <li>The spike is computed once, when the page opens, in a cable of membrane patches with the cortical Na⁺ and K⁺ channels of Traub and Miles (as Pospischil and colleagues used them), sped up three times to body temperature, with cytoplasm of 35 Ω·cm. A wider axon gets the same spike shape, travelling faster (speed grows with the square root of the diameter).</li>
-      <li>The extracellular voltage adds up the membrane current of every bit of a long, straight axon, each weighted by 1/distance, in a fluid that is the same everywhere (the line-source model of Clark and Plonsey). Real tissue is not uniform, and a real electrode is not a point: a big electrode averages over its surface and records less.</li>
+      <li>The extracellular potential adds up the membrane current of every bit of a long, straight axon, each weighted by 1/distance, in a fluid that is the same everywhere (the line-source model of Clark and Plonsey). Real tissue is not uniform, and a real electrode is not a point: a big electrode averages over its surface and records less.</li>
       <li>A myelinated axon passes current only at its nodes, so the signal is lumpier along the axon and bigger near a node. Cell bodies and dendrites carry much more current than an axon; most spikes recorded in the brain come from cell bodies, at 50–500 µV.</li>
       <li>This axon has no undershoot after its spike, so the third extracellular phase is small and long. Axons with an undershoot have a clearer third phase.</li>
     </ul>
@@ -373,7 +373,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Same as before</p>
       <dl class="unitlist">
-        <dt>mV</dt><dd>millivolts, for the intracellular voltage relative to extracellular (the membrane potential).</dd>
+        <dt>mV</dt><dd>millivolts, for the membrane potential: intracellular relative to extracellular.</dd>
         <dt>ms</dt><dd>milliseconds, for time. Speed sets how many ms of model time pass per real second, so the fast events can be slowed down to watch.</dd>
         <dt>µm, mm</dt><dd>micrometres and millimetres, for diameters and distances.</dd>
         <dt>m/s</dt><dd>conduction velocity. 1 m/s is the same as 1 mm per ms, which makes latencies easy: 40 mm at 80 m/s takes 0.5 ms.</dd>
@@ -431,9 +431,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>At the spike</b> Na⁺ flows in.</li>
         <li><b>Behind the spike</b> K⁺ flows out as the membrane repolarizes.</li>
       </ul>
-      <p>An electrode beside the axon feels each of these in turn as the spike goes by: outward current (positive), then inward (negative, the biggest), then outward again (positive). That is the triphasic extracellular spike. Its shape follows the membrane current next to the electrode, the dashed line on the Extracellular chart, not the intracellular voltage.</p>
+      <p>An electrode beside the axon feels each of these in turn as the spike goes by: outward current (positive), then inward (negative, the biggest), then outward again (positive). That is the triphasic extracellular spike. Its shape follows the membrane current next to the electrode, the dashed line on the Extracellular chart, not the membrane potential.</p>
       <details class="fullderiv"><summary>Show the derivation</summary>
-        <p>The cable equation of Passive Properties: Space says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the intracellular voltage bends along the axon:</p>
+        <p>The cable equation of Passive Properties: Space says that the current leaving the membrane per unit length of axon, i<sub>m</sub>, is set by how sharply the membrane potential bends along the axon:</p>
         <div class="eq">\[ i_\mathrm{m} = \frac{1}{r_\mathrm{i}}\,\frac{\partial^2 V}{\partial x^2}, \qquad r_\mathrm{i} = \frac{4\rho_\mathrm{i}}{\pi d^2} \]</div>
         <p>where r<sub>i</sub> is the resistance of the cytoplasm per unit length, for an axon of diameter d and cytoplasm resistivity ρ<sub>i</sub>. (Current only leaves where the current in the cytoplasm changes, and by Ohm's law along the cytoplasm, that current is set by the slope of V.) For a spike travelling at speed θ without changing shape, V(x, t) = S(t − x/θ), where S(t) is the spike recorded at one place; so \( \partial^2 V/\partial x^2 = S''/\theta^2 \). Each bit of axon dx is a point source of current i<sub>m</sub> dx, and the potentials of point sources add up:</p>
         <div class="eq">\[ \phi(t) = \frac{\rho}{4\pi}\int \frac{i_\mathrm{m}(x,t)}{\sqrt{x^2 + h^2}}\,dx = \frac{\rho\, d^2}{16\,\rho_\mathrm{i}\,\theta^2}\int \frac{S''(t - x/\theta)}{\sqrt{x^2 + h^2}}\,dx \]</div>

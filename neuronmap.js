@@ -41,7 +41,7 @@
   // the sentence "This lesson gives it …", naming the quantity and leaving the working-out to the student
   const LESSONS = {
     'membrane_potential.html': {
-      all: 'the batteries E<sub>K</sub>, E<sub>Na</sub> and E<sub>Cl</sub> and the resting voltage: where V sits before any input, and where each open channel pulls it.' },
+      all: 'the equilibrium potentials E<sub>K</sub>, E<sub>Na</sub> and E<sub>Cl</sub> and the resting voltage: where V<sub>m</sub> sits before any input, and where each open channel pulls it.' },
     'driving_force.html': {
       all: 'the driving force V − E: which way each ion flows through its open channels, and how hard it is pushed.' },
     'pump.html': {
