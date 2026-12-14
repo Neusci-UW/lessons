@@ -1319,13 +1319,13 @@ function chipGroup(attr, onPick) {
     const all = hist.i.reduce(sum, hist.iC);   // every branch and I_C: zero by Kirchhoff, so a check
     const iSeries = mode === 'g'
       ? [{ ys: h0, color: C.na, label: 'I_Na' }, { ys: h1, color: C.k, label: 'I_K' }, { ys: hist.iC, color: C.pos, width: 2.6, label: 'I_C' },
-         { ys: all, color: C.accent, dash: [6, 4], label: 'sum' }]
+         { ys: all, color: C.ink, dash: [6, 4], label: 'sum' }]
       : mode === 'bat'
       ? [{ ys: h0, color: C.ink, label: 'I_1' }, { ys: h1, color: C.muted, label: 'I_2' }, { ys: hist.iC, color: C.pos, width: 2.6, label: 'I_C' },
-         { ys: all, color: C.accent, dash: [6, 4], label: 'sum' }]
+         { ys: all, color: C.ink, dash: [6, 4], label: 'sum' }]
       : mode === 'full'
       ? [{ ys: sum(h0, h2), color: C.na, label: 'I_Na' }, { ys: sum(h1, h3), color: C.k, label: 'I_K' },   // mixed channel's part + leak
-         { ys: h4, color: C.cl, label: 'I_Cl' }, { ys: hist.iC, color: C.pos, width: 2.6, label: 'I_C' }, { ys: all, color: C.accent, dash: [6, 4], label: 'sum' }]
+         { ys: h4, color: C.cl, label: 'I_Cl' }, { ys: hist.iC, color: C.pos, width: 2.6, label: 'I_C' }, { ys: all, color: C.ink, dash: [6, 4], label: 'sum' }]
       : [{ ys: h1, color: C.ink, label: 'I_R' }, { ys: hist.iC, color: C.pos, width: 2.6, label: 'I_C' },
          { ys: sum(h1, hist.iC), color: C.accent, dash: [6, 4], label: 'I_R + I_C' }];
     // charge: inward lines are the negative of outward current; Cl⁻ carries outward current by moving in
@@ -2022,9 +2022,9 @@ function chipGroup(attr, onPick) {
     else drawChart(ic, { w: chartW, h: chartH, key: 15, xs: tr.x, x0, x1, pin: 'right', on: tr.on, fixed: I_RANGE,
       series: full
         ? [{ ys: tr.iNa, color: C.na, label: 'I_Na' }, { ys: tr.iK, color: C.k, label: 'I_K' }, { ys: tr.iCl, color: C.cl, label: 'I_Cl' },
-           { ys: tr.iC, color: C.pos, width: 2.6, label: 'I_C' }, { ys: sum(tr.iNa, tr.iK, tr.iCl, tr.iC), color: C.accent, dash: [6, 4], label: 'sum' }]
+           { ys: tr.iC, color: C.pos, width: 2.6, label: 'I_C' }, { ys: sum(tr.iNa, tr.iK, tr.iCl, tr.iC), color: C.ink, dash: [6, 4], label: 'sum' }]
         : [{ ys: tr.iNa, color: C.na, label: 'I_Na' }, { ys: tr.iK, color: C.k, label: 'I_K' }, { ys: tr.iC, color: C.pos, width: 2.6, label: 'I_C' },
-           { ys: sum(tr.iNa, tr.iK, tr.iC), color: C.accent, dash: [6, 4], label: 'sum' }],
+           { ys: sum(tr.iNa, tr.iK, tr.iC), color: C.ink, dash: [6, 4], label: 'sum' }],
       ylabel: 'ions per 1000 steps, outward +', xlabel: 'thousands of steps' });
   }
 
@@ -2383,7 +2383,7 @@ function chipGroup(attr, onPick) {
     curve(ic, y, t => ICof(m, Vt(m, t)), C.pos, 2.6); lab.push({ y: y(ICof(m, Vt(m, tz1))), t: 'I_C', c: C.pos });
     // the sum of the membrane's currents (the source itself left out, as on the circuit's chart)
     const total = t => { const V = Vt(m, t); return m.branch(V).filter(b => b.label !== 'source').reduce((a, b) => a + b.I, 0) + ICof(m, V); };
-    curve(ic, y, total, C.accent, 1.8, [6, 4]); lab.push({ y: y(total(tz1)), t: 'sum', c: C.accent });
+    curve(ic, y, total, C.ink, 1.8, [6, 4]); lab.push({ y: y(total(tz1)), t: 'sum', c: C.ink });
     tags(ic, lab);
   }
 

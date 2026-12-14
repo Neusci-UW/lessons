@@ -2245,18 +2245,26 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     const L_ = 56, R_ = 14, T_ = 16, B_ = 34, pw = GW - L_ - R_, ph = GH - T_ - B_;
     const [VMIN_, VMAX_] = ChartZoom.x(gc, -120, 80), vstep = ChartZoom.step(gc, 'x', 40);   // the zoom arrows (chartzoom.js)
     const lx = v => L_ + (v - VMIN_) / (VMAX_ - VMIN_) * pw;
-    // a fixed current range for each model, about twice the default cell's (GHK about 220, chord about 70), so the
-    // default fills about half the chart; larger currents run off the edge
-    const imax = chord ? 150 : 450, [ilo, ihi] = ChartZoom.y(gc, -imax, imax);
+    // a fixed current range for each model (µA/cm²: mS/cm² × mV), close in on the currents near V_rest; the
+    // lines run off the edge further out, and the zoom arrows widen it
+    const imax = chord ? 30 : 90, [ilo, ihi] = ChartZoom.y(gc, -imax, imax);
     const ly = i => T_ + (ihi - i) / (ihi - ilo) * ph;
     const trace = fn => { gx.beginPath(); for (let k = 0; k <= 100; k++) { const V = VMIN_ + k / 100 * (VMAX_ - VMIN_), y = ly(fn(V)); k ? gx.lineTo(lx(V), y) : gx.moveTo(lx(V), y); } gx.stroke(); };
     gx.fillStyle = C.surface; gx.fillRect(0, 0, GW, GH);
     gx.font = '11px "IBM Plex Mono", monospace'; gx.textBaseline = 'middle';
     gx.strokeStyle = C.line; gx.lineWidth = 0.8;
     for (let v = Math.ceil(VMIN_ / vstep) * vstep; v <= VMAX_ + 1e-9; v += vstep) { const r = Math.abs(v) < vstep / 1e3 ? 0 : +v.toPrecision(4); gx.beginPath(); gx.moveTo(lx(v), T_); gx.lineTo(lx(v), T_ + ph); gx.stroke(); gx.fillStyle = C.muted; gx.textAlign = 'center'; gx.fillText((r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r), lx(v), GH - B_ + 12); }
+    // current ticks, µA/cm²
+    const istep = ChartZoom.step(gc, 'y', chord ? 10 : 30);
+    gx.textAlign = 'right';
+    for (let i = Math.ceil(ilo / istep) * istep; i <= ihi + 1e-9; i += istep) {
+      const r = Math.abs(i) < istep / 1e3 ? 0 : +i.toPrecision(4), y = ly(i);
+      gx.strokeStyle = C.line; gx.lineWidth = 0.8; gx.beginPath(); gx.moveTo(L_ - 4, y); gx.lineTo(L_, y); gx.stroke();
+      gx.fillStyle = C.muted; gx.fillText((r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r), L_ - 6, y);
+    }
     gx.strokeStyle = C.muted; gx.lineWidth = 1; gx.beginPath(); gx.moveTo(L_, ly(0)); gx.lineTo(GW - R_, ly(0)); gx.stroke();
     gx.fillStyle = C.muted; gx.textAlign = 'center'; gx.fillText('V (mV)', L_ + pw / 2, GH - 8);
-    gx.save(); gx.translate(14, T_ + ph / 2); gx.rotate(-Math.PI / 2); gx.fillText('I (outward +)', 0, 0); gx.restore();
+    gx.save(); gx.translate(14, T_ + ph / 2); gx.rotate(-Math.PI / 2); gx.fillText('I (µA/cm², outward +)', 0, 0); gx.restore();
     gx.save(); gx.beginPath(); gx.rect(L_, T_, pw, ph); gx.clip();
     for (let s = 0; s < 3; s++) {
       if (!on(s)) continue;
@@ -2265,20 +2273,38 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       gx.fillStyle = cols[s]; gx.beginPath(); gx.arc(lx(Es[s]), ly(0), 3.5, 0, 6.283); gx.fill();
     }
     if (gT > 0) {
-      gx.strokeStyle = C.accent; gx.lineWidth = 2.2; gx.setLineDash([6, 4]); trace(totI); gx.setLineDash([]);   // the sum, dashed as on the other lessons' charts
+      gx.strokeStyle = C.ink; gx.lineWidth = 2.2; gx.setLineDash([6, 4]); trace(totI); gx.setLineDash([]);   // the sum, dashed as on the other lessons' charts
       gx.setLineDash([3, 4]); gx.lineWidth = 1; gx.strokeStyle = C.accent; gx.beginPath(); gx.moveTo(lx(Vr), T_); gx.lineTo(lx(Vr), T_ + ph); gx.stroke(); gx.setLineDash([]);
       gx.fillStyle = C.surface; gx.strokeStyle = C.ink; gx.lineWidth = 2; gx.beginPath(); gx.arc(lx(Vr), ly(0), 5, 0, 6.283); gx.fill(); gx.stroke();
     }
     gx.restore();
-    // labels: ion curves at their right ends, the sum, V_rest
+    // labels: each curve at the right end of its visible part, so a label stays by its line at any zoom: at the
+    // right edge if the line reaches it, else beside the point where it leaves the top or bottom; none if it is off the chart
     gx.textAlign = 'left'; gx.font = '600 11px "IBM Plex Sans", sans-serif';
-    const tags = [];
-    for (let s = 0; s < 3; s++) if (on(s)) tags.push({ y: ly(ionI(s, VMAX_)), t: 'I_' + names[s], c: cols[s] });
-    if (gT > 0) tags.push({ y: ly(totI(VMAX_)), t: 'sum', c: C.accent });
+    const tags = [], loose = [];
+    const placeTag = (fn, t, c) => {
+      const inY = y => y >= T_ && y <= T_ + ph, at = k => VMIN_ + k / 200 * (VMAX_ - VMIN_);
+      for (let k = 200; k >= 0; k--) {
+        const y = ly(fn(at(k)));
+        if (!inY(y)) continue;
+        if (k === 200) tags.push({ y, t, c });
+        else {
+          const top = ly(fn(at(k + 1))) < T_;
+          loose.push({ x: lx(at(k)), y: top ? T_ + 18 : T_ + ph - 18, t, c });
+        }
+        return;
+      }
+    };
+    for (let s = 0; s < 3; s++) if (on(s)) placeTag(V => ionI(s, V), 'I_' + names[s], cols[s]);
+    if (gT > 0) placeTag(totI, 'sum', C.ink);
     tags.forEach(t => t.y = Math.max(T_ + 6, Math.min(T_ + ph - 6, t.y)));
     tags.sort((a, b) => a.y - b.y);
     for (let k = 1; k < tags.length; k++) if (tags[k].y - tags[k - 1].y < 12) tags[k].y = tags[k - 1].y + 12;
     tags.forEach(t => { gx.fillStyle = C.surface; const w = gx.measureText(t.t).width + 6; gx.fillRect(GW - R_ - w - 2, t.y - 7, w + 2, 14); gx.fillStyle = t.c; gx.textAlign = 'right'; fillSub(gx, t.t, GW - R_ - 2, t.y); });
+    // where a line leaves the top or bottom: the label just to its right, pulled in from the chart's right edge
+    loose.sort((a, b) => a.x - b.x);
+    for (let k = 1; k < loose.length; k++) if (Math.abs(loose[k].y - loose[k - 1].y) < 1 && loose[k].x - loose[k - 1].x < 40) loose[k].y += loose[k].y < T_ + ph / 2 ? 14 : -14;
+    loose.forEach(t => { const w = gx.measureText(t.t).width + 6, x = Math.min(t.x + 6, GW - R_ - w - 2); gx.fillStyle = C.surface; gx.fillRect(x - 2, t.y - 7, w + 2, 14); gx.fillStyle = t.c; gx.textAlign = 'left'; fillSub(gx, t.t, x, t.y); });
     if (gT > 0) { gx.fillStyle = C.accent; gx.textAlign = 'center'; fillSub(gx, 'V_rest ' + f(Vr), Math.max(L_ + 40, Math.min(GW - R_ - 40, lx(Vr))), T_ + 7); }
     // conductance weights
     const wEl = document.getElementById('gWeights');
