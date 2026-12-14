@@ -362,7 +362,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   <button type="button" data-copy="play"></button>
   <label for="speedFloat" class="runlab">Speed</label>
   <input type="range" id="speedFloat" data-copy="speed">
-  <output for="speedFloat"></output>
+  <output for="speedFloat" style="width:64px;min-width:64px"></output>
 </div>
 <div class="wrap">
 <header>
@@ -420,7 +420,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <button id="reset">Reset ions</button>
       <label for="speed" class="runlab">Speed</label>
       <input type="range" id="speed" min="0" max="100" value="87">
-      <output id="speedo" for="speed"></output>
+      <output id="speedo" for="speed" style="width:64px;min-width:64px"></output>
     </div>
     </div>
     <div class="help" role="tabpanel" id="pane-simhelp" aria-labelledby="tab-simhelp" hidden>
@@ -2081,7 +2081,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   }
 
   const speedFromSlider = v => Math.pow(10, -1.7 + v * 0.04);
-  const fmtSpeed = s => s >= 1 ? Math.round(s) + ' steps/fr' : '1 step/' + Math.round(1 / s) + ' fr';
+  // shown as a multiple of the default speed (the slider's starting value), as in driving_force.html: 1×, 0.5×, 2×
+  const SPEED0 = speedFromSlider(+$('speed').defaultValue);
+  const fmtSpeed = s => { const r = s / SPEED0; return (r >= 1 ? +r.toFixed(r >= 10 ? 0 : 1) : +r.toPrecision(1)) + '×'; };
   function bindRange(id, fmt, onv) {
     const el = $(id), out = $(id + 'o');
     const h = () => { const v = parseFloat(el.value); out.textContent = fmt(v); onv(v); };
