@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <script src="frames.js"></script>
-<script src="breadboard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exploring the membrane potential</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,8 +52,6 @@ header p{margin:0;color:var(--muted);max-width:90ch}
 .introbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
 .introbox ul{margin:0;padding-left:18px;font-size:13.5px}
 .introbox li::marker{color:var(--muted)}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
-.steps .chip{margin-right:6px}
 /* The simulation (with the charge chart under it, on its horizontal axis), the voltage trace and the tabbed
    settings panel. Narrow: stacked in that order. Wide: two columns, simulation with the voltage trace under it |
    the settings (Key, Ions, Model, then Start here and Units). The simulation column is a little wider than the
@@ -229,6 +226,15 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 table.cmp th,table.cmp td{text-align:left;white-space:normal;vertical-align:top}
 table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .gsliders{display:flex;flex-direction:column}
+.ggrid{display:grid;grid-template-columns:62px repeat(3,minmax(0,1fr));gap:6px 12px;align-items:center}
+.grow{display:contents}.grow[hidden]{display:none}
+.ggrid .gh{font-size:14px}
+.gl{font-size:13px;color:var(--muted);line-height:1.1}.gl small{display:block;font-size:11px}
+.gc{display:flex;align-items:center;gap:6px;min-width:0}
+.gc input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.gc output{font-family:var(--font-mono);font-size:12px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:40px}
+.gextra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.gextra .caption{grid-column:1/-1}
 .gion{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}
 .gion:first-child{border-top:0;padding-top:0}
 .gh{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
@@ -259,6 +265,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 .calc .es b{font-family:var(--font-mono);font-weight:500}
 
 .qbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.qions{margin:6px 0 0}
 .qlab{white-space:nowrap}
 .qlab b{color:var(--ink);font-family:var(--font-mono);font-weight:500;font-variant-numeric:tabular-nums;display:inline-block;min-width:5ch}
 .qlab:first-child b{text-align:right}
@@ -405,6 +412,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <div class="qtrack"><span class="qfill" id="qInBar"></span><span class="qfill" id="qOutBar"></span></div>
         <span class="qlab"><b id="qOutLab">—</b> <span>Q<sub>out</sub></span></span>
       </div>
+      <p class="caption qions" id="qIons"></p>
     </div>
     </div>
     <div class="runbar">
@@ -524,14 +532,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     <p class="caption">Each channel has a selectivity filter at its outer mouth. The sliders set how many of each there are.</p>
     </div>
   </aside>
-  <section class="introbox" aria-labelledby="startTitle">
-    <span class="sect-title" id="startTitle">Start here</span>
-    <ol class="steps">
-      <li><button class="chip" data-try="preset:k">1 · K⁺ only</button> The voltage trace settles on the dashed E<sub>K</sub> line.</li>
-      <li><button class="chip" data-try="preset:rest">2 · Resting neuron</button> With Na⁺ and Cl⁻ channels open too, it settles between E<sub>K</sub> and E<sub>Na</sub>.</li>
-      <li><button class="chip" data-try="zoom">3 · Zoom to membrane</button> The voltage is made by a thin layer of extra charge on each face of the membrane: the more charge, the bigger the voltage (Q = C<sub>m</sub>V<sub>m</sub>).</li>
-    </ol>
-  </section>
 
   </div>
   </div>
@@ -651,6 +651,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <p><button class="chip" data-try="cap:up">Double the capacitance</button> V<sub>m</sub> settles where it was, with more charge in the layers. Not twice as much here: the simulation's thick charge layers are capacitors in series with the membrane, and they now take a bigger part of V<sub>m</sub>.</p>
           <p><button class="chip" data-try="cap:down">Halve the capacitance</button> Less charge for the same voltage, and more of V<sub>m</sub> falls across the membrane itself.</p>
           <p><button class="chip" data-try="zoom">Zoom to membrane</button> In the simulation, the extra ions crowd against each face of the membrane.</p>
+          <p><button class="chip" data-try="show:sim-profile">Count the ions</button> The line under the charge chart counts the extra charges that make V<sub>m</sub>, against all the ions on the intracellular side. The simulated cell is tiny and its layers are drawn thick, so the share is far bigger here than in a real cell body, where it is about 1 in 100,000.</p>
         </aside>
       </div>
 
@@ -682,8 +683,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <thead><tr><th>Ion</th><th>Intracellular</th><th>Extracellular</th><th>Nernst potential</th></tr></thead>
             <tbody>
               <tr><td>K⁺</td><td>140 mM</td><td>5 mM</td><td>\(E_\mathrm{K} \approx -89\) mV</td></tr>
-              <tr><td>Na⁺</td><td>14 mM</td><td>144 mM</td><td>\(E_\mathrm{Na} \approx +62\) mV</td></tr>
-              <tr><td>Cl⁻</td><td>10.5 mM</td><td>149 mM</td><td>\(E_\mathrm{Cl} \approx -71\) mV</td></tr>
+              <tr><td>Na⁺</td><td>14 mM</td><td>145 mM</td><td>\(E_\mathrm{Na} \approx +62\) mV</td></tr>
+              <tr><td>Cl⁻</td><td>10 mM</td><td>110 mM</td><td>\(E_\mathrm{Cl} \approx -64\) mV</td></tr>
             </tbody>
           </table></div>
           <p>These are the calculator's starting values. The sign says which way the voltage must point to hold the ion back. K⁺ leaks out, so the intracellular side must be negative to stop it. Na⁺ leaks in, so it must be positive. Cl⁻ also leaks in, but it is negative, so \(z = -1\) flips the sign and \(E_\mathrm{Cl}\) is negative.</p>
@@ -718,6 +719,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <p><button class="chip" data-try="preset:k">K⁺ only</button> The trace settles on the dashed E<sub>K</sub> line.</p>
           <p><button class="chip" data-try="preset:na">Na⁺ only</button> Now it climbs to E<sub>Na</sub>, positive: the same membrane, a different battery.</p>
           <p><button class="chip" data-try="preset:cl">Cl⁻ only</button> A negative ion that flows in, and still a negative E<sub>Cl</sub>.</p>
+          <p><button class="chip" data-try="kfast">Twice the K⁺ channels</button> First press Na⁺ only, let the trace settle, then K⁺ only, and watch how long the fall to E<sub>K</sub> takes. Then Na⁺ only again, and this. Does it fall faster? Where does it land?</p>
+          <p><button class="chip" data-try="ko:10">10× extracellular K⁺</button> K⁺ only, with extracellular K⁺ raised from 5 to 50 mM. Before it runs: where should the dashed E<sub>K</sub> line go? <button class="chip" data-try="ko:1">Back to 5 mM</button></p>
         </aside>
       </div>
 
@@ -774,6 +777,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           <span class="sect-title">Try it</span>
           <p><button class="chip" data-try="preset:k">K⁺ only</button> One battery, one resistor: the trace settles on the dashed E<sub>K</sub> line.</p>
           <p><button class="chip" data-try="preset:rest">Resting neuron</button> The trace settles between the dashed lines, nearest E<sub>K</sub>, because K⁺ has most of the conductance.</p>
+          <p><button class="chip" data-try="currents">Currents at rest</button> The resting neuron with its currents. Ions keep crossing at rest: which ions, which way, and what does the black net current do?</p>
           <p><button class="chip" data-try="model:chord">Chord model in the calculator</button> Each ion's current is a straight line through its Nernst potential, and the weights under the chart are each ion's share of the conductance.</p>
         </aside>
       </div>
@@ -912,32 +916,14 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     </div>
     <div class="calc-body">
       <div class="gsliders">
-        <div class="gion">
-          <div class="gh"><i class="dot k"></i> K⁺</div>
-          <div class="gr" data-ghk hidden><label for="gPK">P</label><input type="range" id="gPK" data-log min="-3" max="1" step="0.001" value="0.0000"><output id="gPKo" for="gPK"></output></div>
-          <div class="gr" data-chord><label for="gGK">G</label><input type="range" id="gGK" data-log min="-4" max="0.5" step="0.001" value="-0.5229"><output id="gGKo" for="gGK"></output></div>
-          <div class="gr"><label for="gKi">[K⁺]ᵢ</label><input type="range" id="gKi" data-log min="-1" max="3" step="0.005" value="2.1461"><output id="gKio" for="gKi"></output></div>
-          <div class="gr"><label for="gKo">[K⁺]ₒ</label><input type="range" id="gKo" data-log min="-1" max="3" step="0.005" value="0.6990"><output id="gKoo" for="gKo"></output></div>
+        <div class="ggrid">
+          <span></span><span class="gh"><i class="dot k"></i> K⁺</span><span class="gh"><i class="dot na"></i> Na⁺</span><span class="gh"><i class="dot cl"></i> Cl⁻</span>
+          <div class="grow" data-ghk hidden><span class="gl">P<small>relative</small></span><div class="gc"><input aria-label="P K⁺" type="range" id="gPK" data-log min="-3" max="1" step="0.001" value="0.0000"><output id="gPKo" for="gPK"></output></div><div class="gc"><input aria-label="P Na⁺" type="range" id="gPNa" data-log min="-3" max="1" step="0.001" value="-1.3979"><output id="gPNao" for="gPNa"></output></div><div class="gc"><input aria-label="P Cl⁻" type="range" id="gPCl" data-log min="-3" max="1" step="0.001" value="-0.3468"><output id="gPClo" for="gPCl"></output></div></div>
+          <div class="grow" data-chord><span class="gl">G<small>mS/cm²</small></span><div class="gc"><input aria-label="G K⁺" type="range" id="gGK" data-log min="-4" max="0.5" step="0.001" value="-0.5229"><output id="gGKo" for="gGK"></output></div><div class="gc"><input aria-label="G Na⁺" type="range" id="gGNa" data-log min="-4" max="0.5" step="0.001" value="-1.9208"><output id="gGNao" for="gGNa"></output></div><div class="gc"><input aria-label="G Cl⁻" type="range" id="gGCl" data-log min="-4" max="0.5" step="0.001" value="-1.0000"><output id="gGClo" for="gGCl"></output></div></div>
+          <div class="grow"><span class="gl">[S]<sub>i</sub><small>mM</small></span><div class="gc"><input aria-label="[K⁺]ᵢ" type="range" id="gKi" data-log min="-1" max="3" step="0.005" value="2.1461"><output id="gKio" for="gKi"></output></div><div class="gc"><input aria-label="[Na⁺]ᵢ" type="range" id="gNai" data-log min="-1" max="3" step="0.005" value="1.1461"><output id="gNaio" for="gNai"></output></div><div class="gc"><input aria-label="[Cl⁻]ᵢ" type="range" id="gCli" data-log min="-1" max="3" step="0.005" value="1.0212"><output id="gClio" for="gCli"></output></div></div>
+          <div class="grow"><span class="gl">[S]<sub>o</sub><small>mM</small></span><div class="gc"><input aria-label="[K⁺]ₒ" type="range" id="gKo" data-log min="-1" max="3" step="0.005" value="0.6990"><output id="gKoo" for="gKo"></output></div><div class="gc"><input aria-label="[Na⁺]ₒ" type="range" id="gNao" data-log min="-1" max="3" step="0.005" value="2.1569"><output id="gNaoo" for="gNao"></output></div><div class="gc"><input aria-label="[Cl⁻]ₒ" type="range" id="gClo" data-log min="-1" max="3" step="0.005" value="2.1717"><output id="gCloo" for="gClo"></output></div></div>
         </div>
-        <div class="gion">
-          <div class="gh"><i class="dot na"></i> Na⁺</div>
-          <div class="gr" data-ghk hidden><label for="gPNa">P</label><input type="range" id="gPNa" data-log min="-3" max="1" step="0.001" value="-1.3979"><output id="gPNao" for="gPNa"></output></div>
-          <div class="gr" data-chord><label for="gGNa">G</label><input type="range" id="gGNa" data-log min="-4" max="0.5" step="0.001" value="-1.9208"><output id="gGNao" for="gGNa"></output></div>
-          <div class="gr"><label for="gNai">[Na⁺]ᵢ</label><input type="range" id="gNai" data-log min="-1" max="3" step="0.005" value="1.1461"><output id="gNaio" for="gNai"></output></div>
-          <div class="gr"><label for="gNao">[Na⁺]ₒ</label><input type="range" id="gNao" data-log min="-1" max="3" step="0.005" value="2.1569"><output id="gNaoo" for="gNao"></output></div>
-        </div>
-        <div class="gion">
-          <div class="gh"><i class="dot cl"></i> Cl⁻</div>
-          <div class="gr" data-ghk hidden><label for="gPCl">P</label><input type="range" id="gPCl" data-log min="-3" max="1" step="0.001" value="-0.3468"><output id="gPClo" for="gPCl"></output></div>
-          <div class="gr" data-chord><label for="gGCl">G</label><input type="range" id="gGCl" data-log min="-4" max="0.5" step="0.001" value="-1.0000"><output id="gGClo" for="gGCl"></output></div>
-          <div class="gr"><label for="gCli">[Cl⁻]ᵢ</label><input type="range" id="gCli" data-log min="-1" max="3" step="0.005" value="1.0212"><output id="gClio" for="gCli"></output></div>
-          <div class="gr"><label for="gClo">[Cl⁻]ₒ</label><input type="range" id="gClo" data-log min="-1" max="3" step="0.005" value="2.1717"><output id="gCloo" for="gClo"></output></div>
-        </div>
-        <div class="gion">
-          <div class="gr"><label for="gC">C<sub>m</sub></label><input type="range" id="gC" min="0.2" max="2.5" step="0.05" value="1"><output id="gCo" for="gC"></output></div>
-          <div class="gr"><label for="gT">T</label><input type="range" id="gT" min="0" max="45" step="0.1" value="25"><output id="gTo" for="gT"></output></div>
-          <span class="caption" id="gRTF"></span>
-        </div>
+        <div class="gextra"><div class="gr"><label for="gC">C<sub>m</sub></label><input type="range" id="gC" min="0.2" max="2.5" step="0.05" value="1"><output id="gCo" for="gC"></output></div><div class="gr"><label for="gT">T</label><input type="range" id="gT" min="0" max="45" step="0.1" value="25"><output id="gTo" for="gT"></output></div><span class="caption" id="gRTF"></span></div>
       </div>
       <div class="calc-out">
         <div class="out"><span class="big" id="gV">—</span><span class="caption" id="gVLabel">V<sub>m</sub> from chord conductances</span></div>
@@ -2076,6 +2062,13 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (let b = Math.max(0, bIn - edge); b < bIn; b++) qi += rhoSm[b];
     for (let b = bOut; b < Math.min(NB, bOut + edge); b++) qo += rhoSm[b];
     $o('qlayers').textContent = fmtQ(qi) + ' / ' + fmtQ(qo);
+    // the extra charge that makes V_m, against every ion on the intracellular side (Charge and capacitance: "about 1 in 100,000")
+    {
+      let nIn = 0; for (let i = 0; i < N; i++) if (px[i] < MX) nIn++;
+      const q = Math.abs(Math.round(qin));
+      $o('qIons').innerHTML = q < 1 || !nIn ? 'No extra charge on the intracellular side: V<sub>m</sub> is 0.'
+        : `${q.toLocaleString()} extra ${qin < 0 ? 'negative' : 'positive'} charges on the intracellular side make V<sub>m</sub>: 1 in ${Math.round(nIn / q).toLocaleString()} of its ${nIn.toLocaleString()} ions.`;
+    }
     $o('cmem').textContent = (H / (H_REF * qmv)).toFixed(2) + ' e/mV';
     const vt = dIn + dMem + dOut;
     $o('ctot').textContent = Math.abs(vt) > 3 ? Math.abs(qin / vt).toFixed(2) + ' e/mV' : '—';
@@ -2213,15 +2206,6 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // src: which sliders to take as given, 'P' or 'G' (default: the ones the current model shows).
   // sync: also move the other model's sliders to match. A concentration change in the chord model leaves
   // P alone, so switching back to GHK shows how the two models part once G is held fixed.
-  // Newt: the chord-conductance circuit on the Breadboard simulator (per cm², in F, S, V): each ion a conductance
-  // in series with its Nernst battery, and C_m, so V settles at the calculator's V_m
-  NewtBreadboard.add($('gV').parentElement, () => {
-    const T = num('gT'), rtf = 8.314462 * (T + 273.15) / 96485.33 * 1000;
-    const E = [rtf * Math.log(num('gKo') / num('gKi')), rtf * Math.log(num('gNao') / num('gNai')), -rtf * Math.log(num('gClo') / num('gCli'))];
-    const G = gGIds.map(num), names = ['K⁺', 'Na⁺', 'Cl⁻'];
-    return { title: 'the chord-conductance circuit', compartments: [{ name: 'Membrane', C: num('gC') * 1e-6,
-      channels: G.map((g, k) => ({ name: names[k], g: g * 1e-3, E: E[k] * 1e-3 })) }] };
-  });
   function calcGHK(src, sync = true) {
     if (src !== 'P' && src !== 'G') src = gMode === 'chord' ? 'G' : 'P';
     const T = num('gT'), rtf = 8.314462 * (T + 273.15) / 96485.33 * 1000;
@@ -2242,7 +2226,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       P = G.map((g, s) => g > 0 ? g / (G_SCALE * chordPerP(rtf, s, Vr, Es[s], ci, co)) : 0);
       if (sync) P.forEach((v, s) => setG(gPIds[s], v));
     }
-    gIds.concat(gGIds).forEach(id => { const o = $(id + 'o'); if (o) o.textContent = fmtCalc(id, num(id)); });
+    gIds.concat(gGIds).forEach(id => { const o = $(id + 'o'); if (o) o.textContent = fmtCalc(id, num(id)).replace(/ (mS\/cm²|mM)$/, ''); });
     const f = v => isFinite(v) ? fmtSigned(v) : '—';
     $('gV').textContent = f(V_); $('gEK').textContent = f(Es[0]); $('gENa').textContent = f(Es[1]); $('gECl').textContent = f(Es[2]);
     $('gRTF').textContent = 'RT/F = ' + rtf.toFixed(2) + ' mV';
@@ -2474,6 +2458,17 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       setRunning(true); into('sim-profile');
     }
     else if (what === 'zoom') { showTab($('tab-sim')); $('zMem').click(); setRunning(true); into('sim-stage'); }
+    else if (what === 'kfast') {   // K⁺ only with twice the channels: the same E_K, reached faster
+      setPumps(0); setConductances([0.6, 0, 0]); showTab($('tab-sim')); showTab($('tab-vm')); setRunning(true); into('sim-trace');
+    }
+    else if (what === 'ko') {      // K⁺ only, extracellular K⁺ at 5 mM × arg: a new E_K, so the ions start again
+      concOut[0] = 5 * +arg; syncConcUI(); readConc();
+      setPumps(0); setConductances(presets.k.map(v => v / 1000)); reset(); refreshAll();
+      showTab($('tab-sim')); showTab($('tab-vm')); setRunning(true); into('sim-trace');
+    }
+    else if (what === 'currents') {
+      document.querySelector('[data-preset="rest"]').click(); showTab($('tab-sim')); showTab($('tab-icur')); setRunning(true); into('sim-trace');
+    }
   }));
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(calcGHK, 0));
   new MutationObserver(() => setTimeout(calcGHK, 0)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -2568,6 +2563,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 <script src="floatbar.js"></script>
 <script src="cards/membrane_potential.js"></script>
 <script src="flashcards.js"></script>
+<script src="quizzes/membrane_potential.js"></script>
+<script src="lessonquiz.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

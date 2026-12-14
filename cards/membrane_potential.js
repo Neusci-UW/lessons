@@ -72,6 +72,8 @@ Switching \(\ln\) to \(\log_{10}\) multiplies by \(\ln 10 \approx 2.303\): \(26.
       { id: 'eca', q: String.raw`\([\text{Ca}^{2+}]_o = 2\) mM, \([\text{Ca}^{2+}]_i = 100\) nM. Find \(E_\text{Ca}\).`,
         a: String.raw`\[ E_\text{Ca} = \frac{61.5}{2}\log_{10}\frac{2\times10^{-3}}{10^{-7}} = 30.8 \times 4.30 \approx +132\ \text{mV} \]
 \(z = 2\) halves the slope, but the 20,000-fold gradient more than makes up for it.` },
+      { id: 'ekcalc', q: String.raw`\([\text{K}^+]_o = 5\) mM, \([\text{K}^+]_i = 140\) mM, 37 °C. Find \(E_\text{K}\) with \(RT/F\) and \(\ln\).`,
+        a: String.raw`\[ E_\text{K} = 26.7\ln\frac{5}{140} = 26.7 \times (-3.33) \approx -89\ \text{mV} \]` },
       { id: 'ecl', q: String.raw`\([\text{Cl}^-]_o = 110\) mM, \([\text{Cl}^-]_i = 10\) mM. Find \(E_\text{Cl}\), and say what \(z = -1\) does.`,
         a: String.raw`\[ E_\text{Cl} = \frac{61.5}{-1}\log_{10}\frac{110}{10} = -61.5 \times 1.04 \approx -64\ \text{mV} \]
 The negative \(z\) flips the sign: an anion concentrated extracellularly is held back by a <em>negative</em> intracellular voltage.` },
@@ -91,6 +93,9 @@ It comes from setting the total current \(\sum_s z_s J_s = 0\), with each \(J_s\
         a: String.raw`Each current is \(I_s = g_s(V_m - E_s)\). At steady state \(C_m\,dV_m/dt = 0\), so they sum to zero:
 \[ \sum_s g_s(V_m - E_s) = 0 \;\Rightarrow\; V_m = \frac{\sum_s g_sE_s}{\sum_s g_s} \]
 A conductance-weighted average of the \(E_s\).` },
+      { id: 'chordmath', q: String.raw`Only K<sup>+</sup> and Na<sup>+</sup> channels are open: \(g_\text{K} = 0.30\) mS/cm², \(E_\text{K} = -90\) mV; \(g_\text{Na} = 0.05\) mS/cm², \(E_\text{Na} = +60\) mV. Find \(V_m\).`,
+        a: String.raw`\[ V_m = \frac{(0.30)(-90) + (0.05)(+60)}{0.30 + 0.05} = \frac{-24}{0.35} \approx -69\ \text{mV} \]
+\(g_\text{K}\) is 86% of the total, so \(V_m\) sits 86% of the way from \(E_\text{Na}\) to \(E_\text{K}\).` },
       { id: 'dvdek', q: String.raw`\(E_\text{K}\) shifts by \(\Delta E_\text{K}\), conductances unchanged. How far does \(V_m\) move?`,
         a: String.raw`Differentiate the chord equation:
 \[ \Delta V_m = \frac{g_\text{K}}{\sum_s g_s}\,\Delta E_\text{K} \]
