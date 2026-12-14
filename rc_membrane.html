@@ -285,7 +285,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>The drawing:</b> the bottom wire is the intracellular side of the membrane, the top wire the extracellular side (ground). In current injection the two wires are electrodes. With positive I<sub>inj</sub>, current flows out of the intracellular electrode (the anode), across the membrane, and back into the extracellular electrode (the cathode); make I<sub>inj</sub> negative and they swap. Each ion channel is a branch: a resistor (1/g) in series with a battery, that ion's Nernst potential E. The capacitor on the right is the lipid bilayer.</li>
         <li><b>Current injection</b> replaces the channels with a current source and one resistor, like an electrode pushing current into the cell.</li>
         <li><b>Dots:</b> moving positive charge (conventional current), coloured by the branch it went through. Each dot carries the same charge as one + or − mark on the capacitor plates, so you can watch dots arriving at a plate turn into marks. Current is positive when it flows from intracellular to extracellular, the usual sign for membrane currents.</li>
-        <li><b>Charge on the membrane chart:</b> the theory for a fixed capacitance. The charge on each face of the bilayer is Q = C·V: Q<sub>in</sub> on the intracellular face, and the same amount of the opposite sign, Q<sub>out</sub>, on the extracellular face. The shapes show where it sits, in a thin layer of ions in the solution against each face, + to the right and − to the left; each one's area is the charge. Depth is to scale: the bilayer is about 4 nm thick, and each layer fades within about 1 nm (the Debye length of the salt solution, 0.8 nm), so the charge sits right against the membrane. Double V, or double C, and both layers double.</li>
+        <li><b>Charge on the membrane chart:</b> the theory for a fixed capacitance. The charge on each face of the bilayer is Q = C·V: Q<sub>in</sub> on the intracellular face, and the same amount of the opposite sign, Q<sub>out</sub>, on the extracellular face. As on lesson 1's charge chart, distance across the membrane runs along the bottom (intracellular on the left), each bar is the net charge in a 4 nm column, + up and − down, and the curve is the layer through them; each layer's area is its charge. The bilayer is to scale, 4 nm, but the layers are stretched as in lesson 1: λ, the Debye length, is drawn as 10 nm, while in a real cell it is about 0.8 nm, so the real charge sits right against the membrane. Double V, or double C, and both layers double.</li>
         <li><b>Membrane potential chart:</b> the black line is V; the shading marks when the switch is closed. The dotted line is V<sub>∞</sub>, where V is heading. The voltage eases toward V<sub>∞</sub>, fast at first and then more slowly; τ, the time constant, is how long it takes to get about two-thirds of the way. When closing the switch opens channels, it adds conductance, so τ gets shorter; turning on an injected current adds none, so τ stays the same.</li>
         <li><b>Where the current goes, now:</b> <span id="cIcap"></span></li>
         <li><b>Where the current goes:</b> Currents shows each branch's current and the capacitor current I<sub>C</sub>. Charge moved shows the charge each one has carried since the switch last changed.</li>
@@ -324,7 +324,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="row"><label for="cEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cEK" min="-110" max="0" step="1" value="-86"><output id="cEKo" for="cEK"></output></div>
       </div>
       <div class="sgroup" data-for="inj">
-        <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-5" max="5" step="0.1" value="2"><output id="cIo" for="cI"></output></div>
+        <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-5" max="5" step="0.1" value="4"><output id="cIo" for="cI"></output></div>
         <div class="row"><label for="cRL">R</label><input type="range" id="cRL" min="0.2" max="10" step="0.1" value="2"><output id="cRLo" for="cRL"></output></div>
       </div>
       <div class="sgroup" data-for="bat">
@@ -811,7 +811,7 @@ function chipGroup(attr, onPick) {
   const U = () => bb() ? { V: ' V', I: ' mA', C: ' µF', Q: ' µC', R: ' kΩ' } : { V: ' mV', I: ' µA/cm²', C: ' µF/cm²', Q: ' nC/cm²', R: ' kΩ·cm²' };
   const fV = (v, d = 1) => bb() ? fmtSigned(v, d + 1, ' V') : fmtSigned(v, d);   // volts get one more decimal than millivolts
   let mode = 'inj', sw = false, t = 0, V = 0, speed = 1;   // starts on current injection
-  const p = { C: 1, RL: 2, I: 2, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1, E1: 9, R2: 1, E2: -9,
+  const p = { C: 1, RL: 2, I: 4, gK: 0.5, EK: -86, gNa: 0.7, ENa: 60, R1: 1, E1: 9, R2: 1, E2: -9,
               mNa: 0.35, mK: 0.35, fgNa: 0.03, fENa: 60, fgK: 0.5, fEK: -86, fgCl: 0.1, fECl: -70 };
   let cum = [], cumC = 0;                 // since the last switch: charge carried outward through each branch, and stored on C
   const hist = { t: [], V: [], iC: [], qC: [], on: [], i: [], q: [] };   // i and q: one array per branch
@@ -1204,41 +1204,68 @@ function chipGroup(attr, onPick) {
   // Left, a profile across the membrane on the same depth as the slice above (extracellular above, intracellular
   // below): net charge, + to the right and − to the left, in a thin diffuse layer on each face of the bilayer. Each
   // layer's area is Q, so it grows in step with V and with C. Right, the same numbers.
-  // drawn as a chart, with the same margins as the ones under it, so their plot boxes line up
+  // drawn like lesson 1's charge chart: distance across the membrane in nm (intracellular left), net charge up for +,
+  // bars for each 4 nm column and the smooth layer through them. As there, the bilayer is to scale (4 nm) and the
+  // layers are stretched (λ drawn as 10 nm, about 0.8 nm in a real cell) so they can be seen. The margins are the
+  // charts' under it, so the plot boxes line up.
   const QH = 230, qc = setupCanvas($('cQ'), CW, QH);
   function drawQ() {
     const c = qc, u = U(), Q = p.C * V;                   // the intracellular face's charge; the extracellular face holds −Q
-    const Qmax = bb() ? 20 : 150;                         // charge at the plot's full half-width: −70 mV at 1 µF/cm² fills about half
+    const Qmax = bb() ? 14 : 150;                         // a layer's peak at the plot's edge: the default steps (8 µC, 86 nC/cm²) both reach about 57%
     const L = 62, R = 96, T = 14, B = 30, pw = CW - L - R, ph = QH - T - B;   // drawChart's margins
-    // depth to scale: 12 nm in all, a 4 nm bilayer, and layers that fall off over the Debye length of saline, 0.8 nm
-    const nm = ph / 12, x0 = L + pw / 2, AMP = pw / 2 - 4, yT = T + 4 * nm, yB = T + 8 * nm, LD = 0.8 * nm;
+    const SPAN = 50, LAM = 10, HALF = 2, BINW = 4;        // nm: each side of the axis; λ; half the bilayer; a column
+    const sx = d => L + (d + SPAN) / (2 * SPAN) * pw, y0 = T + ph / 2;
+    const yq = q => y0 - Math.max(-1, Math.min(1, q / Qmax)) * (ph / 2);
     c.fillStyle = C.surface; c.fillRect(0, 0, CW, QH);
-    c.fillStyle = C.bath; c.fillRect(L, T, pw, yT - T);
-    c.fillStyle = C.cyto; c.fillRect(L, yB, pw, T + ph - yB);
-    c.fillStyle = C.mem; c.fillRect(L, yT, pw, yB - yT);
-    c.strokeStyle = C.line; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x0, T); c.lineTo(x0, T + ph); c.stroke();
-    // a layer: density falls off away from the face, its peak set so its area is q
-    const layer = (q, face, dir) => {
-      const peak = AMP * Math.max(-1, Math.min(1, q / Qmax)); if (!peak) return;
-      c.fillStyle = q > 0 ? C.pos : C.neg; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(x0, face);
-      for (let d = 0; d <= 4 * LD; d += 1.5) c.lineTo(x0 + peak * Math.exp(-d / LD), face + dir * d);
-      c.lineTo(x0, face + dir * 4 * LD); c.closePath(); c.fill(); c.globalAlpha = 1;
-    };
-    layer(-Q, yT, -1); layer(Q, yB, 1);
-    // the sides, as the y axis's labels; the charge's sign under the plot, as the x axis's
-    c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = C.muted; c.textBaseline = 'middle'; c.textAlign = 'right';
-    c.fillText('extra', L - 6, (T + yT) / 2); c.fillText('bilayer', L - 6, (yT + yB) / 2); c.fillText('intra', L - 6, (yB + T + ph) / 2);
-    c.textAlign = 'center'; c.fillText('−', L + 8, T + ph + 10); c.fillText('0', x0, T + ph + 10); c.fillText('+', L + pw - 8, T + ph + 10);
-    c.textAlign = 'left'; c.fillText(`net charge, Q in${u.Q}`, L, QH - 9);
-    c.textAlign = 'right'; c.fillText('4 nm', L + pw - 6, (yT + yB) / 2);   // the bilayer's thickness, the depth's scale
-    // the keys: each face's charge, beside its layer
+    // column guides, the bilayer, the zero line
+    c.strokeStyle = C.muted; c.globalAlpha = 0.22; c.lineWidth = 1; c.beginPath();
+    for (let d = HALF; d <= SPAN; d += BINW) for (const x of [sx(d), sx(-d)]) { c.moveTo(Math.round(x) + 0.5, T); c.lineTo(Math.round(x) + 0.5, T + ph); }
+    c.stroke(); c.globalAlpha = 1;
+    c.fillStyle = C.mem; c.globalAlpha = 0.7; c.fillRect(sx(-HALF), T, sx(HALF) - sx(-HALF), ph); c.globalAlpha = 1;
+    c.strokeStyle = C.muted; c.globalAlpha = 0.6; c.beginPath(); c.moveTo(L, y0 + 0.5); c.lineTo(L + pw, y0 + 0.5); c.stroke(); c.globalAlpha = 1;
+    // each layer: ρ(d) = ρ₀·e^(−d/λ), its peak in proportion to its charge; the bars are its mean over each column
+    [[-1, Q, C.neg, C.pos], [1, -Q, C.pos, C.neg]].forEach(([dir, q, colNeg, colPos]) => {
+      const col = q < 0 ? C.neg : C.pos;
+      if (!q) return;
+      for (let a = 0; a + BINW <= 3 * LAM + 2; a += BINW) {
+        const mean = q * LAM * (Math.exp(-a / LAM) - Math.exp(-(a + BINW) / LAM)) / BINW;
+        const xa = sx(dir * (HALF + a)), xb = sx(dir * (HALF + a + BINW)), y = yq(mean);
+        c.fillStyle = col; c.fillRect(Math.min(xa, xb) + 0.75, Math.min(y, y0), Math.abs(xb - xa) - 1.5, Math.abs(y - y0));
+      }
+      const face = dir * HALF, end = face + dir * 3 * LAM;
+      c.beginPath(); c.moveTo(sx(face), y0);
+      for (let d = 0; d <= 3 * LAM; d += 0.5) c.lineTo(sx(face + dir * d), yq(q * Math.exp(-d / LAM)));
+      c.lineTo(sx(end), y0); c.closePath(); c.fillStyle = col; c.globalAlpha = 0.16; c.fill(); c.globalAlpha = 1;
+      c.strokeStyle = col; c.lineWidth = 2; c.beginPath();
+      for (let d = 0; d <= 3 * LAM; d += 0.5) { const x = sx(face + dir * d), y = yq(q * Math.exp(-d / LAM)); d ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+      c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(sx(end), T + 4); c.lineTo(sx(end), T + ph - 4); c.stroke(); c.setLineDash([]);
+    });
+    // λ scale bar under the extracellular layer
+    const yb = T + ph - 12;
+    c.strokeStyle = C.muted; c.lineWidth = 1; c.beginPath();
+    c.moveTo(sx(HALF), yb - 4); c.lineTo(sx(HALF), yb + 4); c.moveTo(sx(HALF), yb); c.lineTo(sx(HALF + LAM), yb);
+    c.moveTo(sx(HALF + LAM), yb - 4); c.lineTo(sx(HALF + LAM), yb + 4); c.stroke();
+    c.font = '11px "IBM Plex Sans", sans-serif'; c.fillStyle = C.muted; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('λ', sx(HALF + LAM) + 4, yb);
+    // axes: the sign of the charge up the side, distance from the middle of the membrane along the bottom
+    c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'right';
+    c.fillStyle = C.pos; c.fillText('+', L - 6, T + 10); c.fillStyle = C.muted; c.fillText('0', L - 6, y0); c.fillStyle = C.neg; c.fillText('−', L - 6, T + ph - 10);
+    c.fillStyle = C.muted; c.textAlign = 'center'; c.strokeStyle = C.muted; c.beginPath();
+    for (const d of [-50, -25, 0, 25, 50]) {
+      const x = Math.round(sx(d)) + 0.5; c.moveTo(x, T + ph); c.lineTo(x, T + ph + 4);
+      c.fillText(d === 0 ? '0 nm' : (d > 0 ? '+' : '−') + Math.abs(d) + ' nm', Math.max(L + 18, Math.min(L + pw - 18, x)), T + ph + 15);
+    }
+    c.stroke();
+    c.font = '500 11px "IBM Plex Sans", sans-serif'; c.textAlign = 'left'; c.fillText('intracellular', L + 6, T + 10);
+    c.textAlign = 'right'; c.fillText('extracellular', L + pw - 6, T + 10);
+    // the keys: each face's charge, at the right as on the charts below
     const fq = v => fmtSigned(v, Math.abs(v) < 10 ? 1 : 0, '');
     const key = (t, v, y) => {
-      c.fillStyle = v < 0 ? C.neg : v > 0 ? C.pos : C.muted;
+      c.fillStyle = v < 0 ? C.neg : v > 0 ? C.pos : C.muted; c.textAlign = 'left';
       c.font = '600 13px "IBM Plex Sans", sans-serif'; fillSub(c, t, L + pw + 6, y - 8);
-      c.font = '500 12px "IBM Plex Mono", monospace'; c.fillText(fq(v), L + pw + 6, y + 9);
+      c.font = '500 12px "IBM Plex Mono", monospace'; c.fillText(fq(v) + u.Q, L + pw + 6, y + 9);
     };
-    key('Q_out', -Q, (T + yT) / 2); key('Q_in', Q, (yB + T + ph) / 2);
+    key('Q_in', Q, Q >= 0 ? T + 24 : T + ph - 24); key('Q_out', -Q, Q >= 0 ? T + ph - 24 : T + 24);
     c.strokeStyle = C.line; c.lineWidth = 1; c.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
     c.textBaseline = 'alphabetic';
   }
