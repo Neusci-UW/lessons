@@ -1046,7 +1046,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // Hard walls: ions are spheres that never overlap the membrane or a channel body.
   // A channel body spans XIN-BW..XOUT+BW and BH tall; its open lumen is the pore (PH tall).
   const BW = 8, BH = SLOT * 0.74;
-  const BASE_RAD = [2.8, 2.8, 2.8, 3.6];                  // drawn and physical ion radius, px (× density factor)
+  // drawn and physical ion radius, px (× density factor): K⁺, Na⁺, Cl⁻ in proportion to their bare ionic radii
+  // (1.38, 1.02, 1.81 Å; Shannon 1976), the size each has in a selectivity filter once its water is shed. A⁻ stands for
+  // large organic anions and is drawn larger still.
+  const BASE_RAD = [2.8, 2.8 * 1.02 / 1.38, 2.8 * 1.81 / 1.38, 4.6];
+  const CAP_RAD = 2.8;                                    // a channel's mouth catches every ion as if it had K⁺'s radius, so sizes leave entry rates alone
   let RAD = BASE_RAD.slice();
   let bodyAt = new Uint8Array(0);                         // 1 where a slot holds a channel body
   const radScale = () => density < 0.4 ? 1.25 : density < 0.75 ? 1.1 : 0.85;
@@ -1295,7 +1299,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
           const k = s === 3 ? -1 : slotPore[(wrapY(ny) / SLOT) | 0];
           const p2 = k >= 0 ? pores[k] : null;
           const wy = wrapY(ny);
-          if (p2 && p2.s === s && wy >= p2.y0 + RAD[s] && wy <= p2.y1 - RAD[s] &&
+          if (p2 && p2.s === s && wy >= p2.y0 + CAP_RAD * radScale() && wy <= p2.y1 - CAP_RAD * radScale() &&
               (left ? nx > XIN - BW - RAD[s] : nx < XOUT + BW + RAD[s])) { pore[i] = k; ny = p2.yc; }   // the funnel at the mouth (PH wide) leads it to the middle
           else { nx = x; ny = py[i]; }
         }
@@ -1673,7 +1677,9 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         ctx.fillStyle = C.tint[p.s]; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.roundRect(bx, by, bw, BH, BH * 0.32); ctx.fill(); ctx.stroke();
         // the lumen: a funnel at each mouth narrowing to the selectivity filter, just wider than the ion it passes
-        const fw = RAD[p.s] + 0.6, ex = bx + bw;
+        // K⁺ and Cl⁻ filters are one bare ion wide; a Na⁺ filter is about 4.6 Å across (NavAb, Payandeh et al. 2011),
+        // room for Na⁺ to keep some of its water, drawn at the same px per Å as the ion radii
+        const fw = p.s === 1 ? 2.3 * (BASE_RAD[0] / 1.38) * radScale() : RAD[p.s] + 0.6, ex = bx + bw;
         ctx.fillStyle = C.surface; ctx.beginPath();
         ctx.moveTo(bx, p.y0); ctx.lineTo(bx + BW, p.yc - fw); ctx.lineTo(ex - BW, p.yc - fw); ctx.lineTo(ex, p.y0);
         ctx.lineTo(ex, p.y1); ctx.lineTo(ex - BW, p.yc + fw); ctx.lineTo(bx + BW, p.yc + fw); ctx.lineTo(bx, p.y1);
