@@ -61,6 +61,9 @@ a.lesson .parts{ grid-column:2; display:flex; flex-wrap:wrap; gap:5px; margin-to
 /* where the lessons apply, most general first: a heading over each group */
 ol.list li.grp h3{ margin:12px 0 -4px; }
 ol.list li.grp:first-child h3{ margin-top:0; }
+/* a unit: its heading, then its lessons one level in, joined by a line down the left */
+ol.list li.unit > h3.unit-h{ margin:0 0 12px; font-family:var(--font-mono); font-size:1rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+ol.list li.unit > ol.list{ margin:0; padding-left:18px; border-left:2px solid var(--line); }
 .foot{ margin-top:22px; font-size:.9rem; }
 .foot a{ color:var(--muted); }
 .foot a:hover{ color:var(--accent); }
@@ -342,13 +345,19 @@ const MAP_PARTS = window.NeuronMap.parts;
 const stepChips = f => window.NeuronMap.labels(f)
   .map(s => `<span class="pc" data-part="${s.k}">${s.n ? `<span class="n">${s.n}</span>` : ""}${s.name}</span>`).join("");
 const list = document.getElementById("lessonList");
-let group = "";
+let group = "", unit = "";
+// a run of lessons in one unit (course.js: "unit") sits in its own list under the unit's heading
 list.innerHTML = ON.map((c, i) => {
-  const chips = stepChips(c.file), g = window.NeuronMap.groupOf(c.file);
+  const chips = stepChips(c.file), g = window.NeuronMap.groupOf(c.file), u = c.unit || "";
+  let open = "";
+  if (u !== unit) {
+    open = (unit ? "</ol></li>" : "") + (u ? `<li class="unit"><h3 class="unit-h">${u}</h3><ol class="list">` : "");
+    unit = u; group = "";
+  }
   const head = g && g !== group ? `<li class="grp"><h3>${g}</h3></li>` : "";
   if (g) group = g;
-  return head + `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span>${chips ? `<span class="parts" aria-label="On the neuron map">${chips}</span>` : ""}</a></li>`;
-}).join("");
+  return open + head + `<li><a class="lesson" href="${c.file}"><span class="num">${pad(i + 1)}</span><span class="name">${c.title}${c.draft ? '<span class="draft">DRAFT</span>' : ""}</span><span class="desc">${c.desc}</span>${chips ? `<span class="parts" aria-label="On the neuron map">${chips}</span>` : ""}</a></li>`;
+}).join("") + (unit ? "</ol></li>" : "");
 
 // ---------- voltage shapes for the small traces ----------
 const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
