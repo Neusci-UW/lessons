@@ -1,6 +1,8 @@
 /* Close-up of one channel's selectivity filter, at the scale of single atoms (about 120× the simulation at 1×).
 It opens over a simulation canvas and closes back to it:
-  FilterCloseup.open(box, 'k' | 'na' | 'cl' | 'pump', { running: () => bool, flux: ch => number, pumping: () => bool, speed: () => number, onClose: () => {} })
+  FilterCloseup.open(box, 'k' | 'na' | 'cl' | 'pump' | 'cap', { running: () => bool, flux: ch => number, pumping: () => bool, speed: () => number,
+                    state: () => ({ vm, T, cin, cout }), onClose: () => {} })
+'More detail' swaps in closeupdetail.js's views; 'cap' (the bilayer) has only that one.
 flux gives the net flow through one channel of that kind, outward positive, scaled so a resting neuron's K⁺ channel
 gives about 0.1. It sets how fast and which way the ions go through their own channel: they stop at the ion's
 equilibrium potential and turn around past it. Without flux the scenes run at their scripted pace. speed is the
@@ -24,12 +26,12 @@ glutamates). The page's How to read and Caveats say so for students. */
   const rgba = (hex, a) => { const n = parseInt(hex.replace('#', ''), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   let C = null;
-  const readColors = () => C = { accent: css('--accent'), cl: css('--cl'), pos: css('--pos'), k: css('--k'), na: css('--na'), neg: css('--neg'), a: css('--a'), ink: css('--ink'), muted: css('--muted'), surface: css('--surface'), cyto: css('--cyto'), bath: css('--bath') };
+  const readColors = () => C = { line: css('--line'), accent: css('--accent'), cl: css('--cl'), pos: css('--pos'), k: css('--k'), na: css('--na'), neg: css('--neg'), a: css('--a'), ink: css('--ink'), muted: css('--muted'), surface: css('--surface'), cyto: css('--cyto'), bath: css('--bath') };
 
   const style = document.createElement('style');
   style.textContent = `
     .fcu{position:absolute;inset:0;z-index:3;background:var(--bg);border-radius:6px;overflow:hidden}
-    .fcu canvas{display:block;width:100%;height:100%;cursor:default}
+    .fcu canvas{display:block;width:100%;height:100%;object-fit:contain;cursor:default}
     .fcu-bar{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:6px;padding:3px;border:1px solid var(--line);border-radius:7px;
       background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:12.5px;white-space:nowrap}
     .fcu-bar button{all:unset;box-sizing:border-box;height:24px;padding:0 8px;display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;
@@ -37,7 +39,7 @@ glutamates). The page's How to read and Caveats say so for students. */
     .fcu-bar button:hover{color:var(--ink);border-color:var(--muted)}
     .fcu-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     .fcu-bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
-    .fcu-bar .seg{display:flex;gap:2px} .fcu-bar [hidden]{display:none}
+    .fcu-bar .seg{display:flex;gap:2px} .fcu-bar [hidden]{display:none} .fcu-bar.two{top:44px;left:8px;right:auto} .fcu-bar.two:not(:has(> :not([hidden]))){display:none}
     .fcu-bar .fcu-lab{color:var(--muted);margin-left:4px}
     .fcu-bar .z{color:var(--muted);font-family:var(--font-mono);padding:0 4px}`;
   document.head.appendChild(style);
@@ -359,7 +361,8 @@ glutamates). The page's How to read and Caveats say so for students. */
 
   // ---------- open / close ----------
   let el = null, raf = 0, opts = {};
-  const state = { ch: 'k', ion: 'k', t: 0, phi: 0, last: 0 };
+  const state = { ch: 'k', ion: 'k', t: 0, phi: 0, last: 0, detail: false, view: 'pore', scale: 1 };
+  const D = () => window.CloseupDetail;
   function tick(now) {
     if (!el) return;
     const sp = opts.speed ? Math.max(0, opts.speed()) : 1;
@@ -369,13 +372,21 @@ glutamates). The page's How to read and Caveats say so for students. */
     // the clock of the ion's own channel: its pace and direction follow the simulation's flow (the scenes are
     // scripted for K⁺ going out and Na⁺ coming in, so a negative pace plays them backwards)
     ctx.clearRect(0, 0, W, H);
+    if (state.ch === 'cap') { D().cap(ctx, C, state.t, dt, opts.state, state.scale); raf = requestAnimationFrame(tick); return; }
     if (state.ch === 'pump') {                             // the pump runs at a set rate while the simulation has any
       state.phi += dt * (!opts.pumping || opts.pumping() ? 1 : 0);
-      pumpScene(state.phi, state.t); labels(); raf = requestAnimationFrame(tick); return;
+      if (state.detail && D()) D().pump(ctx, C, ((state.phi / 12) % 1 + 1) % 1, state.t, opts.state);
+      else { pumpScene(state.phi, state.t); labels(); }
+      raf = requestAnimationFrame(tick); return;
     }
     const r = opts.flux ? opts.flux(state.ch) : (state.ch === 'k' ? 0.1 : -0.1);
     const pace = Math.abs(r) < 0.002 ? 0 : Math.min(2.5, Math.sqrt(Math.abs(r) / 0.1));
     state.phi += dt * pace * Math.sign(r) * (state.ch === 'k' ? 1 : -1);   // Na⁺ and Cl⁻ are scripted coming in
+    if (state.detail && D()) {
+      if (state.ch === 'k' && state.view === 'site') D().site(ctx, C, state.t, dt, state.ion);
+      else D().channel(ctx, C, state.ch, state.phi, state.t);
+      raf = requestAnimationFrame(tick); return;
+    }
     if (state.ch === 'cl') { clScene(state.phi, state.t, state.ion === 'cl'); labels(); raf = requestAnimationFrame(tick); return; }
     drawProtein(state.ch, state.t);
     if (state.ch === 'k') state.ion === 'k' ? kThroughK(state.phi) : naAtK(state.t);
@@ -386,9 +397,22 @@ glutamates). The page's How to read and Caveats say so for students. */
   function syncBar() {
     el.querySelectorAll('[data-ch]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ch === state.ch)));
     const pair = [state.ch, OTHER[state.ch]];
-    el.querySelectorAll('[data-ion]').forEach((b, i) => { if (pair[i]) { b.dataset.ion = pair[i]; b.textContent = NAME[pair[i]]; } b.setAttribute('aria-pressed', String(b.dataset.ion === state.ion)); });
-    el.querySelectorAll('.ions').forEach(e => e.hidden = state.ch === 'pump');
-    el.querySelector('canvas').setAttribute('aria-label', state.ch === 'pump' ? 'Close-up of the Na⁺/K⁺ pump carrying 3 Na⁺ out and 2 K⁺ in'
+    el.querySelectorAll('[data-ion]').forEach((b, i) => { if (NAME[pair[0]] && pair[i]) { b.dataset.ion = pair[i]; b.textContent = NAME[pair[i]]; } b.setAttribute('aria-pressed', String(b.dataset.ion === state.ion)); });
+    const chan = state.ch !== 'pump' && state.ch !== 'cap', site = state.detail && state.ch === 'k' && state.view === 'site';
+    if (site && state.ion === 'cl') state.ion = 'k';
+    el.querySelectorAll('.ions').forEach(e => e.hidden = !chan || (state.detail && !site));
+    el.querySelectorAll('.kview').forEach(e => e.hidden = !(state.detail && state.ch === 'k'));
+    el.querySelectorAll('.capc').forEach(e => e.hidden = state.ch !== 'cap');
+    el.querySelector('[data-a=detail]').hidden = state.ch === 'cap';
+    el.querySelector('[data-a=detail]').setAttribute('aria-pressed', String(state.detail));
+    el.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+    el.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.scale === state.scale)));
+    const z = D() && D().zoom, pxA = state.ch === 'cap' ? z.cap : !state.detail || !z ? S : site ? z.site : state.ch === 'pump' ? z.pump : z.channel;   // px per Å; 28 px/Å is 117× the simulation
+    el.querySelector('.z').textContent = Math.round(117 * pxA / 28) + '×';
+    el.querySelector('canvas').setAttribute('aria-label', state.ch === 'cap' ? 'The membrane as a capacitor: excess ions on each side, their field lines across the membrane, the charge density and the potential'
+      : state.ch === 'pump' ? (state.detail ? 'The Na⁺/K⁺ pump in detail: its binding sites, reaction cycle and energy per cycle' : 'Close-up of the Na⁺/K⁺ pump carrying 3 Na⁺ out and 2 K⁺ in')
+      : site ? `${NAME[state.ion]} in one binding site of the K⁺ channel, with its eight oxygens`
+      : state.detail ? `The ${NAME[state.ch]} channel's filter atom by atom, with partial charges, the electric potential and the free energy along the pore`
       : `Close-up of a ${NAME[state.ch]} channel's selectivity filter with ${NAME[state.ion]} ions arriving`);
   }
   function close() {
@@ -401,15 +425,20 @@ glutamates). The page's How to read and Caveats say so for students. */
   function open(box, ch, o = {}) {
     if (el) close();
     opts = o; readColors();
-    state.ch = ['na', 'cl', 'pump'].includes(ch) ? ch : 'k'; state.ion = state.ch === 'pump' ? 'k' : state.ch; state.t = 0; state.phi = 0; state.last = performance.now();
+    state.ch = ['na', 'cl', 'pump', 'cap'].includes(ch) ? ch : 'k'; state.ion = NAME[state.ch] ? state.ch : 'k'; state.t = 0; state.phi = 0; state.last = performance.now();
     el = document.createElement('div'); el.className = 'fcu';
     el.innerHTML = `<canvas></canvas>
       <div class="fcu-bar" role="toolbar" aria-label="Filter close-up">
         <button type="button" data-a="back" title="Back to the membrane (Esc)">← Membrane</button>
-        <span class="seg" role="group" aria-label="Which protein"><button type="button" data-ch="k" title="K⁺ channel">K⁺</button><button type="button" data-ch="na" title="Na⁺ channel">Na⁺</button><button type="button" data-ch="cl" title="Cl⁻ channel">Cl⁻</button><button type="button" data-ch="pump" title="Na⁺/K⁺ pump">Pump</button></span>
+        <span class="seg" role="group" aria-label="Which protein"><button type="button" data-ch="k" title="K⁺ channel">K⁺</button><button type="button" data-ch="na" title="Na⁺ channel">Na⁺</button><button type="button" data-ch="cl" title="Cl⁻ channel">Cl⁻</button><button type="button" data-ch="pump" title="Na⁺/K⁺ pump">Pump</button><button type="button" data-ch="cap" title="The bilayer as a capacitor">Bilayer</button></span>
+        <button type="button" data-a="detail" aria-pressed="false">More detail</button>
+        <span class="z" title="Compared with the simulation at 1×">117×</span>
+      </div>
+      <div class="fcu-bar two" role="toolbar" aria-label="Close-up view">
+        <span class="seg kview" role="group" aria-label="What to show"><button type="button" data-view="pore">Pore</button><button type="button" data-view="site">Site S2</button></span>
+        <span class="seg capc" role="group" aria-label="How much charge"><button type="button" data-scale="1">Real charge</button><button type="button" data-scale="10">×10</button></span>
         <span class="fcu-lab ions">Arriving</span>
         <span class="seg ions"><button type="button" data-ion="k">K⁺</button><button type="button" data-ion="na">Na⁺</button></span>
-        <span class="z" title="Compared with the simulation at 1×">117×</span>
       </div>`;
     box.appendChild(el);
     const cv = el.querySelector('canvas'), dpr = window.devicePixelRatio || 1;
@@ -417,9 +446,13 @@ glutamates). The page's How to read and Caveats say so for students. */
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'back') return close();
-      if (b.dataset.ch) { state.ch = b.dataset.ch; state.ion = state.ch === 'pump' ? 'k' : state.ch; }
+      if (b.dataset.ch) { state.ch = b.dataset.ch; state.ion = NAME[state.ch] ? state.ch : 'k'; }
       if (b.dataset.ion) state.ion = b.dataset.ion;
-      state.t = 0; state.phi = 0; syncBar();
+      if (b.dataset.a === 'detail') state.detail = !state.detail;
+      if (b.dataset.view) { state.view = b.dataset.view; if (state.view === 'site') state.ion = 'k'; }
+      if (b.dataset.scale) state.scale = +b.dataset.scale;
+      if (!b.dataset.a && !b.dataset.scale && !b.dataset.view) { state.t = 0; state.phi = 0; }
+      syncBar();
     });
     document.addEventListener('keydown', onKey);
     syncBar(); el.querySelector('[data-a=back]').focus({ preventScroll: true });

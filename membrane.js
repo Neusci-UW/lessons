@@ -9,7 +9,7 @@ offset the page advances by that branch's current (MemSlice.step).
   MemSlice.draw(ctx, W, H, C, {
     where: 'axon',                   // the strip drawn at the top, with the slice highlighted
     slice: [f0, f1],                 // optional: a long stretch of the strip is shown (fractions of it), not a thin slice
-    cap: { x, q } or [{ x, q, w, label }],   // the capacitor: where its charge is drawn, the charge in signs (+: inside positive)
+    cap: { x, q, zoom, hover } or [{ x, q, w, label, zoom, hover }],   // the capacitor: where its charge is drawn, the charge in signs (+: inside positive)
     labels: [{ x, t, col, y }],      // extra labels, under the slice by default
     flows: [{ x0, x1, y, ion, o }],  // ions moving along, outside or in the cytoplasm
     channels: [{ x, kind: 'leak' | 'gated' | 'ligand' | 'electrode' | 'pump' (o, o2: its Na⁺ and K⁺; idle), col, ion: 'na' | 'k' | 'cl' | 'pos' | ...,
@@ -87,6 +87,7 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
       }
       m.textBaseline = 'alphabetic';
       if (cp.label) ml(cp.label, x, H - 14, C.ink);
+      if (cp.zoom) zoomable({ zoom: true, hover: cp.hover, col: C.ink }, x, WT - 4, WB + 4, w + 4);
     }
     for (const l of o.labels || []) ml(l.t, l.x, l.y ?? H - 14, l.col || C.muted, 'center', l.font);
     // a column of ions through a pore; open: how visible they are inside the membrane
@@ -101,7 +102,7 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
       m.globalAlpha = 1;
     };
     // a magnifier on a part that opens a close-up, and an outline while the pointer is on it
-    const zoomable = (ch, x, y0, y1, hw) => {
+    function zoomable(ch, x, y0, y1, hw) {
       if (ch.hover) { m.strokeStyle = C.accent; m.lineWidth = 2.5; m.beginPath(); m.roundRect(x - hw - 4, y0 - 4, 2 * hw + 8, y1 - y0 + 8, 14); m.stroke(); }
       if (!ch.zoom) return;
       const bx = x + hw + 2, by = y0 - 4;
@@ -109,7 +110,7 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
       m.beginPath(); m.arc(bx, by, 9, 0, 6.283); m.fill(); m.stroke();
       m.strokeStyle = ch.hover ? C.surface : ch.col; m.lineWidth = 1.8; m.lineCap = 'round';
       m.beginPath(); m.arc(bx - 1.2, by - 1.2, 3.8, 0, 6.283); m.moveTo(bx + 1.6, by + 1.6); m.lineTo(bx + 4.6, by + 4.6); m.stroke(); m.lineCap = 'butt';
-    };
+    }
     const tag = (x, y, t) => {
       m.fillStyle = C.ink; m.beginPath(); m.roundRect(x - 16, y - 8, 32, 16, 4); m.fill();
       ml(t, x, y + 4, C.surface, 'center', '700 10.5px "IBM Plex Sans", sans-serif');
