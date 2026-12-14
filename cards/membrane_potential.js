@@ -9,7 +9,7 @@ window.FLASHCARDS = {
   title: 'Membrane potential',
   cards: [
     { id: 'vm', q: 'What is the membrane potential, V<sub>m</sub>?',
-      a: 'The voltage across the cell membrane, measured as intracellular minus extracellular. In a resting neuron it is about −70 mV: the intracellular side is negative.' },
+      a: 'The voltage across the cell membrane, measured as the intracellular voltage minus the extracellular voltage. In a resting neuron it is about −70 mV: the intracellular side is negative.' },
     { id: 'depol', q: 'What do <em>depolarize</em> and <em>hyperpolarize</em> mean?',
       a: '<b>Depolarize:</b> V<sub>m</sub> becomes less negative (moves toward 0 and beyond).<br><b>Hyperpolarize:</b> V<sub>m</sub> becomes more negative than rest.' },
     { id: 'qcv', q: 'Why does moving charge across the membrane change its voltage?',

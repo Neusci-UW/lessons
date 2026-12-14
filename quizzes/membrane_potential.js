@@ -25,7 +25,7 @@ window.LESSON_QUIZ = {
             'Current is flowing into the cell'],
         ok: 0,
         use: { go: 'tab-charge', tab: 'tab-charge', label: 'Theory: charge and capacitance' },
-        why: 'V<sub>m</sub> is intracellular minus extracellular. The bulk of the cell is still neutral; only a thin layer of charge at the membrane makes the voltage.' },
+        why: 'V<sub>m</sub> is the intracellular voltage minus the extracellular voltage. The bulk of the cell is still neutral; only a thin layer of charge at the membrane makes the voltage.' },
       { id: 'b-values', level: 'Remember',
         q: 'Which set is closest to the equilibrium potentials of a typical mammalian neuron?',
         a: ['E<sub>K</sub> ≈ −90 mV, E<sub>Na</sub> ≈ +60 mV, E<sub>Cl</sub> ≈ −65 mV',
@@ -121,7 +121,7 @@ window.LESSON_QUIZ = {
     title: 'Membrane potential in depth: quiz',
     questions: [
       { id: 'm-nernst', level: 'Remember',
-        q: String.raw`Which is the Nernst equation for ion \(s\)? (\(E_s\) is intracellular minus extracellular.)`,
+        q: String.raw`Which is the Nernst equation for ion \(s\)? (\(E_s\) is the intracellular voltage minus the extracellular voltage.)`,
         a: [String.raw`\(E_s = \dfrac{RT}{z_s F}\,\ln\dfrac{[S]_o}{[S]_i}\)`,
             String.raw`\(E_s = \dfrac{RT}{z_s F}\,\ln\dfrac{[S]_i}{[S]_o}\)`,
             String.raw`\(E_s = \dfrac{z_s F}{RT}\,\ln\dfrac{[S]_o}{[S]_i}\)`,
