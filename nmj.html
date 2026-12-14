@@ -195,7 +195,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <label for="fbSpeed" class="runlab">Speed</label><input type="range" id="fbSpeed" data-copy="nSpeed"><output for="fbSpeed"></output>
 </div>
 <div class="wrap">
-<p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the model's numbers come from rat soleus (Wood and Slater 1997: about 60 quanta released, about 20 needed, a safety factor of 3) and textbook values, not human recordings, and its 1.2 mV miniature EPP is on the large side; the run-down and refilling times, the Ca²⁺ build-up and the 30% spread between fibres behind the whole-muscle response are reasonable guesses, not fitted to data; two numbers from 1960s papers that are only scans online (myasthenic mEPPs about a fifth of normal, Elmqvist and colleagues; the end-plate battery a little below 0 mV, Takeuchi and Takeuchi) are quoted from reviews, not read in the papers; and the junction picture and the measurements table are new and not yet reviewed.</p>
+<p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the model's numbers come from rat soleus (Wood and Slater 1997: about 60 quanta released, about 20 needed, a safety factor of 3) and textbook values, not human recordings, and its 1.2 mV miniature EPP is on the large side; the run-down and refilling times, the Ca²⁺ build-up and the 30% spread between fibres behind the whole-muscle response are reasonable guesses, not fitted to data; two numbers from 1960s papers that are only scans online (myasthenic mEPPs about a fifth of normal, Elmqvist and colleagues; the end-plate reversal potential a little below 0 mV, Takeuchi and Takeuchi) are quoted from reviews, not read in the papers; and the junction picture and the measurements table are new and not yet reviewed.</p>
 <header>
   <h1>The neuromuscular junction: the synapse built not to fail</h1>
   <p>Where a motor nerve meets a skeletal muscle fibre is a chemical synapse like the ones in the Chemical Synapse lesson, but built for certainty. A synapse in the brain makes an EPSP of well under a millivolt, and a neuron needs many at once. Here one nerve impulse releases dozens of packets of acetylcholine (ACh), about three times as many as it takes to fire the muscle fibre, and makes an <b>end-plate potential</b> (EPP) of some 40 mV where 20 would do. That margin is the <b>safety factor</b>, and it is what myasthenia gravis, Lambert–Eaton syndrome and the muscle relaxants used in surgery all eat into.</p>
@@ -415,13 +415,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>Acetylcholinesterase in the cleft splits ACh within about a millisecond, so the receptors close again.</li>
         <li>If the EPP reached threshold, Na⁺ channels deep in the folds fire a muscle action potential, which spreads along the fibre and triggers contraction.</li>
       </ol>
-      <h3>The end-plate current: Ohm's law with its own battery</h3>
-      <p>An open nicotinic receptor is a conductance like any other, and the current through it is that conductance times the driving force, the distance from the voltage to the channel's own battery:</p>
+      <h3>The end-plate current: Ohm's law with its own reversal potential</h3>
+      <p>An open nicotinic receptor is a conductance like any other, and the current through it is that conductance times the driving force, the distance from the voltage to the channel's own reversal potential:</p>
       <div class="eq">\[ I_\mathrm{EPC} = g_\mathrm{ACh}(t)\,\bigl(V - E_\mathrm{ACh}\bigr), \qquad E_\mathrm{ACh} \approx -5\ \mathrm{mV} \]</div>
-      <p>The channel passes both Na⁺ and K⁺, so its battery sits between E<sub>Na</sub> (about +60 mV) and E<sub>K</sub> (about −95 mV), a little below 0 mV. Takeuchi and Takeuchi measured it by holding the end-plate at different voltages and finding where the current reversed. At rest the driving force is large: V − E<sub>ACh</sub> = −85 − (−5) = −80 mV. If the open receptors come to 4 µS at the peak, the current is 4 µS × (−80 mV) = −320 nA, flowing into the fibre. (Negative means inward, the way electrophysiologists count it.)</p>
+      <p>The channel passes both Na⁺ and K⁺, so its reversal potential sits between E<sub>Na</sub> (about +60 mV) and E<sub>K</sub> (about −95 mV), a little below 0 mV. Takeuchi and Takeuchi measured it by holding the end-plate at different voltages and finding where the current reversed. At rest the driving force is large: V − E<sub>ACh</sub> = −85 − (−5) = −80 mV. If the open receptors come to 4 µS at the peak, the current is 4 µS × (−80 mV) = −320 nA, flowing into the fibre. (Negative means inward, the way electrophysiologists count it.)</p>
       <details class="fullderiv">
         <summary>Show where E<sub>ACh</sub> ≈ −5 mV comes from</summary>
-        <p>In the channel, Na⁺ and K⁺ are two conductances side by side, each pulling toward its own battery. The channel passes no net current where the two cancel:</p>
+        <p>In the channel, Na⁺ and K⁺ are two conductances side by side, each pulling toward its own equilibrium potential. The channel passes no net current where the two cancel:</p>
         <div class="eq">\[ g_\mathrm{Na}\,(E_\mathrm{ACh} - E_\mathrm{Na}) + g_\mathrm{K}\,(E_\mathrm{ACh} - E_\mathrm{K}) = 0 \quad\Rightarrow\quad E_\mathrm{ACh} = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
         <p>which is the conductance-weighted average, the same chord-conductance equation as in the Membrane Potential lesson. With E<sub>Na</sub> = +60 mV, E<sub>K</sub> = −95 mV and g<sub>Na</sub> about 1.4 times g<sub>K</sub>: E<sub>ACh</sub> = (1.4 × 60 − 95) / 2.4 ≈ −5 mV.</p>
       </details>
@@ -659,7 +659,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <button type="button" role="tab" id="tab-khelp" aria-controls="pane-khelp" aria-selected="false" tabindex="-1">How to read</button>
       </div>
       <div class="stage" role="tabpanel" id="pane-kc" aria-labelledby="tab-kc">
-        <canvas id="kChart" class="kchart" aria-label="EPP size against the number of quanta released, levelling off toward the ACh receptors' battery, with the rise needed to reach threshold"></canvas>
+        <canvas id="kChart" class="kchart" aria-label="EPP size against the number of quanta released, levelling off toward the ACh receptors' reversal potential, with the rise needed to reach threshold"></canvas>
       </div>
       <div class="help" role="tabpanel" id="pane-khelp" aria-labelledby="tab-khelp" hidden>
         <ul>
@@ -1320,7 +1320,7 @@ buildPlan();
     $('kLin').textContent = fmt(K.m * K.q, 1) + ' mV';
     $('kNeed').textContent = fmt(need, 0) + ' mV';
     $('kMneed').innerHTML = isFinite(mNeed) ? fmt(mNeed, 1) : 'never: E<sub>ACh</sub> is below threshold';
-    $('kVerdict').textContent = !isFinite(mNeed) ? 'cannot fire: the receptors’ battery sits below threshold'
+    $('kVerdict').textContent = !isFinite(mNeed) ? 'cannot fire: the receptors’ reversal potential sits below threshold'
       : epp >= need ? 'fires, with ' + fmt(sf, 1) + '× the quanta it needs' : 'fails: the EPP falls ' + fmt(need - epp, 1) + ' mV short';
     $('kFormula').innerHTML = `EPP = D (1 − e<sup>−mq/D</sup>) = ${fmt(D, 0)} × (1 − e<sup>−${fmt(K.m * K.q, 1)}/${fmt(D, 0)}</sup>) = <b>${fmt(epp, 1)} mV</b>` +
       `&nbsp; · &nbsp;m<sub>needed</sub> = (D/q) ln(D / (D − ${fmt(need, 0)})) = <b>${isFinite(mNeed) ? fmt(mNeed, 1) : '—'}</b>` +

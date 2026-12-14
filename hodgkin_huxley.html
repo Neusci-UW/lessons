@@ -521,7 +521,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Lesson 3's circuit</h3>
       <p>Each channel type is a resistor and a battery, so its current follows Ohm's law with the driving force V − E, and the capacitor takes whatever the channels don't:</p>
       <div class="eq">\[ C\,\frac{dV}{dt} = -\,g_\mathrm{Na}\,(V - E_\mathrm{Na}) - g_\mathrm{K}\,(V - E_\mathrm{K}) - g_\mathrm{Cl}\,(V - E_\mathrm{Cl}) \]</div>
-      <p>With fixed g's, V moves exponentially to the conductance-weighted average of the batteries, \(V_\infty\), with time constant \(\tau = C/(g_\mathrm{Na} + g_\mathrm{K} + g_\mathrm{Cl})\). At rest K⁺ has by far the largest g, so V sits near E<sub>K</sub>, pulled a little up by the small Na⁺ leak. Open the Na⁺ channels and it stays at the new \(V_\infty\) for as long as they are open.</p>
+      <p>With fixed g's, V moves exponentially to the conductance-weighted average of the equilibrium potentials, \(V_\infty\), with time constant \(\tau = C/(g_\mathrm{Na} + g_\mathrm{K} + g_\mathrm{Cl})\). At rest K⁺ has by far the largest g, so V sits near E<sub>K</sub>, pulled a little up by the small Na⁺ leak. Open the Na⁺ channels and it stays at the new \(V_\infty\) for as long as they are open.</p>
 
       <h3>The one change</h3>
       <p>Hodgkin and Huxley kept that equation and changed one thing: alongside the leaks, there are Na⁺ and K⁺ channels whose g is not a fixed number but depends on the voltage, and on how long it has been there.</p>
@@ -717,18 +717,18 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <span class="caption">measured from the spike's peak; at the right end of the slider the membrane has recovered and the curves are those at rest</span>
       </div>
       <div class="gion">
-        <div class="gh"><i class="dot k"></i> K⁺: leak and battery</div>
+        <div class="gh"><i class="dot k"></i> K⁺: leak and equilibrium potential</div>
         <div class="gr"><label for="kGK">g<sub>K,leak</sub></label><input type="range" id="kGK" min="0.05" max="3" step="0.05" value="0.5"><output id="kGKo" for="kGK"></output></div>
         <div class="gr"><label for="kEK">E<sub>K</sub></label><input type="range" id="kEK" min="-110" max="-50" step="1" value="-86"><output id="kEKo" for="kEK"></output></div>
       </div>
       <div class="gion">
-        <div class="gh"><i class="dot na"></i> Na⁺: leak and battery</div>
+        <div class="gh"><i class="dot na"></i> Na⁺: leak and equilibrium potential</div>
         <div class="gr"><label for="kGNa">g<sub>Na,leak</sub></label><input type="range" id="kGNa" min="0" max="0.2" step="0.005" value="0.06"><output id="kGNao" for="kGNa"></output></div>
         <div class="gr"><label for="kENa">E<sub>Na</sub></label><input type="range" id="kENa" min="0" max="90" step="1" value="60"><output id="kENao" for="kENa"></output></div>
         <span class="caption">more Na⁺ leak moves rest up toward threshold</span>
       </div>
       <div class="gion">
-        <div class="gh"><i class="dot cl"></i> Cl⁻: leak and battery</div>
+        <div class="gh"><i class="dot cl"></i> Cl⁻: leak and equilibrium potential</div>
         <div class="gr"><label for="kGCl">g<sub>Cl</sub></label><input type="range" id="kGCl" min="0" max="1" step="0.01" value="0.1"><output id="kGClo" for="kGCl"></output></div>
         <div class="gr"><label for="kECl">E<sub>Cl</sub></label><input type="range" id="kECl" min="-100" max="-30" step="1" value="-70"><output id="kEClo" for="kECl"></output></div>
       </div>

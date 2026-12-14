@@ -181,7 +181,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
 <div class="draftnote"><b>DRAFT</b> · In the course, marked DRAFT. Still to check:
   <ul>
-    <li>The spike uses Hodgkin and Huxley's squid-axon channels at 6.3 °C, shifted to rest at −70 mV and run with the batteries of lesson 1 (E<sub>K</sub> −89 mV, E<sub>Na</sub> +61 mV). Its shape and timing are a squid axon's, slowed by the cold, not a mammalian neuron's.</li>
+    <li>The spike uses Hodgkin and Huxley's squid-axon channels at 6.3 °C, shifted to rest at −70 mV and run with the equilibrium potentials of lesson 1 (E<sub>K</sub> −89 mV, E<sub>Na</sub> +61 mV). Its shape and timing are a squid axon's, slowed by the cold, not a mammalian neuron's.</li>
     <li>Channels are treated as simple resistors (Ohm's law). Real channels bend away from straight I–V lines (GHK); that is mentioned, not shown.</li>
     <li>The references and their DOIs have not been checked.</li>
   </ul>
@@ -423,7 +423,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th4" aria-labelledby="tab-th4" hidden>
     <div class="deriv">
       <div class="gist">
-        <p><b>The big idea:</b> during a spike the batteries don't change, but V<sub>m</sub> sweeps from −70 mV to nearly +50 mV and back in a few milliseconds. Every millivolt it moves changes both driving forces at once.</p>
+        <p><b>The big idea:</b> during a spike the equilibrium potentials don't change, but V<sub>m</sub> sweeps from −70 mV to nearly +50 mV and back in a few milliseconds. Every millivolt it moves changes both driving forces at once.</p>
         <p><b>On the way up,</b> Na⁺ channels open while Na⁺ has a huge push, so Na⁺ rushes in. But the higher the voltage climbs, the closer it gets to E<sub>Na</sub> and the weaker the Na⁺ push becomes. Na⁺ is wearing out its own push. That's one reason the spike tops out a little below E<sub>Na</sub>.</p>
         <p><b>At the top,</b> the K⁺ push is now the strongest it ever gets: V<sub>m</sub> is far above E<sub>K</sub>. As K⁺ channels open, K⁺ pours out and brings the voltage down.</p>
         <p><b>At the bottom,</b> V<sub>m</sub> sinks close to E<sub>K</sub>, the K⁺ push fades to almost nothing, and the voltage stops just short of E<sub>K</sub>: the undershoot.</p>
@@ -453,7 +453,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A tug-of-war: each ion pulls the voltage toward its own target; more open channels pull harder, so at rest the voltage sits near K⁺" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="40" r="7"/><path d="M26 47 L20 70 M20 70 L28 92 M20 70 L10 90 M24 54 L8 60"/><circle cx="134" cy="40" r="7"/><path d="M134 47 L140 70 M140 70 L132 92 M140 70 L150 90 M136 54 L152 60"/><path d="M8 60 L152 60" stroke="var(--accent)" stroke-width="2.2"/><path d="M44 52 v16" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 96 H150" stroke-width="1"/><text x="26" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">K⁺</text><text x="134" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">Na⁺</text><text x="44" y="46" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
         <p><b>The big idea:</b> at rest, Na⁺ has a huge push and K⁺ a small one, yet the voltage doesn't move. That's because far more K⁺ channels are open. A small push through many channels balances a big push through a few: the K⁺ current out matches the Na⁺ current in.</p>
         <p>The resting potential is the voltage where all the currents add up to zero. Move V<sub>m</sub> away from it and the pushes change until the currents no longer cancel, and the net current drives V<sub>m</sub> back.</p>
-        <p>Change a battery and the balance point moves. Raise extracellular K⁺ (hyperkalemia) and E<sub>K</sub> becomes less negative: the K⁺ push at −70 mV shrinks, and the cell depolarizes until the currents balance again. Try the Extracellular K⁺ slider.</p>
+        <p>Change an equilibrium potential and the balance point moves. Raise extracellular K⁺ (hyperkalemia) and E<sub>K</sub> becomes less negative: the K⁺ push at −70 mV shrinks, and the cell depolarizes until the currents balance again. Try the Extracellular K⁺ slider.</p>
       </div>
       <details class="fullderiv mathbox">
         <summary>Show the math</summary>

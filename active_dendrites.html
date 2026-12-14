@@ -351,7 +351,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <ul>
         <li>All on one branch, Sweep to 12: the first few inputs add a little more than the one before; from about four to seven each new input adds much more, and the points climb well above the dashed line; past about ten they level off. At the inputs, the voltage leaps nearly 40 mV above rest and stays up for tens of ms: an NMDA spike.</li>
         <li>Switch to one input on each branch and Sweep again: the points lie on the dashed line. Each branch sees only its own input's bump of 2–3 mV, far too little to unplug its NMDA receptors, so the cell body gets the simple sum.</li>
-        <li>Back on one branch, untick NMDA receptors (APV) and Sweep: the points now fall a little below the dashed line. AMPA receptors' battery is at 0 mV, so as the branch depolarizes each input's driving force, and with it its current, shrinks.</li>
+        <li>Back on one branch, untick NMDA receptors (APV) and Sweep: the points now fall a little below the dashed line. AMPA receptors' reversal potential is 0 mV, so as the branch depolarizes each input's driving force, and with it its current, shrinks.</li>
         <li>Watch the readout of NMDA receptors free of Mg²⁺: about 7% at rest, about 45% at the peak of an NMDA spike. That rise, multiplied over many receptors, is the extra current.</li>
         <li>Move the inputs closer to the cell body (100 µm): it now takes about eight on one branch to set off the NMDA spike. Far out (500 µm) three are enough. Near its sealed tip a thin dendrite has a high resistance to current leaving it, so by Ohm's law (ΔV = I × R) the same synaptic current depolarizes it more.</li>
       </ul>
@@ -511,10 +511,10 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>One piece of dendrite</h3>
       <p>For piece \(k\), current arriving along the cytoplasm from its two neighbours either charges its capacitor or leaves through its channels:</p>
       <div class="eq">\[ C\,\frac{dV_k}{dt} = g_c\,(V_{k-1} - V_k) + g_c\,(V_{k+1} - V_k) - \sum_\text{channels} g_x(V_k, t)\,(V_k - E_x) \]</div>
-      <p>With every \(g_x\) fixed, this is the passive cable and its length constant λ. The new part is the sign of each channel's feedback. If a conductance <i>grows</i> as V rises and its battery is above V (Na⁺ channels, NMDA receptors), the current it lets in pushes V up further: the dendrite amplifies. If a conductance <i>shrinks</i> as V rises while its battery is above V (HCN channels), rising V turns off inward current: the dendrite damps.</p>
+      <p>With every \(g_x\) fixed, this is the passive cable and its length constant λ. The new part is the sign of each channel's feedback. If a conductance <i>grows</i> as V rises and its reversal potential is above V (Na⁺ channels, NMDA receptors), the current it lets in pushes V up further: the dendrite amplifies. If a conductance <i>shrinks</i> as V rises while its reversal potential is above V (HCN channels), rising V turns off inward current: the dendrite damps.</p>
       <h3>The channels in this model</h3>
       <table class="map">
-        <tr><th>Channel</th><th>Battery E</th><th>Where, how many</th><th>Opened by</th></tr>
+        <tr><th>Channel</th><th>Reversal potential E</th><th>Where, how many</th><th>Opened by</th></tr>
         <tr><td>Leak</td><td>−70 mV</td><td>everywhere, 0.05 mS/cm²</td><td>always open</td></tr>
         <tr><td>Na⁺</td><td>+50 mV</td><td>cell body 50 mS/cm²; dendrites 0–20 (part 1), 0 with TTX (parts 2, 3)</td><td>depolarization, fast; then inactivates</td></tr>
         <tr><td>K⁺</td><td>−90 mV</td><td>cell body 10 mS/cm²; dendrites 0.4 × their Na⁺, at least 1</td><td>depolarization, slower</td></tr>
@@ -523,7 +523,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <tr><td>NMDA receptors</td><td>0 mV</td><td>at the inputs (part 2)</td><td>glutamate, once depolarization has pushed out the Mg²⁺</td></tr>
       </table>
       <h3>A quick number: HCN channels at rest</h3>
-      <p>350 µm out, the dendrite has \(\bar g_h \approx 0.24\) mS/cm² of HCN channels, of which about 7% are open at its resting −61 mV: \(g_h \approx 0.017\) mS/cm². Their driving force is \(V - E_h = -61 - (-30) = -31\) mV, so by Ohm's law \(I_h = 0.017 \times (-31) \approx -0.5\ \mu\text{A/cm}^2\): a small, steady inward current. Across the whole cell it holds rest about 8 mV above where it would otherwise be (−70 mV, the leak's battery).</p>
+      <p>350 µm out, the dendrite has \(\bar g_h \approx 0.24\) mS/cm² of HCN channels, of which about 7% are open at its resting −61 mV: \(g_h \approx 0.017\) mS/cm². Their driving force is \(V - E_h = -61 - (-30) = -31\) mV, so by Ohm's law \(I_h = 0.017 \times (-31) \approx -0.5\ \mu\text{A/cm}^2\): a small, steady inward current. Across the whole cell it holds rest about 8 mV above where it would otherwise be (−70 mV, the leak's reversal potential).</p>
       <details class="fullderiv"><summary>Show the derivation: how the page solves the cell</summary>
         <p>Each dendrite is cut into 60 pieces 10 µm long, each with the equation above. The page steps time forward by 0.025 ms (0.05 ms in part 3), writing every piece's equation at the end of the step (implicitly), so the voltages in a dendrite form a chain of equations that can be solved exactly, from the tip inward (the Thomas algorithm). The cell body's equation joins the 20 chains. The gates move by the same steps, with Traub and Miles' rates for the Na⁺ and K⁺ channels, in the form Pospischil and colleagues used for cortical neurons.</p>
         <p>Dendrites that receive the same inputs behave identically, so the page solves one of each kind and counts its current into the cell body as many times as there are of them. With inputs on 6 of the 20 dendrites, it solves one dendrite with an input (×6) and one without (×14). This is exact, not an approximation: spread inputs really are simulated on separate dendrites, and a run takes a few tens of milliseconds.</p>
@@ -583,7 +583,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>The Mg²⁺ block</h3>
       <p>The share of NMDA receptors free of Mg²⁺ depends on the voltage and on the extracellular Mg²⁺ concentration. The page uses Jahr and Stevens' fit (V in mV):</p>
       <div class="eq">\[ B(V) = \frac{1}{1 + \dfrac{[\text{Mg}^{2+}]}{3.57\ \text{mM}}\; e^{-0.062\,V}}, \qquad I_\text{NMDA} = \bar g_\text{NMDA}(t)\; B(V)\,(V - 0) \]</div>
-      <p>The second part is Ohm's law: the receptor's battery is at 0 mV, and its conductance is the open receptors' conductance times the share that are unplugged.</p>
+      <p>The second part is Ohm's law: the receptor's reversal potential is 0 mV, and its conductance is the open receptors' conductance times the share that are unplugged.</p>
       <h3>A quick number</h3>
       <p>With 1 mM Mg²⁺: at −70 mV, \(e^{4.34}/3.57 \approx 21.5\), so \(B \approx 1/22.5 \approx 4.4\%\). At −20 mV, \(e^{1.24}/3.57 \approx 0.97\), so \(B \approx 51\%\): more than eleven times as many receptors conduct. Take ten inputs' NMDA receptors, 15 nS when all are unplugged. At −70 mV: \(g = 15 \times 0.044 \approx 0.67\) nS and \(I = 0.67 \times (-70 - 0) \approx -47\) pA. At −20 mV: \(g \approx 7.6\) nS and \(I \approx 7.6 \times (-20) \approx -152\) pA. The driving force has shrunk to less than a third, yet the inward current has more than tripled. That is the positive feedback.</p>
       <h3>Why a thin branch, and why all on one</h3>
@@ -710,7 +710,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="help" role="tabpanel" id="pane-khelp" aria-labelledby="tab-khelp" hidden>
         <ul>
           <li><b>Free of Mg²⁺:</b> the share of NMDA receptors not plugged by Mg²⁺, B(V), against the voltage, for the [Mg²⁺] set (solid) and for 1 mM, the body's own (dashed, when another is set). The dot is the voltage set.</li>
-          <li><b>Current (I–V):</b> the current through the receptors, I = ḡ B(V) (V − 0), inward negative, against the voltage. Dashed: the same receptors with no Mg²⁺, a straight line through their battery at 0 mV (Ohm's law). Shaded: where the curve slopes downward, so that a rise in voltage brings <i>more</i> inward current: the range in which inputs can set off an NMDA spike.</li>
+          <li><b>Current (I–V):</b> the current through the receptors, I = ḡ B(V) (V − 0), inward negative, against the voltage. Dashed: the same receptors with no Mg²⁺, a straight line through their reversal potential at 0 mV (Ohm's law). Shaded: where the curve slopes downward, so that a rise in voltage brings <i>more</i> inward current: the range in which inputs can set off an NMDA spike.</li>
           <li>Both charts have the same voltage axis, so the voltage set can be followed from one to the other.</li>
         </ul>
       </div>

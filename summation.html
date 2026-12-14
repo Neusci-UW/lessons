@@ -473,7 +473,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <h3>Each kind of channel is a resistor with a battery</h3>
       <p>From lessons 1 and 3: Ohm's law says current is conductance times voltage, and an ion channel's voltage is the <em>driving force</em>, how far the membrane voltage V is from that ion's Nernst potential E:</p>
       <div class="eq">\[ I_\mathrm{K} = g_\mathrm{K}\,(V - E_\mathrm{K}), \quad I_\mathrm{Na} = g_\mathrm{Na}\,(V - E_\mathrm{Na}), \quad I_\mathrm{Cl} = g_\mathrm{Cl}\,(V - E_\mathrm{Cl}) \]</div>
-      <p>At rest the three channel types are open a little, and each pulls the voltage toward its own battery. The voltage settles where the currents cancel, and that is a conductance-weighted average of the batteries:</p>
+      <p>At rest the three channel types are open a little, and each pulls the voltage toward its own equilibrium potential. The voltage settles where the currents cancel, and that is a conductance-weighted average of the equilibrium potentials:</p>
       <div class="eq">\[ V_\mathrm{rest} = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div>
       <p>So whichever channel is open most wins the tug of war. Mostly K⁺ leak channels: rest near E<sub>K</sub> (about −86 mV). Add some Na⁺ leak: rest moves up, toward E<sub>Na</sub> (about +60 mV). Cl⁻ sits at about −82 mV in a mature neuron (which pumps Cl⁻ out), close to rest, so it mostly anchors the voltage in place.</p>
 
@@ -524,7 +524,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>Inputs at different synapses add for a different reason: all their currents flow into the same membrane and charge the same capacitor. Ten synapses at once put ten times the charge on it. In a real cell that membrane is spread out, and a dendrite is a leaky cable, so an input far from the cell body arrives smaller. How far a voltage change spreads along a cable is its length constant λ (lesson 4), set by how leaky the wall is compared with how easily current flows through the cytoplasm.</p>
 
       <h3>Shunting</h3>
-      <p>An input that opens extra channels adds conductance. An inhibitory Cl⁻ synapse near the cell body, with a battery close to rest, does almost nothing by itself, but it adds conductance for the excitatory current to leak through. That is why inhibition near the cell body can veto the sum.</p>
+      <p>An input that opens extra channels adds conductance. An inhibitory Cl⁻ synapse near the cell body, with a reversal potential close to rest, does almost nothing by itself, but it adds conductance for the excitatory current to leak through. That is why inhibition near the cell body can veto the sum.</p>
 
       <details class="fullderiv">
         <summary>Show the derivation</summary>

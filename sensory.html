@@ -207,7 +207,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
         <li>trace the chain from stimulus to spikes: force opens mechanically gated channels (Piezo2) → receptor current → receptor potential → spikes at the first node</li>
-        <li>calculate a receptor potential with Ohm’s law, from the fraction of channels open and their battery near 0 mV</li>
+        <li>calculate a receptor potential with Ohm’s law, from the fraction of channels open and their reversal potential near 0 mV</li>
         <li>explain why the receptor potential is graded and the spikes are not, and how firing rate carries the stimulus strength</li>
         <li>explain why the response is compressed, growing roughly with the logarithm of the stimulus</li>
         <li>contrast slowly adapting endings (Merkel: steady pressure) with rapidly adapting ones (Pacinian: change and vibration), and say what the Pacinian capsule does</li>
@@ -416,11 +416,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <summary>Show the math</summary>
       <h3>A channel opened by force</h3>
       <p>The membrane of a touch ending holds <em>mechanically gated</em> channels. The main one in touch, and in the stretch receptors of muscle, is <b>Piezo2</b>: a large protein shaped like a three-bladed propeller that sits in the membrane and opens when the membrane around it is stretched. Mice without Piezo2 in their touch endings can hardly feel light touch at all.</p>
-      <p>Piezo2 is a <em>cation</em> channel: it lets through Na⁺, K⁺ and some Ca²⁺. Like the AMPA channel in The Chemical Synapse, a channel that passes both Na⁺ (battery +60 mV) and K⁺ (battery −90 mV) has a battery in between, near 0 mV. We call it E<sub>rec</sub>, the receptor channels’ reversal potential.</p>
+      <p>Piezo2 is a <em>cation</em> channel: it lets through Na⁺, K⁺ and some Ca²⁺. Like the AMPA channel in The Chemical Synapse, a channel that passes both Na⁺ (E<sub>Na</sub> ≈ +60 mV) and K⁺ (E<sub>K</sub> ≈ −90 mV) has a reversal potential in between, near 0 mV. We call it E<sub>rec</sub>.</p>
       <h3>Ohm’s law, once more</h3>
-      <p>Once open, the channels are one more conductance with its own battery. The current through them is their conductance times the driving force:</p>
+      <p>Once open, the channels are one more conductance with its own reversal potential. The current through them is their conductance times the driving force:</p>
       <div class="eq">\[ I_\mathrm{rec} = g_\mathrm{rec}\,(V - E_\mathrm{rec}), \qquad g_\mathrm{rec} = g_\mathrm{mech}\,P_\mathrm{open}, \qquad E_\mathrm{rec} \approx 0\ \mathrm{mV} \]</div>
-      <p>g<sub>mech</sub> is the conductance if every channel were open and P<sub>open</sub> the fraction open, which the press sets. At rest V is far below 0 mV, so the current is inward and depolarizes the ending. The resting conductance pulls back toward rest, and V settles where the two currents cancel: a weighted average of the two batteries, the same formula as for the resting voltage in Membrane Potential.</p>
+      <p>g<sub>mech</sub> is the conductance if every channel were open and P<sub>open</sub> the fraction open, which the press sets. At rest V is far below 0 mV, so the current is inward and depolarizes the ending. The resting conductance pulls back toward rest, and V settles where the two currents cancel: a weighted average of E<sub>rec</sub> and E<sub>rest</sub>, the same formula as for the resting voltage in Membrane Potential.</p>
       <div class="eq">\[ V = \frac{g_\mathrm{rest}\,E_\mathrm{rest} + g_\mathrm{rec}\,E_\mathrm{rec}}{g_\mathrm{rest} + g_\mathrm{rec}} \]</div>
       <p><b>A worked number</b> (the Merkel ending of the simulation, pressed 30 µm): 37.5% of the channels open, so g<sub>rec</sub> = 0.25 × 0.375 ≈ 0.094 mS/cm². With g<sub>rest</sub> = 0.15 mS/cm² and E<sub>rest</sub> = −70 mV,</p>
       <div class="eq">\[ V = \frac{0.15 \times (-70) + 0.094 \times 0}{0.15 + 0.094} \approx -43\ \mathrm{mV}, \]</div>
@@ -486,7 +486,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
       <div class="gist">
-        <p><b>The big idea:</b> doubling a light touch nearly doubles the response, but doubling a firm press adds only a little: most of the channels are already open, and the ending is already close to the channels' battery.</p>
+        <p><b>The big idea:</b> doubling a light touch nearly doubles the response, but doubling a firm press adds only a little: most of the channels are already open, and the ending is already close to the channels' reversal potential.</p>
         <p>The response is compressed, like a volume knob that's sensitive at the low end. So one axon can report presses from barely felt to firm.</p>
       </div>
       <details class="fullderiv mathbox">
@@ -610,7 +610,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="calc-head">
     <span class="sect-title">Receptor potential calculator</span>
   </div>
-  <p class="caption">An ending with no voltage-gated channels: the open mechanically gated channels pull V toward their battery E<sub>rec</sub>, the resting channels pull it back toward E<sub>rest</sub>, and V settles where the two currents cancel.</p>
+  <p class="caption">An ending with no voltage-gated channels: the open mechanically gated channels pull V toward their reversal potential E<sub>rec</sub>, the resting channels pull it back toward E<sub>rest</sub>, and V settles where the two currents cancel.</p>
   <div class="calc-body">
     <div class="gsliders">
       <div class="gion">

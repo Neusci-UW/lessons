@@ -45,7 +45,7 @@
     'driving_force.html': {
       all: 'the driving force V − E: which way each ion flows through its open channels, and how hard it is pushed.' },
     'pump.html': {
-      all: 'the concentration differences behind every battery: what keeps E<sub>K</sub> and E<sub>Na</sub> from running down.' },
+      all: 'the concentration differences behind every equilibrium potential: what keeps E<sub>K</sub> and E<sub>Na</sub> from running down.' },
     'rc_membrane.html': {
       all: 'the capacitor rule, C dV/dt = net current in, and τ = R<sub>m</sub>C<sub>m</sub>: how fast any patch charges, so how long an input lasts.' },
     'passive_space.html': {

@@ -14,7 +14,7 @@ window.FLASHCARDS = {
     { id: "rate", q: "How does a bigger receptor potential become a higher firing rate?",
       a: "Like a tipping bucket under a wider tap: the node refills to threshold faster after each spike, so spikes come closer together." },
     { id: "compress", q: "Why does doubling a firm press add less response than doubling a light touch?",
-      a: "Most channels are already open and the ending is already near the channels’ battery, so the response is compressed, roughly logarithmic." },
+      a: "Most channels are already open and the ending is already near the channels’ reversal potential, so the response is compressed, roughly logarithmic." },
     { id: "logcalc", q: "A receptor’s rate grows by 20 spikes/s for every tenfold increase in pressure. How much does it grow from 1 to 100 units?",
       a: "Two tenfold steps: 2 × 20 = 40 spikes/s more." },
     { id: "sara", q: "What do slowly and rapidly adapting receptors report?",

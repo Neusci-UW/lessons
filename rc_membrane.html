@@ -490,7 +490,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Dots:</b> moving positive charge (conventional current), coloured by the branch it went through. Each dot carries the same charge as one + or − mark on the capacitor plates, so you can watch dots arriving at a plate turn into marks. Current is positive when it flows from intracellular to extracellular, the usual sign for membrane currents.</li>
         <li><b>Membrane potential chart:</b> the black line is V; the shading marks when the switch is closed. The dotted line is V<sub>∞</sub>, where V is heading.</li>
         <li><b>Where the current goes:</b> Currents shows each branch's current and the capacitor current I<sub>C</sub>. Charge moved shows the charge each one has carried since the switch last changed.</li>
-        <li><b>V–I:</b> one point each time the voltage settles: the chosen current against the settled voltage (V–I puts the current across, I–V the voltage). <b>Total I</b> is all the channels together; the other buttons pick one kind, an ion's channels or a branch. Points with the switch off are pale. A kind's dashed line is its battery, where its current is zero. Change a setting and let V settle again to add a point; Clear starts afresh.</li>
+        <li><b>V–I:</b> one point each time the voltage settles: the chosen current against the settled voltage (V–I puts the current across, I–V the voltage). <b>Total I</b> is all the channels together; the other buttons pick one kind, an ion's channels or a branch. Points with the switch off are pale. A kind's dashed line marks where its current is zero: an ion's equilibrium potential, or a branch's battery. Change a setting and let V settle again to add a point; Clear starts afresh.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
@@ -539,7 +539,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
       <div class="sgroup" data-for="full">
         <div class="row"><label for="cMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="cMix" min="0" max="4" step="0.1" value="0.7"><output id="cMixo" for="cMix"></output>
-          <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same battery as its ion's leak</span></div>
+          <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same equilibrium potential as its ion's leak</span></div>
       </div>
       <div class="sgroup" data-for="full">
         <div class="row"><label for="cFGNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="cFGNa" min="0" max="0.5" step="0.01" value="0.03"><output id="cFGNao" for="cFGNa"></output></div>
@@ -1507,7 +1507,7 @@ function chipGroup(attr, onPick) {
       refs: E !== undefined ? [{ V: E, col, label: 'E ' + fV(E, 0) }] : [] });
     $('cVIcap').innerHTML = viKind !== 'total'
       ? (mode === 'bat' ? `Each branch follows Ohm's law, I = (V − E)/R: its points lie on a straight line that crosses zero at its battery, E (dashed), with slope 1/R. The switched branch has two lines, one for each position of the switch.`
-        : `Each kind of channel follows Ohm's law, I = g(V − E): its points lie on a straight line that crosses zero at its battery, E (dashed), with slope g. A switched kind has two lines, one for each position of the switch.`)
+        : `Each kind of channel follows Ohm's law, I = g(V − E): its points lie on a straight line that crosses zero at its equilibrium potential, E (dashed), with slope g. A switched kind has two lines, one for each position of the switch.`)
       : mode === 'inj' ? `At each settled point all the injected current flows through the resistor, so the points lie on a line through zero whose slope is its resistance, R = ${p.RL.toFixed(1)} kΩ. Turn the current on at different sizes to add points.`
       : `Once V has settled, the ${mode === 'bat' ? "branches'" : "channels'"} currents add up to zero, whatever the voltage: in goes as much as out, and every point sits at zero current. Choose a single kind of current to see how they balance.`;
   }

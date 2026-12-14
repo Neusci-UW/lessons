@@ -231,7 +231,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="wrap">
 <header>
   <h1>From one cell to the next: the chemical synapse</h1>
-  <p>A spike (lesson 5) runs to the end of the axon, but it cannot jump to the downstream cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the downstream cell. Those channels are one more conductance with its own battery, so, exactly as in lessons 1 and 3, they pull the downstream cell's voltage toward that battery.</p>
+  <p>A spike (lesson 5) runs to the end of the axon, but it cannot jump to the downstream cell: there is a gap, the synaptic cleft. Instead the spike opens Ca²⁺ channels, the Ca²⁺ that rushes in makes small bubbles of transmitter (vesicles) fuse with the membrane, and the transmitter crosses the gap and opens channels on the downstream cell. Those channels are one more conductance, and, exactly as in lessons 1 and 3, they pull the downstream cell's voltage toward the voltage at which their current is zero: their reversal potential.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -254,7 +254,7 @@ button:disabled{opacity:.45;cursor:default}
     <li><button class="chip" data-sytry="one">1 · One spike</button> Watch the spike open the Ca²⁺ channels, a few vesicles fuse, transmitter cross the cleft and AMPA channels open: a small EPSP in the downstream cell. Fire it again: a different number of vesicles each time.</li>
     <li><button class="chip" data-sytry="noca">2 · No extracellular Ca²⁺</button> The spike still arrives, but nothing is released.</li>
     <li><button class="chip" data-sytry="train">3 · Five spikes in a row</button> Ca²⁺ left over from one spike helps the next release more, until the ready vesicles run out.</li>
-    <li><button class="chip" data-sytry="gaba">4 · Make it inhibitory</button> A GABA<sub>A</sub> synapse opens Cl⁻ channels. Their battery is below rest, so the downstream cell moves down, away from threshold.</li>
+    <li><button class="chip" data-sytry="gaba">4 · Make it inhibitory</button> A GABA<sub>A</sub> synapse opens Cl⁻ channels. Their reversal potential is below rest, so the downstream cell moves down, away from threshold.</li>
     <li><button class="chip" data-sytry="sweep">5 · Find E<sub>rev</sub></button> Hold the downstream cell at a range of voltages: the AMPA current shrinks to nothing at 0 mV and flips sign beyond it.</li>
   </ol>
 </section>
@@ -562,11 +562,11 @@ button:disabled{opacity:.45;cursor:default}
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
       <h3>Ohm's law again</h3>
-      <p>An open receptor channel is a conductance like any other (lesson 1), and the current through it is the conductance times the driving force, the distance from the voltage to the channel's battery:</p>
+      <p>An open receptor channel is a conductance like any other (lesson 1), and the current through it is the conductance times the driving force, the distance from the voltage to the channel's reversal potential:</p>
       <div class="eq">\[ I_\mathrm{syn} = g_\mathrm{syn}(t)\,\bigl(V - E_\mathrm{rev}\bigr) \]</div>
-      <p>The transmitter sets g<sub>syn</sub>(t): it rises as channels open and falls as they close. The battery E<sub>rev</sub>, the <em>reversal potential</em>, is set by which ions the channel lets through. At V = E<sub>rev</sub> the channel can be wide open and pass no net current; past it, the current reverses. That is how E<sub>rev</sub> is measured: voltage-clamp the cell at several voltages and find where the current changes sign.</p>
+      <p>The transmitter sets g<sub>syn</sub>(t): it rises as channels open and falls as they close. The <em>reversal potential</em> E<sub>rev</sub> is set by which ions the channel lets through. At V = E<sub>rev</sub> the channel can be wide open and pass no net current; past it, the current reverses. That is how E<sub>rev</sub> is measured: voltage-clamp the cell at several voltages and find where the current changes sign.</p>
       <h3>A channel for two ions</h3>
-      <p>AMPA and nicotinic channels let through both Na⁺ (E<sub>Na</sub> ≈ +60 mV) and K⁺ (E<sub>K</sub> ≈ −90 mV). In the channel the two ions are two conductances side by side, each pulling toward its own battery, and the channel settles where their currents cancel: the conductance-weighted average, the same chord-conductance formula as for the resting voltage in lesson 1.</p>
+      <p>AMPA and nicotinic channels let through both Na⁺ (E<sub>Na</sub> ≈ +60 mV) and K⁺ (E<sub>K</sub> ≈ −90 mV). In the channel the two ions are two conductances side by side, each pulling toward its own equilibrium potential, and the channel settles where their currents cancel: the conductance-weighted average, the same chord-conductance formula as for the resting voltage in lesson 1.</p>
       <div class="eq">\[ E_\mathrm{rev} = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
       <p>With g<sub>Na</sub> about 1.5 times g<sub>K</sub>, E<sub>rev</sub> = (1.5 × 60 − 90) / 2.5 = 0 mV. Use the calculator below to try other mixes.</p>
       <details class="fullderiv">
@@ -598,7 +598,7 @@ button:disabled{opacity:.45;cursor:default}
         <p><b>The big idea:</b> whether a synapse excites or inhibits depends on where its target voltage sits compared with threshold.</p>
         <p>A target above threshold pulls the cell toward firing. A target below threshold holds it back, even if opening the channel nudges the voltage up a little, because it keeps tugging the voltage away from threshold.</p>
       </div>
-      <h3>It is the battery that decides</h3>
+      <h3>It is the reversal potential that decides</h3>
       <p>A synapse pulls V toward its E<sub>rev</sub>. Whether that excites or inhibits depends on where E<sub>rev</sub> sits compared with the threshold for a spike (about −55 mV), not on the transmitter's name:</p>
       <ul>
         <li><b>E<sub>rev</sub> above threshold</b> (AMPA, nicotinic: 0 mV): the synapse pushes V up toward threshold. An <em>excitatory</em> postsynaptic potential, EPSP.</li>

@@ -193,7 +193,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 <p class="draftnote"><b>DRAFT</b> · Not yet in the course. Still to check: the cell picture and the circuit beside it are new and were not mocked up first; the model’s round numbers (pump current at rest 0.62 µA/cm², Na⁺ per spike 0.15 µC/cm², Cl⁻ conductance half of K⁺’s, an extracellular bath that never changes) and its pump formula (borrowed from a heart-cell model) want a physiologist’s eye; and the text has not yet been read by a teacher. The references and their DOIs were checked.</p>
 <header>
   <h1>The Na⁺/K⁺ pump: keeping the batteries charged</h1>
-  <p>The Membrane Potential lesson held the concentrations fixed: high intracellular K⁺, high extracellular Na⁺, and those differences are the batteries E<sub>K</sub> and E<sub>Na</sub>. But at rest Na⁺ leaks in and K⁺ leaks out all the time, and every spike lets in more. Left alone, the differences would run down and the batteries would go flat. The Na⁺/K⁺ pump (the Na⁺/K⁺-ATPase) keeps them charged: for every ATP it splits, it pushes 3 Na⁺ out and brings 2 K⁺ in. On this page the concentrations are free to change, and time runs in minutes.</p>
+  <p>The Membrane Potential lesson held the concentrations fixed: high intracellular K⁺, high extracellular Na⁺, and those differences set E<sub>K</sub> and E<sub>Na</sub>, the membrane’s batteries. But at rest Na⁺ leaks in and K⁺ leaks out all the time, and every spike lets in more. Left alone, the differences would run down and the batteries would go flat. The Na⁺/K⁺ pump (the Na⁺/K⁺-ATPase) keeps them charged: for every ATP it splits, it pushes 3 Na⁺ out and brings 2 K⁺ in. On this page the concentrations are free to change, and time runs in minutes.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -214,7 +214,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
   <span class="sect-title" id="startTitle">Start here</span>
   <ol class="steps">
     <li><button class="chip" data-try="rest">1 · At rest</button> Leak in, pump out, exactly balanced: nothing changes. Yet in the Na⁺ traffic chart ions flow in and out all the time.</li>
-    <li><button class="chip" data-try="ouabain">2 · Block the pump</button> Ouabain at 1 minute. V jumps about 10 mV at once (the pump’s own current is gone), then creeps up over an hour as intracellular Na⁺ builds up, K⁺ leaks away and the batteries E<sub>Na</sub> and E<sub>K</sub> shrink.</li>
+    <li><button class="chip" data-try="ouabain">2 · Block the pump</button> Ouabain at 1 minute. V jumps about 10 mV at once (the pump’s own current is gone), then creeps up over an hour as intracellular Na⁺ builds up, K⁺ leaks away and E<sub>Na</sub> and E<sub>K</sub> shrink.</li>
     <li><button class="chip" data-try="burst">3 · A burst of spikes</button> 4,000 spikes at 50 Hz from 1 minute load the cell with Na⁺. The pump speeds up to clear it, and the cell sits about 7 mV more negative for many minutes.</li>
     <li><button class="chip" data-try="small">4 · A small cell, or a thin axon</button> Ouabain again, in a cell of 1 µm radius instead of 10 µm: the same leak per square centimetre, but a tenth of the volume behind it, so it runs down ten times faster.</li>
     <li><button class="chip" data-try="hyperk">5 · High extracellular K⁺</button> [K⁺]<sub>o</sub> from 4 to 8 mM at 1 minute, as in hyperkalemia. E<sub>K</sub> rises and the cell depolarizes at once, to about −57 mV.</li>
@@ -261,7 +261,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <div class="cgrid">
         <div class="chartcol"><p class="sect-title">Intracellular concentrations</p><canvas id="cConc" aria-label="Intracellular Na⁺, K⁺ and Cl⁻ concentrations over time"></canvas><div class="legend" id="legConc"></div></div>
         <div class="chartcol">
-          <div class="charthead"><p class="sect-title">The batteries and the membrane potential</p>
+          <div class="charthead"><p class="sect-title">Equilibrium potentials and the membrane potential</p>
             <div class="btns" role="group" aria-label="Voltage range"><button type="button" class="chip" data-vr="all" aria-pressed="true">All</button><button type="button" class="chip" data-vr="rest" aria-pressed="false">Near rest</button></div></div>
           <canvas id="cBat" aria-label="E_Na, E_K and the membrane potential over time"></canvas><div class="legend" id="legBat"></div></div>
         <div class="chartcol">
@@ -386,7 +386,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
       <h3>Each leak is Ohm’s law</h3>
-      <p>As in the Membrane Potential lesson, each ion’s channels are a resistor (conductance g) in series with a battery (that ion’s Nernst potential E). The current through them is Ohm’s law: the conductance times the driving force, how far V is from that battery.</p>
+      <p>As in the Membrane Potential lesson, each ion’s channels are a resistor (conductance g) in series with a battery (that ion’s Nernst potential E). The current through them is Ohm’s law: the conductance times the driving force, how far V is from E.</p>
       <div class="eq">\[ I_\text{Na} = g_\text{Na}\,(V - E_\text{Na}), \qquad I_\text{K} = g_\text{K}\,(V - E_\text{K}) \]</div>
       <p>A negative current is positive charge flowing in. At −70 mV, V is far below E<sub>Na</sub>, so Na⁺ flows in; V is a little above E<sub>K</sub>, so K⁺ flows out.</p>
       <div class="worked"><b>Worked number.</b> In this cell E<sub>Na</sub> = +66.5 mV and E<sub>K</sub> = −94.9 mV. With g<sub>Na</sub> = 0.0136 mS/cm², I<sub>Na</sub> = 0.0136 × (−70 − 66.5) = −1.86 µA/cm², inward. With g<sub>K</sub> = 0.0497 mS/cm², I<sub>K</sub> = 0.0497 × (−70 + 94.9) = +1.24 µA/cm², outward.</div>
@@ -423,14 +423,14 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <div class="eq">\[ g_\text{Na}(V - E_\text{Na}) + g_\text{K}(V - E_\text{K}) + I_\text{pump} = 0 \]</div>
       <p>Solve for V:</p>
       <div class="eq">\[ V = \frac{g_\text{Na}E_\text{Na} + g_\text{K}E_\text{K} - I_\text{pump}}{g_\text{Na} + g_\text{K}} \]</div>
-      <p>This is the chord-conductance equation from the Membrane Potential lesson with one more term. The first part is an average of the two batteries, each weighted by its conductance; the pump subtracts I<sub>pump</sub> divided by the total conductance, which is just Ohm’s law, V = I/g.</p>
+      <p>This is the chord-conductance equation from the Membrane Potential lesson with one more term. The first part is an average of E<sub>Na</sub> and E<sub>K</sub>, each weighted by its conductance; the pump subtracts I<sub>pump</sub> divided by the total conductance, which is just Ohm’s law, V = I/g.</p>
       <div class="worked"><b>Worked number.</b> The total conductance is 0.0136 + 0.0497 = 0.0633 mS/cm². The pump’s share is 0.62 / 0.0633 = 9.8 mV. Without the pump, V would be (0.0136 × 66.5 + 0.0497 × (−94.9)) / 0.0633 = −60.2 mV; with it, −70.0 mV.</div>
       <h3>Why it is smaller in real neurons</h3>
       <p>Any other open channel adds to the total conductance and so shrinks the pump’s share. Cl⁻ channels are the main ones: tick <b>Let Cl⁻ cross</b> and the share drops from 9.8 to 7.0 mV. Rang and Ritchie saw this directly in thin nerve fibres: the hyperpolarization after a burst grew from a few millivolts to about 20 mV when they replaced the extracellular Cl⁻ with large anions that cannot cross. In most neurons the pump’s direct share of the resting voltage is a few millivolts.</p>
       <details class="fullderiv"><summary>Show why the share is about 10 mV, whatever the pump’s size</summary>
         <p>With only Na⁺ and K⁺ leaks, the steady state says g<sub>K</sub>(V − E<sub>K</sub>) = 2P and g<sub>Na</sub>(E<sub>Na</sub> − V) = 3P. So</p>
         <div class="eq">\[ \frac{P}{g_\text{Na} + g_\text{K}} = \frac{1}{\dfrac{3}{E_\text{Na} - V} + \dfrac{2}{V - E_\text{K}}} = \frac{1}{\dfrac{3}{136.5} + \dfrac{2}{24.9}} = 9.8\ \text{mV} \]</div>
-        <p>P cancels: a bigger pump needs bigger leaks to balance it, and the bigger leaks shrink its effect just as much. The share is set by the 3 : 2 ratio and by where V sits between the batteries. Mullins and Noda wrote the same idea with the Goldman–Hodgkin–Katz equation, putting the factor 3/2 in front of the K⁺ terms:</p>
+        <p>P cancels: a bigger pump needs bigger leaks to balance it, and the bigger leaks shrink its effect just as much. The share is set by the 3 : 2 ratio and by where V sits between E<sub>K</sub> and E<sub>Na</sub>. Mullins and Noda wrote the same idea with the Goldman–Hodgkin–Katz equation, putting the factor 3/2 in front of the K⁺ terms:</p>
         <div class="eq">\[ V = \frac{RT}{F}\ln\frac{r[\text{K}^+]_o + b[\text{Na}^+]_o}{r[\text{K}^+]_i + b[\text{Na}^+]_i}, \qquad r = \tfrac{3}{2},\ \ b = \frac{P_\text{Na}}{P_\text{K}} \]</div>
       </details>
       <h3>How to see the pump’s current</h3>
@@ -448,7 +448,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
     <div class="deriv">
       <div class="gist">
         <p><b>The big idea:</b> block the pump and nothing collapses at once, just as a boat whose pump fails doesn't sink in a second.</p>
-        <p>Na⁺ creeps in and K⁺ creeps out, the batteries E<sub>Na</sub> and E<sub>K</sub> slowly shrink, and the cell depolarizes, faster and faster. Small cells and thin axons, small boats, run down first. If Cl⁻ can cross, the cell also swells.</p>
+        <p>Na⁺ creeps in and K⁺ creeps out, E<sub>Na</sub> and E<sub>K</sub> slowly shrink, and the cell depolarizes, faster and faster. Small cells and thin axons, small boats, run down first. If Cl⁻ can cross, the cell also swells.</p>
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
@@ -490,7 +490,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
       <div class="eq">\[ I_\text{pump} = I_\text{max}\cdot\frac{1}{1 + \left(10\ \text{mM}/[\text{Na}^+]_i\right)^{1.5}}\cdot\frac{[\text{K}^+]_o}{[\text{K}^+]_o + 1.5\ \text{mM}} \]</div>
       <p>At rest (12 mM intracellular Na⁺, 4 mM extracellular K⁺) it runs at 41 % of its top speed, I<sub>max</sub> = 1.5 µA/cm². At 29 mM it runs at 60 %: half again as fast. Plot the pump current against [Na⁺]<sub>i</sub> after a burst to see the curve.</p>
       <h3>The post-tetanic hyperpolarization</h3>
-      <p>The extra pump current, about 0.29 µA/cm², pushes V down by about 0.29 / 0.0633 = 4.6 mV (Ohm’s law again). The rest of the 7 mV comes from the batteries: E<sub>Na</sub> has shrunk, which pulls V down, more than the slightly shrunken E<sub>K</sub> pushes it up. Then, as the pump clears the Na⁺, everything returns over many minutes. In thin fibres, with far less volume per cm², it returns within a few minutes, and Rang and Ritchie found it needs extracellular K⁺ and is abolished by ouabain: it is the pump’s doing.</p>
+      <p>The extra pump current, about 0.29 µA/cm², pushes V down by about 0.29 / 0.0633 = 4.6 mV (Ohm’s law again). The rest of the 7 mV comes from the equilibrium potentials: E<sub>Na</sub> has shrunk, which pulls V down, more than the slightly shrunken E<sub>K</sub> pushes it up. Then, as the pump clears the Na⁺, everything returns over many minutes. In thin fibres, with far less volume per cm², it returns within a few minutes, and Rang and Ritchie found it needs extracellular K⁺ and is abolished by ouabain: it is the pump’s doing.</p>
       <details class="fullderiv"><summary>Show where the 7 mV comes from</summary>
         <p>At the lowest point, [Na⁺]<sub>i</sub> ≈ 29 mM and [K⁺]<sub>i</sub> ≈ 123 mM, so E<sub>Na</sub> = 26.7 ln(145/29) = +43.0 mV and E<sub>K</sub> = 26.7 ln(4/123) = −91.5 mV, and I<sub>pump</sub> = 0.91 µA/cm². Change each term of V = (g<sub>Na</sub>E<sub>Na</sub> + g<sub>K</sub>E<sub>K</sub> − I<sub>pump</sub>)/(g<sub>Na</sub> + g<sub>K</sub>) in turn:</p>
         <div class="eq">\[ \Delta V = \underbrace{\tfrac{0.0136}{0.0633}(-23.5)}_{E_\text{Na}\ \text{smaller}:\ -5.1} + \underbrace{\tfrac{0.0497}{0.0633}(+3.5)}_{E_\text{K}\ \text{smaller}:\ +2.7} \underbrace{-\ \tfrac{0.29}{0.0633}}_{\text{faster pump}:\ -4.6} \approx -7.0\ \text{mV} \]</div>
@@ -556,7 +556,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
   <div class="calc-head">
     <span class="sect-title">Pump and leak calculator</span>
   </div>
-  <p class="caption">Set the concentrations, the two leaks and the pump, and see the batteries, the resting voltage with and without the pump’s own current, and whether the pump keeps up with the leaks.</p>
+  <p class="caption">Set the concentrations, the two leaks and the pump, and see the equilibrium potentials, the resting voltage with and without the pump’s own current, and whether the pump keeps up with the leaks.</p>
   <div class="calc-body">
     <div class="gsliders">
       <div class="gion">

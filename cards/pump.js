@@ -16,7 +16,7 @@ window.FLASHCARDS = {
     { id: "direct", q: "How much does the pump’s own current add to the resting voltage, and what is its bigger job?",
       a: "Only a few millivolts more negative. Its bigger job is indirect: keeping E<sub>Na</sub> and E<sub>K</sub> charged by holding the concentrations steady." },
     { id: "block", q: "What happens when the pump is blocked (ouabain, digoxin)?",
-      a: "Nothing at once. Na<sup>+</sup> creeps in and K<sup>+</sup> creeps out, the batteries slowly shrink, and the cell depolarizes, faster and faster." },
+      a: "Nothing at once. Na<sup>+</sup> creeps in and K<sup>+</sup> creeps out, E<sub>Na</sub> and E<sub>K</sub> slowly shrink, and the cell depolarizes, faster and faster." },
     { id: "size", q: "Which cells run down first when the pump stops, and why?",
       a: "Small cells and thin axons: they hold fewer ions, so the same leak changes their concentrations faster, like a small boat filling faster." },
     { id: "burst", q: "Why does the cell hyperpolarize for minutes after a long burst of spikes?",

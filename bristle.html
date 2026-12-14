@@ -468,7 +468,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>The tip of the dendrite is not bathed in ordinary extracellular fluid. The support cells that built the bristle wall it off and pump K⁺ into the space around it. This fluid, the receptor lymph, is rich in K⁺ and sits at about +40 mV compared with the rest of the body. So the channels in the dendrite’s tip look out on +40 mV while the neuron’s cytoplasm is near −60 mV: a driving force of about 100 mV, carried in mostly by K⁺.</p>
       <h3>Ohm’s law, once more</h3>
       <div class="eq">\[ I_\mathrm{R} = g_\mathrm{R}\,(V_\mathrm{m} - E_\mathrm{lymph}), \qquad g_\mathrm{R} = g_\mathrm{max}\,p_\mathrm{o} \]</div>
-      <p>g<sub>max</sub> is the conductance with every channel open, 3 nS here, and E<sub>lymph</sub> = +40 mV. V<sub>m</sub> is below E<sub>lymph</sub>, so the current is inward and depolarizes the neuron. The rest of the membrane pulls back toward its own battery, and V<sub>m</sub> settles at the weighted average of the two, each battery weighted by its conductance:</p>
+      <p>g<sub>max</sub> is the conductance with every channel open, 3 nS here, and E<sub>lymph</sub> = +40 mV. V<sub>m</sub> is below E<sub>lymph</sub>, so the current is inward and depolarizes the neuron. The rest of the membrane pulls back toward E<sub>rest</sub>, and V<sub>m</sub> settles at the average of E<sub>lymph</sub> and E<sub>rest</sub>, each weighted by its conductance:</p>
       <div class="eq">\[ V_\mathrm{m} = \frac{g_\mathrm{rest}\,E_\mathrm{rest} + g_\mathrm{R}\,E_\mathrm{lymph}}{g_\mathrm{rest} + g_\mathrm{R}} \]</div>
       <p><b>A worked number:</b> g<sub>rest</sub> = 5 nS and E<sub>rest</sub> = −65 mV. At rest p<sub>o</sub> = 0.07, so g<sub>R</sub> = 0.2 nS and</p>
       <div class="eq">\[ V_\mathrm{m} = \frac{5 \times (-65) + 0.2 \times 40}{5 + 0.2} \approx -61\ \mathrm{mV} \]</div>
@@ -477,7 +477,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <summary>Show the derivation</summary>
         <p>When V<sub>m</sub> has stopped changing no current is charging the membrane’s capacitance, so the two currents add to zero:</p>
         <div class="eq">\[ g_\mathrm{rest}(V_\mathrm{m} - E_\mathrm{rest}) + g_\mathrm{R}(V_\mathrm{m} - E_\mathrm{lymph}) = 0 \]</div>
-        <p>Collect the terms with V<sub>m</sub> and divide by (g<sub>rest</sub> + g<sub>R</sub>). It is the same sum as for a synapse in The Chemical Synapse, with the lymph’s battery in place of the synapse’s.</p>
+        <p>Collect the terms with V<sub>m</sub> and divide by (g<sub>rest</sub> + g<sub>R</sub>). It is the same sum as for a synapse in The Chemical Synapse, with E<sub>lymph</sub> in place of the synapse’s reversal potential.</p>
       </details>
       </details>
     </div>
