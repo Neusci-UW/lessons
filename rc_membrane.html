@@ -49,8 +49,6 @@ header p{margin:0;color:var(--muted);max-width:80ch}
 /* page sections, intro, tabs, help and units: the same look as membrane_potential.html */
 .pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 header p{max-width:90ch}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
-.steps .chip{margin-right:6px}
 .tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
 .deriv.wide{max-width:none;grid-column:1 / -1}
 .try{display:none}   /* the Try it boxes are hidden for now: delete this line to bring them back */
@@ -207,15 +205,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <script src="neuronmap.js"></script>
 
 <h2 class="pagesec" id="simulation">Simulation</h2>
-<div class="intro">
-  <section class="introbox" aria-labelledby="startTitle">
-    <span class="sect-title" id="startTitle">Start here</span>
-    <ol class="steps">
-      <li><button class="chip" data-rctry="circ-open">1 · Open the Na⁺ channels</button> I<sub>C</sub> jumps, then falls to zero as V settles at V<sub>∞</sub>.</li>
-      <li><button class="chip" data-rctry="circ-charge">2 · Charge moved</button> The gap between Na⁺ in and K⁺ out is the charge stored on the capacitor.</li>
-    </ol>
-  </section>
-</div>
 <div class="top stacked">
   <section class="card stage" id="circ-card">
     <div class="tabs" role="tablist" aria-label="Circuit">
@@ -223,7 +212,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
       <button type="button" role="tab" id="tab-circhow" aria-controls="pane-circhow" aria-selected="false" tabindex="-1">How it works</button>
       <button type="button" role="tab" id="tab-circnotes" aria-controls="pane-circnotes" aria-selected="false" tabindex="-1">Caveats</button>
-      <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
     <div class="btns" role="group" aria-label="Circuit">
@@ -301,14 +289,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>A dot is moving positive charge (conventional current), not one ion. In a membrane's circuit each dot is 4 nC/cm², about 250 ions for every square micrometre of membrane.</li>
         <li>The membrane slice is a cartoon: one pore stands for all of that ion's channels.</li>
       </ul>
-    </div>
-    <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
-      <ul>
-      <li>Close the switch (or open the Na⁺ channels). At first almost all the Na⁺ current goes into the capacitor: the plates fill: Na⁺ ions pile up as positive charge at the intracellular face of the membrane.</li>
-      <li>As the voltage rises, the K⁺ branch carries more and more current outward and the Na⁺ branch less inward. V is moving away from E<sub>K</sub>, so K⁺ is pushed out harder, and closer to E<sub>Na</sub>, so Na⁺ is pushed in less.</li>
-      <li>Once the voltage stops changing, the capacitor current is zero. Current now goes all the way around: in through Na⁺, out through K⁺. The charge on the membrane is constant, yet ions keep crossing.</li>
-      <li>Open the switch again and the capacitor discharges through the K⁺ branch alone, more slowly, because there is less conductance.</li>
-    </ul>
     </div>
   </section>
   <aside class="card panel readout">
@@ -1604,6 +1584,10 @@ function chipGroup(attr, onPick) {
 <script src="floatbar.js"></script>
 <script src="cards/rc_membrane.js"></script>
 <script src="flashcards.js"></script>
+<script src="quizzes/rc_membrane.js"></script>
+<script src="lessonquiz.js"></script>
+<script src="quests/rc_membrane.js"></script>
+<script src="lessonquest.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>

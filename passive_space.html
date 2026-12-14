@@ -49,8 +49,6 @@ header p{margin:0;color:var(--muted);max-width:80ch}
 /* page sections, intro, tabs, help and units: the same look as membrane_potential.html */
 .pagesec{font-size:22px;font-weight:600;letter-spacing:-0.01em;margin:8px 0 -6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 header p{max-width:90ch}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
-.steps .chip{margin-right:6px}
 .tabpane{display:grid;grid-template-columns:minmax(0,72ch) minmax(240px,320px);gap:32px;align-items:start;padding-top:4px}
 .deriv.wide{max-width:none;grid-column:1 / -1}
 .fullderiv{margin:10px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
@@ -240,7 +238,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
       <button type="button" role="tab" id="tab-circhow" aria-controls="pane-circhow" aria-selected="false" tabindex="-1">How it works</button>
       <button type="button" role="tab" id="tab-circnotes" aria-controls="pane-circnotes" aria-selected="false" tabindex="-1">Caveats</button>
-      <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
       <div class="btns" role="group" aria-label="Input to patch 1">
@@ -322,16 +319,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>Dots are moving positive charge, as in lesson 3, not single ions, and the membrane slice is a cartoon.</li>
       </ul>
     </div>
-    <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
-      <ul>
-        <li>Turn the current on. Patch 1 rises first and most; each patch after it rises later, more slowly, and less. The row settles with each patch close to a fixed fraction of the one before: an exponential fall with distance.</li>
-        <li>Raise the diameter: the cytoplasm's resistance falls, more current flows on, and the change spreads farther (λ grows as the square root of the diameter).</li>
-        <li>Raise the membrane's leak (g<sub>m</sub> in current injection; the leak sliders in the other circuits): more current escapes on the way, so λ shrinks; and every patch charges faster, so τ shrinks too.</li>
-        <li>Raise C: τ grows, the patches charge more slowly, but where they settle, and so λ, does not change.</li>
-        <li>Complete membrane, I<sub>Na</sub>: the big inward current is patch 1's mixed channels. In the other patches I<sub>Na</sub> barely changes, yet their voltage rises: they are charged by current arriving along the cytoplasm, and their K⁺ and Cl⁻ leaks carry it out. Compare I<sub>K</sub>.</li>
-        <li>I<sub>C</sub>: each patch's capacitor current is a brief pulse while its voltage moves, smaller and later the further the patch is from patch 1.</li>
-      </ul>
-    </div>
   </section>
   <aside class="card panel readout">
     <div class="vbox">
@@ -355,7 +342,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <button type="button" role="tab" id="tab-synhelp" aria-controls="pane-synhelp" aria-selected="false" tabindex="-1">How to read</button>
       <button type="button" role="tab" id="tab-synhow" aria-controls="pane-synhow" aria-selected="false" tabindex="-1">How it works</button>
       <button type="button" role="tab" id="tab-synnotes" aria-controls="pane-synnotes" aria-selected="false" tabindex="-1">Caveats</button>
-      <button type="button" role="tab" id="tab-synlook" aria-controls="pane-synlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-syn" aria-labelledby="tab-syn">
       <div class="btns" role="group" aria-label="The input">
@@ -418,15 +404,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>The recording electrode is perfect: it takes no current from the cell.</li>
       </ul>
     </div>
-    <div class="help" role="tabpanel" id="pane-synlook" aria-labelledby="tab-synlook" hidden>
-      <ul>
-        <li>Fire at 50 µm, then at 300 and 550 µm. Farther out, the bump at the cell body is smaller, peaks later and lasts longer.</li>
-        <li>Tick "each scaled to its own peak": the far input is not only smaller but a different shape, slower to rise and slower to fall. The dendrite has filtered it.</li>
-        <li>In the middle chart, for an input far out: where it goes in, the bump is tall and quick, because the thin dendrite there has little membrane, and so little capacitance, to charge. By the cell body most of the current has leaked out on the way, and what is left is spread out in time.</li>
-        <li>Electrode: a 10 ms square pulse close to the cell body gives a square-ish step there, rounded at the corners by τ. Far out it arrives as a slow, low hump that never flattens into a step: the dendrite smooths the pulse's sharp edges away.</li>
-        <li>Make the dendrite wider (the circuit's diameter): λ grows and far inputs lose less. Raise the membrane leak: λ and τ shrink, far inputs fade more but every bump is shorter.</li>
-      </ul>
-    </div>
   </section>
   <aside class="card panel readout">
     <div class="vbox">
@@ -443,15 +420,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </aside>
 </div>
 
-<section class="introbox" aria-labelledby="startTitle">
-  <span class="sect-title" id="startTitle">Start here</span>
-  <ol class="steps">
-    <li><button class="chip" data-sptry="inj">1 · Inject current</button> Patch 1 rises first and most; each patch after it, less and later.</li>
-    <li><button class="chip" data-sptry="wide">2 · A wider cable</button> Diameter 6 µm: the cytoplasm passes more current on, and the change spreads farther.</li>
-    <li><button class="chip" data-sptry="leaky">3 · A leakier membrane</button> More leak: the change dies away sooner along the row, and every patch charges faster.</li>
-    <li><button class="chip" data-sptry="syn">4 · Near and far inputs</button> The same input at 50, 300 and 550 µm from the cell body: the farther out it goes in, the smaller, later and slower it arrives.</li>
-  </ol>
-</section>
 
 <h2 class="pagesec" id="theory-section">Theory</h2>
 <details class="fullderiv primer">
@@ -1643,6 +1611,10 @@ function chipGroup(attr, onPick) {
 <script src="floatbar.js"></script>
 <script src="cards/passive_space.js"></script>
 <script src="flashcards.js"></script>
+<script src="quizzes/passive_space.js"></script>
+<script src="lessonquiz.js"></script>
+<script src="quests/passive_space.js"></script>
+<script src="lessonquest.js"></script>
 <script src="sliders.js"></script>
 <script src="feedback.js" data-kind="lesson"></script>
 </body>
