@@ -1,0 +1,45 @@
+{
+ "guide": "experiment.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "The 1700 is set to ×1,000, but the channel’s gain in Newt still says ×100. A spike that is really 0.2 mV at the electrodes shows in Newt as how big?",
+   "num": 2,
+   "tol": 0.05,
+   "unit": "mV",
+   "see": "record",
+   "why": "The amplifier sends 0.2 mV × 1,000 = 0.2 V to the digitizer. Newt divides by the gain it was given: 0.2 V ÷ 100 = 2 mV, ten times too big. Every measurement is off by the same factor."
+  },
+  {
+   "id": "q2",
+   "q": "Why does a nerve shock go through a stimulus isolator instead of straight from ao0 to the stimulating electrodes?",
+   "a": [
+    "ao0 can only make positive voltages",
+    "The isolator’s current goes out one stimulating electrode and back the other, not through the ground the recording shares",
+    "The isolator makes the stimulus start sooner",
+    "Newt can’t record a stimulus sent straight from ao0"
+   ],
+   "ok": 1,
+   "see": "stimulate",
+   "why": "ao0 shares its ground with the inputs, so its current would flow back through the recording and swamp it. The isolator’s output is connected to nothing else, which keeps the artifact small and the current known."
+  },
+  {
+   "id": "q3",
+   "q": "Your isolator gives 10 µA per volt. To shock the nerve with 35 µA, what level do you set on the stimulator, in volts?",
+   "num": 3.5,
+   "tol": 0.01,
+   "unit": "V",
+   "see": "stimulate",
+   "why": "35 µA ÷ 10 µA per volt = 3.5 V. With Setup › Stimulus units set to that scale, the stimulator shows the level as 35 µA instead."
+  },
+  {
+   "id": "q4",
+   "q": "A bristle’s response peaks 6 ms after the command steps on ao0. The piezo’s position output shows it got halfway to the bristle 2 ms after the command. How long did the receptor itself take, from the bristle moving to the peak?",
+   "num": 4,
+   "tol": 0.05,
+   "unit": "ms",
+   "see": "timing",
+   "why": "6 ms − 2 ms = 4 ms. Timed from the command, the piezo’s 2 ms would be counted as the receptor’s. Recording the actuator’s real output lets you time from it."
+  }
+ ]
+}
