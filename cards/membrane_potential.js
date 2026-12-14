@@ -1,6 +1,9 @@
 /* Flashcards for membrane_potential.html (see flashcards.js). Each card: an id that never changes (what a
 student has marked "Got it" is saved under it), a question q and an answer a, both HTML. Symbols take real
-subscripts: V<sub>m</sub>, E<sub>K</sub>. */
+subscripts: V<sub>m</sub>, E<sub>K</sub>.
+
+advanced is a second deck, "The math": the same ideas as equations, written in TeX (\( \) inline, \[ \] display)
+for MathJax, inside String.raw so backslashes stay single. */
 window.FLASHCARDS = {
   deck: 'membrane_potential',
   title: 'Membrane potential',
@@ -53,5 +56,80 @@ window.FLASHCARDS = {
       a: 'E<sub>K</sub> becomes less negative, because the K<sup>+</sup> gradient is smaller. The resting potential follows it: cells depolarize.' },
     { id: 'gna', q: 'Na<sup>+</sup> channels open, so g<sub>Na</sub> rises. Which way does V<sub>m</sub> move?',
       a: 'Toward E<sub>Na</sub> (+60 mV): the cell depolarizes. Na<sup>+</sup> now has more weight in the average.' }
-  ]
+  ],
+  advanced: {
+    deck: 'membrane_potential_math',
+    title: 'Membrane potential: the math',
+    cards: [
+      { id: 'nernstderive', q: String.raw`Derive the Nernst potential from the condition that an ion is at equilibrium across the membrane.`,
+        a: String.raw`At equilibrium the electrochemical potential \(\mu = RT\ln c + zF\phi\) is the same on both sides:
+\[ RT\ln[S]_i + z_sF\phi_i = RT\ln[S]_o + z_sF\phi_o \]
+Solve for \(E_s = \phi_i - \phi_o\):
+\[ E_s = \frac{RT}{z_sF}\ln\frac{[S]_o}{[S]_i} \]` },
+      { id: 'rtf', q: String.raw`Where does the “61.5 mV” in \(E_s = \frac{61.5\ \text{mV}}{z_s}\log_{10}\frac{[S]_o}{[S]_i}\) come from?`,
+        a: String.raw`\[ \frac{RT}{F} = \frac{(8.314)(310\ \text{K})}{96{,}485} \approx 26.7\ \text{mV at } 37\,^\circ\text{C} \]
+Switching \(\ln\) to \(\log_{10}\) multiplies by \(\ln 10 \approx 2.303\): \(26.7 \times 2.303 \approx 61.5\) mV. (At 25 °C, \(RT/F \approx 25.7\) mV and the factor is 59 mV.)` },
+      { id: 'eca', q: String.raw`\([\text{Ca}^{2+}]_o = 2\) mM, \([\text{Ca}^{2+}]_i = 100\) nM. Find \(E_\text{Ca}\).`,
+        a: String.raw`\[ E_\text{Ca} = \frac{61.5}{2}\log_{10}\frac{2\times10^{-3}}{10^{-7}} = 30.8 \times 4.30 \approx +132\ \text{mV} \]
+\(z = 2\) halves the slope, but the 20,000-fold gradient more than makes up for it.` },
+      { id: 'ecl', q: String.raw`\([\text{Cl}^-]_o = 110\) mM, \([\text{Cl}^-]_i = 10\) mM. Find \(E_\text{Cl}\), and say what \(z = -1\) does.`,
+        a: String.raw`\[ E_\text{Cl} = \frac{61.5}{-1}\log_{10}\frac{110}{10} = -61.5 \times 1.04 \approx -64\ \text{mV} \]
+The negative \(z\) flips the sign: an anion concentrated extracellularly is held back by a <em>negative</em> intracellular voltage.` },
+      { id: 'np', q: String.raw`Write the Nernst–Planck flux and name its two terms.`,
+        a: String.raw`\[ J_s = -D_s\left(\frac{dc_s}{dx} + \frac{z_sF}{RT}\,c_s\,\frac{d\phi}{dx}\right) \]
+First term: diffusion (Fick's law). Second: drift of charge in the field. Setting \(J_s = 0\) and integrating gives the Boltzmann distribution \(c_s \propto e^{-z_sF\phi/RT}\), and so the Nernst potential.` },
+      { id: 'ghk', q: String.raw`Write the GHK voltage equation for K<sup>+</sup>, Na<sup>+</sup> and Cl<sup>−</sup>.`,
+        a: String.raw`\[ V_m = \frac{RT}{F}\ln\frac{P_\text{K}[\text{K}]_o + P_\text{Na}[\text{Na}]_o + P_\text{Cl}[\text{Cl}]_i}{P_\text{K}[\text{K}]_i + P_\text{Na}[\text{Na}]_i + P_\text{Cl}[\text{Cl}]_o} \]
+It comes from setting the total current \(\sum_s z_s J_s = 0\), with each \(J_s\) from Nernst–Planck in a constant field.` },
+      { id: 'ghkcalc', q: String.raw`\(P_\text{K} : P_\text{Na} : P_\text{Cl} = 1 : 0.05 : 0.45\). K<sup>+</sup> 5 / 140, Na<sup>+</sup> 145 / 15, Cl<sup>−</sup> 110 / 10 mM (extracellular / intracellular). Find \(V_m\) at 37 °C.`,
+        a: String.raw`\[ V_m = 26.7\ln\frac{5 + 0.05(145) + 0.45(10)}{140 + 0.05(15) + 0.45(110)} = 26.7\ln\frac{16.75}{190.25} \]
+\[ = 26.7 \times (-2.43) \approx -65\ \text{mV} \]` },
+      { id: 'ghklimit', q: String.raw`Show that GHK reduces to the Nernst equation when only one ion can cross.`,
+        a: String.raw`Let \(P_\text{Na}, P_\text{Cl} \to 0\). \(P_\text{K}\) cancels top and bottom:
+\[ V_m = \frac{RT}{F}\ln\frac{[\text{K}]_o}{[\text{K}]_i} = E_\text{K} \]` },
+      { id: 'chordderive', q: String.raw`Derive the chord conductance equation from Ohm's law for each ion.`,
+        a: String.raw`Each current is \(I_s = g_s(V_m - E_s)\). At steady state \(C_m\,dV_m/dt = 0\), so they sum to zero:
+\[ \sum_s g_s(V_m - E_s) = 0 \;\Rightarrow\; V_m = \frac{\sum_s g_sE_s}{\sum_s g_s} \]
+A conductance-weighted average of the \(E_s\).` },
+      { id: 'dvdek', q: String.raw`\(E_\text{K}\) shifts by \(\Delta E_\text{K}\), conductances unchanged. How far does \(V_m\) move?`,
+        a: String.raw`Differentiate the chord equation:
+\[ \Delta V_m = \frac{g_\text{K}}{\sum_s g_s}\,\Delta E_\text{K} \]
+With \(g_\text{K}\) 90% of the total, \(V_m\) follows \(E_\text{K}\) 90% of the way.` },
+      { id: 'hyperkcalc', q: String.raw`\([\text{K}]_o\) doubles from 5 to 10 mM. How much does \(E_\text{K}\) change?`,
+        a: String.raw`\[ \Delta E_\text{K} = 61.5\log_{10}2 \approx +18.5\ \text{mV} \]
+Only the ratio matters: any doubling of \([\text{K}]_o\) gives the same shift, and a tenfold change gives 61.5 mV.` },
+      { id: 'ghkcurrent', q: String.raw`Write the GHK current equation. When is the ion's I–V curve a straight line?`,
+        a: String.raw`\[ I_s = P_s\,\frac{z_s^2F^2V_m}{RT}\;\frac{[S]_i - [S]_o\,e^{-z_sFV_m/RT}}{1 - e^{-z_sFV_m/RT}} \]
+It is linear only when \([S]_i = [S]_o\). Otherwise it bends (rectifies): more current flows toward the low-concentration side. Ohm's law \(I = g(V - E)\) is the straight-line approximation near \(E_s\).` },
+      { id: 'qcvcalc', q: String.raw`How many monovalent ions per cm² must cross to charge a 1 µF/cm² membrane to −70 mV?`,
+        a: String.raw`\[ Q = C_mV_m = (10^{-6})(0.07) = 7\times10^{-8}\ \text{C/cm}^2 \]
+\[ \frac{7\times10^{-8}}{1.6\times10^{-19}} \approx 4.4\times10^{11}\ \text{ions/cm}^2 \]` },
+      { id: 'fraction', q: String.raw`For a spherical cell 30 µm across with 140 mM K<sup>+</sup>, what fraction of its K<sup>+</sup> is needed to charge the membrane to −70 mV?`,
+        a: String.raw`Area \(4\pi r^2 = 2.8\times10^{-5}\) cm², so \(4.4\times10^{11} \times 2.8\times10^{-5} \approx 1.2\times10^{7}\) ions.<br>
+Volume \(\tfrac43\pi r^3 = 1.4\times10^{-11}\) L, holding \(0.14 \times 1.4\times10^{-11} \times 6\times10^{23} \approx 1.2\times10^{12}\) K<sup>+</sup>.<br>
+Fraction \(\approx 10^{-5}\): one in 100,000.` },
+      { id: 'parallelplate', q: String.raw`Estimate \(C_m\) for a 4 nm hydrocarbon core with \(\varepsilon_r \approx 2\).`,
+        a: String.raw`\[ C_m = \frac{\varepsilon_r\varepsilon_0}{d} = \frac{2(8.85\times10^{-12})}{4\times10^{-9}} \approx 4.4\times10^{-3}\ \text{F/m}^2 \]
+\(1\ \text{F/m}^2 = 100\ \mu\text{F/cm}^2\), so \(C_m \approx 0.44\ \mu\text{F/cm}^2\), the same order as the measured 1 µF/cm².` },
+      { id: 'debye', q: String.raw`Write the Debye length and estimate it for 150 mM NaCl at 37 °C.`,
+        a: String.raw`\[ \lambda_D = \sqrt{\frac{\varepsilon_w RT}{F^2\sum_s z_s^2c_s^\infty}} \]
+\(\varepsilon_w = 80\varepsilon_0 = 7.1\times10^{-10}\) F/m, \(\sum z^2c = 300\) mol/m³:
+\[ \lambda_D = \sqrt{\frac{(7.1\times10^{-10})(2577)}{(9.3\times10^{9})(300)}} \approx 0.8\ \text{nm} \]` },
+      { id: 'tau', q: String.raw`A current step is applied to a passive membrane. Solve for \(V_m(t)\).`,
+        a: String.raw`\[ C_m\frac{dV_m}{dt} = -g(V_m - V_\infty) \;\Rightarrow\; V_m(t) = V_\infty + (V_0 - V_\infty)\,e^{-t/\tau} \]
+with \(\tau = C_m/g = R_mC_m\). For \(R_m = 10\ \text{k}\Omega\,\text{cm}^2\) and \(C_m = 1\ \mu\text{F/cm}^2\), \(\tau = 10\) ms.` },
+      { id: 'capcurrent', q: String.raw`During an action potential upstroke \(dV_m/dt \approx 100\) V/s. What capacitive current density does that take?`,
+        a: String.raw`\[ I_C = C_m\frac{dV_m}{dt} = (10^{-6}\ \text{F/cm}^2)(100\ \text{V/s}) = 100\ \mu\text{A/cm}^2 \]
+Na<sup>+</sup> current has to supply at least this much.` },
+      { id: 'pumpghk', q: String.raw`How does the 3 Na<sup>+</sup> : 2 K<sup>+</sup> pump enter the resting voltage equation?`,
+        a: String.raw`At steady state the pump's K<sup>+</sup> and Na<sup>+</sup> fluxes balance the leaks, in the ratio \(r = 3/2\) (Mullins–Noda):
+\[ V_m = \frac{RT}{F}\ln\frac{rP_\text{K}[\text{K}]_o + P_\text{Na}[\text{Na}]_o}{rP_\text{K}[\text{K}]_i + P_\text{Na}[\text{Na}]_i} \]
+With \(P_\text{Na}/P_\text{K} = 0.05\) and the concentrations above: −71 mV with the pump against −65 mV for \(r = 1\), so the pump adds about −6 mV directly.` },
+      { id: 'pumpenergy', q: String.raw`At \(V_m = -70\) mV, \(E_\text{Na} = +60\), \(E_\text{K} = -90\) mV, how much free energy does one pump cycle need? Is one ATP (~55 kJ/mol) enough?`,
+        a: String.raw`Pushing an ion against its electrochemical gradient costs \(|z_sF(V_m - E_s)|\) per mole:
+\[ 3F(E_\text{Na} - V_m) + 2F(V_m - E_\text{K}) = 3F(0.13) + 2F(0.02) \]
+\[ \approx 37.6 + 3.9 = 41.5\ \text{kJ/mol} \]
+Yes, with about 14 kJ/mol to spare.` }
+    ]
+  }
 };

@@ -8,11 +8,20 @@ The cards file sets window.FLASHCARDS = { deck, title, cards: [{ id, q, a }] }; 
 
 Click the card (or press Space) to turn it over, then mark it "Got it" or "Again". "Again" sends the card to
 the back of the pile, so it comes round once more; "Got it" takes it out. The cards a student has got are
-kept in the browser (localStorage, by deck and card id), so the pile is the same after a reload. */
+kept in the browser (localStorage, by deck and card id), so the pile is the same after a reload.
+
+A cards file may add a second deck, FLASHCARDS.advanced = { deck, title, cards }: the same ideas as real math.
+The panel then shows a Basics / Math switch; each deck keeps its own pile, and the last one chosen is remembered.
+Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the page has it. */
 (() => {
-  const data = window.FLASHCARDS;
-  if (!data || !data.cards || !data.cards.length) return;
-  const KEY = 'flashcards:' + data.deck;
+  const base = window.FLASHCARDS;
+  if (!base || !base.cards || !base.cards.length) return;
+  const decks = [{ label: 'Basics', deck: base.deck, title: base.title, cards: base.cards }];
+  if (base.advanced && base.advanced.cards && base.advanced.cards.length) decks.push({ label: 'Math', ...base.advanced });
+  const PICK = 'flashcards-pick:' + base.deck;
+  let which = 0;
+  try { which = Math.min(decks.length - 1, Math.max(0, +localStorage.getItem(PICK) || 0)); } catch (e) { /* no storage */ }
+  let data, KEY;
 
   const css = document.createElement('style');
   css.textContent = `
@@ -39,16 +48,27 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
     .fc-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
     .fc-foot button{padding:0;font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline}
     .fc-done{margin:auto;text-align:center}
+    .fc-panel.fc-wide{width:min(520px,calc(100vw - 32px))}
+    .fc-decks{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .fc-decks button{flex:1;padding:5px 8px;font:500 12px var(--font-body);color:var(--ink);background:var(--surface);border:0;cursor:pointer}
+    .fc-decks button+button{border-left:1px solid var(--line)}
+    .fc-decks button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+    .fc-card mjx-container[display=true]{margin:.4em 0 !important;overflow-x:auto;overflow-y:hidden}
     .fc-panel[hidden],.fc-row[hidden]{display:none}
     @media print{.fc-open,.fc-panel{display:none}}`;
   document.head.appendChild(css);
 
-  // the cards already got, by id
-  let got = new Set();
-  try { got = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* no storage: start fresh */ }
+  // the cards already got, by id (per deck)
+  let got = new Set(), total = 0;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...got])); } catch (e) { /* ignore */ } };
+  function load(i) {
+    which = i; data = decks[i]; KEY = 'flashcards:' + data.deck; total = data.cards.length;
+    got = new Set();
+    try { got = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { /* no storage: start fresh */ }
+    try { localStorage.setItem(PICK, String(i)); } catch (e) { /* ignore */ }
+  }
+  load(which);
 
-  const total = data.cards.length;
   let pile = [], flipped = false;
   const deal = () => { pile = data.cards.filter(c => !got.has(c.id)); flipped = false; };
   const shuffle = () => {
@@ -60,9 +80,10 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
   open.type = 'button'; open.className = 'fc-open'; open.setAttribute('aria-expanded', 'false'); open.setAttribute('aria-controls', 'fcPanel');
   open.innerHTML = 'Flashcards <span class="fc-n"></span>';
   const panel = document.createElement('section');
-  panel.className = 'fc-panel'; panel.id = 'fcPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Flashcards: ' + data.title);
+  panel.className = 'fc-panel'; panel.id = 'fcPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Flashcards: ' + base.title);
   panel.innerHTML = `
     <div class="fc-head"><b></b><span class="fc-count"></span></div>
+    ${decks.length > 1 ? '<div class="fc-decks" role="group" aria-label="Deck">' + decks.map((d, i) => '<button type="button" data-i="' + i + '">' + d.label + '</button>').join('') + '</div>' : ''}
     <div class="fc-bar"><i></i></div>
     <button type="button" class="fc-card" aria-live="polite"></button>
     <div class="fc-row">
@@ -72,10 +93,16 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
     <div class="fc-foot"><span class="fc-hint"></span><span><button type="button" class="fc-shuffle">Shuffle</button> · <button type="button" class="fc-restart">Start over</button></span></div>`;
   document.body.append(open, panel);
   const $ = s => panel.querySelector(s);
-  $('.fc-head b').textContent = data.title;
+  // MathJax: forget the old card's equations before replacing it, then typeset the new one
+  const untypeset = el => { const M = window.MathJax; if (M && M.typesetClear) M.typesetClear([el]); };
+  const typeset = el => { const M = window.MathJax; if (M && M.typesetPromise) M.typesetPromise([el]).catch(() => {}); };
 
   function show() {
     const done = total - pile.length, card = pile[0], el = $('.fc-card');
+    untypeset(el);
+    $('.fc-head b').textContent = data.title;
+    panel.classList.toggle('fc-wide', which > 0);  // the math deck's display equations need the room
+    panel.querySelectorAll('.fc-decks button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.i === which)));
     open.querySelector('.fc-n').textContent = done + '/' + total;
     $('.fc-count').textContent = done + ' of ' + total + ' got';
     $('.fc-bar i').style.width = (100 * done / total) + '%';
@@ -90,6 +117,7 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
     }
     el.innerHTML = '<span class="fc-side">' + (flipped ? 'Answer' : 'Question') + '</span><div class="fc-text">' + (flipped ? card.a : card.q) + '</div>';
     el.scrollTop = 0;
+    typeset(el);
     $('.fc-hint').textContent = flipped ? 'Did you know it?' : 'Click the card to turn it over';
   }
   function mark(known) {
@@ -101,6 +129,9 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
   $('.fc-card').addEventListener('click', () => { flipped = !flipped; show(); });
   $('.fc-again').addEventListener('click', () => { mark(false); $('.fc-card').focus(); });
   $('.fc-got').addEventListener('click', () => { mark(true); $('.fc-card').focus(); });
+  panel.querySelectorAll('.fc-decks button').forEach(b => b.addEventListener('click', () => {
+    if (+b.dataset.i !== which) { load(+b.dataset.i); deal(); show(); }
+  }));
   $('.fc-shuffle').addEventListener('click', () => { shuffle(); show(); });
   $('.fc-restart').addEventListener('click', () => { got.clear(); save(); deal(); show(); });
   function toggle(on) {
