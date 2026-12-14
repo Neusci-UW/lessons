@@ -154,6 +154,15 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .panel.wide fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 28px;align-items:start}
 .sgroup{display:flex;flex-direction:column;gap:10px}.sgroup[hidden]{display:none}
 .panel.wide legend{grid-column:1/-1}
+/* Settings, in the floating bar's tray (floatbar.js): the circuit's sliders, in columns */
+.floatbar .floattray{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;align-items:start}
+.floattray .defaultsrow{grid-column:1/-1}
+@media (max-width:640px){.floatbar .floattray{grid-template-columns:minmax(0,1fr)}}
+.floattray .row{grid-template-columns:88px minmax(0,1fr) 92px;gap:8px}
+.floattray .row input[type=range]{width:100%}
+/* the numbers under a simulation, side by side */
+.panel.readout .vbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 32px;align-items:center}
+.panel.readout .vbox .sect-title{grid-column:1/-1}
 @media (max-width:820px){.panel.wide{grid-template-columns:1fr}}
 .vbox{display:flex;flex-direction:column;gap:2px}
 .vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -216,6 +225,56 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </head>
 <body>
 <div class="floatbar" role="group" aria-label="Circuit">
+  <div class="floattray" id="lSettings" aria-label="Settings" hidden>
+  <fieldset>
+    <legend class="sect-title">1 · The circuit</legend>
+    <div class="sgroup" data-lfor="inj">
+      <div class="row wide2"><label for="lI">I injected</label><input type="range" id="lI" min="-40" max="60" step="1" value="20"><output id="lIo" for="lI"></output></div>
+    </div>
+    <div class="sgroup" data-lfor="g" hidden>
+      <div class="row wide2"><label for="lGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="lGNa" min="0.1" max="5" step="0.1" value="0.7"><output id="lGNao" for="lGNa"></output>
+        <span class="hint">patch 1's Na⁺ channels, when the switch is on; E<sub>Na</sub> = +60 mV, E<sub>K</sub> = −86 mV</span></div>
+    </div>
+    <div class="sgroup" data-lfor="bat" hidden>
+      <div class="row wide2"><label for="lR1">R<sub>1</sub></label><input type="range" id="lR1" min="0.2" max="10" step="0.1" value="1.4"><output id="lR1o" for="lR1"></output>
+        <span class="hint">battery 1 is connected to patch 1 only while the switch is closed</span></div>
+      <div class="row wide2"><label for="lE1">E<sub>1</sub></label><input type="range" id="lE1" min="-100" max="100" step="1" value="60"><output id="lE1o" for="lE1"></output></div>
+      <div class="row wide2"><label for="lR2">R<sub>2</sub></label><input type="range" id="lR2" min="0.2" max="10" step="0.1" value="2"><output id="lR2o" for="lR2"></output>
+        <span class="hint">in every patch: its membrane's resistance, with battery 2</span></div>
+      <div class="row wide2"><label for="lE2">E<sub>2</sub></label><input type="range" id="lE2" min="-100" max="100" step="1" value="-86"><output id="lE2o" for="lE2"></output></div>
+    </div>
+    <div class="sgroup" data-lfor="full" hidden>
+      <div class="row wide2"><label for="lMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="lMix" min="0" max="10" step="0.1" value="0.7"><output id="lMixo" for="lMix"></output>
+        <span class="hint">patch 1's mixed channels, open while the switch is closed: half the conductance passes Na⁺, half K⁺</span></div>
+      <div class="row wide2"><label for="lFNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="lFNa" min="0" max="1" step="0.01" value="0.03"><output id="lFNao" for="lFNa"></output></div>
+      <div class="row wide2"><label for="lFK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="lFK" min="0.05" max="3" step="0.05" value="0.5"><output id="lFKo" for="lFK"></output></div>
+      <div class="row wide2"><label for="lFCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="lFCl" min="0" max="1" step="0.01" value="0.1"><output id="lFClo" for="lFCl"></output>
+        <span class="hint">in every patch, always open; E<sub>Na</sub> +60, E<sub>K</sub> −86, E<sub>Cl</sub> −70 mV</span></div>
+    </div>
+    <div class="sgroup">
+      <span class="gtitle">The cable</span>
+      <div class="row wide2"><label for="lD">Diameter</label><input type="range" id="lD" min="0.3" max="10" step="0.1" value="1.5"><output id="lDo" for="lD"></output>
+        <span class="hint">a thin dendrite is about 1 µm; a big axon 10 µm or more</span></div>
+      <div class="row wide2"><label for="lRi"><i class="dot" style="background:var(--accent)"></i>Cytoplasm</label><input type="range" id="lRi" min="35" max="400" step="5" value="150"><output id="lRio" for="lRi"></output>
+        <span class="hint">its resistivity: the resistance of a 1 cm cube of it</span></div>
+      <div class="row wide2" data-lfor="inj g"><label for="lGm"><i class="dot k"></i>Membrane leak g<sub>m</sub></label><input type="range" id="lGm" min="0.05" max="3" step="0.05" value="0.5"><output id="lGmo" for="lGm"></output></div>
+      <div class="row wide2"><label for="lC">C</label><input type="range" id="lC" min="0.3" max="3" step="0.1" value="1"><output id="lCo" for="lC"></output></div>
+      <div class="row wide2"><label for="lN">Patches</label><input type="range" id="lN" min="2" max="10" step="1" value="6"><output id="lNo" for="lN"></output></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="sect-title">2 · The input, near or far</legend>
+    <div class="sgroup">
+      <div class="row wide2"><label for="sI"><i class="dot" style="background:var(--accent)"></i>Current</label><input type="range" id="sI" min="10" max="200" step="5" value="50"><output id="sIo" for="sI"></output>
+        <span class="hint">into the dendrite where the input is: the EPSP's peak, or the pulse's height</span></div>
+      <div class="row wide2" data-sfor="pulse"><label for="sDur">Pulse length</label><input type="range" id="sDur" min="0.5" max="25" step="0.5" value="10"><output id="sDuro" for="sDur"></output>
+        <span class="hint">a steady current, on from 1 ms for this long</span></div>
+      <div class="row wide2" data-sfor="epsp" hidden><label for="sTau">Its time course</label><input type="range" id="sTau" min="0.2" max="5" step="0.1" value="0.5"><output id="sTauo" for="sTau"></output>
+        <span class="hint">time to its peak: fast like AMPA receptors, slower like NMDA</span></div>
+    </div>
+    <p class="caption">The dendrite's diameter, cytoplasm, resting leak and C are the circuit's, set above, in whichever of its circuits is chosen.</p>
+  </fieldset>
+  </div>
   <button type="button" data-copy="lSwitch"></button>
   <button type="button" data-copy="lPlay"></button>
   <label for="fSpeedFloat" class="runlab">Speed</label>
@@ -248,6 +307,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="tabs" role="tablist" aria-label="Circuit">
       <button type="button" role="tab" id="tab-circ" aria-controls="pane-circ" aria-selected="true">Circuit</button>
       <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-circhow" aria-controls="pane-circhow" aria-selected="false" tabindex="-1">How it works</button>
+      <button type="button" role="tab" id="tab-circnotes" aria-controls="pane-circnotes" aria-selected="false" tabindex="-1">Caveats</button>
       <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
@@ -307,6 +368,27 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Membrane currents over time:</b> the current through each patch's membrane, outward positive, one line per patch, coloured as on the voltage chart. The buttons choose which: each ion's channels (leak and switched together), each branch in the two-battery circuit, or the capacitor's current, I<sub>C</sub>. Patch 1's switched current flows only there; further along, only the leaks and the capacitor carry current, smaller and later.</li>
         <li><b>Over space:</b> every kind of membrane current along the row at this moment, one line each, against distance from patch 1. While the switch is on and the row settles, the capacitor's current I<sub>C</sub> spreads along the row and dies away; once settled, it is zero everywhere and the ions' currents balance the current arriving along the cytoplasm.</li>
         <li><b>V–I:</b> each time the whole row settles, one point per patch, coloured as on the voltage chart (pale: switch off). <b>I into patch 1</b> plots each patch's settled voltage against the current injected into patch 1: the slopes are resistances, largest at patch 1 and smaller farther along. The other buttons plot each patch's own current of one kind (an ion's channels, a branch, or <b>Total I</b>, all its channels) against its own voltage; the dashed line marks where that kind's current is zero: an ion's equilibrium potential, or a branch's battery. V–I puts the current across, I–V the voltage.</li>
+        <li><b>Components:</b> each part's slider is in Settings, the gear in the bar at the bottom right: the input to patch 1 for the circuit chosen, then the cable. The switch, Pause and Speed are in the same bar.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circhow" aria-labelledby="tab-circhow" hidden>
+      <ul>
+        <li><b>Lesson 3's patch, several times over:</b> each patch has its own capacitor and channels and follows lesson 3's rule: whatever current is left over charges its capacitor, C dV/dt = I<sub>C</sub>.</li>
+        <li><b>Two more branches:</b> the cytoplasm joins each patch to the one on either side. By Ohm's law the current along it is the difference between the two patches' voltages times g<sub>c</sub>, the cytoplasm's conductance between them.</li>
+        <li><b>g<sub>c</sub> comes from the cable's size:</b> a wider tube or a less resistive cytoplasm passes more current on. The patches are 50 µm apart.</li>
+        <li><b>All together:</b> every patch depends on its neighbours, so the whole row is solved at once at each step.</li>
+        <li><b>Sealed ends:</b> no current leaves through either end of the row. Charge that reaches the last patch can only stay on its capacitor or leak out through its membrane.</li>
+        <li><b>The membrane slice</b> under the circuit is drawn from the same numbers: ions pass through each patch's channels at the rate of its currents, and along the cytoplasm between patches.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circnotes" aria-labelledby="tab-circnotes" hidden>
+      <ul>
+        <li>A few patches stand in for a smooth cable. The row follows a smooth cable closely while λ is several patches long; make the cable thin and leaky, so λ is about a patch or less, and the steps show.</li>
+        <li>The row is short, at most ten patches, and sealed at its ends, so it holds a little more voltage near the far end than a long cable would (the dashed and dotted lines on the Voltage along the row chart).</li>
+        <li>Every channel here is a leak that never opens or closes. Real dendrites and axons also have voltage-gated channels, which can boost a signal on its way or cut it short (the action potential lesson).</li>
+        <li>One straight tube of one width. Real dendrites branch and taper, and at each branch the current divides.</li>
+        <li>The extracellular side is one wire at one voltage. That is close to true in a dish of saline; in packed tissue the extracellular fluid has some resistance, and the small voltages across it are what an extracellular electrode records.</li>
+        <li>Dots are moving positive charge, as in lesson 3, not single ions, and the membrane slice is a cartoon.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
@@ -320,7 +402,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </ul>
     </div>
   </section>
-  <aside class="card panel wide">
+  <aside class="card panel readout">
     <div class="vbox">
       <span class="sect-title">Along the row</span>
       <span class="vnum" id="lLam">—</span>
@@ -330,42 +412,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="vrow"><span>the last patch's change, as a share of patch 1's</span><b id="lFrac">—</b></div>
       <div class="vrow"><span>the cytoplasm's conductance between two patches, g<sub>c</sub>, per cm² of membrane</span><b id="lGc">—</b></div>
     </div>
-    <fieldset>
-      <legend class="sect-title">Components</legend>
-      <div class="sgroup" data-lfor="inj">
-        <div class="row wide2"><label for="lI">I injected</label><input type="range" id="lI" min="-40" max="60" step="1" value="20"><output id="lIo" for="lI"></output></div>
-      </div>
-      <div class="sgroup" data-lfor="g" hidden>
-        <div class="row wide2"><label for="lGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="lGNa" min="0.1" max="5" step="0.1" value="0.7"><output id="lGNao" for="lGNa"></output>
-          <span class="hint">patch 1's Na⁺ channels, when the switch is on; E<sub>Na</sub> = +60 mV, E<sub>K</sub> = −86 mV</span></div>
-      </div>
-      <div class="sgroup" data-lfor="bat" hidden>
-        <div class="row wide2"><label for="lR1">R<sub>1</sub></label><input type="range" id="lR1" min="0.2" max="10" step="0.1" value="1.4"><output id="lR1o" for="lR1"></output>
-          <span class="hint">battery 1 is connected to patch 1 only while the switch is closed</span></div>
-        <div class="row wide2"><label for="lE1">E<sub>1</sub></label><input type="range" id="lE1" min="-100" max="100" step="1" value="60"><output id="lE1o" for="lE1"></output></div>
-        <div class="row wide2"><label for="lR2">R<sub>2</sub></label><input type="range" id="lR2" min="0.2" max="10" step="0.1" value="2"><output id="lR2o" for="lR2"></output>
-          <span class="hint">in every patch: its membrane's resistance, with battery 2</span></div>
-        <div class="row wide2"><label for="lE2">E<sub>2</sub></label><input type="range" id="lE2" min="-100" max="100" step="1" value="-86"><output id="lE2o" for="lE2"></output></div>
-      </div>
-      <div class="sgroup" data-lfor="full" hidden>
-        <div class="row wide2"><label for="lMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="lMix" min="0" max="10" step="0.1" value="0.7"><output id="lMixo" for="lMix"></output>
-          <span class="hint">patch 1's mixed channels, open while the switch is closed: half the conductance passes Na⁺, half K⁺</span></div>
-        <div class="row wide2"><label for="lFNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="lFNa" min="0" max="1" step="0.01" value="0.03"><output id="lFNao" for="lFNa"></output></div>
-        <div class="row wide2"><label for="lFK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="lFK" min="0.05" max="3" step="0.05" value="0.5"><output id="lFKo" for="lFK"></output></div>
-        <div class="row wide2"><label for="lFCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="lFCl" min="0" max="1" step="0.01" value="0.1"><output id="lFClo" for="lFCl"></output>
-          <span class="hint">in every patch, always open; E<sub>Na</sub> +60, E<sub>K</sub> −86, E<sub>Cl</sub> −70 mV</span></div>
-      </div>
-      <div class="sgroup">
-        <span class="gtitle">The cable</span>
-        <div class="row wide2"><label for="lD">Diameter</label><input type="range" id="lD" min="0.3" max="10" step="0.1" value="1.5"><output id="lDo" for="lD"></output>
-          <span class="hint">a thin dendrite is about 1 µm; a big axon 10 µm or more</span></div>
-        <div class="row wide2"><label for="lRi"><i class="dot" style="background:var(--accent)"></i>Cytoplasm</label><input type="range" id="lRi" min="35" max="400" step="5" value="150"><output id="lRio" for="lRi"></output>
-          <span class="hint">its resistivity: the resistance of a 1 cm cube of it</span></div>
-        <div class="row wide2" data-lfor="inj g"><label for="lGm"><i class="dot k"></i>Membrane leak g<sub>m</sub></label><input type="range" id="lGm" min="0.05" max="3" step="0.05" value="0.5"><output id="lGmo" for="lGm"></output></div>
-        <div class="row wide2"><label for="lC">C</label><input type="range" id="lC" min="0.3" max="3" step="0.1" value="1"><output id="lCo" for="lC"></output></div>
-        <div class="row wide2"><label for="lN">Patches</label><input type="range" id="lN" min="2" max="10" step="1" value="6"><output id="lNo" for="lN"></output></div>
-      </div>
-    </fieldset>
   </aside>
 </div>
 
@@ -376,6 +422,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="tabs" role="tablist" aria-label="Synapse on a dendrite">
       <button type="button" role="tab" id="tab-syn" aria-controls="pane-syn" aria-selected="true">Dendrite</button>
       <button type="button" role="tab" id="tab-synhelp" aria-controls="pane-synhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-synhow" aria-controls="pane-synhow" aria-selected="false" tabindex="-1">How it works</button>
+      <button type="button" role="tab" id="tab-synnotes" aria-controls="pane-synnotes" aria-selected="false" tabindex="-1">Caveats</button>
       <button type="button" role="tab" id="tab-synlook" aria-controls="pane-synlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-syn" aria-labelledby="tab-syn">
@@ -419,6 +467,24 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Left chart:</b> the change in voltage at the cell body after each Fire, one trace per distance, coloured from red (close) to blue (far). Tick <b>each scaled to its own peak</b> to stretch every trace to the same height and compare their shapes alone.</li>
         <li><b>Middle chart:</b> the last input only: the voltage where it went in (dashed) and at the cell body (solid), on the same scale.</li>
         <li><b>Right chart:</b> one point per input, at its distance from the cell body: <b>Peak</b>, the largest change in voltage at the cell body, or <b>Rise time</b>, how long that change takes to climb from 10% to 90% of its peak. Points with the same current (the pulse's height or the EPSP's peak) are joined into one line, coloured from blue (smallest) to red (largest). Sweep the current and the distance to draw a line for each current.</li>
+        <li><b>The input's size and timing</b> are in Settings, the gear in the bar at the bottom right, under the circuit's sliders.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-synhow" aria-labelledby="tab-synhow" hidden>
+      <ul>
+        <li><b>The dendrite is the circuit's cable:</b> its diameter, cytoplasm, resting leak and C, 600 µm long. It is cut into pieces 5 µm long, so it is very nearly smooth, and sealed at its tip.</li>
+        <li><b>The cell body</b> is a sphere 20 µm across with the same membrane, joined to the dendrite's other end.</li>
+        <li><b>A synapse</b> is a current that climbs to its peak in the time set and then dies away. <b>An electrode</b> is a steady current for the length set.</li>
+        <li><b>Each input is worked out all at once,</b> 40 ms of it in steps of 0.025 ms, and then drawn.</li>
+        <li><b>Voltages are changes from rest,</b> so every trace starts at zero. Time to peak, rise time and width are measured from the trace at the cell body.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-synnotes" aria-labelledby="tab-synnotes" hidden>
+      <ul>
+        <li>The synapse here pushes in a fixed current. A real synapse opens channels, so its current shrinks as the voltage beside it climbs toward the synapse's equilibrium potential. On a thin dendrite, where that voltage is large, a real input is smaller than this one (the synapse lesson).</li>
+        <li>One dendrite on the cell body. A real cell body has several, and each one drains off some of the current that arrives, so a real input is cut down more.</li>
+        <li>The dendrite is passive, unbranched and the same width all the way, with no spines.</li>
+        <li>The recording electrode is perfect: it takes no current from the cell.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-synlook" aria-labelledby="tab-synlook" hidden>
@@ -431,7 +497,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </ul>
     </div>
   </section>
-  <aside class="card panel wide">
+  <aside class="card panel readout">
     <div class="vbox">
       <span class="sect-title">The last input, at the cell body</span>
       <span class="vnum" id="sPk">—</span>
@@ -443,18 +509,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="vrow"><span>reaching the cell body: its peak ÷ the peak where it went in</span><b id="sRatio">—</b></div>
       <div class="vrow"><span>λ of the dendrite / its length</span><b id="sLam">—</b></div>
     </div>
-    <fieldset>
-      <legend class="sect-title">The input</legend>
-      <div class="sgroup">
-        <div class="row wide2"><label for="sI"><i class="dot" style="background:var(--accent)"></i>Current</label><input type="range" id="sI" min="10" max="200" step="5" value="50"><output id="sIo" for="sI"></output>
-          <span class="hint">into the dendrite where the input is: the EPSP's peak, or the pulse's height</span></div>
-        <div class="row wide2" data-sfor="pulse"><label for="sDur">Pulse length</label><input type="range" id="sDur" min="0.5" max="25" step="0.5" value="10"><output id="sDuro" for="sDur"></output>
-          <span class="hint">a steady current, on from 1 ms for this long</span></div>
-        <div class="row wide2" data-sfor="epsp" hidden><label for="sTau">Its time course</label><input type="range" id="sTau" min="0.2" max="5" step="0.1" value="0.5"><output id="sTauo" for="sTau"></output>
-          <span class="hint">time to its peak: fast like AMPA receptors, slower like NMDA</span></div>
-      </div>
-      <p class="caption">The dendrite's diameter, cytoplasm, resting leak and C are the circuit's, set above, in whichever of its circuits is chosen.</p>
-    </fieldset>
   </aside>
 </div>
 
@@ -468,24 +522,18 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   </ol>
 </section>
 
-<section class="card units" id="units" aria-labelledby="unitsTitle">
-  <span class="sect-title" id="unitsTitle">Units</span>
-  <div class="unitcols">
-    <div>
-      <p class="unithead">Real units</p>
-      <dl class="unitlist">
-        <dt>mV, ms</dt><dd>millivolts and milliseconds, as in lesson 3.</dd>
-        <dt>µA/cm², mS/cm², µF/cm²</dt><dd>current, conductance and capacitance per cm² of membrane, as in lesson 3.</dd>
-        <dt>µm</dt><dd>micrometres, for distance along the cable and for its diameter.</dd>
-        <dt>Ω·cm</dt><dd>ohm-centimetres, for the cytoplasm's resistivity: the resistance between opposite faces of a 1 cm cube of it. Here 150 Ω·cm, about that of real cytoplasm.</dd>
-        <dt>λ</dt><dd>the length constant, in µm: how far along the cable a steady voltage change falls to 37% (1/e) of its size. (Not the same λ as lesson 1's Debye length, the thickness of the charge layers.)</dd>
-        <dt>τ</dt><dd>the time constant, in ms, as in lesson 3: C / g<sub>m</sub>.</dd>
-      </dl>
-    </div>
-  </div>
-</section>
-
 <h2 class="pagesec" id="theory-section">Theory</h2>
+<details class="fullderiv primer">
+  <summary>New to electricity? The six ideas these lessons use</summary>
+  <dl class="defs">
+    <dt>Charge</dt><dd>Ions carry electric charge: K⁺ and Na⁺ are positive, Cl⁻ is negative. Opposite charges attract and like charges repel.</dd>
+    <dt>Voltage (V)</dt><dd>A difference in electrical push between two places, a bit like a difference in height for water. Measured in millivolts (mV). The membrane potential is the intracellular side of the membrane compared with the extracellular side.</dd>
+    <dt>Current (I)</dt><dd>Charge on the move. In a cell, that means ions flowing through channels. Here, positive current means positive charge flowing out of the cell.</dd>
+    <dt>Conductance (g)</dt><dd>How easily current flows. More open channels, more conductance. Resistance is the opposite, 1/g. Ohm's law ties them together: current = conductance × the voltage pushing it.</dd>
+    <dt>Battery (E)</dt><dd>A steady source of voltage. Each ion's concentration difference across the membrane acts as one. Its voltage, the Nernst potential, is the membrane voltage at which that ion's flow stops overall: as many of its ions cross one way as the other.</dd>
+    <dt>Capacitor (C)</dt><dd>Two conducting layers held apart by a thin insulator: here, the salty fluid on each side of the oily membrane. It stores charge. To change the voltage across it you have to add or remove charge, and that takes time.</dd>
+  </dl>
+</details>
 <section class="card theory" id="cable">
   <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
   <div class="tabs" role="tablist" aria-label="Theory">
@@ -515,6 +563,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{1}{r_i}\,\frac{\partial^2 V}{\partial x^2} = \frac{V}{r_m} + c_m\,\frac{\partial V}{\partial t} \]</div>
         <p>(V measured from rest.) This is the cable equation, first worked out for the transatlantic telegraph cable and applied to nerves by Hodgkin and Rushton. Multiplying both sides by \(r_m\): \(\lambda^2\,\partial^2 V/\partial x^2 = V + \tau\,\partial V/\partial t\), with \(\lambda^2 = r_m/r_i\) and \(\tau = r_m c_m\).</p>
       </details>
+
+      <h3>Where it falls short</h3>
+      <p>The row has one voltage for each slice of the tube, a plain resistor for the cytoplasm and nothing in the way on the extracellular side. That holds well for a thin dendrite or axon in saline. It does less well in packed tissue, where the extracellular fluid resists current too, and wherever the tube stops being a simple tube: at a branch, a spine, or the cell body.</p>
       </details>
     </div>
     <aside class="try" aria-label="Try it">
@@ -550,6 +601,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>For a cylinder of diameter \(d\): one unit length has membrane area \(\pi d\), so \(r_m = R_m/(\pi d)\); its cross-section is \(\pi d^2/4\), so \(r_i = 4R_i/(\pi d^2)\). Their ratio is \(r_m/r_i = d R_m/(4 R_i)\).</p>
         <p>The circuit is the same thing in steps of \(\Delta x\) = 50 µm: its neighbour conductance per cm² of membrane is \(g_c = d/(4 R_i \Delta x^2)\), and \(\lambda/\Delta x = \sqrt{g_c/g_m}\). A short cable sealed at its far end holds a little more voltage near the end than the exponential, as the dashed and dotted lines in the circuit's chart show.</p>
       </details>
+
+      <h3>Where it falls short</h3>
+      <p>\(V_0 e^{-x/\lambda}\) is for a steady current in a very long cable of one width. Real dendrites are short, often about one λ or less, and end in a sealed tip, which holds the voltage up: a steady signal usually fades less than the exponential says. They also branch and taper, so a signal fades less going out from the cell body than coming in toward it. And λ is for steady signals only. A brief one fades over a much shorter distance (next tab).</p>
       </details>
     </div>
     <aside class="try" aria-label="Try it">
@@ -578,6 +632,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Two λ away,</b> it ends at 14%, halfway there only after about 1¼ τ: the signal has to charge every stretch of membrane on the way.</li>
       </ul>
       <p>A short pulse never lets the far patches charge up before it ends, so it shrinks with distance even faster than a steady current. The cable is a low-pass filter: slow signals get through, fast ones are smoothed out.</p>
+
+      <h3>Where it falls short</h3>
+      <p>These numbers are for a step of current into a long cable with nothing in its membrane but leak. Real inputs are brief synaptic currents, and many dendrites carry voltage-gated channels that boost a signal on its way or cut it short. Some neurons also make their far synapses stronger, so that inputs reach the cell body at about the same size wherever they start.</p>
       </details>
     </div>
     <aside class="try" aria-label="Try it">
@@ -601,6 +658,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>An action potential (lesson 5) uses this same spread: the current from an active patch flows ahead through the cytoplasm and charges the next patch to threshold. The farther the current reaches (large λ) and the faster each patch charges (small τ), the faster the spike moves. Wider axons are faster for this reason: λ grows with √d.</p>
       <h3>Myelin</h3>
       <p>Myelin wraps the axon in many layers of membrane. That multiplies r<sub>m</sub> (far less leak) and divides the capacitance, so λ becomes many times longer: current from one node of Ranvier reaches the next before it leaks away. Diseases that strip myelin, such as multiple sclerosis, shorten λ again, and signals slow or fail.</p>
+      <h3>Where it falls short</h3>
+      <p>Passive spread is where a signal starts, not all that happens to it. An axon renews the signal at every patch, or every node, with voltage-gated channels: that is the action potential (lesson 5), and many dendrites do some of the same. λ and τ say what the cable does by itself, which is what those channels have to work with.</p>
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
@@ -611,10 +670,19 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
     <div class="deriv">
       <h3>Where these ideas come from</h3>
-      <p>The original papers behind this lesson, oldest first. Most are free to read through the DOI links.</p>
+      <p>The original papers behind this lesson, oldest first within each idea. Most are free to read through the DOI links.</p>
       <ol class="reflist">
-        <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024">doi:10.1098/rspb.1946.0024</a><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>
-        <li><b>Rall W (1959).</b> Branching dendritic trees and motoneuron membrane resistivity. <i>Experimental Neurology</i> 1:491–527. <a href="https://doi.org/10.1016/0014-4886(59)90046-9">doi:10.1016/0014-4886(59)90046-9</a><span class="why">Dendrites as leaky cables: how an input's voltage decays on its way to the cell body.</span></li>
+        <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024" target="_blank" rel="noopener">doi:10.1098/rspb.1946.0024</a><br><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>
+        <li><b>Rall W (1959).</b> Branching dendritic trees and motoneuron membrane resistivity. <i>Experimental Neurology</i> 1:491–527. <a href="https://doi.org/10.1016/0014-4886(59)90046-9" target="_blank" rel="noopener">doi:10.1016/0014-4886(59)90046-9</a><br><span class="why">Dendrites as leaky cables: how an input's voltage decays on its way to the cell body.</span></li>
+        <li><b>Thomson W (1855).</b> On the theory of the electric telegraph. <i>Proceedings of the Royal Society of London</i> 7:382–399. <a href="https://doi.org/10.1098/rspl.1854.0093" target="_blank" rel="noopener">doi:10.1098/rspl.1854.0093</a><br><span class="why">The cable equation, worked out for a telegraph cable under the Atlantic: a signal sent down a long leaky wire arrives late and spread out.</span></li>
+        <li><b>Rall W (1967).</b> Distinguishing theoretical synaptic potentials computed for different soma-dendritic distributions of synaptic input. <i>Journal of Neurophysiology</i> 30:1138–1168. <a href="https://doi.org/10.1152/jn.1967.30.5.1138" target="_blank" rel="noopener">doi:10.1152/jn.1967.30.5.1138</a><br><span class="why">An input far out on a dendrite reaches the cell body smaller and slower to rise, so the shape of a synaptic potential tells you how far away its synapse is.</span></li>
+        <li><b>Rall W (1969).</b> Time constants and electrotonic length of membrane cylinders and neurons. <i>Biophysical Journal</i> 9:1483–1508. <a href="https://doi.org/10.1016/S0006-3495(69)86467-2" target="_blank" rel="noopener">doi:10.1016/S0006-3495(69)86467-2</a><br><span class="why">A cell with dendrites charges along several exponentials added together. The slowest is the membrane's τ; the faster ones tell you how long the dendrites are, in units of λ.</span></li>
+        <li><b>Stuart G, Spruston N (1998).</b> Determinants of voltage attenuation in neocortical pyramidal neuron dendrites. <i>Journal of Neuroscience</i> 18:3501–3510. <a href="https://doi.org/10.1523/JNEUROSCI.18-10-03501.1998" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.18-10-03501.1998</a><br><span class="why">Two electrodes on one neuron, one on the dendrite and one on the cell body: how much a signal really loses on the way, and why it loses more coming in than going out.</span></li>
+        <li><b>Magee JC (1998).</b> Dendritic hyperpolarization-activated currents modify the integrative properties of hippocampal CA1 pyramidal neurons. <i>Journal of Neuroscience</i> 18:7613–7624. <a href="https://doi.org/10.1523/JNEUROSCI.18-19-07613.1998" target="_blank" rel="noopener">doi:10.1523/JNEUROSCI.18-19-07613.1998</a><br><span class="why">Dendrites are not purely passive: channels packed into the far dendrite shorten the signals that pass through.</span></li>
+        <li><b>Magee JC, Cook EP (2000).</b> Somatic EPSP amplitude is independent of synapse location in hippocampal pyramidal neurons. <i>Nature Neuroscience</i> 3:895–903. <a href="https://doi.org/10.1038/78800" target="_blank" rel="noopener">doi:10.1038/78800</a><br><span class="why">Far synapses in these neurons are stronger, enough to make up for what the dendrite loses: at the cell body, near and far inputs come out about the same size.</span></li>
+        <li><b>Huxley AF, Stämpfli R (1949).</b> Evidence for saltatory conduction in peripheral myelinated nerve fibres. <i>Journal of Physiology</i> 108:315–339. <a href="https://doi.org/10.1113/jphysiol.1949.sp004335" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004335</a><br><span class="why">In a myelinated axon, current crosses the membrane only at the nodes and spreads passively under the myelin between them.</span></li>
+        <li><b>Rushton WAH (1951).</b> A theory of the effects of fibre size in medullated nerve. <i>Journal of Physiology</i> 115:101–122. <a href="https://doi.org/10.1113/jphysiol.1951.sp004655" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004655</a><br><span class="why">Why a myelinated axon's speed goes up in step with its diameter, and how thick its myelin should be.</span></li>
+        <li><b>Hodgkin AL (1954).</b> A note on conduction velocity. <i>Journal of Physiology</i> 125:221–224. <a href="https://doi.org/10.1113/jphysiol.1954.sp005152" target="_blank" rel="noopener">doi:10.1113/jphysiol.1954.sp005152</a><br><span class="why">For an axon without myelin, cable theory gives a speed that grows as the square root of the diameter, as λ does.</span></li>
       </ol>
     </div>
   </div>
@@ -653,6 +721,27 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <li>The distance axis is in µm and follows λ, so a longer λ stretches it.</li>
         </ul>
       </div>
+      <div class="btns">
+        <button id="kFromCirc">Copy from circuit</button>
+        <button id="kToCirc">Send to circuit</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card units" id="units" aria-labelledby="unitsTitle">
+  <span class="sect-title" id="unitsTitle">Units</span>
+  <div class="unitcols">
+    <div>
+      <p class="unithead">Real units</p>
+      <dl class="unitlist">
+        <dt>mV, ms</dt><dd>millivolts and milliseconds, as in lesson 3.</dd>
+        <dt>µA/cm², mS/cm², µF/cm²</dt><dd>current, conductance and capacitance per cm² of membrane, as in lesson 3.</dd>
+        <dt>µm</dt><dd>micrometres, for distance along the cable and for its diameter.</dd>
+        <dt>Ω·cm</dt><dd>ohm-centimetres, for the cytoplasm's resistivity: the resistance between opposite faces of a 1 cm cube of it. Here 150 Ω·cm, about that of real cytoplasm.</dd>
+        <dt>λ</dt><dd>the length constant, in µm: how far along the cable a steady voltage change falls to 37% (1/e) of its size. (Not the same λ as lesson 1's Debye length, the thickness of the charge layers.)</dd>
+        <dt>τ</dt><dd>the time constant, in ms, as in lesson 3: C / g<sub>m</sub>.</dd>
+      </dl>
     </div>
   </div>
 </section>
@@ -1554,6 +1643,19 @@ function chipGroup(attr, onPick) {
   bindRange('kRi', v => v + ' Ω·cm', v => { K.Ri = v; draw(); });
   bindRange('kGm', v => v.toFixed(2) + ' mS/cm²', v => { K.gm = v; draw(); });
   bindRange('kC', v => v.toFixed(1) + ' µF/cm²', v => { K.C = v; draw(); });
+  // to and from the circuit in part 1, through its own sliders
+  const put = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input')); };
+  $('kFromCirc').addEventListener('click', () => {
+    const S = window.SPACE_CIRC;   // its resting leak, whichever circuit is chosen
+    put('kD', S.P.d); put('kRi', S.P.Ri); put('kGm', S.leak().g); put('kC', S.P.C);
+  });
+  $('kToCirc').addEventListener('click', () => {
+    // the membrane leak slider belongs to the current-injection and Na⁺-channel circuits
+    const on = document.querySelector('[data-lmode][aria-pressed="true"]');
+    if (!on || !/^(inj|g)$/.test(on.dataset.lmode)) document.querySelector('[data-lmode="inj"]').click();
+    put('lD', K.d); put('lRi', K.Ri); put('lGm', K.gm); put('lC', K.C);
+    $('circ-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   colorHooks.push(draw);
   draw();
 })();

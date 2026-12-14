@@ -135,6 +135,14 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .panel.wide fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 28px;align-items:start}
 .sgroup{display:flex;flex-direction:column;gap:10px}.sgroup[hidden]{display:none}
 .panel.wide legend{grid-column:1/-1}
+/* Settings, in the floating bar's tray (floatbar.js): the circuit's sliders, in columns */
+.floattray fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 28px;align-items:start}
+.floattray legend{grid-column:1/-1}
+.floattray .row{grid-template-columns:88px minmax(0,1fr) 92px;gap:8px}
+.floattray .row input[type=range]{width:100%}
+/* the numbers under a simulation, side by side */
+.panel.readout .vbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 32px;align-items:center}
+.panel.readout .vbox .sect-title{grid-column:1/-1}
 @media (max-width:820px){.panel.wide{grid-template-columns:1fr}}
 .vbox{display:flex;flex-direction:column;gap:2px}
 .vnum{font-family:var(--font-mono);font-size:40px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -197,6 +205,53 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </head>
 <body>
 <div class="floatbar" role="group" aria-label="Circuit">
+  <div class="floattray" id="cSettings" aria-label="Settings" hidden>
+  <fieldset>
+    <legend class="sect-title">Components</legend>
+    <!-- groups in circuit order, left to right: Na⁺ branch, K⁺ branch (or source and resistor), capacitor -->
+    <div class="sgroup" data-for="g">
+      <div class="row"><label for="cGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="cGNa" min="0.05" max="5" step="0.05" value="0.7"><output id="cGNao" for="cGNa"></output>
+        <span class="hint">conductance when the switch is closed (Na⁺ channels open)</span></div>
+      <div class="row"><label for="cENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cENa" min="0" max="90" step="1" value="60"><output id="cENao" for="cENa"></output></div>
+    </div>
+    <div class="sgroup" data-for="g">
+      <div class="row"><label for="cGK"><i class="dot k"></i>g<sub>K</sub></label><input type="range" id="cGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cGKo" for="cGK"></output></div>
+      <div class="row"><label for="cEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cEK" min="-110" max="0" step="1" value="-86"><output id="cEKo" for="cEK"></output></div>
+    </div>
+    <div class="sgroup" data-for="inj">
+      <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-5" max="5" step="0.1" value="4"><output id="cIo" for="cI"></output></div>
+      <div class="row"><label for="cRL">R</label><input type="range" id="cRL" min="0.2" max="10" step="0.1" value="2"><output id="cRLo" for="cRL"></output></div>
+    </div>
+    <div class="sgroup" data-for="bat">
+      <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1"><output id="cR1o" for="cR1"></output>
+        <span class="hint">battery 1 is connected only while the switch is closed</span></div>
+      <div class="row"><label for="cE1">E<sub>1</sub></label><input type="range" id="cE1" min="-9" max="9" step="0.5" value="9"><output id="cE1o" for="cE1"></output></div>
+    </div>
+    <div class="sgroup" data-for="bat">
+      <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="1"><output id="cR2o" for="cR2"></output></div>
+      <div class="row"><label for="cE2">E<sub>2</sub></label><input type="range" id="cE2" min="-9" max="9" step="0.5" value="-9"><output id="cE2o" for="cE2"></output></div>
+    </div>
+    <div class="sgroup" data-for="full">
+      <div class="row"><label for="cMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="cMix" min="0" max="4" step="0.1" value="0.7"><output id="cMixo" for="cMix"></output>
+        <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same equilibrium potential as its ion's leak</span></div>
+    </div>
+    <div class="sgroup" data-for="full">
+      <div class="row"><label for="cFGNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="cFGNa" min="0" max="0.5" step="0.01" value="0.03"><output id="cFGNao" for="cFGNa"></output></div>
+      <div class="row"><label for="cFENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cFENa" min="0" max="90" step="1" value="60"><output id="cFENao" for="cFENa"></output></div>
+    </div>
+    <div class="sgroup" data-for="full">
+      <div class="row"><label for="cFGK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="cFGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cFGKo" for="cFGK"></output></div>
+      <div class="row"><label for="cFEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cFEK" min="-110" max="0" step="1" value="-86"><output id="cFEKo" for="cFEK"></output></div>
+    </div>
+    <div class="sgroup" data-for="full">
+      <div class="row"><label for="cFGCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="cFGCl" min="0" max="1" step="0.01" value="0.1"><output id="cFGClo" for="cFGCl"></output></div>
+      <div class="row"><label for="cFECl"><i class="dot cl"></i>E<sub>Cl</sub></label><input type="range" id="cFECl" min="-110" max="0" step="1" value="-70"><output id="cFEClo" for="cFECl"></output></div>
+    </div>
+    <div class="sgroup">
+      <div class="row"><label for="cC">C</label><input type="range" id="cC" min="0.2" max="3" step="0.1" value="1"><output id="cCo" for="cC"></output></div>
+    </div>
+  </fieldset>
+  </div>
   <button type="button" data-copy="cSwitch"></button>
   <button type="button" data-copy="cPlay"></button>
   <label for="cSpeedFloat" class="runlab">Speed</label>
@@ -235,6 +290,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="tabs" role="tablist" aria-label="Circuit">
       <button type="button" role="tab" id="tab-circ" aria-controls="pane-circ" aria-selected="true">Circuit</button>
       <button type="button" role="tab" id="tab-circhelp" aria-controls="pane-circhelp" aria-selected="false" tabindex="-1">How to read</button>
+      <button type="button" role="tab" id="tab-circhow" aria-controls="pane-circhow" aria-selected="false" tabindex="-1">How it works</button>
+      <button type="button" role="tab" id="tab-circnotes" aria-controls="pane-circnotes" aria-selected="false" tabindex="-1">Caveats</button>
       <button type="button" role="tab" id="tab-circlook" aria-controls="pane-circlook" aria-selected="false" tabindex="-1">What to look for</button>
     </div>
     <div class="stage" role="tabpanel" id="pane-circ" aria-labelledby="tab-circ">
@@ -290,6 +347,28 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Where the current goes, now:</b> <span id="cIcap"></span></li>
         <li><b>Where the current goes:</b> Currents shows each branch's current and the capacitor current I<sub>C</sub>. Charge moved shows the charge each one has carried since the switch last changed.</li>
         <li><b>V–I:</b> one point each time the voltage settles: the chosen current against the settled voltage (V–I puts the current across, I–V the voltage). <b>Total I</b> is all the channels together; the other buttons pick one kind, an ion's channels or a branch. Points with the switch off are pale. A kind's dashed line marks where its current is zero: an ion's equilibrium potential, or a branch's battery. Change a setting and let V settle again to add a point; Clear starts afresh.</li>
+        <li><b>Components:</b> each part's slider is in Settings, the gear in the bar at the bottom right. It lists the parts of the circuit chosen. The switch, Pause and Speed are in the same bar.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circhow" aria-labelledby="tab-circhow" hidden>
+      <ul>
+        <li><b>One rule:</b> each branch's current comes from Ohm's law, g × (V − E), or is the current you inject. Whatever those branches don't carry between them goes into the capacitor, I<sub>C</sub> = −ΣI, and that current moves the voltage: C dV/dt = I<sub>C</sub>.</li>
+        <li><b>No rounding in the voltage:</b> while the switch stays put the conductances are fixed, so V follows an exact exponential toward V<sub>∞</sub> with τ = C / Σg. When the switch changes, V<sub>∞</sub> and τ change at once and V carries on from where it was.</li>
+        <li><b>Dots follow the currents:</b> the dots are drawn from each branch's current, not the other way round. Each dot stands for a fixed amount of charge, the same as one + or − mark on the capacitor, so a branch with twice the current moves its dots twice as fast.</li>
+        <li><b>The membrane slice</b> under a membrane's circuit is drawn from the same numbers: ions pass through each channel at the rate of its branch's current, and the bilayer carries the capacitor's charge.</li>
+        <li><b>Two sets of units:</b> Conductance change and Complete membrane are a patch of membrane, in a cell's units per cm² (mV, ms, µA/cm², mS/cm², µF/cm²). Current injection and Two batteries are circuits you could build on a breadboard, in a breadboard's (V, mA, kΩ, µF). The arithmetic is the same.</li>
+        <li><b>Speed</b> is how many milliseconds of the circuit's time pass in each second you watch.</li>
+      </ul>
+    </div>
+    <div class="help" role="tabpanel" id="pane-circnotes" aria-labelledby="tab-circnotes" hidden>
+      <ul>
+        <li>One patch, one voltage: the whole membrane is at the same V at every moment. A real cell is long, and its voltage differs from place to place; that is lesson 4.</li>
+        <li>Each set of channels is a fixed resistor, so its current is a straight line against V − E. Real channels bend that line (the GHK current equation, lesson 1), and many open and close with the voltage (the Hodgkin–Huxley lesson).</li>
+        <li>The switch is instant: every Na⁺ channel opens at the same moment. Real channels open one at a time, over a fraction of a millisecond or more.</li>
+        <li>The batteries never run down: E<sub>Na</sub> and E<sub>K</sub> stay fixed however long current flows. The charge that moves is a tiny share of the ions in a cell (lesson 1), and over minutes the Na⁺/K⁺ pump keeps the concentrations where they are.</li>
+        <li>C can be set anywhere on its slider. Real membranes are all close to 1 µF/cm², so cells differ in τ mostly through their channels (Σg), not their capacitance.</li>
+        <li>A dot is moving positive charge (conventional current), not one ion. In a membrane's circuit each dot is 4 nC/cm², about 250 ions for every square micrometre of membrane.</li>
+        <li>The membrane slice is a cartoon: one pore stands for all of that ion's channels.</li>
       </ul>
     </div>
     <div class="help" role="tabpanel" id="pane-circlook" aria-labelledby="tab-circlook" hidden>
@@ -301,7 +380,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </ul>
     </div>
   </section>
-  <aside class="card panel wide">
+  <aside class="card panel readout">
     <div class="vbox">
       <span class="sect-title">Membrane potential</span>
       <span class="vnum" id="cV">—</span>
@@ -311,51 +390,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="vrow"><span id="cIRlab">resistor current I<sub>R</sub></span><b id="cIR">—</b></div>
       <div class="vrow"><span>charge on the capacitor</span><b id="cQ">—</b></div>
     </div>
-    <fieldset>
-      <legend class="sect-title">Components</legend>
-      <!-- groups in circuit order, left to right: Na⁺ branch, K⁺ branch (or source and resistor), capacitor -->
-      <div class="sgroup" data-for="g">
-        <div class="row"><label for="cGNa"><i class="dot na"></i>g<sub>Na</sub></label><input type="range" id="cGNa" min="0.05" max="5" step="0.05" value="0.7"><output id="cGNao" for="cGNa"></output>
-          <span class="hint">conductance when the switch is closed (Na⁺ channels open)</span></div>
-        <div class="row"><label for="cENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cENa" min="0" max="90" step="1" value="60"><output id="cENao" for="cENa"></output></div>
-      </div>
-      <div class="sgroup" data-for="g">
-        <div class="row"><label for="cGK"><i class="dot k"></i>g<sub>K</sub></label><input type="range" id="cGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cGKo" for="cGK"></output></div>
-        <div class="row"><label for="cEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cEK" min="-110" max="0" step="1" value="-86"><output id="cEKo" for="cEK"></output></div>
-      </div>
-      <div class="sgroup" data-for="inj">
-        <div class="row"><label for="cI">I injected</label><input type="range" id="cI" min="-5" max="5" step="0.1" value="4"><output id="cIo" for="cI"></output></div>
-        <div class="row"><label for="cRL">R</label><input type="range" id="cRL" min="0.2" max="10" step="0.1" value="2"><output id="cRLo" for="cRL"></output></div>
-      </div>
-      <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR1">R<sub>1</sub></label><input type="range" id="cR1" min="0.2" max="10" step="0.1" value="1"><output id="cR1o" for="cR1"></output>
-          <span class="hint">battery 1 is connected only while the switch is closed</span></div>
-        <div class="row"><label for="cE1">E<sub>1</sub></label><input type="range" id="cE1" min="-9" max="9" step="0.5" value="9"><output id="cE1o" for="cE1"></output></div>
-      </div>
-      <div class="sgroup" data-for="bat">
-        <div class="row"><label for="cR2">R<sub>2</sub></label><input type="range" id="cR2" min="0.2" max="10" step="0.1" value="1"><output id="cR2o" for="cR2"></output></div>
-        <div class="row"><label for="cE2">E<sub>2</sub></label><input type="range" id="cE2" min="-9" max="9" step="0.5" value="-9"><output id="cE2o" for="cE2"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cMix"><i class="dot" style="background:var(--accent)"></i>mixed g</label><input type="range" id="cMix" min="0" max="4" step="0.1" value="0.7"><output id="cMixo" for="cMix"></output>
-          <span class="hint">the mixed channels, opened by the switch: half the conductance passes Na⁺, half K⁺, each part with the same equilibrium potential as its ion's leak</span></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGNa"><i class="dot na"></i>leak g<sub>Na</sub></label><input type="range" id="cFGNa" min="0" max="0.5" step="0.01" value="0.03"><output id="cFGNao" for="cFGNa"></output></div>
-        <div class="row"><label for="cFENa"><i class="dot na"></i>E<sub>Na</sub></label><input type="range" id="cFENa" min="0" max="90" step="1" value="60"><output id="cFENao" for="cFENa"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGK"><i class="dot k"></i>leak g<sub>K</sub></label><input type="range" id="cFGK" min="0.05" max="3" step="0.05" value="0.5"><output id="cFGKo" for="cFGK"></output></div>
-        <div class="row"><label for="cFEK"><i class="dot k"></i>E<sub>K</sub></label><input type="range" id="cFEK" min="-110" max="0" step="1" value="-86"><output id="cFEKo" for="cFEK"></output></div>
-      </div>
-      <div class="sgroup" data-for="full">
-        <div class="row"><label for="cFGCl"><i class="dot cl"></i>leak g<sub>Cl</sub></label><input type="range" id="cFGCl" min="0" max="1" step="0.01" value="0.1"><output id="cFGClo" for="cFGCl"></output></div>
-        <div class="row"><label for="cFECl"><i class="dot cl"></i>E<sub>Cl</sub></label><input type="range" id="cFECl" min="-110" max="0" step="1" value="-70"><output id="cFEClo" for="cFECl"></output></div>
-      </div>
-      <div class="sgroup">
-        <div class="row"><label for="cC">C</label><input type="range" id="cC" min="0.2" max="3" step="0.1" value="1"><output id="cCo" for="cC"></output></div>
-      </div>
-    </fieldset>
   </aside>
 </div>
 
@@ -406,6 +440,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 
       <h3>A quick number</h3>
       <p>With currents in µA/cm² and C in µF/cm², the rate comes out in mV/ms: 100 µA/cm² into 1 µF/cm² moves V at 100 mV/ms. At the default settings, opening the Na⁺ channels at rest gives \(I_\mathrm{Na} = 0.7 \times (-86 - 60) \approx -102\) µA/cm² while \(I_\mathrm{K} = 0\), so V starts climbing at about 100 mV/ms.</p>
+
+      <h3>Where it falls short</h3>
+      <p>This counts every bit of current as crossing the membrane right here. That holds for one small patch at one voltage. In a real cell some of the current flows away along the cytoplasm to the membrane next door, so the patch where the channels opened charges less, and more slowly, than this predicts (lesson 4).</p>
       </details>
     </div>
     <aside class="try">
@@ -440,6 +477,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <div class="eq">\[ \frac{dV}{dt} = \frac{g_\mathrm{Na} + g_\mathrm{K}}{C}\left(\frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} - V\right) = \frac{V_\infty - V}{\tau} \]</div>
         <p>3. The exponential solves this: differentiating \(V_\infty + (V_0 - V_\infty)e^{-t/\tau}\) gives \(-(V_0 - V_\infty)e^{-t/\tau}/\tau = (V_\infty - V)/\tau\), and at \(t = 0\) it starts at \(V_0\).</p>
       </details>
+
+      <h3>Where it falls short</h3>
+      <p>One exponential with one τ needs conductances that stay put and a cell that is all at one voltage. A real neuron charges along several exponentials added together: a quick part while charge spreads into its dendrites, then a slow part with the membrane's own τ. And when channels open or close while V is still moving, as they do during a synaptic input, τ itself changes from moment to moment.</p>
       </details>
     </div>
     <aside class="try">
@@ -474,6 +514,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <p>Real channels are not perfect resistors: their currents follow the GHK current equation, so the voltage where they cancel is the GHK voltage:</p>
       <div class="eq">\[ V_\infty = \frac{RT}{F}\,\ln\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i} \]</div>
       <p>The circuit uses fixed g, so its \(V_\infty\) is close to, but not exactly, the GHK value.</p>
+
+      <h3>Where it falls short</h3>
+      <p>\(V_\infty\) is where the voltage is heading, and a real cell often never arrives. A synapse's channels close again within a few milliseconds, often sooner than a few τ, so the voltage turns back partway. And \(V_\infty\) holds only as long as \(E_\mathrm{Na}\) and \(E_\mathrm{K}\) do: over minutes the Na⁺/K⁺ pump has to keep the concentrations in place.</p>
       </details>
     </div>
     <aside class="try">
@@ -497,6 +540,8 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <tr><td>Steady state: I<sub>Na</sub> + I<sub>K</sub> = 0</td><td>Na⁺ flowing in exactly as fast as K⁺ flows out</td></tr>
     </tbody>
   </table>
+      <h3>Where it falls short</h3>
+      <p>The circuit has one of each part; a membrane does not. Its resistor is thousands of channels, each either open or shut, whose average behaves like one resistor (lesson 2). Its capacitor is the closest match: a bilayer really does store charge as a capacitor does. Its battery is the loosest: nothing in a membrane is a battery. The push comes from a concentration difference, and it acts as a steady voltage only because so few ions cross that the concentrations barely change.</p>
     </div>
   </div>
   <div class="tabpane refs" role="tabpanel" id="pane-refs" aria-labelledby="tab-refs" hidden>
@@ -511,6 +556,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024" target="_blank" rel="noopener">doi:10.1098/rspb.1946.0024</a><br><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>
         <li><b>Nernst W (1889).</b> Die elektromotorische Wirksamkeit der Ionen. <i>Zeitschrift für physikalische Chemie</i> 4:129–181.<br><span class="why">The Nernst equation: the voltage at which an ion's concentration difference is balanced.</span></li>
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 5, 6 and 9 are theirs, including the 3× speed-up per 10 °C.</span></li>
+        <li><b>Goldman DE (1943).</b> Potential, impedance, and rectification in membranes. <i>Journal of General Physiology</i> 27:37–60. <a href="https://doi.org/10.1085/jgp.27.1.37" target="_blank" rel="noopener">doi:10.1085/jgp.27.1.37</a><br><span class="why">Why a real channel is not a perfect resistor: with unequal concentrations on the two sides, its current against voltage is a curve.</span></li>
+        <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The GHK voltage equation: where the voltage settles when several ions cross at once, each weighted by its permeability.</span></li>
+        <li><b>Rall W (1969).</b> Time constants and electrotonic length of membrane cylinders and neurons. <i>Biophysical Journal</i> 9:1483–1508. <a href="https://doi.org/10.1016/S0006-3495(69)86467-2" target="_blank" rel="noopener">doi:10.1016/S0006-3495(69)86467-2</a><br><span class="why">A real neuron is not one patch: it charges along several exponentials added together, and only the slowest has the membrane's τ.</span></li>
+        <li><b>Koch C, Rapp M, Segev I (1996).</b> A brief history of time (constants). <i>Cerebral Cortex</i> 6:93–101. <a href="https://doi.org/10.1093/cercor/6.2.93" target="_blank" rel="noopener">doi:10.1093/cercor/6.2.93</a><br><span class="why">τ is not fixed for a cell: when many synapses are active their open channels add to Σg, and τ gets several times shorter.</span></li>
+        <li><b>Gentet LJ, Stuart GJ, Clements JD (2000).</b> Direct measurement of specific membrane capacitance in neurons. <i>Biophysical Journal</i> 79:314–320. <a href="https://doi.org/10.1016/S0006-3495(00)76293-X" target="_blank" rel="noopener">doi:10.1016/S0006-3495(00)76293-X</a><br><span class="why">Measured directly, the capacitance of several kinds of neuron comes out the same, about 0.9 µF/cm². Cells differ in τ through their channels, not their C.</span></li>
       </ol>
     </div>
   </div>

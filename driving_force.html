@@ -71,6 +71,7 @@ button:disabled{opacity:.5;cursor:default}
 .runbar input[type=range]{flex:1 1 200px;min-width:140px;max-width:380px;accent-color:var(--accent)}
 .runbar output{font-family:var(--font-mono);font-size:13px;min-width:80px;font-variant-numeric:tabular-nums}
 .runlab{font-size:14px;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
 .runbar.two{display:grid;grid-template-columns:auto minmax(0,1fr) auto}   /* two sliders, one per row */
 .runbar.two input[type=range]{max-width:none}
 #pane-ch .runbar.two{grid-template-columns:auto minmax(0,1fr) auto auto}   /* a fourth column for Let go, on the V_m row */
@@ -98,6 +99,10 @@ button:disabled{opacity:.5;cursor:default}
 .ionbar{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto auto minmax(60px,1fr) auto;align-items:center;gap:6px 10px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--muted)}
 .ionbar input[type=range]{width:100%;accent-color:var(--accent)}
 .ionbar output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px}
+/* Settings, in the floating bar's tray (floatbar.js) */
+.floattray .ionbar{margin:0;padding:0;border:0;background:none}
+.chbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.floattray .ionbar input[type=range],.floattray .chbar input[type=range]{width:100%}
 .ih{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);min-width:44px}
 .dot.k{background:var(--k)}.dot.na{background:var(--na)}.dot.cl{background:var(--cl)}
 .ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;font-size:12.5px;color:var(--muted)}
@@ -196,7 +201,41 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
-<div class="floatbar" data-for="ap" role="group" aria-label="Simulation">
+<div class="floatbar" data-for="v" role="group" aria-label="Simulation">
+  <div class="floattray" id="vSettings" aria-label="Settings" hidden>
+    <div class="ionbar" aria-label="Channels and concentrations">
+      <span class="ih"><span class="dot k"></span>K⁺</span>
+      <label for="gK">Conductance</label><input type="range" id="gK" min="0" max="3" step="0.01" value="1"><output id="gKOut"></output>
+      <label for="kOut">Extracellular K⁺</label><input type="range" id="kOut" min="1" max="20" step="0.5" value="5"><output id="kOutOut"></output>
+      <span class="ih"><span class="dot na"></span>Na⁺</span>
+      <label for="gNa">Conductance</label><input type="range" id="gNa" min="0" max="3" step="0.01" value="0.12"><output id="gNaOut"></output>
+      <span></span><span></span><span></span>
+      <span class="ih"><span class="dot cl"></span>Cl⁻</span>
+      <label for="gCl">Conductance</label><input type="range" id="gCl" min="0" max="2" step="0.01" value="0.4"><output id="gClOut"></output>
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+  <label for="vSet" class="runlab">V<sub>m</sub></label>
+  <input type="range" id="vSet" min="-120" max="80" step="1" value="-70" style="width:200px">
+  <output id="vSetOut" for="vSet"></output>
+  <button type="button" id="letGo">Let go</button>
+  <span class="tstate" id="clampState">held</span>
+  <button type="button" id="resetV">Back to rest</button>
+</div>
+<div class="floatbar" data-for="ch" role="group" aria-label="Simulation" hidden>
+  <div class="floattray" id="chSettings" aria-label="Settings" hidden>
+    <div class="chbar" aria-label="Channels">
+      <label for="chN" class="runlab">K⁺ channels</label><input type="range" id="chN" min="0" max="50" step="1" value="10"><output id="chNOut" for="chN"></output>
+      <label for="chNa" class="runlab">Na⁺ channels</label><input type="range" id="chNa" min="0" max="50" step="1" value="0"><output id="chNaOut" for="chNa"></output>
+    </div>
+  </div>
+  <label for="chV" class="runlab">V<sub>m</sub></label>
+  <input type="range" id="chV" min="-120" max="80" step="1" value="-50" style="width:200px">
+  <output id="chVOut" for="chV"></output>
+  <button type="button" id="chLetGo">Let go</button>
+  <span class="tstate" id="chClamp">held</span>
+</div>
+<div class="floatbar" data-for="ap" role="group" aria-label="Simulation" hidden>
   <button type="button" data-copy="apPlay" class="primary"></button>
   <button type="button" data-copy="apRestart"></button>
   <label for="apTFloat" class="runlab">Time</label>
@@ -265,25 +304,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <canvas id="ladder" aria-label="A vertical voltage scale with each ion's equilibrium potential and the membrane potential; arrows show each ion's driving force. Drag the membrane potential up or down."></canvas>
         </div>
       </div>
-      <div class="runbar">
-        <label for="vSet" class="runlab">V<sub>m</sub></label>
-        <input type="range" id="vSet" min="-120" max="80" step="1" value="-70">
-        <output id="vSetOut" for="vSet"></output>
-        <button type="button" id="letGo">Let go</button>
-        <span class="tstate" id="clampState">held</span>
-        <button type="button" id="resetV" style="margin-left:auto">Back to rest</button>
-      </div>
-      <div class="ionbar" aria-label="Channels and concentrations">
-        <span class="ih"><span class="dot k"></span>K⁺</span>
-        <label for="gK">Conductance</label><input type="range" id="gK" min="0" max="3" step="0.01" value="1"><output id="gKOut"></output>
-        <label for="kOut">Extracellular K⁺</label><input type="range" id="kOut" min="1" max="20" step="0.5" value="5"><output id="kOutOut"></output>
-        <span class="ih"><span class="dot na"></span>Na⁺</span>
-        <label for="gNa">Conductance</label><input type="range" id="gNa" min="0" max="3" step="0.01" value="0.12"><output id="gNaOut"></output>
-        <span></span><span></span><span></span>
-        <span class="ih"><span class="dot cl"></span>Cl⁻</span>
-        <label for="gCl">Conductance</label><input type="range" id="gCl" min="0" max="2" step="0.01" value="0.4"><output id="gClOut"></output>
-        <span></span><span></span><span></span>
-      </div>
     </div>
 
     <!-- view 2: during an action potential -->
@@ -346,18 +366,6 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <canvas id="chIV" aria-label="The K⁺ current through the patch plotted against membrane potential: a straight line through E K whose steepness is the conductance of all its open channels"></canvas>
         </div>
       </div>
-      <div class="runbar two">
-        <label for="chV" class="runlab">V<sub>m</sub></label>
-        <input type="range" id="chV" min="-120" max="80" step="1" value="-50">
-        <output id="chVOut" for="chV"></output>
-        <span class="letgo"><button type="button" id="chLetGo">Let go</button> <span class="tstate" id="chClamp">held</span></span>
-        <label for="chN" class="runlab">K⁺ channels</label>
-        <input type="range" id="chN" min="0" max="50" step="1" value="10">
-        <output id="chNOut" for="chN"></output><span></span>
-        <label for="chNa" class="runlab">Na⁺ channels</label>
-        <input type="range" id="chNa" min="0" max="50" step="1" value="0">
-        <output id="chNaOut" for="chNa"></output><span></span>
-      </div>
     </div>
 
     <!-- How to read: the part for the view last shown -->
@@ -371,7 +379,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </ul>
         <h4>Voltage ladder</h4>
         <ul>
-          <li>Up is more positive. The black line is the membrane potential, V<sub>m</sub>; drag it, or use the slider under the pictures.</li>
+          <li>Up is more positive. The black line is the membrane potential, V<sub>m</sub>; drag it, or use the V<sub>m</sub> slider in the bar at the bottom right.</li>
           <li>Each coloured dashed line is one ion's equilibrium (Nernst) potential: E<sub>K</sub>, E<sub>Na</sub>, E<sub>Cl</sub>. At that voltage the ion's electrical pull balances its concentration difference.</li>
           <li>Each arrow runs from V<sub>m</sub> toward that ion's E. Its length is the driving force, V<sub>m</sub> − E, written beside it. The arrow shows which way that ion's current would pull the voltage. Its thickness grows with the number of open channels; with no channels open it is faint, because a push with no open channel moves nothing.</li>
         </ul>
@@ -385,6 +393,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>Let go</h4>
         <ul>
           <li>Normally the voltage is held where you set it, as a voltage clamp would. Let go and it drifts to where the total current is zero. Move the slider to hold it again.</li>
+          <li>V<sub>m</sub>, Let go and Back to rest are in the bar at the bottom right. Each ion's Conductance and Extracellular K⁺ are in Settings, the gear in that bar.</li>
         </ul>
         <h4>Right now</h4>
         <div class="nowvals">
@@ -445,6 +454,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>Let go</h4>
         <ul>
           <li>The voltage is held where you set it, as a voltage clamp would. Let go and it drifts to where the total current is zero, V<sub>rest</sub>. Move the V<sub>m</sub> slider to hold it again.</li>
+          <li>V<sub>m</sub> and Let go are in the bar at the bottom right. The numbers of K⁺ and Na⁺ channels are in Settings, the gear in that bar.</li>
         </ul>
         <h4>Right now</h4>
         <div class="ro">
@@ -799,6 +809,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The model behind the Action potential view's spike.</span></li>
         <li><b>Fatt P, Katz B (1951).</b> An analysis of the end-plate potential recorded with an intra-cellular electrode. <i>Journal of Physiology</i> 115:320–370. <a href="https://doi.org/10.1113/jphysiol.1951.sp004675" target="_blank" rel="noopener">doi:10.1113/jphysiol.1951.sp004675</a></li>
         <li><b>Takeuchi A, Takeuchi N (1960).</b> On the permeability of end-plate membrane during the action of transmitter. <i>Journal of Physiology</i> 154:52–67. <a href="https://doi.org/10.1113/jphysiol.1960.sp006564" target="_blank" rel="noopener">doi:10.1113/jphysiol.1960.sp006564</a></li>
+        <li><b>Hodgkin AL, Horowicz P (1959).</b> The influence of potassium and chloride ions on the membrane potential of single muscle fibres. <i>Journal of Physiology</i> 148:127–160. <a href="https://doi.org/10.1113/jphysiol.1959.sp006278" target="_blank" rel="noopener">doi:10.1113/jphysiol.1959.sp006278</a><br><span class="why">Raise extracellular K⁺ and the membrane potential follows E<sub>K</sub>: the experiment behind hyperkalemia depolarizing a cell.</span></li>
+        <li><b>Sigworth FJ, Neher E (1980).</b> Single Na⁺ channel currents observed in cultured rat muscle cells. <i>Nature</i> 287:447–449. <a href="https://doi.org/10.1038/287447a0" target="_blank" rel="noopener">doi:10.1038/287447a0</a><br><span class="why">One Na⁺ channel at a time: each opening is a square step of about a picoamp, and many of them added together make the smooth Na⁺ current.</span></li>
+        <li><b>Hamill OP, Marty A, Neher E, Sakmann B, Sigworth FJ (1981).</b> Improved patch-clamp techniques for high-resolution current recording from cells and cell-free membrane patches. <i>Pflügers Archiv</i> 391:85–100. <a href="https://doi.org/10.1007/BF00656997" target="_blank" rel="noopener">doi:10.1007/BF00656997</a><br><span class="why">The patch clamp as it is used today: a tight seal on the membrane that lets one channel's current, or a whole cell's, be measured at a voltage you set.</span></li>
       </ol>
     </div>
   </div>
@@ -841,7 +854,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <li>Across: the membrane potential. Up: the whole cell's current for this ion, in nA; above zero is outward.</li>
           <li>The line crosses zero at the ion's E. Its steepness is the cell's conductance, G = g × area: more open channels or a bigger cell, a steeper line. The scale changes to fit the line, so read its numbers.</li>
           <li>The dot is the current at the V<sub>m</sub> you set. The zoom arrows stretch either axis.</li>
+          <li>Copy from simulation brings over V<sub>m</sub>, this ion's conductance and, for K⁺, its extracellular concentration from the Driving force view. Send to simulation sets them there. The simulation has no Ca²⁺ channels, and its other concentrations are fixed.</li>
         </ul>
+      </div>
+      <div class="btns">
+        <button type="button" id="cFromSim">Copy from simulation</button>
+        <button type="button" id="cToSim">Send to simulation</button>
       </div>
     </div>
   </div>
@@ -1655,8 +1673,28 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   }
   document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cion; setRanges(); calc(); }));
   for (const id of ['cOut', 'cIn', 'cV', 'cG', 'cD']) $(id).addEventListener('input', calc);
+  // to and from the Driving force view, through its own sliders: V_m, this ion's conductance and extracellular K⁺
+  const SIMG = { k: 'gK', na: 'gNa', cl: 'gCl' };   // the simulation has no Ca²⁺ channels
+  const simBtns = () => ['cFromSim', 'cToSim'].forEach(id => { $(id).disabled = !SIMG[cur]; $(id).title = SIMG[cur] ? '' : 'The simulation has no Ca²⁺ channels'; });
+  document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', simBtns));
+  $('cFromSim').addEventListener('click', () => {
+    if (!SIMG[cur]) return;
+    $('cV').value = $('vSet').value; $('cG').value = $(SIMG[cur]).value;
+    if (cur === 'k') $('cOut').value = $('kOut').value;
+    calc();
+  });
+  $('cToSim').addEventListener('click', () => {
+    if (!SIMG[cur]) return;
+    const put = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input')); };
+    $('tab-v').click();
+    put(SIMG[cur], $('cG').value);
+    if (cur === 'k') put('kOut', $('cOut').value);
+    put('vSet', $('cV').value);
+    $('sim-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  simBtns();
   ChartZoom.bind($('cChart'), calc);
-  const cell = d => { cur = 'k'; setRanges(); $('cV').value = -70; $('cG').value = 1; $('cD').value = d; calc(); $('df-calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const cell = d => { cur = 'k'; setRanges(); simBtns(); $('cV').value = -70; $('cG').value = 1; $('cD').value = d; calc(); $('df-calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   Object.assign(TRY, { 'calc:20': () => cell(20), 'calc:100': () => cell(100) });
   colorHooks.push(calc);
   addEventListener('resize', calc);
