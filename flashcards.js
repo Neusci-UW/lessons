@@ -39,6 +39,7 @@ kept in the browser (localStorage, by deck and card id), so the pile is the same
     .fc-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
     .fc-foot button{padding:0;font:inherit;color:var(--accent);background:none;border:0;cursor:pointer;text-decoration:underline}
     .fc-done{margin:auto;text-align:center}
+    .fc-panel[hidden],.fc-row[hidden]{display:none}
     @media print{.fc-open,.fc-panel{display:none}}`;
   document.head.appendChild(css);
 
