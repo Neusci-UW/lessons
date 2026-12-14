@@ -13,7 +13,9 @@ offset the page advances by that branch's current (MemSlice.step).
     labels: [{ x, t, col, y }],      // extra labels, under the slice by default
     flows: [{ x0, x1, y, ion, o }],  // ions moving along, outside or in the cytoplasm
     channels: [{ x, kind: 'leak' | 'gated' | 'ligand' | 'electrode' | 'pump' (o, o2: its Na⁺ and K⁺; idle), col, ion: 'na' | 'k' | 'cl' | 'pos' | ...,
-                 act, inact, open, o, label, sub, block, ligand, plug, active }],
+                 act, inact, open, o, label, sub, block, ligand, plug, active,
+                 filter, r,      // optional: drawn as one body whose lumen funnels to a filter filter px from the middle, ions of radius r
+                 zoom, hover }], // optional: a magnifier badge (it opens a close-up), and an outline while the pointer is on it
     ions,                            // from MemSlice.ions(W): the loose ions drawn around the membrane
     sides: ['extracellular', 'intracellular'],   // optional: the two sides' labels (these are the default)
   })
@@ -88,15 +90,25 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
     }
     for (const l of o.labels || []) ml(l.t, l.x, l.y ?? H - 14, l.col || C.muted, 'center', l.font);
     // a column of ions through a pore; open: how visible they are inside the membrane
-    const column = (x, ion, off, open, y0 = PY0, y1 = PY1) => {
+    const column = (x, ion, off, open, y0 = PY0, y1 = PY1, r = 4.5) => {
       m.fillStyle = C[ion] || ion;
       for (let y = y0 + off; y < y1; y += SP) {
         const edge = Math.min(1, (y - y0) / 16, (y1 - y) / 16), inMem = y > WT - 4 && y < WB + 4;
         m.globalAlpha = Math.max(0, edge) * (inMem ? open : 1);
         if (m.globalAlpha < 0.02) continue;
-        m.beginPath(); m.arc(x, y, 4.5, 0, 6.283); m.fill();
+        m.beginPath(); m.arc(x, y, r, 0, 6.283); m.fill();
       }
       m.globalAlpha = 1;
+    };
+    // a magnifier on a part that opens a close-up, and an outline while the pointer is on it
+    const zoomable = (ch, x, y0, y1, hw) => {
+      if (ch.hover) { m.strokeStyle = C.accent; m.lineWidth = 2.5; m.beginPath(); m.roundRect(x - hw - 4, y0 - 4, 2 * hw + 8, y1 - y0 + 8, 14); m.stroke(); }
+      if (!ch.zoom) return;
+      const bx = x + hw + 2, by = y0 - 4;
+      m.fillStyle = ch.hover ? C.accent : C.surface; m.strokeStyle = ch.hover ? C.accent : ch.col; m.lineWidth = 1.5;
+      m.beginPath(); m.arc(bx, by, 9, 0, 6.283); m.fill(); m.stroke();
+      m.strokeStyle = ch.hover ? C.surface : ch.col; m.lineWidth = 1.8; m.lineCap = 'round';
+      m.beginPath(); m.arc(bx - 1.2, by - 1.2, 3.8, 0, 6.283); m.moveTo(bx + 1.6, by + 1.6); m.lineTo(bx + 4.6, by + 4.6); m.stroke(); m.lineCap = 'butt';
     };
     const tag = (x, y, t) => {
       m.fillStyle = C.ink; m.beginPath(); m.roundRect(x - 16, y - 8, 32, 16, 4); m.fill();
@@ -126,9 +138,23 @@ Needs the page's fillSub(c, text, x, y) and mixc(a, b, t).
         m.globalAlpha = ch.idle ? 0.45 : 1;
         m.fillStyle = mixc(col, C.surface, 0.35); m.strokeStyle = col; m.lineWidth = 1.5;
         m.beginPath(); m.roundRect(x - 24, WT, 48, WB - WT, 16); m.fill(); m.stroke();
+        zoomable(ch, x, WT, WB, 24);
         ml(ch.label, x, H - 14, col);
         if (ch.sub) ml(ch.sub, x, H - 30, col, 'center', '500 11px "IBM Plex Mono", monospace');
         m.globalAlpha = 1;
+        continue;
+      }
+      if (ch.filter != null) {   // one body; its lumen funnels from each mouth to a selectivity filter, as in the particle simulation
+        const y0 = WT - 6, y1 = WB + 6, mouth = 10, taper = 14, fw = (ch.act ?? 1) < 0.5 ? 0.6 : ch.filter;   // act 0: no channels, drawn shut
+        m.fillStyle = mixc(col, C.surface, 0.35); m.strokeStyle = col; m.lineWidth = 1.5; m.lineJoin = 'round';
+        m.beginPath(); m.roundRect(x - 21, y0, 42, y1 - y0, 12); m.fill(); m.stroke();
+        const lumen = () => { m.beginPath(); m.moveTo(x - mouth, y0); m.lineTo(x - fw, y0 + taper); m.lineTo(x - fw, y1 - taper); m.lineTo(x - mouth, y1);
+          m.lineTo(x + mouth, y1); m.lineTo(x + fw, y1 - taper); m.lineTo(x + fw, y0 + taper); m.lineTo(x + mouth, y0); m.closePath(); };
+        m.fillStyle = C.surface; lumen(); m.fill(); m.stroke();
+        column(x, ch.ion, ch.o, Math.min(1, ch.open ?? 1), PY0, PY1, ch.r ?? 4.5);
+        zoomable(ch, x, y0, y1, 21);
+        ml(ch.label, x, H - 14, col);
+        if (ch.sub) ml(ch.sub, x, H - 30, col, 'center', '500 11px "IBM Plex Mono", monospace');
         continue;
       }
       column(x, ch.ion, ch.o, Math.min(1, ch.open ?? 1));

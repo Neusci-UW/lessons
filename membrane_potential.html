@@ -12,6 +12,7 @@
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
 <script src="membrane.js"></script>
+<script src="filtercloseup.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
 <style>
 /* Layout: lab-instrument page. Simulation with its settings under it on the left; charge profile and trace on the right; stacks on narrow screens. */
@@ -421,6 +422,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Pump:</b> the wider protein with no pore through it (two to begin with; set how many with Pump in Settings, the gear in the bar at the bottom right). A Na⁺/K⁺ pump picks up 3 Na⁺ on the intracellular side, turns over and lets them go on the extracellular side; then it picks up 2 K⁺ there and carries them in. Every cycle takes one more positive charge out than it brings in. The small mouth shows which side it is open to. The try-it buttons in the theory take the pumps away again.</li>
         <li><b>Background tint:</b> the charge map, red where there is extra positive charge and blue where there is extra negative charge. At rest a thin blue layer lines the intracellular face of the membrane and a red layer the extracellular face: that is the charge Q that makes the voltage.</li>
         <li><b>View:</b> zoom with the buttons at the top right of the simulation (or double-click a spot), and drag to pan. Zoom to the membrane to see those layers; zooming changes only the view, not what is simulated.</li>
+        <li><b>Close-up:</b> click a channel or the pump in the cartoon (each has a magnifier) to see it at the scale of single atoms (the bar at the bottom is 5 Å, half a nanometre). Ions are drawn at their real size without water. Pale blue balls with two small hydrogens are water: in solution each ion wears a shell of them, oxygen side in. The tinted wall is the channel protein, and its solid blue dots are oxygens that point into the pore; the four in the Na⁺ channel marked − are the charged ends of glutamates. Dashed lines join an ion to the protein oxygens touching it, in place of the water it gave up. In the K⁺ channel, K⁺ sheds all its water and moves single file through four sites, each a cage of eight oxygens spaced to fit a bare K⁺. The Na⁺ channel is wider: Na⁺ keeps some of its water and pauses at the glutamates. The Cl⁻ channel works the other way round: its three sites are lined with hydrogens that carry a slight positive charge (small red dots, on N–H and O–H groups), and a glutamate (−) blocks the extracellular site until it swings aside. Water turns its hydrogens toward Cl⁻, not its oxygen. Its own ions go through as fast as, and the way, the simulation drives them (Speed included): they slow as V<sub>m</sub> nears that ion's equilibrium potential, stop there, and turn around past it. The buttons at the top switch between the channels and the pump; Arriving sends the other ion, to see each channel turn it away. The pump has a cavity with a gate on each side, never both open: 3 Na⁺ come in from the intracellular side and lose their water to the binding sites, ATP hands the pump a phosphate (P), the gates swap and the Na⁺ leave on the extracellular side; then 2 K⁺ come in from there, the phosphate lets go, the gates swap back and the K⁺ leave into the cell. It runs while the simulation has pumps. ← Membrane or Esc goes back.</li>
         <li><b>Ion sliders</b> (in Settings, the gear in the bar at the bottom right): each sets how many leak channels that ion has in the patch. The channels are all alike and always open, so an ion's permeability P is proportional to its channels. Its conductance is not: that also depends on its concentrations and on V<sub>m</sub>. Copy from simulation, in the calculator, shows the conductance these channels give.</li>
         <li><b>Patch:</b> <span id="patchInfo"></span>. Ion count, under Advanced settings in Settings (the gear in the bar at the bottom right), sets how much membrane is simulated.</li>
         <li><b>Speed:</b> steps per frame. Reset ions, Pause and Speed are in the bar at the bottom right. Slide Speed left to watch single ions cross: below 1 step per frame, ions glide between steps.</li>
@@ -457,6 +459,8 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <ul>
           <li>Fields only vary across the membrane (left to right). Ions do not collide, and there is no field along the membrane.</li>
           <li>Both sides are infinite reservoirs: the far bulk on each side is held at fixed concentrations, the standard simplification for a real cell, where charging the membrane moves only about 1 ion in 100,000.</li><li>Real diffuse layers are about 1 nm thick. Here they are tens of pixels, so you can see them. Drawn that thick, they hold about half of V<sub>m</sub> (the line under the Charge chart shows the parts); in a real cell they hold 1 to 2% and the membrane holds the rest.</li>
+          <li>The close-up is a flat slice of a 3-D pore (four of each cage's eight oxygens, two of the four glutamates), and its motion is scripted, not simulated, and billions of times slower than real: an ion crosses a filter in about 10 ns. The K⁺ channel follows KcsA (Doyle et al. 1998; Zhou et al. 2001), the Na⁺ channel the bacterial NavAb (Payandeh et al. 2011); mammalian Na⁺ channels have four different residues (DEKA) in place of the four glutamates. The Cl⁻ channel follows the ClC structures (Dutzler et al. 2002, 2003), which are from a bacterial ClC that is really a Cl⁻/H⁺ exchanger; neurons' resting Cl⁻ channels include ClC-2, a true channel of the same family, and GABA<sub>A</sub> receptors, whose pore is wider and lets Cl⁻ keep some water. Whether K⁺ ions in the filter alternate with water, as drawn, or sit side by side is still argued.</li>
+          <li>The pump close-up is a sketch of the Na⁺/K⁺-ATPase's alternating access (Post–Albers cycle; structures by Morth et al. 2007 and Kanai et al. 2013): its real binding sites are deep in the membrane, held by oxygens of several side chains, and its gates are whole parts of the protein moving, not sliding doors. ATP binds a separate domain in the cytoplasm, far from the ions.</li>
           <li>All channels are leak channels, always open. There are no voltage-gated channels or action potentials here; each ion's permeability is its number of channels.</li>
           <li>A pump here works about as fast as a channel: two of them carry out about as much Na⁺ as leaks in. A real pump is thousands of times slower than a channel, and cells make up for that with numbers. Here the reservoirs, not the pumps, hold the concentrations.</li>
           <li>It is 2D. Ions crowd slightly at busy channel mouths, and part of V<sub>m</sub> falls across the charge layers and not the membrane, so GHK is a close but not exact match when several ions are permeant.</li>
@@ -1885,6 +1889,26 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // the inner layer's charge (one sign per 3 e). Each pore's ions move at the rate of that ion's net flow through its
   // channels at V_m (GHK, as the calculator's currents): up, out of the cell, for an outward flow.
   const MIONS = MemSlice.ions(CTW), CART_X = [280, 380, 480], CART_PUMP = 590, PUMP_PX = 1300, CART_ION = ['k', 'na', 'cl'], CART_LAB = ['K⁺ leak', 'Na⁺ leak', 'Cl⁻ leak'];
+  // Close-up (filtercloseup.js): click a channel or the pump in the cartoon; it opens over the simulation.
+  // Its ions go the way, and about as fast as, the cartoon's: the flow per channel at the simulation's V_m and concentrations.
+  const closeupFlux = ch => { const s = ch === 'na' ? 1 : ch === 'cl' ? 2 : 0; return unitI(KT, s, vAvg, bulk.in, bulk.out) / Zs[s] / Math.max(1, ...bulk.in, ...bulk.out); };
+  const openCloseup = ch => window.FilterCloseup && FilterCloseup.open(sim.parentElement, ch,
+    { running: () => running, flux: closeupFlux, pumping: () => nPump > 0, speed: () => speed / SPEED0 });
+  const cartHit = e => {   // which cartoon part is under the pointer: 'k', 'na', 'cl', 'pump' or null
+    const r = cart.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CTW, y = (e.clientY - r.top) / r.height * CTH;
+    if (y < 120 || y > 220) return null;
+    if (Math.abs(x - CART_X[0]) < 24) return 'k';
+    if (Math.abs(x - CART_X[1]) < 24) return 'na';
+    if (Math.abs(x - CART_X[2]) < 24) return 'cl';
+    if (Math.abs(x - CART_PUMP) < 28) return 'pump';
+    return null;
+  };
+  cart.addEventListener('pointermove', e => { const h = cartHit(e); if (h !== cartHover) { cartHover = h; cart.style.cursor = h ? 'zoom-in' : ''; drawCartoon(false); } });
+  cart.addEventListener('pointerleave', () => { if (cartHover) { cartHover = null; cart.style.cursor = ''; drawCartoon(false); } });
+  cart.addEventListener('click', e => { const h = cartHit(e); if (h) openCloseup(h); });
+  // ions in the cartoon at their relative sizes (K⁺ 1.38, Na⁺ 1.02, Cl⁻ 1.81 Å), each filter one ion wide; Na⁺'s wider, as in the simulation
+  const CART_R = [4.5, 4.5 * 1.02 / 1.38, 4.5 * 1.81 / 1.38], CART_FILTER = [5.5, 7.5, 6.9];
+  let cartHover = null;
   let memO = [0, 0, 0, 0, 0], cartSeen = true;   // the three channels' ions, then the pump's Na⁺ and K⁺
   if (window.IntersectionObserver) new IntersectionObserver(es => { cartSeen = es[es.length - 1].isIntersecting; }).observe(cart);
   function drawCartoon(moving) {
@@ -1899,8 +1923,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     for (let k = 0; k < nb && bIn - k >= 0; k++) qi += rhoSm[bIn - k];
     MemSlice.draw(mctx, CTW, CTH, C, { where: 'cell', cap: { x: 120, q: qi / 3 }, ions: MIONS, sides: ['extracellular', 'intracellular'],
       channels: [...[0, 1, 2].map(s => ({ x: CART_X[s], kind: 'leak', col: C.sp[s], ion: CART_ION[s], o: memO[s], act: nLeak[s] ? 1 : 0, open: nLeak[s] ? 1 : 0,
+        filter: CART_FILTER[s], r: CART_R[s], zoom: true, hover: cartHover === CART_ION[s],
         label: CART_LAB[s], sub: nLeak[s] + (nLeak[s] === 1 ? ' channel' : ' channels') })),
-        { x: CART_PUMP, kind: 'pump', col: C.accent, o: memO[3], o2: memO[4], idle: !nPump, label: 'Na⁺/K⁺ pump', sub: nPump + (nPump === 1 ? ' pump' : ' pumps') }] });
+        { x: CART_PUMP, kind: 'pump', col: C.accent, o: memO[3], o2: memO[4], idle: !nPump, zoom: true, hover: cartHover === 'pump',
+          label: 'Na⁺/K⁺ pump', sub: nPump + (nPump === 1 ? ' pump' : ' pumps') }] });
   }
 
   // ---------- voltage trace ----------
