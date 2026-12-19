@@ -5,7 +5,7 @@ window.FLASHCARDS = {
   deck: "action_potential",
   title: "The action potential travels",
   cards: [
-    { id: "nothingnew", q: "What’s new in an axon compared with lessons 1–4?",
+    { id: "nothingnew", q: "What’s new in an axon compared with lessons 1–5?",
       a: "Only that the Na<sup>+</sup> and K<sup>+</sup> channels open and close by themselves with the voltage. The batteries, resistors, capacitor and spread along the cytoplasm are the same as before." },
     { id: "flush", q: "How is a spike like a flushing toilet?",
       a: "A small push does nothing; a push past the tipping point (threshold) sets off the whole thing, always the same size, and then it needs time to reset." },

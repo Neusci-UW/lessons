@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<script src="mathcolor.js"></script>   <!-- \q{name}{math}: colour-coded math -->
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
@@ -132,6 +133,8 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
 .theory h3{font-size:15px;font-weight:600;margin:18px 0 4px}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
+/* worked math, this page's own quantities (the shared ones are in lesson.css): length constant, cytoplasm, diameter */
+.qlam{color:var(--rose)}.qax{color:var(--olive)}.qdia{color:var(--muted)}
 .deriv p{margin:6px 0}
 /* on/off switch for the ion simulation's Na⁺ channels: label, track, state in words */
 button.toggle{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;font-weight:600}
@@ -213,12 +216,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Space</h1>
-  <p>Lesson 3 charged one small patch of membrane. A real neuron is long: its dendrites and axon are thin tubes, and current put in at one place has to travel through the cytoplasm to reach the rest. On the way some of it leaks out through the membrane. Join lesson 3's patches in a row and see how far a voltage change spreads (the length constant, λ) and how that combines with how fast each patch charges (the time constant, τ).</p>
+  <p>Lesson 4 charged one small patch of membrane. A real neuron is long: its dendrites and axon are thin tubes, and current put in at one place has to travel through the cytoplasm to reach the rest. On the way some of it leaks out through the membrane. Join lesson 4's patches in a row and see how far a voltage change spreads (the length constant, λ) and how that combines with how fast each patch charges (the time constant, τ).</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
       <ul>
-        <li>describe a dendrite or axon as lesson 3's RC patches in a row, joined by the resistance of the cytoplasm</li>
+        <li>describe a dendrite or axon as lesson 4's RC patches in a row, joined by the resistance of the cytoplasm</li>
         <li>explain why a steady voltage change shrinks with distance, by e (to 37%) every length constant, λ = √(r<sub>m</sub>/r<sub>i</sub>)</li>
         <li>predict how diameter, membrane leak and cytoplasm change λ: wider and less leaky spread farther</li>
         <li>explain why a signal far away arrives smaller, later and slower: space and time together</li>
@@ -288,9 +291,9 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circhelp" aria-labelledby="tab-circhelp" hidden>
       <ul>
-        <li><b>The drawing:</b> lesson 3's patch of membrane, several times over. The top wire is the extracellular side, shared by every patch. The bottom wire is the intracellular side, the cytoplasm; between neighbouring patches it has a resistance of its own, r<sub>i</sub> (teal). Each patch has its membrane's resistance, r<sub>m</sub> (purple; black where it stands for several leaks together, or for R<sub>2</sub>), and its capacitor, C.</li>
-        <li><b>Patch 1's input,</b> as in lesson 3's four circuits: a current source, like an electrode; or a branch on a switch with its own battery: R<sub>1</sub> and E<sub>1</sub> (two batteries), Na⁺ channels with E<sub>Na</sub>, or mixed channels that pass Na⁺ and K⁺ (complete membrane). Except with current injection, every patch's membrane also has a battery, so the row rests at it: E<sub>2</sub>, E<sub>K</sub>, or in the complete membrane the leaks' Na⁺, K⁺ and Cl⁻ batteries together. The circuit draws those leaks as one resistor and one battery, E<sub>leak</sub>, their conductance-weighted average (lesson 1's chord conductance formula).</li>
-        <li><b>Dots:</b> moving positive charge, as in lesson 3. Follow them from patch 1: some charges its capacitor, some leaks out through its r<sub>m</sub>, and the rest flows on through r<sub>i</sub> to patch 2, and so on.</li>
+        <li><b>The drawing:</b> lesson 4's patch of membrane, several times over. The top wire is the extracellular side, shared by every patch. The bottom wire is the intracellular side, the cytoplasm; between neighbouring patches it has a resistance of its own, r<sub>i</sub> (teal). Each patch has its membrane's resistance, r<sub>m</sub> (purple; black where it stands for several leaks together, or for R<sub>2</sub>), and its capacitor, C.</li>
+        <li><b>Patch 1's input,</b> as in lesson 4's four circuits: a current source, like an electrode; or a branch on a switch with its own battery: R<sub>1</sub> and E<sub>1</sub> (two batteries), Na⁺ channels with E<sub>Na</sub>, or mixed channels that pass Na⁺ and K⁺ (complete membrane). Except with current injection, every patch's membrane also has a battery, so the row rests at it: E<sub>2</sub>, E<sub>K</sub>, or in the complete membrane the leaks' Na⁺, K⁺ and Cl⁻ batteries together. The circuit draws those leaks as one resistor and one battery, E<sub>leak</sub>, their conductance-weighted average (lesson 1's chord conductance formula).</li>
+        <li><b>Dots:</b> moving positive charge, as in lesson 4. Follow them from patch 1: some charges its capacitor, some leaks out through its r<sub>m</sub>, and the rest flows on through r<sub>i</sub> to patch 2, and so on.</li>
         <li><b>Voltage in each patch:</b> one line per patch, from red (patch 1, drawn thickest) to blue (the farthest); shaded while the switch is on.</li>
         <li><b>Voltage along the row:</b> black, the voltage now, every 5 µm along the row; dashed, where it will settle; dotted (current injection only), e<sup>−x/λ</sup> for comparison. The patches are 50 µm apart.</li>
         <li><b>Membrane currents over time:</b> the current through each patch's membrane, outward positive, one line per patch, coloured as on the voltage chart. The buttons choose which: each ion's channels (leak and switched together), each branch in the two-battery circuit, or the capacitor's current, I<sub>C</sub>. Patch 1's switched current flows only there; further along, only the leaks and the capacitor carry current, smaller and later.</li>
@@ -301,7 +304,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circhow" aria-labelledby="tab-circhow" hidden>
       <ul>
-        <li><b>Lesson 3's patch, several times over:</b> each patch has its own capacitor and channels and follows lesson 3's rule: whatever current is left over charges its capacitor, C dV/dt = I<sub>C</sub>.</li>
+        <li><b>Lesson 4's patch, several times over:</b> each patch has its own capacitor and channels and follows lesson 4's rule: whatever current is left over charges its capacitor, C dV/dt = I<sub>C</sub>.</li>
         <li><b>Two more branches:</b> the cytoplasm joins each patch to the one on either side. By Ohm's law the current along it is the difference between the two patches' voltages times g<sub>c</sub>, the cytoplasm's conductance between them.</li>
         <li><b>g<sub>c</sub> comes from the cable's size:</b> a wider tube or a less resistive cytoplasm passes more current on. The patches are 50 µm apart.</li>
         <li><b>All together:</b> every patch depends on its neighbours, so the whole row is solved at once at each step.</li>
@@ -316,7 +319,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li>Every channel here is a leak that never opens or closes. Real dendrites and axons also have voltage-gated channels, which can boost a signal on its way or cut it short (the action potential lesson).</li>
         <li>One straight tube of one width. Real dendrites branch and taper, and at each branch the current divides.</li>
         <li>The extracellular side is one wire at one voltage. That is close to true in a dish of saline; in packed tissue the extracellular fluid has some resistance, and the small voltages across it are what an extracellular electrode records.</li>
-        <li>Dots are moving positive charge, as in lesson 3, not single ions, and the membrane slice is a cartoon.</li>
+        <li>Dots are moving positive charge, as in lesson 4, not single ions, and the membrane slice is a cartoon.</li>
       </ul>
     </div>
   </section>
@@ -324,7 +327,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div class="vbox">
       <span class="sect-title">Along the row</span>
       <span class="vnum" id="lLam">—</span>
-      <div class="vrow"><span>length constant λ = √(r<sub>m</sub>/r<sub>i</sub>)</span></div>
+      <div class="vrow"><span><a href="#theory-section" data-theory="tab-th2" title="How far a steady voltage change spreads along the dendrite before it falls to 37%. Opens the Theory tab that explains it.">length constant λ</a> = √(r<sub>m</sub>/r<sub>i</sub>)</span></div>
       <div class="vrow"><span>time constant τ = C / g<sub>m</sub> (g<sub>m</sub>: all of a patch's resting leak)</span><b id="lTau">—</b></div>
       <div class="vrow"><span>V in patch 1 / the last patch</span><b id="lV1n">—</b></div>
       <div class="vrow"><span>the last patch's change, as a share of patch 1's</span><b id="lFrac">—</b></div>
@@ -446,21 +449,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th1" aria-labelledby="tab-th1">
     <div class="deriv">
       <div class="gist">
-        <p><b>The big idea:</b> a dendrite or axon is a long, thin tube of membrane filled with salty cytoplasm. Think of it as a row of lesson 3's buckets, each joined to the next by a narrow pipe: the cytoplasm.</p>
+        <p><b>The big idea:</b> a dendrite or axon is a long, thin tube of membrane filled with salty cytoplasm. Think of it as a row of lesson 4's buckets, each joined to the next by a narrow pipe: the cytoplasm.</p>
         <p>Current poured into one piece has three places to go: into filling that piece's bucket (its capacitor), out through its leaky wall (its membrane channels), or along the pipe to the next piece.</p>
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
-      <h3>Lesson 3's patch, in a row</h3>
-      <p>In lesson 3 a single patch obeyed \(C\,dV/dt = -g_m (V - E) + I\): what comes in either charges the capacitor or leaks out. Now join patches in a row. Between patch \(k\) and its neighbours the cytoplasm is a resistor, and by Ohm's law the current through it is the voltage difference divided by its resistance. So each patch gets two more terms, one per neighbour:</p>
-      <div class="eq">\[ C\,\frac{dV_k}{dt} = -\,g_m\,(V_k - E) + g_c\,(V_{k-1} - V_k) + g_c\,(V_{k+1} - V_k) \]</div>
-      <p>Here \(g_c\) is the cytoplasm's conductance between two neighbours, per cm² of membrane. It is large when the tube is wide (more cytoplasm to carry the current) and the patches are close together.</p>
+      <div class="qkey mj" aria-label="Colour key"><span class="qc"><i></i>capacitance, C</span><span class="qg"><i></i>membrane leak, g<sub>m</sub></span><span class="qax"><i></i>cytoplasm, g<sub>c</sub></span></div>
+      <h3>Lesson 4's patch, in a row</h3>
+      <p>In lesson 4 a single patch obeyed \(\q{c}{C}\,dV/dt = -\q{g}{g_m} (V - E) + I\): what comes in either charges the capacitor or leaks out. Now join patches in a row. Between patch \(k\) and its neighbours the cytoplasm is a resistor, and by Ohm's law the current through it is the voltage difference divided by its resistance. So each patch gets two more terms, one per neighbour:</p>
+      <div class="eq">\[ \q{c}{C}\,\frac{dV_k}{dt} = -\,\q{g}{g_m}\,(V_k - E) + \q{ax}{g_c}\,(V_{k-1} - V_k) + \q{ax}{g_c}\,(V_{k+1} - V_k) \]</div>
+      <p>Here \(\q{ax}{g_c}\) is the cytoplasm's conductance between two neighbours, per cm² of membrane. It is large when the tube is wide (more cytoplasm to carry the current) and the patches are close together.</p>
       <h3>Charge flows from high to low</h3>
       <p>The cytoplasm carries current from the patch whose intracellular side is more positive to the less positive one. So a patch that has been charged up shares its charge with its neighbours, who share it with theirs, while every patch leaks some out through its membrane. That leak is why the change gets smaller the farther it goes.</p>
       <details class="fullderiv"><summary>From patches to a smooth cable: the cable equation</summary>
-        <p>Make the patches shorter and shorter, \(\Delta x \to 0\). The two neighbour terms become a second derivative, \((V_{k-1} - 2V_k + V_{k+1}) / \Delta x^2 \to \partial^2 V/\partial x^2\). Written per unit length of cable, with \(r_m\) the membrane's resistance times a unit length (Ω·cm), \(r_i\) the cytoplasm's resistance per unit length (Ω/cm) and \(c_m\) the capacitance per unit length:</p>
-        <div class="eq">\[ \frac{1}{r_i}\,\frac{\partial^2 V}{\partial x^2} = \frac{V}{r_m} + c_m\,\frac{\partial V}{\partial t} \]</div>
-        <p>(V measured from rest.) This is the cable equation, first worked out for the transatlantic telegraph cable and applied to nerves by Hodgkin and Rushton. Multiplying both sides by \(r_m\): \(\lambda^2\,\partial^2 V/\partial x^2 = V + \tau\,\partial V/\partial t\), with \(\lambda^2 = r_m/r_i\) and \(\tau = r_m c_m\).</p>
+        <div class="qkey mj" aria-label="Colour key"><span class="qax"><i></i>cytoplasm, r<sub>i</sub></span><span class="qg"><i></i>membrane leak, r<sub>m</sub></span><span class="qc"><i></i>capacitance, c<sub>m</sub></span><span class="qlam"><i></i>length constant, λ</span><span class="qtau"><i></i>time constant, τ</span></div>
+        <p>Make the patches shorter and shorter, \(\Delta x \to 0\). The two neighbour terms become a second derivative, \((V_{k-1} - 2V_k + V_{k+1}) / \Delta x^2 \to \partial^2 V/\partial x^2\). Written per unit length of cable, with \(\q{g}{r_m}\) the membrane's resistance times a unit length (Ω·cm), \(\q{ax}{r_i}\) the cytoplasm's resistance per unit length (Ω/cm) and \(\q{c}{c_m}\) the capacitance per unit length:</p>
+        <div class="eq">\[ \frac{1}{\q{ax}{r_i}}\,\frac{\partial^2 V}{\partial x^2} = \frac{V}{\q{g}{r_m}} + \q{c}{c_m}\,\frac{\partial V}{\partial t} \]</div>
+        <p>(V measured from rest.) This is the cable equation, first worked out for the transatlantic telegraph cable and applied to nerves by Hodgkin and Rushton. Multiplying both sides by \(\q{g}{r_m}\): \(\q{lam}{\lambda^2}\,\partial^2 V/\partial x^2 = V + \q{tau}{\tau}\,\partial V/\partial t\), with \(\q{lam}{\lambda^2} = \q{g}{r_m}/\q{ax}{r_i}\) and \(\q{tau}{\tau} = \q{g}{r_m} \q{c}{c_m}\).</p>
       </details>
 
       <h3>Where it falls short</h3>
@@ -483,26 +488,28 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+      <div class="qkey mj" aria-label="Colour key"><span class="qlam"><i></i>length constant, λ</span><span class="qg"><i></i>membrane leak, g<sub>m</sub>, R<sub>m</sub> and r<sub>m</sub></span><span class="qax"><i></i>cytoplasm, R<sub>i</sub>, r<sub>i</sub> and g<sub>c</sub></span><span class="qdia"><i></i>diameter, d</span></div>
       <h3>An exponential fall with distance</h3>
       <p>At steady state nothing changes with time, and in a long cable the voltage falls off exponentially with distance \(x\) from where the current goes in:</p>
-      <div class="eq">\[ V(x) = V_0\,e^{-x/\lambda}, \qquad \lambda = \sqrt{\frac{r_m}{r_i}} = \sqrt{\frac{d\,R_m}{4\,R_i}} \]</div>
-      <p>Every λ along, the voltage change is multiplied by \(1/e\), about 0.37: to 37% at λ, 14% at 2λ, 5% at 3λ. \(R_m\) is the membrane's resistance for 1 cm² (1/g<sub>m</sub>), \(R_i\) the cytoplasm's resistivity, and \(d\) the diameter.</p>
+      <div class="eq">\[ V(x) = V_0\,e^{-x/\q{lam}{\lambda}}, \qquad \q{lam}{\lambda} = \sqrt{\frac{\q{g}{r_m}}{\q{ax}{r_i}}} = \sqrt{\frac{\q{dia}{d}\,\q{g}{R_m}}{4\,\q{ax}{R_i}}} \]</div>
+      <p>Every <span class="qlam">λ</span> along, the voltage change is multiplied by \(1/e\), about 0.37: to 37% at <span class="qlam">λ</span>, 14% at 2<span class="qlam">λ</span>, 5% at 3<span class="qlam">λ</span>. \(\q{g}{R_m}\) is the membrane's resistance for 1 cm² (1/<span class="qg">g<sub>m</sub></span>), \(\q{ax}{R_i}\) the cytoplasm's resistivity, and \(\q{dia}{d}\) the diameter.</p>
       <h3>A quick number</h3>
-      <p>With \(d = 1.5\) µm, \(R_m = 1/(0.5\ \text{mS/cm}^2) = 2000\ \Omega\,\text{cm}^2\) and \(R_i = 150\ \Omega\,\text{cm}\): \(\lambda = \sqrt{1.5\times10^{-4} \times 2000 / 600}\ \text{cm} \approx 0.022\ \text{cm} = 224\ \mu\text{m}\). The circuit's defaults.</p>
+      <p>With \(\q{dia}{d} = \q{dia}{1.5}\) µm, \(\q{g}{R_m} = 1/(\q{g}{0.5\ \text{mS/cm}^2}) = \q{g}{2000\ \Omega\,\text{cm}^2}\) and \(\q{ax}{R_i} = \q{ax}{150\ \Omega\,\text{cm}}\): \(\q{lam}{\lambda} = \sqrt{\q{dia}{1.5\times10^{-4}} \times \q{g}{2000} / (4 \times \q{ax}{150})}\ \text{cm} \approx \q{lam}{0.022\ \text{cm}} = \q{lam}{224\ \mu\text{m}}\). The circuit's defaults.</p>
       <h3>What sets it</h3>
       <ul>
-        <li><b>Diameter:</b> a wider tube has more cytoplasm to carry current (r<sub>i</sub> falls as d²) but also more membrane to leak through (r<sub>m</sub> falls as d). The first wins, so λ grows as √d: four times the diameter, twice the λ.</li>
-        <li><b>Membrane leak:</b> more open channels, more escape: λ falls as 1/√g<sub>m</sub>.</li>
-        <li><b>Cytoplasm:</b> a more resistive cytoplasm passes less on: λ falls as 1/√R<sub>i</sub>.</li>
+        <li><b>Diameter:</b> a wider tube has more cytoplasm to carry current (<span class="qax">r<sub>i</sub></span> falls as <span class="qdia">d²</span>) but also more membrane to leak through (<span class="qg">r<sub>m</sub></span> falls as <span class="qdia">d</span>). The first wins, so <span class="qlam">λ</span> grows as √<span class="qdia">d</span>: four times the diameter, twice the <span class="qlam">λ</span>.</li>
+        <li><b>Membrane leak:</b> more open channels, more escape: <span class="qlam">λ</span> falls as 1/√<span class="qg">g<sub>m</sub></span>.</li>
+        <li><b>Cytoplasm:</b> a more resistive cytoplasm passes less on: <span class="qlam">λ</span> falls as 1/√<span class="qax">R<sub>i</sub></span>.</li>
       </ul>
       <details class="fullderiv"><summary>Show the derivation</summary>
-        <p>At steady state \(\partial V/\partial t = 0\), so the cable equation is \(\lambda^2 V'' = V\). Functions equal to their own second derivative (times a constant) are exponentials: \(V = A e^{-x/\lambda} + B e^{x/\lambda}\). In a long cable V cannot grow without limit, so \(B = 0\) and \(V = V_0 e^{-x/\lambda}\).</p>
-        <p>For a cylinder of diameter \(d\): one unit length has membrane area \(\pi d\), so \(r_m = R_m/(\pi d)\); its cross-section is \(\pi d^2/4\), so \(r_i = 4R_i/(\pi d^2)\). Their ratio is \(r_m/r_i = d R_m/(4 R_i)\).</p>
-        <p>The circuit is the same thing in steps of \(\Delta x\) = 50 µm: its neighbour conductance per cm² of membrane is \(g_c = d/(4 R_i \Delta x^2)\), and \(\lambda/\Delta x = \sqrt{g_c/g_m}\). A short cable sealed at its far end holds a little more voltage near the end than the exponential, as the dashed and dotted lines in the circuit's chart show.</p>
+        <div class="qkey mj" aria-label="Colour key"><span class="qlam"><i></i>length constant, λ</span><span class="qg"><i></i>membrane leak, g<sub>m</sub>, R<sub>m</sub> and r<sub>m</sub></span><span class="qax"><i></i>cytoplasm, R<sub>i</sub>, r<sub>i</sub> and g<sub>c</sub></span><span class="qdia"><i></i>diameter, d</span></div>
+        <p>At steady state \(\partial V/\partial t = 0\), so the cable equation is \(\q{lam}{\lambda^2} V'' = V\). Functions equal to their own second derivative (times a constant) are exponentials: \(V = A e^{-x/\q{lam}{\lambda}} + B e^{x/\q{lam}{\lambda}}\). In a long cable V cannot grow without limit, so \(B = 0\) and \(V = V_0 e^{-x/\q{lam}{\lambda}}\).</p>
+        <p>For a cylinder of diameter \(\q{dia}{d}\): one unit length has membrane area \(\pi \q{dia}{d}\), so \(\q{g}{r_m} = \q{g}{R_m}/(\pi \q{dia}{d})\); its cross-section is \(\pi \q{dia}{d^2}/4\), so \(\q{ax}{r_i} = 4\q{ax}{R_i}/(\pi \q{dia}{d^2})\). Their ratio is \(\q{g}{r_m}/\q{ax}{r_i} = \q{dia}{d} \q{g}{R_m}/(4 \q{ax}{R_i})\).</p>
+        <p>The circuit is the same thing in steps of \(\Delta x\) = 50 µm: its neighbour conductance per cm² of membrane is \(\q{ax}{g_c} = \q{dia}{d}/(4 \q{ax}{R_i} \Delta x^2)\), and \(\q{lam}{\lambda}/\Delta x = \sqrt{\q{ax}{g_c}/\q{g}{g_m}}\). A short cable sealed at its far end holds a little more voltage near the end than the exponential, as the dashed and dotted lines in the circuit's chart show.</p>
       </details>
 
       <h3>Where it falls short</h3>
-      <p>\(V_0 e^{-x/\lambda}\) is for a steady current in a very long cable of one width. Real dendrites are short, often about one λ or less, and end in a sealed tip, which holds the voltage up: a steady signal usually fades less than the exponential says. They also branch and taper, so a signal fades less going out from the cell body than coming in toward it. And λ is for steady signals only. A brief one fades over a much shorter distance (next tab).</p>
+      <p>\(V_0 e^{-x/\q{lam}{\lambda}}\) is for a steady current in a very long cable of one width. Real dendrites are short, often about one <span class="qlam">λ</span> or less, and end in a sealed tip, which holds the voltage up: a steady signal usually fades less than the exponential says. They also branch and taper, so a signal fades less going out from the cell body than coming in toward it. And <span class="qlam">λ</span> is for steady signals only. A brief one fades over a much shorter distance (next tab).</p>
       </details>
     </div>
     <aside class="try" aria-label="Try it">
@@ -516,19 +523,20 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <div class="tabpane" role="tabpanel" id="pane-th3" aria-labelledby="tab-th3" hidden>
     <div class="deriv">
       <div class="gist">
-        <p><b>The big idea:</b> each piece still has to fill its own bucket, as in lesson 3, and it can only start once charge reaches it from the pieces before.</p>
+        <p><b>The big idea:</b> each piece still has to fill its own bucket, as in lesson 4, and it can only start once charge reaches it from the pieces before.</p>
         <p>So a voltage change far along the cable arrives later, rises more slowly and ends up smaller. Like a shout heard down a long corridor, it comes out late, muffled and quiet.</p>
         <p>Quick blips suffer most: a brief input fades faster with distance than a long, steady push.</p>
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+      <div class="qkey mj" aria-label="Colour key"><span class="qlam"><i></i>length constant, λ</span><span class="qtau"><i></i>time constant, τ</span><span class="qc"><i></i>capacitance, C</span><span class="qg"><i></i>membrane leak, g<sub>m</sub></span></div>
       <h3>Two constants, one cable</h3>
-      <p>The cable equation has both: \(\lambda^2\,\partial^2 V/\partial x^2 = V + \tau\,\partial V/\partial t\). τ is lesson 3's time constant, \(C/g_m\), the same for every patch: it does not depend on the diameter. λ is set by the cable's shape and leak. Together they set how fast a change spreads: the point where the voltage has risen halfway to its final value moves along the cable at about two λ every τ.</p>
+      <p>The cable equation has both: \(\q{lam}{\lambda^2}\,\partial^2 V/\partial x^2 = V + \q{tau}{\tau}\,\partial V/\partial t\). <span class="qtau">τ</span> is lesson 4's time constant, \(\q{c}{C}/\q{g}{g_m}\), the same for every patch: it does not depend on the diameter. <span class="qlam">λ</span> is set by the cable's shape and leak. Together they set how fast a change spreads: the point where the voltage has risen halfway to its final value moves along the cable at about two <span class="qlam">λ</span> every <span class="qtau">τ</span>.</p>
       <h3>Later, slower, smaller</h3>
       <ul>
-        <li><b>At the input,</b> the voltage rises fastest. It gets halfway to its final value in about a quarter of τ, where a lone patch would take about ⅔ of τ. It settles lower than a lone patch, because much of its current flows on along the cable instead of charging it, so it has less far to go.</li>
-        <li><b>One λ away,</b> the voltage ends at only 37% of the input's final change, and is slower to get there: halfway in about ¾ of τ.</li>
-        <li><b>Two λ away,</b> it ends at 14%, halfway there only after about 1¼ τ: the signal has to charge every stretch of membrane on the way.</li>
+        <li><b>At the input,</b> the voltage rises fastest. It gets halfway to its final value in about a quarter of <span class="qtau">τ</span>, where a lone patch would take about ⅔ of <span class="qtau">τ</span>. It settles lower than a lone patch, because much of its current flows on along the cable instead of charging it, so it has less far to go.</li>
+        <li><b>One <span class="qlam">λ</span> away,</b> the voltage ends at only 37% of the input's final change, and is slower to get there: halfway in about ¾ of <span class="qtau">τ</span>.</li>
+        <li><b>Two <span class="qlam">λ</span> away,</b> it ends at 14%, halfway there only after about 1¼ <span class="qtau">τ</span>: the signal has to charge every stretch of membrane on the way.</li>
       </ul>
       <p>A short pulse never lets the far patches charge up before it ends, so it shrinks with distance even faster than a steady current. The cable is a low-pass filter: slow signals get through, fast ones are smoothed out.</p>
 
@@ -552,13 +560,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p>In dendrites, that decides how much of a distant input reaches the cell body. In axons, it decides how quickly each stretch ahead of a spike charges up to threshold, and so how fast the spike travels. Myelin is wrapping tape for the hose: it makes λ much longer.</p>
       </div>
       <h3>Dendrites</h3>
-      <p>Synaptic inputs land all over a dendritic tree, often hundreds of µm from the cell body, and much of the time the voltage they cause spreads passively, as here (many dendrites also have voltage-gated channels, which this lesson leaves out): one far out arrives at the cell body smaller and later than one close in. Lesson 9 follows many such inputs adding up.</p>
+      <p>Synaptic inputs land all over a dendritic tree, often hundreds of µm from the cell body, and much of the time the voltage they cause spreads passively, as here (many dendrites also have voltage-gated channels, which this lesson leaves out): one far out arrives at the cell body smaller and later than one close in. Lesson 10 follows many such inputs adding up.</p>
       <h3>Axons</h3>
-      <p>An action potential (lesson 5) uses this same spread: the current from an active patch flows ahead through the cytoplasm and charges the next patch to threshold. The farther the current reaches (large λ) and the faster each patch charges (small τ), the faster the spike moves. Wider axons are faster for this reason: λ grows with √d.</p>
+      <p>An action potential (lesson 6) uses this same spread: the current from an active patch flows ahead through the cytoplasm and charges the next patch to threshold. The farther the current reaches (large λ) and the faster each patch charges (small τ), the faster the spike moves. Wider axons are faster for this reason: λ grows with √d.</p>
       <h3>Myelin</h3>
       <p>Myelin wraps the axon in many layers of membrane. That multiplies r<sub>m</sub> (far less leak) and divides the capacitance, so λ becomes many times longer: current from one node of Ranvier reaches the next before it leaks away. Diseases that strip myelin, such as multiple sclerosis, shorten λ again, and signals slow or fail.</p>
       <h3>Where it falls short</h3>
-      <p>Passive spread is where a signal starts, not all that happens to it. An axon renews the signal at every patch, or every node, with voltage-gated channels: that is the action potential (lesson 5), and many dendrites do some of the same. λ and τ say what the cable does by itself, which is what those channels have to work with.</p>
+      <p>Passive spread is where a signal starts, not all that happens to it. An axon renews the signal at every patch, or every node, with voltage-gated channels: that is the action potential (lesson 6), and many dendrites do some of the same. λ and τ say what the cable does by itself, which is what those channels have to work with.</p>
     </div>
     <aside class="try" aria-label="Try it">
       <span class="sect-title">Try it</span>
@@ -634,12 +642,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <div>
       <p class="unithead">Real units</p>
       <dl class="unitlist">
-        <dt>mV, ms</dt><dd>millivolts and milliseconds, as in lesson 3.</dd>
-        <dt>µA/cm², mS/cm², µF/cm²</dt><dd>current, conductance and capacitance per cm² of membrane, as in lesson 3.</dd>
+        <dt>mV, ms</dt><dd>millivolts and milliseconds, as in lesson 4.</dd>
+        <dt>µA/cm², mS/cm², µF/cm²</dt><dd>current, conductance and capacitance per cm² of membrane, as in lesson 4.</dd>
         <dt>µm</dt><dd>micrometres, for distance along the cable and for its diameter.</dd>
         <dt>Ω·cm</dt><dd>ohm-centimetres, for the cytoplasm's resistivity: the resistance between opposite faces of a 1 cm cube of it. Here 150 Ω·cm, about that of real cytoplasm.</dd>
         <dt>λ</dt><dd>the length constant, in µm: how far along the cable a steady voltage change falls to 37% (1/e) of its size. (Not the same λ as lesson 1's Debye length, the thickness of the charge layers.)</dd>
-        <dt>τ</dt><dd>the time constant, in ms, as in lesson 3: C / g<sub>m</sub>.</dd>
+        <dt>τ</dt><dd>the time constant, in ms, as in lesson 4: C / g<sub>m</sub>.</dd>
       </dl>
     </div>
   </div>
@@ -825,7 +833,7 @@ function chipGroup(attr, onPick) {
 
 
 // =====================================================================================
-// Part 1: the circuit. Lesson 3's RC patch, several times over, side by side. They share the outside (ground);
+// Part 1: the circuit. Lesson 4's RC patch, several times over, side by side. They share the outside (ground);
 // their insides are joined by the cytoplasm, a resistor between neighbours. Each patch k:
 //   C dV_k/dt = −g_m (V_k − E_m) − I_Na,k + I_inj,k + g_c (V_{k−1} − V_k) + g_c (V_{k+1} − V_k)
 // per cm² of the patch's membrane, with g_c the cytoplasm's conductance between two patches, per cm² of membrane:
@@ -836,7 +844,7 @@ function chipGroup(attr, onPick) {
   const CWd = 1000, CHd = 400, c = setupCanvas($('lCirc'), CWd, CHd);
   const CW = 480, CH = 300, vt = setupCanvas($('lVt'), CW, CH), vx = setupCanvas($('lVx'), CW, CH), it = setupCanvas($('lIt'), CW, CH);
   const DX = 50;                                   // µm between the centres of neighbouring patches
-  // the modes, as in lesson 3: current injection; two batteries (R₂ with E₂ in every patch, R₁ with E₁ switched into
+  // the modes, as in lesson 4: current injection; two batteries (R₂ with E₂ in every patch, R₁ with E₁ switched into
   // patch 1); Na⁺ channels (the K⁺ leak in every patch, Na⁺ channels switched into patch 1); the complete membrane
   // (Na⁺, K⁺ and Cl⁻ leaks in every patch, mixed channels switched into patch 1). R in kΩ·cm², so 1/R is in mS/cm².
   const P = { mode: 'inj', n: 6, d: 1.5, Ri: 150, gm: 0.5, C: 1, I: 20, gNa: 0.7, EK: -86, ENa: 60,
@@ -887,7 +895,7 @@ function chipGroup(attr, onPick) {
   const byPatch = a => Array.from({ length: P.n }, (_, k) => { let s = 0; for (let j = 0; j < SUB; j++) s += a[k * SUB + j]; return s / SUB; });
   const xFine = () => Array.from({ length: P.n * SUB }, (_, i) => (i + 0.5) * DX / SUB - DX / 2);   // µm from patch 1's centre
   function reset() { const s = sw; sw = false; Vf = steadyNow(); V = byPatch(Vf); curF = null; sw = s; t = 0; hist.t = []; hist.on = []; hist.V = []; hist.I = []; segsFor(); }
-  // ---------- moving charges, as in lesson 3: dots on each wire move with its current ----------
+  // ---------- moving charges, as in lesson 4: dots on each wire move with its current ----------
   const SP = 20, Q0 = 4, KPX = SP / Q0, MAXSTEP = 0.3 * SP;
   let segs = [], cur = null, capQ0 = [];
   const X0 = 120, OUT = 70, IN = 330, MIDY = 200;
@@ -1234,7 +1242,7 @@ function chipGroup(attr, onPick) {
   bindRange('lE1', v => fmtSigned(v, 0), v => { P.E1 = v; });
   bindRange('lR2', v => v.toFixed(1) + ' kΩ·cm²', v => { P.R2 = v; });
   bindRange('lE2', v => fmtSigned(v, 0), v => { P.E2 = v; });
-  bindRange('lMix', v => v.toFixed(1) + ' mS/cm²', v => { P.mNa = P.mK = v / 2; });   // as in lesson 3: half Na⁺, half K⁺
+  bindRange('lMix', v => v.toFixed(1) + ' mS/cm²', v => { P.mNa = P.mK = v / 2; });   // as in lesson 4: half Na⁺, half K⁺
   bindRange('lFNa', v => v.toFixed(2) + ' mS/cm²', v => { P.fgNa = v; });
   bindRange('lFK', v => v.toFixed(2) + ' mS/cm²', v => { P.fgK = v; });
   bindRange('lFCl', v => v.toFixed(2) + ' mS/cm²', v => { P.fgCl = v; });
@@ -1580,6 +1588,13 @@ function chipGroup(attr, onPick) {
       });
     });
   });
+  // a word in a readout that links to its Theory tab: open that tab and bring it into view
+  document.querySelectorAll('[data-theory]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const tab = $(a.dataset.theory);
+    showTab(tab);
+    tab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
   // The buttons work through the page's own controls, so they behave exactly like clicking them.
   const into = id => $(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
   const press = sel => { const b = document.querySelector(sel); if (b.getAttribute('aria-pressed') !== 'true') b.click(); };

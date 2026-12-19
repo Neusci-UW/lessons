@@ -667,7 +667,7 @@ readColors();
 // A run is worked out in full when it is fired and then played back, so slow motion costs nothing.
 // =====================================================================================
 const Model = (() => {
-  const RI = 35.4, CM = 1, GNA = 120, GK = 36, GCL = 0.3, NODE_NAL = 0.14;   // Hodgkin and Huxley's values; node Na⁺ leak as in lesson 5
+  const RI = 35.4, CM = 1, GNA = 120, GK = 36, GCL = 0.3, NODE_NAL = 0.14;   // Hodgkin and Huxley's values; node Na⁺ leak as in lesson 6
   const CIN = [140, 14, 10.5], COUT = [5, 143.5, 148.5];                    // [K⁺, Na⁺, Cl⁻], mM
   const D = 12e-4, R = D / 2, NODE_L = 1e-4, INTER = 100 * D, WRAPS = 100;  // cm
   const NODE = { na: 20, k: 10, kl: 20 };      // a node's channels as multiples of the squid axon's (its K⁺ leak: of the Cl⁻ leak)

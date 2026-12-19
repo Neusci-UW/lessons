@@ -5,7 +5,7 @@ window.FLASHCARDS = {
   deck: "passive_space",
   title: "Space",
   cards: [
-    { id: "row", q: "How do you build a dendrite or axon out of lesson 3’s patches?",
+    { id: "row", q: "How do you build a dendrite or axon out of lesson 4’s patches?",
       a: "Put RC patches in a row and join neighbours by the resistance of the cytoplasm between them, like buckets joined by narrow pipes." },
     { id: "threeways", q: "Current enters one patch of a cable. Where can it go?",
       a: "Into charging that patch’s capacitor, out through its membrane channels, or along the cytoplasm to the next patch." },

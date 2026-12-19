@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<script src="mathcolor.js"></script>   <!-- \q{name}{math}: colour-coded math -->
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
@@ -190,7 +191,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 <div class="wrap">
 <header>
   <h1>Time. Charging a membrane, as a circuit</h1>
-  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor in an electric circuit, and explain it with the theory below. Lesson 4 joins these patches in a row, as in a dendrite or axon.</p>
+  <p>When ion channels open, why doesn't the membrane potential jump straight to its new value? Watch a membrane charge like a capacitor in an electric circuit, and explain it with the theory below. Lesson 5 joins these patches in a row, as in a dendrite or axon.</p>
   <div class="intro">
     <section class="introbox" aria-labelledby="goalsTitle">
       <span class="sect-title" id="goalsTitle">You'll be able to</span>
@@ -281,7 +282,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     </div>
     <div class="help" role="tabpanel" id="pane-circnotes" aria-labelledby="tab-circnotes" hidden>
       <ul>
-        <li>One patch, one voltage: the whole membrane is at the same V at every moment. A real cell is long, and its voltage differs from place to place; that is lesson 4.</li>
+        <li>One patch, one voltage: the whole membrane is at the same V at every moment. A real cell is long, and its voltage differs from place to place; that is lesson 5.</li>
         <li>Each set of channels is a fixed resistor, so its current is a straight line against V − E. Real channels bend that line (the GHK current equation, lesson 1), and many open and close with the voltage (the Hodgkin–Huxley lesson).</li>
         <li>The switch is instant: every Na⁺ channel opens at the same moment. Real channels open one at a time, over a fraction of a millisecond or more.</li>
         <li>The batteries never run down: E<sub>Na</sub> and E<sub>K</sub> stay fixed however long current flows. The charge that moves is a tiny share of the ions in a cell (lesson 1), and over minutes the Na⁺/K⁺ pump keeps the concentrations where they are.</li>
@@ -338,22 +339,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+      <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qc"><i></i>capacitance, C</span></div>
       <h3>Ohm's law for each channel</h3>
-      <p>Ohm's law says the current through a resistor is its conductance times the voltage across it, \(I = gV\) (with \(g = 1/R\)). An ion channel is a resistor in series with a battery, the ion's Nernst potential \(E\), so the voltage that drives current through it is the driving force \(V - E\):</p>
-      <div class="eq">\[ I_\mathrm{Na} = g_\mathrm{Na}\,(V - E_\mathrm{Na}), \qquad I_\mathrm{K} = g_\mathrm{K}\,(V - E_\mathrm{K}) \]</div>
+      <p>Ohm's law says the current through a resistor is its conductance times the voltage across it, \(I = \q{g}{g}V\) (with \(\q{g}{g} = 1/R\)). An ion channel is a resistor in series with a battery, the ion's Nernst potential \(E\), so the voltage that drives current through it is the driving force \(V - E\):</p>
+      <div class="eq">\[ I_\mathrm{Na} = \q{g}{g_\mathrm{Na}}\,(V - \q{na}{E_\mathrm{Na}}), \qquad I_\mathrm{K} = \q{g}{g_\mathrm{K}}\,(V - \q{k}{E_\mathrm{K}}) \]</div>
       <p>Each current is zero at its own Nernst potential and grows the farther V is from it; positive means outward.</p>
 
       <h3>The capacitor</h3>
       <p>The voltage across a capacitor is the charge on it divided by its capacitance. So the only way to change the voltage is to move charge onto or off the plates, and the current into the capacitor is how fast that charge moves:</p>
-      <div class="eq">\[ Q = C\,V \quad\Rightarrow\quad I_C = \frac{dQ}{dt} = C\,\frac{dV}{dt} \]</div>
+      <div class="eq">\[ Q = \q{c}{C}\,V \quad\Rightarrow\quad I_C = \frac{dQ}{dt} = \q{c}{C}\,\frac{dV}{dt} \]</div>
       <p>Charge cannot pile up on the wires, so whatever the channels carry across must come off the capacitor: the currents meeting at any point in the circuit add up to zero (this is called Kirchhoff's current law). The voltage therefore changes at a rate set by the net channel current:</p>
-      <div class="eq">\[ I_C + I_\mathrm{Na} + I_\mathrm{K} = 0 \quad\Rightarrow\quad \frac{dV}{dt} = -\,\frac{I_\mathrm{Na} + I_\mathrm{K}}{C} \]</div>
+      <div class="eq">\[ I_C + I_\mathrm{Na} + I_\mathrm{K} = 0 \quad\Rightarrow\quad \frac{dV}{dt} = -\,\frac{I_\mathrm{Na} + I_\mathrm{K}}{\q{c}{C}} \]</div>
 
       <h3>A quick number</h3>
-      <p>With currents in µA/cm² and C in µF/cm², the rate comes out in mV/ms: 100 µA/cm² into 1 µF/cm² moves V at 100 mV/ms. At the default settings, opening the Na⁺ channels at rest gives \(I_\mathrm{Na} = 0.7 \times (-86 - 60) \approx -102\) µA/cm² while \(I_\mathrm{K} = 0\), so V starts climbing at about 100 mV/ms.</p>
+      <p>With currents in µA/cm² and <span class="qc">C</span> in µF/cm², the rate comes out in mV/ms: 100 µA/cm² into <span class="qc">1 µF/cm²</span> moves V at 100 mV/ms. At the default settings, opening the Na⁺ channels at rest gives \(I_\mathrm{Na} = \q{g}{0.7} \times (-86 - \q{na}{60}) \approx -102\) µA/cm² while \(I_\mathrm{K} = 0\), so V starts climbing at about 100 mV/ms.</p>
 
       <h3>Where it falls short</h3>
-      <p>This counts every bit of current as crossing the membrane right here. That holds for one small patch at one voltage. In a real cell some of the current flows away along the cytoplasm to the membrane next door, so the patch where the channels opened charges less, and more slowly, than this predicts (lesson 4).</p>
+      <p>This counts every bit of current as crossing the membrane right here. That holds for one small patch at one voltage. In a real cell some of the current flows away along the cytoplasm to the membrane next door, so the patch where the channels opened charges less, and more slowly, than this predicts (lesson 5).</p>
       </details>
     </div>
     <aside class="try">
@@ -370,27 +372,35 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <p><b>The big idea:</b> the voltage doesn't jump to its new value. It eases toward it, fast at first and then more and more slowly, the way a hot drink cools quickly at first and then slowly as it nears room temperature.</p>
         <p>It slows because the push shrinks as the voltage gets close: the nearer it is to where it's heading, the less net current is left to move it.</p>
         <p>The <b>time constant</b>, τ (tau), is how long it takes to get about two-thirds of the way there. A bigger bucket (more capacitance) fills more slowly, so τ gets longer. Wider taps (more open channels) fill it faster, so τ gets shorter. Neither one changes where the level ends up.</p>
+        <p><b>Why it matters:</b> τ is how long the cell remembers an input. A synaptic input nudges the voltage, and the nudge fades away over a few τ. A second input that arrives before the first has faded adds on top of it, so inputs closer together than about τ add up (the Summation lesson). A long τ gives inputs a wide window to add up in; a short τ means only inputs that arrive almost together add up.</p>
+        <p><b>Measuring it:</b> inject a small step of current and watch the voltage climb to its new level. τ is the time it takes to cover 63% of the change. When the step ends, the voltage falls back along the same curve, and τ is the time it takes to lose 63% of the change (to fall to 37% of it). That is how τ is measured in a real cell.</p>
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+      <div class="qkey mj" aria-label="Colour key"><span class="qtau"><i></i>time constant, τ</span><span class="qc"><i></i>capacitance, C</span><span class="qg"><i></i>conductance, g</span></div>
       <h3>Why it slows down</h3>
       <p>As V moves toward the voltage where the channel currents cancel, \(V_\infty\), those currents shrink, so the capacitor charges more and more slowly. The rate turns out to be proportional to the distance V still has to go:</p>
-      <div class="eq">\[ \frac{dV}{dt} = \frac{V_\infty - V}{\tau}, \qquad \tau = \frac{C}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
+      <div class="eq">\[ \frac{dV}{dt} = \frac{V_\infty - V}{\q{tau}{\tau}}, \qquad \q{tau}{\tau} = \frac{\q{c}{C}}{\q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{K}}} \]</div>
       <p>A rate proportional to the distance still to go gives an exponential approach:</p>
-      <div class="eq">\[ V(t) = V_\infty + \left(V_0 - V_\infty\right) e^{-t/\tau} \]</div>
-      <p>At the defaults \(\tau = 1/(0.7 + 0.5) \approx 0.83\) ms: V covers about 63% of the way in one τ and 95% in three. More capacitance means more charge to move, so τ is longer; more conductance means more current to move it with, so τ is shorter. Neither changes where V ends up.</p>
+      <div class="eq">\[ V(t) = V_\infty + \left(V_0 - V_\infty\right) e^{-t/\q{tau}{\tau}} \]</div>
+      <p>At the defaults \(\q{tau}{\tau} = \q{c}{1}/(\q{g}{0.7} + \q{g}{0.5}) \approx \q{tau}{0.83}\) ms: V covers about 63% of the way in one <span class="qtau">τ</span> and 95% in three. More capacitance means more charge to move, so <span class="qtau">τ</span> is longer; more conductance means more current to move it with, so <span class="qtau">τ</span> is shorter. Neither changes where V ends up.</p>
+      <h3>τ doesn't depend on the cell's size</h3>
+      <p>A bigger cell has more membrane, so both its capacitance and its conductance grow with its area A. Write them per square centimetre: \(C_m\), about 1 µF/cm² for every membrane, and \(R_m\), the resistance of each square centimetre (high when few channels are open). Then \(\q{c}{C} = C_m A\) and \(\q{g}{g} = A / R_m\), and the area cancels:</p>
+      <div class="eq">\[ \q{tau}{\tau} = \frac{\q{c}{C}}{\q{g}{g}} = \frac{C_m A}{A / R_m} = R_m C_m \]</div>
+      <p>So a large cell and a small one with the same channels per square centimetre have the same <span class="qtau">τ</span>. At rest \(R_m\) is about 10–30 kΩ·cm², so <span class="qtau">τ</span> is about 10–30 ms. The circuit here has many channels open, as a membrane does during a synaptic input or a spike, so its <span class="qtau">τ</span> is under 1 ms.</p>
 
       <details class="fullderiv">
         <summary>Show the derivation</summary>
+        <div class="qkey mj" aria-label="Colour key"><span class="qtau"><i></i>time constant, τ</span><span class="qc"><i></i>capacitance, C</span><span class="qg"><i></i>conductance, g</span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span></div>
         <p>1. Put the Ohm's law currents into the rate equation:</p>
-        <div class="eq">\[ \frac{dV}{dt} = -\,\frac{g_\mathrm{Na}(V - E_\mathrm{Na}) + g_\mathrm{K}(V - E_\mathrm{K})}{C} \]</div>
+        <div class="eq">\[ \frac{dV}{dt} = -\,\frac{\q{g}{g_\mathrm{Na}}(V - \q{na}{E_\mathrm{Na}}) + \q{g}{g_\mathrm{K}}(V - \q{k}{E_\mathrm{K}})}{\q{c}{C}} \]</div>
         <p>2. Collect the terms with V:</p>
-        <div class="eq">\[ \frac{dV}{dt} = \frac{g_\mathrm{Na} + g_\mathrm{K}}{C}\left(\frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} - V\right) = \frac{V_\infty - V}{\tau} \]</div>
-        <p>3. The exponential solves this: differentiating \(V_\infty + (V_0 - V_\infty)e^{-t/\tau}\) gives \(-(V_0 - V_\infty)e^{-t/\tau}/\tau = (V_\infty - V)/\tau\), and at \(t = 0\) it starts at \(V_0\).</p>
+        <div class="eq">\[ \frac{dV}{dt} = \frac{\q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{K}}}{\q{c}{C}}\left(\frac{\q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}}}{\q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{K}}} - V\right) = \frac{V_\infty - V}{\q{tau}{\tau}} \]</div>
+        <p>3. The exponential solves this: differentiating \(V_\infty + (V_0 - V_\infty)e^{-t/\q{tau}{\tau}}\) gives \(-(V_0 - V_\infty)e^{-t/\q{tau}{\tau}}/\q{tau}{\tau} = (V_\infty - V)/\q{tau}{\tau}\), and at \(t = 0\) it starts at \(V_0\).</p>
       </details>
 
       <h3>Where it falls short</h3>
-      <p>One exponential with one τ needs conductances that stay put and a cell that is all at one voltage. A real neuron charges along several exponentials added together: a quick part while charge spreads into its dendrites, then a slow part with the membrane's own τ. And when channels open or close while V is still moving, as they do during a synaptic input, τ itself changes from moment to moment.</p>
+      <p>One exponential with one <span class="qtau">τ</span> needs conductances that stay put and a cell that is all at one voltage. A real neuron charges along several exponentials added together: a quick part while charge spreads into its dendrites, then a slow part with the membrane's own <span class="qtau">τ</span>. And when channels open or close while V is still moving, as they do during a synaptic input, <span class="qtau">τ</span> itself changes from moment to moment.</p>
       </details>
     </div>
     <aside class="try">
@@ -410,24 +420,26 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+      <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g, and permeability, P</span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qtau"><i></i>time constant, τ</span></div>
       <h3>Steady state</h3>
       <p>V stops changing when no current is charging the capacitor, so the channel currents cancel: Na⁺ current in is matched by K⁺ current out. That happens at</p>
-      <div class="eq">\[ V_\infty = \frac{g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K}}{g_\mathrm{Na} + g_\mathrm{K}} \]</div>
-      <p>This is the chord conductance formula from lesson 1: an average of the Nernst potentials, each weighted by its share of the conductance. Opening Na⁺ channels pulls \(V_\infty\) toward \(E_\mathrm{Na}\); more K⁺ conductance pulls it back toward \(E_\mathrm{K}\).</p>
+      <div class="eq">\[ V_\infty = \frac{\q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}}}{\q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{K}}} \]</div>
+      <p>This is the chord conductance formula from lesson 1: an average of the Nernst potentials, each weighted by its share of the conductance. Opening Na⁺ channels pulls \(V_\infty\) toward \(\q{na}{E_\mathrm{Na}}\); more K⁺ conductance pulls it back toward \(\q{k}{E_\mathrm{K}}\).</p>
 
       <details class="fullderiv">
         <summary>Show the derivation</summary>
+        <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span></div>
         <p>Set \(dV/dt = 0\), so the channel currents add to zero, and solve for V:</p>
-        <div class="eq">\[ g_\mathrm{Na}(V_\infty - E_\mathrm{Na}) + g_\mathrm{K}(V_\infty - E_\mathrm{K}) = 0 \quad\Rightarrow\quad V_\infty\,(g_\mathrm{Na} + g_\mathrm{K}) = g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{K}E_\mathrm{K} \]</div>
+        <div class="eq">\[ \q{g}{g_\mathrm{Na}}(V_\infty - \q{na}{E_\mathrm{Na}}) + \q{g}{g_\mathrm{K}}(V_\infty - \q{k}{E_\mathrm{K}}) = 0 \quad\Rightarrow\quad V_\infty\,(\q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{K}}) = \q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}} \]</div>
       </details>
 
       <h3>And GHK</h3>
       <p>Real channels are not perfect resistors: their currents follow the GHK current equation, so the voltage where they cancel is the GHK voltage:</p>
-      <div class="eq">\[ V_\infty = \frac{RT}{F}\,\ln\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i} \]</div>
-      <p>The circuit uses fixed g, so its \(V_\infty\) is close to, but not exactly, the GHK value.</p>
+      <div class="eq">\[ V_\infty = \frac{RT}{F}\,\ln\frac{\q{g}{P_\mathrm{K}}[\mathrm{K}^+]_o + \q{g}{P_\mathrm{Na}}[\mathrm{Na}^+]_o}{\q{g}{P_\mathrm{K}}[\mathrm{K}^+]_i + \q{g}{P_\mathrm{Na}}[\mathrm{Na}^+]_i} \]</div>
+      <p>The circuit uses fixed <span class="qg">g</span>, so its \(V_\infty\) is close to, but not exactly, the GHK value.</p>
 
       <h3>Where it falls short</h3>
-      <p>\(V_\infty\) is where the voltage is heading, and a real cell often never arrives. A synapse's channels close again within a few milliseconds, often sooner than a few τ, so the voltage turns back partway. And \(V_\infty\) holds only as long as \(E_\mathrm{Na}\) and \(E_\mathrm{K}\) do: over minutes the Na⁺/K⁺ pump has to keep the concentrations in place.</p>
+      <p>\(V_\infty\) is where the voltage is heading, and a real cell often never arrives. A synapse's channels close again within a few milliseconds, often sooner than a few <span class="qtau">τ</span>, so the voltage turns back partway. And \(V_\infty\) holds only as long as \(\q{na}{E_\mathrm{Na}}\) and \(\q{k}{E_\mathrm{K}}\) do: over minutes the Na⁺/K⁺ pump has to keep the concentrations in place.</p>
       </details>
     </div>
     <aside class="try">
@@ -466,7 +478,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <li><b>Cole KS, Curtis HJ (1939).</b> Electric impedance of the squid giant axon during activity. <i>Journal of General Physiology</i> 22:649–670. <a href="https://doi.org/10.1085/jgp.22.5.649" target="_blank" rel="noopener">doi:10.1085/jgp.22.5.649</a><br><span class="why">During a spike the membrane's conductance rises about forty-fold while its capacitance stays the same.</span></li>
         <li><b>Hodgkin AL, Rushton WAH (1946).</b> The electrical constants of a crustacean nerve fibre. <i>Proceedings of the Royal Society of London B</i> 133:444–479. <a href="https://doi.org/10.1098/rspb.1946.0024" target="_blank" rel="noopener">doi:10.1098/rspb.1946.0024</a><br><span class="why">Cable theory for an axon: membrane resistance and capacitance, the time constant τ and the length constant λ.</span></li>
         <li><b>Nernst W (1889).</b> Die elektromotorische Wirksamkeit der Ionen. <i>Zeitschrift für physikalische Chemie</i> 4:129–181.<br><span class="why">The Nernst equation: the voltage at which an ion's concentration difference is balanced.</span></li>
-        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 5, 6 and 9 are theirs, including the 3× speed-up per 10 °C.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 6, 7 and 10 are theirs, including the 3× speed-up per 10 °C.</span></li>
         <li><b>Goldman DE (1943).</b> Potential, impedance, and rectification in membranes. <i>Journal of General Physiology</i> 27:37–60. <a href="https://doi.org/10.1085/jgp.27.1.37" target="_blank" rel="noopener">doi:10.1085/jgp.27.1.37</a><br><span class="why">Why a real channel is not a perfect resistor: with unequal concentrations on the two sides, its current against voltage is a curve.</span></li>
         <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The GHK voltage equation: where the voltage settles when several ions cross at once, each weighted by its permeability.</span></li>
         <li><b>Rall W (1969).</b> Time constants and electrotonic length of membrane cylinders and neurons. <i>Biophysical Journal</i> 9:1483–1508. <a href="https://doi.org/10.1016/S0006-3495(69)86467-2" target="_blank" rel="noopener">doi:10.1016/S0006-3495(69)86467-2</a><br><span class="why">A real neuron is not one patch: it charges along several exponentials added together, and only the slowest has the membrane's τ.</span></li>
@@ -811,7 +823,7 @@ function chipGroup(attr, onPick) {
   function switchText() {
     const g = mode === 'g';
     $('cSwitchLab').textContent = g ? 'Na⁺ channels' : mode === 'bat' ? 'Battery 1' : mode === 'full' ? 'Mixed channels' : 'Current on';
-    $('cSwitch').style.setProperty('--on', g ? 'var(--na)' : 'var(--accent)');   // the same teal as Stimulate on lesson 5
+    $('cSwitch').style.setProperty('--on', g ? 'var(--na)' : 'var(--accent)');   // the same teal as Stimulate on lesson 6
   }
   function setSwitch(on) {
     if (on === sw) return;
@@ -1534,13 +1546,19 @@ function chipGroup(attr, onPick) {
     $('rRate').textContent = (IC0 / m.Cm < 0 ? '−' : '+') + Math.abs(IC0 / m.Cm).toFixed(1) + ' mV/ms';
     const br = m.branch(m.V0), f2 = v => v.toFixed(2);
     const ind = '<br>';
+    // each quantity in one colour all the way down, as in the theory: τ teal, C red, conductance blue, each E in its ion's colour
+    const q = (c, t) => `<span class="q${c}">${t}</span>`, qkey = items => `<div class="qkey" aria-label="Colour key">${items.map(([c, t]) => `<span class="q${c}"><i></i>${t}</span>`).join('')}</div>`;
+    const tau = q('tau', 'τ'), Cs = q('c', 'C'), gs = q('g', 'g'), gNa = q('g', 'g<sub>Na</sub>'), gK = q('g', 'g<sub>K</sub>'), ENa = q('na', 'E<sub>Na</sub>'), EK = q('k', 'E<sub>K</sub>');
+    const kTau = ['tau', 'time constant, τ'], kC = ['c', 'capacitance, C'], kG = ['g', 'conductance, g'];
     $('rFormula').innerHTML = mode === 'g'
-      ? `τ = C / (g<sub>Na</sub> + g<sub>K</sub>) = ${m.Cm.toFixed(1)} / (${f2(m.gNa)} + ${f2(m.gK)}) = <span class="res">${m.tau.toFixed(2)} ms</span>` + ind +
-        `V<sub>∞</sub> = (g<sub>Na</sub>E<sub>Na</sub> + g<sub>K</sub>E<sub>K</sub>) / (g<sub>Na</sub> + g<sub>K</sub>) = (${f2(m.gNa)}·${sgn(m.ENa)} + ${f2(m.gK)}·(${sgn(m.EK)})) / ${f2(m.G)} = <span class="res">${mv(m.Vinf)}</span>` + ind +
-        `at V<sub>start</sub>: I<sub>Na</sub> = ${f2(m.gNa)}·(${sgn(m.V0)} − ${sgn(m.ENa)}) = ${ua(br[0].I)}, I<sub>K</sub> = ${f2(m.gK)}·(${sgn(m.V0)} − (${sgn(m.EK)})) = ${ua(br[1].I)}, I<sub>C</sub> = <span class="res">${ua(IC0)}</span>`
-      : `τ = C / g = ${m.Cm.toFixed(1)} / ${f2(m.G)} = <span class="res">${m.tau.toFixed(2)} ms</span>` + ind +
-        `V<sub>∞</sub> = I / g = ${sgn(m.I)} / ${f2(m.G)} = <span class="res">${mv(m.Vinf)}</span>` + ind +
-        `at V<sub>start</sub>: I<sub>R</sub> = g·V = ${f2(m.G)}·${sgn(m.V0)} = ${ua(br[0].I)}, I<sub>C</sub> = I − I<sub>R</sub> = <span class="res">${ua(IC0)}</span>`;
+      ? qkey([kTau, kC, kG, ['na', 'Na⁺ Nernst potential, E<sub>Na</sub>'], ['k', 'K⁺ Nernst potential, E<sub>K</sub>']]) +
+        `${tau} = ${Cs} / (${gNa} + ${gK}) = ${q('c', m.Cm.toFixed(1))} / (${q('g', f2(m.gNa))} + ${q('g', f2(m.gK))}) = <span class="res qtau">${m.tau.toFixed(2)} ms</span>` + ind +
+        `V<sub>∞</sub> = (${gNa}${ENa} + ${gK}${EK}) / (${gNa} + ${gK}) = (${q('g', f2(m.gNa))}·${q('na', sgn(m.ENa))} + ${q('g', f2(m.gK))}·(${q('k', sgn(m.EK))})) / ${q('g', f2(m.G))} = <span class="res">${mv(m.Vinf)}</span>` + ind +
+        `at V<sub>start</sub>: I<sub>Na</sub> = ${q('g', f2(m.gNa))}·(${sgn(m.V0)} − ${q('na', sgn(m.ENa))}) = ${ua(br[0].I)}, I<sub>K</sub> = ${q('g', f2(m.gK))}·(${sgn(m.V0)} − (${q('k', sgn(m.EK))})) = ${ua(br[1].I)}, I<sub>C</sub> = <span class="res">${ua(IC0)}</span>`
+      : qkey([kTau, kC, kG]) +
+        `${tau} = ${Cs} / ${gs} = ${q('c', m.Cm.toFixed(1))} / ${q('g', f2(m.G))} = <span class="res qtau">${m.tau.toFixed(2)} ms</span>` + ind +
+        `V<sub>∞</sub> = I / ${gs} = ${sgn(m.I)} / ${q('g', f2(m.G))} = <span class="res">${mv(m.Vinf)}</span>` + ind +
+        `at V<sub>start</sub>: I<sub>R</sub> = ${gs}·V = ${q('g', f2(m.G))}·${sgn(m.V0)} = ${ua(br[0].I)}, I<sub>C</sub> = I − I<sub>R</sub> = <span class="res">${ua(IC0)}</span>`;
     const pct = Math.round(100 * (1 - Math.exp(-TMAX / m.tau)));
     $('rCap').innerHTML = `The capacitor current is largest at the start, ${ua(IC0)}, and dies away with τ = ${m.tau.toFixed(2)} ms; by the end of the chart (${TMAX} ms) V has covered ${pct}% of the way to V<sub>∞</sub>.`;
     drawV(m); drawI(m);

@@ -45,7 +45,6 @@ window.LESSON_QUIZ = {
             'Small but not zero',
             'It depends on the K⁺ concentrations only'],
         ok: 0,
-        use: { go: 'sim-stage', try: 'v:gk0', label: 'Simulation: close the K⁺ channels' },
         why: 'Current = open channels × push. With g<sub>K</sub> = 0, I<sub>K</sub> = 0 × 40 mV = 0, however hard the push.' },
       { id: 'b-current', level: 'Apply',
         q: 'g<sub>Na</sub> = 0.12 mS/cm², V<sub>m</sub> = −70 mV and E<sub>Na</sub> = +61 mV. What is I<sub>Na</sub>, in µA/cm² (with its sign)?',
@@ -91,7 +90,6 @@ window.LESSON_QUIZ = {
             'No: nothing changes, because g<sub>K</sub> stays the same',
             'Yes: E<sub>K</sub> becomes more negative'],
         ok: 0,
-        use: { go: 'sim-stage', try: 'v:hyperk', label: 'Simulation: raise extracellular K⁺' },
         why: 'E<sub>K</sub> = 61.5 mV × log<sub>10</sub>(10 / 140) ≈ −70 mV. At the old resting voltage K⁺ now has almost no push, so less K⁺ leaves, and V<sub>m</sub> climbs until the currents balance again, near −58 mV. That is why hyperkalemia makes cells, the heart\'s included, more excitable and then inexcitable.' }
     ]
   },

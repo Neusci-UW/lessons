@@ -1,4 +1,5 @@
-/* The look the lesson pages share: page, cards, tabs, buttons, theory and calculator (colours stay in each page).
+/* The look the lesson pages share: page, cards, tabs, buttons, theory, calculator and colour-coded math (colours stay in each page,
+but for the two worked-math colours at the end).
 A page links this before its own <style>, which holds only what is particular to that page.
 Change a shared rule here, once; a rule a page needs differently goes in that page, after this file. */
 *{box-sizing:border-box}
@@ -75,3 +76,18 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--s
 .reflist{margin:8px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:14px}
 .reflist .why{color:var(--muted);font-size:13.5px}
 .reflist a{color:var(--accent)}
+/* Worked math: each quantity keeps one colour on every line, and a key above names the colours (mathcolor.js).
+These quantities have the same colour in every lesson; a page adds the ones that are its own, after this file.
+An ion's colour is only ever that ion's. --rose and --olive are two more colours for worked math, which no page had. */
+:root{--rose:#a8327f;--olive:#776a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rose:#e78ac3;--olive:#cdbb4a}}
+:root[data-theme="dark"]{--rose:#e78ac3;--olive:#cdbb4a}
+.qkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.qkey i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:currentColor}
+.fullderiv>.qkey{margin-top:8px}
+.qna{color:var(--na)}.qk{color:var(--k)}.qcl{color:var(--cl)}   /* an ion's own equilibrium potential */
+.qg{color:var(--neg)}   /* how easily ions cross: conductance, permeability */
+.qc{color:var(--pos)}   /* capacitance */
+.qtau{color:var(--accent)}   /* time constant */
+mjx-container .q{fill:currentColor;stroke:currentColor}
+.no-mathjax .qkey.mj{display:none}

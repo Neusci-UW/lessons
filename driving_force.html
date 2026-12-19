@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<script src="mathcolor.js"></script>   <!-- \q{name}{math}: colour-coded math -->
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
 <link rel="stylesheet" href="lesson.css">
@@ -71,7 +72,8 @@ button:disabled{opacity:.5;cursor:default}
 .ionbar{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto auto minmax(60px,1fr) auto;align-items:center;gap:6px 10px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;color:var(--muted)}
 .ionbar input[type=range]{width:100%;accent-color:var(--accent)}
 .ionbar output{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px}
-/* Settings, in the floating bar's tray (floatbar.js) */
+/* Settings, in the floating bar's tray (floatbar.js): open to begin with, and as wide as the bar under it */
+.floatbar .floattray{left:0;right:0;width:auto}
 .floattray .ionbar{margin:0;padding:0;border:0;background:none}
 .chbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px}
 .floattray .ionbar input[type=range],.floattray .chbar input[type=range]{width:100%}
@@ -122,28 +124,13 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
 .calc .es{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .calc .es b{font-family:var(--font-mono);font-weight:500;color:var(--ink)}
 /* the calculator's working: each quantity keeps one colour from line to line */
-.gformula .qkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
-.gformula .qkey i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:currentColor}
-.gformula .qe{color:var(--qion)}.gformula .qdf{color:var(--accent)}.gformula .qg{color:var(--neg)}.gformula .qa{color:var(--muted)}
+.qe{color:var(--qion)}.qdf{color:var(--accent)}.qa{color:var(--muted)}   /* this page's own: the calculator's chosen ion, driving force, area (the key and the shared colours are in lesson.css) */
 .calc .tabs{margin-top:4px}
 #cChart{max-width:460px;display:block;margin:0 auto}
 </style>
 </head>
 <body>
 <div class="floatbar" data-for="v" role="group" aria-label="Simulation">
-  <div class="floattray" id="vSettings" aria-label="Settings" hidden>
-    <div class="ionbar" aria-label="Channels and concentrations">
-      <span class="ih"><span class="dot k"></span>K⁺</span>
-      <label for="gK">Conductance</label><input type="range" id="gK" min="0" max="3" step="0.01" value="1"><output id="gKOut"></output>
-      <label for="kOut">Extracellular K⁺</label><input type="range" id="kOut" min="1" max="20" step="0.5" value="5"><output id="kOutOut"></output>
-      <span class="ih"><span class="dot na"></span>Na⁺</span>
-      <label for="gNa">Conductance</label><input type="range" id="gNa" min="0" max="3" step="0.01" value="0.12"><output id="gNaOut"></output>
-      <span></span><span></span><span></span>
-      <span class="ih"><span class="dot cl"></span>Cl⁻</span>
-      <label for="gCl">Conductance</label><input type="range" id="gCl" min="0" max="2" step="0.01" value="0.4"><output id="gClOut"></output>
-      <span></span><span></span><span></span>
-    </div>
-  </div>
   <label for="vSet" class="runlab">V<sub>m</sub></label>
   <input type="range" id="vSet" min="-120" max="80" step="1" value="-70" style="width:200px">
   <output id="vSetOut" for="vSet"></output>
@@ -152,10 +139,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
   <button type="button" id="resetV">Back to rest</button>
 </div>
 <div class="floatbar" data-for="ch" role="group" aria-label="Simulation" hidden>
-  <div class="floattray" id="chSettings" aria-label="Settings" hidden>
+  <div class="floattray" id="chSettings" aria-label="Settings">
     <div class="chbar" aria-label="Channels">
       <label for="chN" class="runlab">K⁺ channels</label><input type="range" id="chN" min="0" max="50" step="1" value="10"><output id="chNOut" for="chN"></output>
       <label for="chNa" class="runlab">Na⁺ channels</label><input type="range" id="chNa" min="0" max="50" step="1" value="0"><output id="chNaOut" for="chNa"></output>
+      <label for="chCl" class="runlab">Cl⁻ channels</label><input type="range" id="chCl" min="0" max="50" step="1" value="0"><output id="chClOut" for="chCl"></output>
     </div>
   </div>
   <label for="chV" class="runlab">V<sub>m</sub></label>
@@ -322,7 +310,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>Let go</h4>
         <ul>
           <li>Normally the voltage is held where you set it, as a voltage clamp would. Let go and it drifts to where the total current is zero. Move the slider to hold it again.</li>
-          <li>V<sub>m</sub>, Let go and Back to rest are in the bar at the bottom right. Each ion's Conductance and Extracellular K⁺ are in Settings, the gear in that bar.</li>
+          <li>V<sub>m</sub>, Let go and Back to rest are in the bar at the bottom right. The conductances are fixed here; the Conductance view changes the number of channels.</li>
         </ul>
         <h4>Right now</h4>
         <div class="nowvals">
@@ -355,7 +343,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <ul>
           <li><b>Membrane potential:</b> the spike, with E<sub>Na</sub> (orange) and E<sub>K</sub> (purple) dashed. Each driving force is the distance from V<sub>m</sub> to that E.</li>
           <li><b>Driving force:</b> V<sub>m</sub> − E for each ion, in mV. Below zero the push on that ion is inward; above zero, outward. When V<sub>m</sub> crosses an ion's E, its line crosses zero and the push flips.</li>
-          <li><b>Conductance:</b> each ion's, in mS/cm². This is the part that opens and closes with voltage and time (lesson 6 shows how).</li>
+          <li><b>Conductance:</b> each ion's, in mS/cm². This is the part that opens and closes with voltage and time (lesson 7 shows how).</li>
           <li><b>Current:</b> conductance × driving force, µA/cm²; below zero is inward. Compare it with the two charts above: a large current needs both.</li>
           <li>Drag across the charts, or use the Time slider, to move the cursor. The cartoon above shows the same moment.</li>
         </ul>
@@ -383,11 +371,12 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         <h4>Let go</h4>
         <ul>
           <li>The voltage is held where you set it, as a voltage clamp would. Let go and it drifts to where the total current is zero, V<sub>rest</sub>. Move the V<sub>m</sub> slider to hold it again.</li>
-          <li>V<sub>m</sub> and Let go are in the bar at the bottom right. The numbers of K⁺ and Na⁺ channels are in Settings, the gear in that bar.</li>
+          <li>V<sub>m</sub> and Let go are in the bar at the bottom right. The numbers of K⁺, Na⁺ and Cl⁻ channels are in Settings, the gear in that bar.</li>
         </ul>
         <h4>Right now</h4>
         <div class="ro">
-          <span>I<sub>K</sub><b id="chI1">—</b></span><span>I<sub>Na</sub><b id="chDF">—</b></span><span>Total current<b id="chI">—</b></span>
+          <span>I<sub>K</sub><b id="chI1">—</b></span><span>I<sub>Na</sub><b id="chDF">—</b></span><span>I<sub>Cl</sub><b id="chICl">—</b></span>
+          <span>Total current<b id="chI">—</b></span>
           <span>Channels<b id="chOpen">—</b></span><span>g, all channels<b id="chG">—</b></span><span>Total crosses zero at<b id="chEK">—</b></span>
         </div>
         <p class="flow" id="chWords"></p>
@@ -397,7 +386,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
     <!-- How it works -->
     <div class="stage help" role="tabpanel" id="pane-simhow" aria-labelledby="tab-simhow" hidden>
       <ul data-view="v">
-        <li>Each ion's current comes from Ohm's law, I = g × (V<sub>m</sub> − E): g from that ion's Conductance slider, in mS/cm², and E from the Nernst equation at 37 °C with lesson 1's concentrations (K⁺ 140 mM intracellular; Na⁺ 15 and 145 mM; Cl⁻ 10 and 110 mM). Extracellular K⁺ is the one concentration you can change.</li>
+        <li>Each ion's current comes from Ohm's law, I = g × (V<sub>m</sub> − E): g fixed for each ion (K⁺ 1, Na⁺ 0.12, Cl⁻ 0.4 mS/cm²), and E from the Nernst equation at 37 °C with lesson 1's concentrations (K⁺ 140 mM intracellular; Na⁺ 15 and 145 mM; Cl⁻ 10 and 110 mM).</li>
         <li>While V<sub>m</sub> is held, nothing else changes: it is a voltage clamp. Let go and V<sub>m</sub> moves along an exponential toward the voltage where the currents add up to zero, with a membrane capacitance of 1 µF/cm², slowed about a thousand times so that it takes a second or two. With fewer open channels it moves more slowly.</li>
         <li>The cartoon draws three channels of each kind (fewer on a narrow screen) and opens about one for every 0.5 mS/cm² on that ion's slider: at least one whenever the slider is above zero, at most three. Each open channel carries its share of the conductance, and its arrow's thickness follows its current, full at 50 µA/cm² through one channel.</li>
       </ul>
@@ -499,22 +488,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
       <div class="deriv">
         <div class="gist">
           <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A ball on a slope: the farther it is from the bottom, the harder it rolls; at the bottom, E, it stays put" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20 Q80 150 150 20" stroke-width="2"/><circle cx="38" cy="58" r="8" fill="var(--accent)" fill-opacity=".35"/><path d="M48.0 66.0L66.0 82.0" stroke="var(--accent)" stroke-width="2"/><path d="M60.2 80.4L66.0 82.0L63.7 76.5" stroke="var(--accent)" stroke-width="2"/><path d="M80 86 v10" stroke="var(--muted)"/><text x="80" y="108" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">E: no push</text><text x="34" y="40" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
-          <p><b>The big idea:</b> every ion has a voltage where it is perfectly happy: its equilibrium potential, E. At that voltage the pull of its concentration difference and the pull of the voltage cancel, so it has no reason to move either way.</p>
-          <p>The farther the membrane potential is from that voltage, the harder the ion is pushed to move. That push is the <b>driving force</b>. It is simply the distance between where the voltage is and where that ion would like it to be.</p>
+          <p><b>The big idea:</b> ions don’t want anything. They jiggle about at random, and an open channel lets them cross either way. Every ion has one voltage at which as many cross one way as the other: its equilibrium potential, E. At that voltage the pull of its concentration difference and the pull of the voltage cancel, so there is no net flow.</p>
+          <p>The farther the membrane potential is from that voltage, the more lopsided the two pulls, and the more of that ion crosses one way than the other. That push is the <b>driving force</b>. It is simply the distance between the membrane potential and that ion’s E.</p>
           <p>Think of a ball on a slope with its lowest point at E. Put the ball far up the slope and it rolls hard; put it near the bottom and it barely moves; put it at the bottom and it stays. On the other side of the bottom, it rolls the other way.</p>
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qdf"><i></i>driving force</span><span class="qk"><i></i>K⁺ equilibrium potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ equilibrium potential, E<sub>Na</sub></span></div>
           <h3>The driving force is a subtraction</h3>
           <p>For an ion with equilibrium potential \(E_\mathrm{ion}\), the driving force is</p>
-          <div class="eq">\[ \text{driving force} = V_m - E_\mathrm{ion} \]</div>
+          <div class="eq">\[ \q{df}{\text{driving force}} = V_m - E_\mathrm{ion} \]</div>
           <p>It is measured in millivolts, and it has a sign: the sign says which way the push is (next tabs).</p>
           <h3>A quick number</h3>
-          <p>At rest, \(V_m = -70\) mV. With \(E_\mathrm{K} = -89\) mV and \(E_\mathrm{Na} = +61\) mV:</p>
-          <div class="eq">\[ V_m - E_\mathrm{K} = -70 - (-89) = +19\ \text{mV}, \qquad V_m - E_\mathrm{Na} = -70 - 61 = -131\ \text{mV} \]</div>
+          <p>At rest, \(V_m = -70\) mV. With \(\q{k}{E_\mathrm{K}} = \q{k}{-89}\) mV and \(\q{na}{E_\mathrm{Na}} = \q{na}{+61}\) mV:</p>
+          <div class="eq">\[ V_m - \q{k}{E_\mathrm{K}} = -70 - (\q{k}{-89}) = \q{df}{+19\ \text{mV}}, \qquad V_m - \q{na}{E_\mathrm{Na}} = -70 - \q{na}{61} = \q{df}{-131\ \text{mV}} \]</div>
           <p>K⁺ is pushed gently; Na⁺ is pushed about seven times harder.</p>
           <h3>Where it falls short</h3>
-          <p>V<sub>m</sub> − E treats E as fixed. That holds for one spike, but not always: during heavy firing K⁺ piles up in the narrow spaces between cells, E<sub>K</sub> creeps up, and the K⁺ push at the same V<sub>m</sub> shrinks (the glia lesson). E is only as steady as the concentrations behind it.</p>
+          <p>V<sub>m</sub> − E treats E as fixed. That holds for one spike, but not always: during heavy firing K⁺ piles up in the narrow spaces between cells, <span class="qk">E<sub>K</sub></span> creeps up, and the K⁺ push at the same V<sub>m</sub> shrinks (the glia lesson). E is only as steady as the concentrations behind it.</p>
         </details>
       </div>
       <aside class="try">
@@ -532,10 +522,11 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qdf"><i></i>driving force</span><span class="qna"><i></i>Na⁺ equilibrium potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ equilibrium potential, E<sub>K</sub></span></div>
           <h3>Reading the sign</h3>
-          <p>With outward current counted as positive, the sign of \(I_\mathrm{ion} = g(V_m - E_\mathrm{ion})\) is the sign of the driving force:</p>
+          <p>With outward current counted as positive, the sign of \(I_\mathrm{ion} = \q{g}{g}(V_m - E_\mathrm{ion})\) is the sign of the <span class="qdf">driving force</span>:</p>
           <table class="map">
-            <thead><tr><th>Driving force</th><th>Current</th><th>Cation (K⁺, Na⁺)</th><th>Anion (Cl⁻)</th><th>V<sub>m</sub> pulled</th></tr></thead>
+            <thead><tr><th><span class="qdf">Driving force</span></th><th>Current</th><th>Cation (K⁺, Na⁺)</th><th>Anion (Cl⁻)</th><th>V<sub>m</sub> pulled</th></tr></thead>
             <tbody>
               <tr><td>V<sub>m</sub> − E &gt; 0</td><td>outward (+)</td><td>flows out of the cell</td><td>flows into the cell</td><td>down, toward E</td></tr>
               <tr><td>V<sub>m</sub> − E &lt; 0</td><td>inward (−)</td><td>flows into the cell</td><td>flows out of the cell</td><td>up, toward E</td></tr>
@@ -544,7 +535,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           </table>
           <p>Why toward E: outward current removes positive charge from the intracellular side, making V<sub>m</sub> more negative; it happens only when V<sub>m</sub> is above E. Inward current does the reverse. Either way the gap \(V_m - E\) shrinks.</p>
           <h3>Where it falls short</h3>
-          <p>The rule is for one ion, through channels that pass only that ion. Some channels pass two: the receptors at many synapses let both Na⁺ and K⁺ through. Their current reverses at a voltage between E<sub>Na</sub> and E<sub>K</sub>, near 0 mV, not at either E (the synapse lesson).</p>
+          <p>The rule is for one ion, through channels that pass only that ion. Some channels pass two: the receptors at many synapses let both Na⁺ and K⁺ through. Their current reverses at a voltage between <span class="qna">E<sub>Na</sub></span> and <span class="qk">E<sub>K</sub></span>, near 0 mV, not at either E (the synapse lesson).</p>
         </details>
       </div>
       <aside class="try">
@@ -571,24 +562,20 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qdf"><i></i>driving force</span></div>
           <h3>Ohm's law for one kind of channel</h3>
-          <p>Ohm's law for a resistor is \(I = gV\). A channel is a resistor in series with a battery (the ion's \(E\)), so the voltage that drives current through it is the driving force:</p>
-          <div class="eq">\[ I_\mathrm{ion} = g_\mathrm{ion}\,(V_m - E_\mathrm{ion}) \]</div>
-          <p>With g in mS/cm² and voltages in mV, the current comes out in µA/cm².</p>
+          <p>Ohm's law for a resistor is \(I = \q{g}{g}V\). A channel is a resistor in series with a battery (the ion's \(E\)), so the voltage that drives current through it is the driving force:</p>
+          <div class="eq">\[ I_\mathrm{ion} = \q{g}{g_\mathrm{ion}}\,(V_m - E_\mathrm{ion}) \]</div>
+          <p>With <span class="qg">g</span> in mS/cm² and voltages in mV, the current comes out in µA/cm².</p>
           <h3>A quick number</h3>
-          <p>At rest, \(g_\mathrm{K} = 1\) and \(g_\mathrm{Na} = 0.12\) mS/cm² (the simulation's defaults):</p>
-          <div class="eq">\[ I_\mathrm{K} = 1 \times (+19) = +19\ \mu\text{A/cm}^2, \qquad I_\mathrm{Na} = 0.12 \times (-131) \approx -16\ \mu\text{A/cm}^2 \]</div>
+          <p>At rest, \(\q{g}{g_\mathrm{K}} = \q{g}{1}\) and \(\q{g}{g_\mathrm{Na}} = \q{g}{0.12}\) mS/cm² (the simulation's defaults):</p>
+          <div class="eq">\[ I_\mathrm{K} = \q{g}{1} \times (\q{df}{+19}) = +19\ \mu\text{A/cm}^2, \qquad I_\mathrm{Na} = \q{g}{0.12} \times (\q{df}{-131}) \approx -16\ \mu\text{A/cm}^2 \]</div>
           <p>Na⁺ has seven times the push but about an eighth of the open channels, so its current is a little smaller than K⁺'s.</p>
           <h3>Where it falls short</h3>
-          <p>\(I = g(V - E)\) is a straight line in V with slope g and zero at E. That assumes each channel behaves like a fixed resistor. Real open channels follow the GHK current equation, whose line bends: it passes current more easily toward the side with the higher concentration. For K⁺ and Na⁺ near the voltages neurons use, the straight line is close; for Ca²⁺, whose concentration is 10,000 times higher extracellularly, it bends a lot.</p>
+          <p>\(I = \q{g}{g}(V - E)\) is a straight line in V with slope <span class="qg">g</span> and zero at E. That assumes each channel behaves like a fixed resistor. Real open channels follow the GHK current equation, whose line bends: it passes current more easily toward the side with the higher concentration. For K⁺ and Na⁺ near the voltages neurons use, the straight line is close; for Ca²⁺, whose concentration is 10,000 times higher extracellularly, it bends a lot.</p>
           <p>Some channels bend for another reason: an ion that plugs the pore. NMDA receptors are blocked by Mg²⁺ at negative voltages, and inward-rectifier K⁺ channels pass inward current far more easily than outward. Their lines are nowhere near straight.</p>
         </details>
       </div>
-      <aside class="try">
-        <span class="sect-title">Try it</span>
-        <p><button type="button" class="chip" data-try="v:gk0">Close the K⁺ channels</button> The K⁺ line lies flat on zero: a push of +19 mV, but no current.</p>
-        <p><button type="button" class="chip" data-try="v:gk2">Double the K⁺ channels</button> The K⁺ line gets twice as steep and its current doubles; it still crosses zero at E<sub>K</sub>.</p>
-      </aside>
     </div>
 <div class="tabpane" role="tabpanel" id="pane-th6" aria-labelledby="tab-th6" hidden>
       <div class="deriv">
@@ -601,24 +588,25 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g and γ</span><span class="qdf"><i></i>driving force</span><span class="qk"><i></i>K⁺ equilibrium potential, E<sub>K</sub></span></div>
           <h3>Three numbers multiplied</h3>
-          <div class="eq">\[ g_\mathrm{ion} = N \times P_\mathrm{open} \times \gamma \]</div>
-          <p>N is the number of channels, P<sub>open</sub> the fraction open (between 0 and 1), and γ (gamma) the conductance of one open channel, usually 1 to 300 pS (picosiemens, 10⁻¹² S). The current is then</p>
-          <div class="eq">\[ I_\mathrm{ion} = N \, P_\mathrm{open} \, \gamma \, (V_m - E_\mathrm{ion}) \]</div>
+          <div class="eq">\[ \q{g}{g_\mathrm{ion}} = N \times P_\mathrm{open} \times \q{g}{\gamma} \]</div>
+          <p>N is the number of channels, P<sub>open</sub> the fraction open (between 0 and 1), and <span class="qg">γ</span> (gamma) the conductance of one open channel, usually 1 to 300 pS (picosiemens, 10⁻¹² S). The current is then</p>
+          <div class="eq">\[ I_\mathrm{ion} = N \, P_\mathrm{open} \, \q{g}{\gamma} \, (V_m - E_\mathrm{ion}) \]</div>
           <h3>A quick number</h3>
-          <p>One K⁺ channel of 20 pS at V<sub>m</sub> = −50 mV, with E<sub>K</sub> = −89 mV:</p>
-          <div class="eq">\[ i = 20\ \text{pS} \times 39\ \text{mV} \approx 0.8\ \text{pA} \]</div>
+          <p>One K⁺ channel of <span class="qg">20 pS</span> at V<sub>m</sub> = −50 mV, with <span class="qk">E<sub>K</sub></span> = <span class="qk">−89 mV</span>:</p>
+          <div class="eq">\[ i = \q{g}{20\ \text{pS}} \times \q{df}{39\ \text{mV}} \approx 0.8\ \text{pA} \]</div>
           <p>That is about 5 million K⁺ ions a second (1 pA is 6 million charges a second), through one pore.</p>
           <h3>From one channel to a membrane</h3>
-          <p>The Driving force view's resting g<sub>K</sub> is 1 mS/cm². With 20 pS per channel, the number open is</p>
-          <div class="eq">\[ N P_\mathrm{open} = \frac{1\times10^{-3}\ \text{S/cm}^2}{20\times10^{-12}\ \text{S}} = 5\times10^{7}\ \text{per cm}^2 \]</div>
+          <p>The Driving force view's resting <span class="qg">g<sub>K</sub></span> is <span class="qg">1 mS/cm²</span>. With <span class="qg">20 pS</span> per channel, the number open is</p>
+          <div class="eq">\[ N P_\mathrm{open} = \frac{\q{g}{1\times10^{-3}\ \text{S/cm}^2}}{\q{g}{20\times10^{-12}\ \text{S}}} = 5\times10^{7}\ \text{per cm}^2 \]</div>
           <p>About one open K⁺ channel every 2 µm²: thousands on a typical cell body, all flickering, adding up to a steady current.</p>
           <details class="fullderiv">
             <summary>Why the sum is smooth</summary>
             <p>The number open at any moment varies by chance around N·P<sub>open</sub>, with a spread of \(\sqrt{N P_\mathrm{open}(1-P_\mathrm{open})}\). Compared with the mean, that spread shrinks as \(1/\sqrt{N}\): about 150% of the mean for one channel at P<sub>open</sub> = 0.3, 15% for 100 channels, 1.5% for 10,000. That is why a whole cell's current looks smooth, and why recording one channel needs a tiny patch of membrane (Neher and Sakmann's patch clamp).</p>
           </details>
           <h3>Where it falls short</h3>
-          <p>Every channel here is the same, with one conductance and a fraction open set by hand. Real channels can open partway (subconductance levels), and how many are open depends on voltage and time (lesson 6), on transmitters, and on drugs.</p>
+          <p>Every channel here is the same, with one conductance and a fraction open set by hand. Real channels can open partway (subconductance levels), and how many are open depends on voltage and time (lesson 7), on transmitters, and on drugs.</p>
         </details>
       </div>
       <aside class="try">
@@ -633,22 +621,23 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="Two round cells with the same channels per area: the small one has few channels in all and a small G; the big one has many and a large G" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="62" r="15"/><circle cx="110" cy="62" r="38"/><path d="M46.0 62.0L51.0 62.0M36.3 75.3L37.9 80.1M20.7 70.2L16.6 73.2M20.7 53.8L16.6 50.8M36.3 48.7L37.9 43.9M147.0 62.0L152.0 62.0M142.8 79.2L147.2 81.5M131.0 92.5L133.9 96.6M114.5 98.7L115.1 103.7M96.9 96.6L95.1 101.3M82.3 86.5L78.6 89.9M74.1 70.9L69.2 72.1M74.1 53.1L69.2 51.9M82.3 37.5L78.6 34.1M96.9 27.4L95.1 22.7M114.5 25.3L115.1 20.3M131.0 31.5L133.9 27.4M142.8 44.8L147.2 42.5" stroke="var(--k)" stroke-width="2"/><text x="80" y="10" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">same channels per µm²</text><text x="32" y="98" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="400" font-family="var(--font-body)">small G</text><text x="110" y="116" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="400" font-family="var(--font-body)">large G</text></svg>
           <p><b>The big idea:</b> g, in mS/cm², describes the membrane, not the cell: how many open channels sit in each square centimetre. The whole cell's conductance, <b>G</b>, is g times the cell's surface area. Two cells with the same membrane have the same g, but the bigger cell has more square centimetres, so more channels in all, a bigger G, and a bigger current for the same push.</p>
           <p>That is why the simulation gives currents in µA/cm²: current per area, the same for a cell of any size. To get a real cell's current, in nA, multiply by its area. The calculator's cell diameter does this.</p>
-          <p>Size matters because G sets the cell's input resistance, R = 1/G. A small cell has few channels in all and a high resistance, so a small current moves its voltage a lot; a big cell needs far more current for the same change (lesson 3). It is why small motor neurons fire first when the input is weak: the size principle.</p>
+          <p>Size matters because G sets the cell's input resistance, R = 1/G. A small cell has few channels in all and a high resistance, so a small current moves its voltage a lot; a big cell needs far more current for the same change (lesson 4). It is why small motor neurons fire first when the input is weak: the size principle.</p>
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g and G</span><span class="qa"><i></i>area, A</span><span class="qdf"><i></i>driving force</span></div>
           <h3>From per area to the whole cell</h3>
-          <div class="eq">\[ G = g \times A, \qquad I = G\,(V_m - E) = g\,A\,(V_m - E) \]</div>
-          <p>For a round cell body of diameter d, the area is that of a sphere, \(A = \pi d^2\).</p>
+          <div class="eq">\[ \q{g}{G} = \q{g}{g} \times \q{a}{A}, \qquad I = \q{g}{G}\,(V_m - E) = \q{g}{g}\,\q{a}{A}\,(V_m - E) \]</div>
+          <p>For a round cell body of diameter d, the area is that of a sphere, \(\q{a}{A} = \pi d^2\).</p>
           <h3>A quick number</h3>
-          <p>A cell body 20 µm across has \(A = \pi \times (20\ \mu\text{m})^2 \approx 1{,}260\ \mu\text{m}^2 = 1.26\times10^{-5}\ \text{cm}^2\). With g<sub>K</sub> = 1 mS/cm² and the resting K⁺ push of +19 mV:</p>
-          <div class="eq">\[ G_\mathrm{K} = 10^{-3}\ \text{S/cm}^2 \times 1.26\times10^{-5}\ \text{cm}^2 \approx 13\ \text{nS}, \qquad I_\mathrm{K} \approx 13\ \text{nS} \times 19\ \text{mV} \approx 0.24\ \text{nA} \]</div>
-          <p>A motor neuron's cell body, 100 µm across, has 25 times the area: G<sub>K</sub> ≈ 310 nS and I<sub>K</sub> ≈ 6 nA, from the same membrane and the same push. At about one open K⁺ channel per 2 µm² (What g is made of), that is about 630 open K⁺ channels on the small cell and 16,000 on the big one.</p>
+          <p>A cell body 20 µm across has \(\q{a}{A} = \pi \times (20\ \mu\text{m})^2 \approx 1{,}260\ \mu\text{m}^2 = \q{a}{1.26\times10^{-5}\ \text{cm}^2}\). With <span class="qg">g<sub>K</sub></span> = <span class="qg">1 mS/cm²</span> and the resting K⁺ push of <span class="qdf">+19 mV</span>:</p>
+          <div class="eq">\[ \q{g}{G_\mathrm{K}} = \q{g}{10^{-3}\ \text{S/cm}^2} \times \q{a}{1.26\times10^{-5}\ \text{cm}^2} \approx \q{g}{13\ \text{nS}}, \qquad I_\mathrm{K} \approx \q{g}{13\ \text{nS}} \times \q{df}{19\ \text{mV}} \approx 0.24\ \text{nA} \]</div>
+          <p>A motor neuron's cell body, 100 µm across, has 25 times the <span class="qa">area</span>: <span class="qg">G<sub>K</sub></span> ≈ <span class="qg">310 nS</span> and I<sub>K</sub> ≈ 6 nA, from the same membrane and the same push. At about one open K⁺ channel per 2 µm² (What g is made of), that is about 630 open K⁺ channels on the small cell and 16,000 on the big one.</p>
           <h3>Input resistance</h3>
-          <div class="eq">\[ R = \frac{1}{G}: \qquad \frac{1}{13\ \text{nS}} \approx 80\ \text{M}\Omega, \qquad \frac{1}{310\ \text{nS}} \approx 3\ \text{M}\Omega \]</div>
+          <div class="eq">\[ R = \frac{1}{\q{g}{G}}: \qquad \frac{1}{\q{g}{13\ \text{nS}}} \approx 80\ \text{M}\Omega, \qquad \frac{1}{\q{g}{310\ \text{nS}}} \approx 3\ \text{M}\Omega \]</div>
           <p>Inject 0.1 nA into each: by Ohm's law the small cell's voltage moves about 8 mV, the big one's about 0.3 mV.</p>
           <h3>Where it falls short</h3>
-          <p>G = g × area treats the cell as one compartment at one voltage. Most of a neuron's membrane is in its dendrites, and far along a thin dendrite the voltage is not the same as at the cell body, so that membrane adds less to the G measured there (lesson 4).</p>
+          <p><span class="qg">G</span> = <span class="qg">g</span> × <span class="qa">area</span> treats the cell as one compartment at one voltage. Most of a neuron's membrane is in its dendrites, and far along a thin dendrite the voltage is not the same as at the cell body, so that membrane adds less to the <span class="qg">G</span> measured there (lesson 5).</p>
         </details>
       </div>
       <aside class="try">
@@ -674,16 +663,17 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qna"><i></i>Na⁺ equilibrium potential, E<sub>Na</sub></span><span class="qk"><i></i>K⁺ equilibrium potential, E<sub>K</sub></span><span class="qdf"><i></i>driving force</span></div>
           <h3>The same rule, moment by moment</h3>
           <p>At every instant each current is still conductance × driving force, with both changing in time:</p>
-          <div class="eq">\[ I_\mathrm{Na}(t) = g_\mathrm{Na}(t)\,\big(V_m(t) - E_\mathrm{Na}\big), \qquad I_\mathrm{K}(t) = g_\mathrm{K}(t)\,\big(V_m(t) - E_\mathrm{K}\big) \]</div>
+          <div class="eq">\[ I_\mathrm{Na}(t) = \q{g}{g_\mathrm{Na}}(t)\,\big(V_m(t) - \q{na}{E_\mathrm{Na}}\big), \qquad I_\mathrm{K}(t) = \q{g}{g_\mathrm{K}}(t)\,\big(V_m(t) - \q{k}{E_\mathrm{K}}\big) \]</div>
           <h3>Numbers from the simulation</h3>
           <table class="map">
-            <thead><tr><th>Moment</th><th>V<sub>m</sub></th><th>Na⁺ push, V<sub>m</sub> − E<sub>Na</sub></th><th>K⁺ push, V<sub>m</sub> − E<sub>K</sub></th></tr></thead>
+            <thead><tr><th>Moment</th><th>V<sub>m</sub></th><th>Na⁺ push, V<sub>m</sub> − <span class="qna">E<sub>Na</sub></span></th><th>K⁺ push, V<sub>m</sub> − <span class="qk">E<sub>K</sub></span></th></tr></thead>
             <tbody>
-              <tr><td>Rest</td><td>−65 mV</td><td>−115 mV (strong, inward)</td><td>+12 mV (weak, outward)</td></tr>
-              <tr><td>Peak</td><td>≈ +41 mV</td><td>≈ −9 mV (almost gone)</td><td>≈ +118 mV (strongest)</td></tr>
-              <tr><td>Undershoot</td><td>≈ −76 mV</td><td>≈ −126 mV (strongest, but channels shut)</td><td>≈ +1 mV (almost gone)</td></tr>
+              <tr><td>Rest</td><td>−65 mV</td><td><span class="qdf">−115 mV</span> (strong, inward)</td><td><span class="qdf">+12 mV</span> (weak, outward)</td></tr>
+              <tr><td>Peak</td><td>≈ +41 mV</td><td><span class="qdf">≈ −9 mV</span> (almost gone)</td><td><span class="qdf">≈ +118 mV</span> (strongest)</td></tr>
+              <tr><td>Undershoot</td><td>≈ −76 mV</td><td><span class="qdf">≈ −126 mV</span> (strongest, but channels shut)</td><td><span class="qdf">≈ +1 mV</span> (almost gone)</td></tr>
             </tbody>
           </table>
           <p>The Na⁺ push is largest at the undershoot, when its channels are closed and inactivated, so almost no Na⁺ flows. The push alone never sets the current.</p>
@@ -703,24 +693,24 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <svg class="sketch" viewBox="0 0 160 120" role="img" aria-label="A tug-of-war: each ion pulls the voltage toward its own target; more open channels pull harder, so at rest the voltage sits near K⁺" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="40" r="7"/><path d="M26 47 L20 70 M20 70 L28 92 M20 70 L10 90 M24 54 L8 60"/><circle cx="134" cy="40" r="7"/><path d="M134 47 L140 70 M140 70 L132 92 M140 70 L150 90 M136 54 L152 60"/><path d="M8 60 L152 60" stroke="var(--accent)" stroke-width="2.2"/><path d="M44 52 v16" stroke="var(--ink)" stroke-width="2.5"/><path d="M10 96 H150" stroke-width="1"/><text x="26" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">K⁺</text><text x="134" y="112" text-anchor="middle" fill="var(--ink)" stroke="none" font-size="11" font-weight="600" font-family="var(--font-body)">Na⁺</text><text x="44" y="46" text-anchor="middle" fill="var(--muted)" stroke="none" font-size="10" font-weight="400" font-family="var(--font-body)">V</text></svg>
           <p><b>The big idea:</b> at rest, Na⁺ has a huge push and K⁺ a small one, yet the voltage doesn't move. That's because far more K⁺ channels are open. A small push through many channels balances a big push through a few: the K⁺ current out matches the Na⁺ current in.</p>
           <p>The resting potential is the voltage where all the currents add up to zero. Move V<sub>m</sub> away from it and the pushes change until the currents no longer cancel, and the net current drives V<sub>m</sub> back.</p>
-          <p>Change an equilibrium potential and the balance point moves. Raise extracellular K⁺ (hyperkalemia) and E<sub>K</sub> becomes less negative: the K⁺ push at −70 mV shrinks, and the cell depolarizes until the currents balance again. Try the Extracellular K⁺ slider.</p>
+          <p>Change an equilibrium potential and the balance point moves. Raise extracellular K⁺ (hyperkalemia) and E<sub>K</sub> becomes less negative: the K⁺ push at −70 mV shrinks, and the cell depolarizes until the currents balance again.</p>
         </div>
         <details class="fullderiv mathbox">
           <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qk"><i></i>K⁺ equilibrium potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ equilibrium potential, E<sub>Na</sub></span><span class="qcl"><i></i>Cl⁻ equilibrium potential, E<sub>Cl</sub></span></div>
           <h3>Zero net current</h3>
           <p>At rest the currents cancel:</p>
-          <div class="eq">\[ g_\mathrm{K}(V_m - E_\mathrm{K}) + g_\mathrm{Na}(V_m - E_\mathrm{Na}) + g_\mathrm{Cl}(V_m - E_\mathrm{Cl}) = 0 \]</div>
+          <div class="eq">\[ \q{g}{g_\mathrm{K}}(V_m - \q{k}{E_\mathrm{K}}) + \q{g}{g_\mathrm{Na}}(V_m - \q{na}{E_\mathrm{Na}}) + \q{g}{g_\mathrm{Cl}}(V_m - \q{cl}{E_\mathrm{Cl}}) = 0 \]</div>
           <p>Solving for V<sub>m</sub> gives lesson 1's chord conductance formula, each E weighted by its share of the open channels:</p>
-          <div class="eq">\[ V_m = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div>
+          <div class="eq">\[ V_m = \frac{\q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}} + \q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}\q{cl}{E_\mathrm{Cl}}}{\q{g}{g_\mathrm{K}} + \q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}} \]</div>
           <h3>Hyperkalemia in numbers</h3>
-          <p>\(E_\mathrm{K} = 61.5\ \text{mV} \times \log_{10}([\mathrm{K}^+]_o / [\mathrm{K}^+]_i)\). With 140 mM intracellular K⁺, raising extracellular K⁺ from 5 to 10 mM moves E<sub>K</sub> from −89 to −70 mV, and at the defaults V<sub>m</sub> from about −71 to about −58 mV.</p>
+          <p>\(\q{k}{E_\mathrm{K}} = 61.5\ \text{mV} \times \log_{10}([\mathrm{K}^+]_o / [\mathrm{K}^+]_i)\). With 140 mM intracellular K⁺, raising extracellular K⁺ from 5 to 10 mM moves <span class="qk">E<sub>K</sub></span> from <span class="qk">−89</span> to <span class="qk">−70 mV</span>, and at the defaults V<sub>m</sub> from about −71 to about −58 mV.</p>
           <h3>Where it falls short</h3>
           <p>The balance leaves out the Na⁺/K⁺ pump. It moves 3 Na⁺ out for every 2 K⁺ in, so it carries a small outward current of its own and holds the resting potential a few mV more negative. Without it, the steady leak of Na⁺ in and K⁺ out would slowly run the concentrations down (the pump lesson).</p>
         </details>
       </div>
       <aside class="try">
         <span class="sect-title">Try it</span>
-        <p><button type="button" class="chip" data-try="v:hyperk">Raise extracellular K⁺ to 10 mM</button> E<sub>K</sub> climbs to about −70 mV; let go and V<sub>m</sub> settles near −58 mV.</p>
         <p><button type="button" class="chip" data-try="v:rest">Back to rest</button> The defaults again, held at −70 mV.</p>
       </aside>
     </div>
@@ -783,7 +773,7 @@ table.map th{font-weight:500;color:var(--muted);font-size:12.5px}
           <li>Across: the membrane potential. Up: the whole cell's current for this ion, in nA; above zero is outward.</li>
           <li>The line crosses zero at the ion's E. Its steepness is the cell's conductance, G = g × area: more open channels or a bigger cell, a steeper line. The scale changes to fit the line, so read its numbers.</li>
           <li>The dot is the current at the V<sub>m</sub> you set. The zoom arrows stretch either axis.</li>
-          <li>Copy from simulation brings over V<sub>m</sub>, this ion's conductance and, for K⁺, its extracellular concentration from the Driving force view. Send to simulation sets them there. The simulation has no Ca²⁺ channels, and its other concentrations are fixed.</li>
+          <li>Copy from simulation brings over V<sub>m</sub> and this ion's conductance from the Driving force view. Send to simulation sets V<sub>m</sub> there. The simulation has no Ca²⁺ channels, and its conductances and concentrations are fixed.</li>
         </ul>
       </div>
       <div class="btns">
@@ -1144,8 +1134,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
 // ---------- view 1: set the voltage ----------
 (() => {
   const st = { V: -70, held: true };
-  const g = () => ({ k: +$('gK').value, na: +$('gNa').value, cl: +$('gCl').value });
-  const Es = () => ({ k: nernst(+$('kOut').value, ION.k.inn, 1), na: nernst(ION.na.out, ION.na.inn, 1), cl: nernst(ION.cl.out, ION.cl.inn, -1) });
+  const GSIM = { k: 1, na: 0.12, cl: 0.4 }, g = () => GSIM;   // mS/cm², fixed: the Conductance view changes channel numbers
+  const Es = () => ({ k: nernst(ION.k.out, ION.k.inn, 1), na: nernst(ION.na.out, ION.na.inn, 1), cl: nernst(ION.cl.out, ION.cl.inn, -1) });
   const vRest = () => { const G = g(), E = Es(), s = G.k + G.na + G.cl; return s > 0 ? (G.k * E.k + G.na * E.na + G.cl * E.cl) / s : st.V; };
   const KEYS = ['k', 'na', 'cl'];
 
@@ -1191,8 +1181,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
     const G = g(), E = Es();
     $('vSet').value = Math.round(st.V); $('vSetOut').textContent = fmtS(st.V, 0) + ' mV';
     $('clampState').textContent = st.held ? 'held' : 'free';
-    $('gKOut').textContent = G.k.toFixed(2) + ' mS/cm²'; $('gNaOut').textContent = G.na.toFixed(2) + ' mS/cm²'; $('gClOut').textContent = G.cl.toFixed(2) + ' mS/cm²';
-    $('kOutOut').textContent = (+$('kOut').value).toFixed(1) + ' mM';
     let net = 0, imax = 1;
     const I = {};
     for (const k of KEYS) { I[k] = G[k] * (st.V - E[k]); net += I[k]; imax = Math.max(imax, Math.abs(I[k])); }
@@ -1227,8 +1215,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
 
   $('vSet').addEventListener('input', () => { st.held = true; st.V = +$('vSet').value; update(); });
   $('letGo').addEventListener('click', letGo);
-  $('resetV').addEventListener('click', () => { $('gK').value = 1; $('gNa').value = 0.12; $('gCl').value = 0.4; $('kOut').value = 5; st.V = -70; st.held = true; update(); });
-  for (const id of ['gK', 'gNa', 'gCl', 'kOut']) $(id).addEventListener('input', () => { update(); if (!st.held && !raf) letGo(); });
+  $('resetV').addEventListener('click', () => { st.V = -70; st.held = true; update(); });
   // drag V on the ladder
   const lad = $('ladder');
   const setFromY = e => {
@@ -1242,13 +1229,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   const hold = V => { goView('v'); st.held = true; st.V = Math.max(LAD.lo, Math.min(LAD.hi, Math.round(V))); update(); };
   Object.assign(TRY, {
     'v:ek': () => hold(Es().k), 'v:zero': () => hold(0), 'v:na-above': () => hold(80), 'v:ecl': () => hold(Es().cl),
-    'v:gk0': () => { $('gK').value = 0; hold(st.V); }, 'v:gk2': () => { $('gK').value = 2; hold(st.V); },
-    'v:hyperk': () => { goView('v'); $('kOut').value = 10; update(); letGo(); },
     'v:rest': () => { goView('v'); $('resetV').click(); }
   });
   colorHooks.push(update);
   addEventListener('resize', update);
-  window.__dfUpdate = update;
+  window.__dfUpdate = update; window.__dfG = GSIM;
 })();
 
 // ---------- view 2: driving forces through an action potential ----------
@@ -1382,7 +1367,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   }
   if (window.Frames) Frames.sim(() => st.playing, 'apPlay');
   $('apPlay').addEventListener('click', () => setPlaying(!st.playing));
-  $('apRestart').addEventListener('click', () => { st.t = 0; draw(); setPlaying(true); });
+  $('apRestart').addEventListener('click', () => { st.t = 0; draw(); });   // back to 0 ms; a paused view stays paused
   // opening the view starts the spike from 0 ms, looping (unless the reader asked for reduced motion)
   viewHooks.push(v => { if (v !== 'ap') return; st.t = 0; draw(); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true); });
   const goT = k => { goView('ap'); setPlaying(false); st.t = T[k]; draw(); };
@@ -1530,7 +1515,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   window.synPause = () => setPlaying(false);
   if (window.Frames) Frames.sim(() => st.playing, 'synPlay');
   $('synPlay').addEventListener('click', () => setPlaying(!st.playing));
-  $('synRestart').addEventListener('click', () => { st.t = 0; draw(); setPlaying(true); });
+  $('synRestart').addEventListener('click', () => { st.t = 0; draw(); });   // back to 0 ms; a paused view stays paused
   $('synT').addEventListener('input', () => { st.t = +$('synT').value; setPlaying(false); draw(); });
   const synSpeedOut = () => { $('synSpeedOut').textContent = (+$('synSpeed').value) + '×'; };
   $('synSpeed').addEventListener('input', synSpeedOut); synSpeedOut();
@@ -1602,22 +1587,19 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   }
   document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.cion; setRanges(); calc(); }));
   for (const id of ['cOut', 'cIn', 'cV', 'cG', 'cD']) $(id).addEventListener('input', calc);
-  // to and from the Driving force view, through its own sliders: V_m, this ion's conductance and extracellular K⁺
-  const SIMG = { k: 'gK', na: 'gNa', cl: 'gCl' };   // the simulation has no Ca²⁺ channels
+  // to and from the Driving force view: V_m both ways, and this ion's fixed conductance from it
+  const SIMG = { k: 1, na: 1, cl: 1 };   // the simulation has no Ca²⁺ channels
   const simBtns = () => ['cFromSim', 'cToSim'].forEach(id => { $(id).disabled = !SIMG[cur]; $(id).title = SIMG[cur] ? '' : 'The simulation has no Ca²⁺ channels'; });
   document.querySelectorAll('[data-cion]').forEach(b => b.addEventListener('click', simBtns));
   $('cFromSim').addEventListener('click', () => {
     if (!SIMG[cur]) return;
-    $('cV').value = $('vSet').value; $('cG').value = $(SIMG[cur]).value;
-    if (cur === 'k') $('cOut').value = $('kOut').value;
+    $('cV').value = $('vSet').value; $('cG').value = window.__dfG[cur];
     calc();
   });
   $('cToSim').addEventListener('click', () => {
     if (!SIMG[cur]) return;
     const put = (id, v) => { const e = $(id); e.value = v; e.dispatchEvent(new Event('input')); };
     $('tab-v').click();
-    put(SIMG[cur], $('cG').value);
-    if (cur === 'k') put('kOut', $('cOut').value);
     put('vSet', $('cV').value);
     $('sim-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -1632,19 +1614,20 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
 
 // ---------- view 3: channels, all open ----------
 (() => {
-  // K⁺ and Na⁺ channels, all open, 20 pS each: each kind's current is a line through its E; the cell's total is their sum
-  const GAMMA = 20, EK = nernst(ION.k.out, ION.k.inn, 1), ENa = nernst(ION.na.out, ION.na.inn, 1);
-  const st = { N: 10, NNa: 0, V: -50, held: true };
-  const iK = V => st.N * GAMMA * (V - EK) / 1000, iNa = V => st.NNa * GAMMA * (V - ENa) / 1000, iTot = V => iK(V) + iNa(V);   // pA (pS × mV / 1000)
+  // K⁺, Na⁺ and Cl⁻ channels, all open, 20 pS each: each kind's current is a line through its E; the cell's total is their sum
+  const GAMMA = 20, EK = nernst(ION.k.out, ION.k.inn, 1), ENa = nernst(ION.na.out, ION.na.inn, 1), ECl = nernst(ION.cl.out, ION.cl.inn, -1);
+  const st = { N: 10, NNa: 0, NCl: 0, V: -50, held: true };
+  const iK = V => st.N * GAMMA * (V - EK) / 1000, iNa = V => st.NNa * GAMMA * (V - ENa) / 1000, iCl = V => st.NCl * GAMMA * (V - ECl) / 1000, iTot = V => iK(V) + iNa(V) + iCl(V);   // pA (pS × mV / 1000)
+  const nAll = () => st.N + st.NNa + st.NCl, kinds = () => (st.N > 0) + (st.NNa > 0) + (st.NCl > 0);
   const fmtI = pA => { const a = Math.abs(pA); return a >= 1000 ? fmtS(pA / 1000, a >= 10000 ? 1 : 2) + ' nA' : fmtS(pA, a >= 10 ? 0 : 2) + ' pA'; };
   const fmtG = pS => pS >= 1000 ? (pS / 1000).toFixed(pS >= 10000 ? 0 : 1) + ' nS' : pS.toFixed(0) + ' pS';
-  const eRev = () => st.N + st.NNa ? (st.N * EK + st.NNa * ENa) / (st.N + st.NNa) : NaN;
+  const eRev = () => nAll() ? (st.N * EK + st.NNa * ENa + st.NCl * ECl) / nAll() : NaN;
   function drawIV() {
     const cv = $('chIV'), { c, w, h } = fit(cv, 1);      // square plot box
     // a fixed current range, ±100 pA, whatever the counts: more channels make a line steeper; the zoom arrows widen it
     const ax = ivAxes(cv, c, w, h, 100, 25, i => i === 0 ? '0' : fmtI(i)), { x, y, V0, V1, T, ph } = ax;
-    const both = st.N > 0 && st.NNa > 0;
-    const lines = [st.N && { f: iK, col: COL.k, base: 'I', sub: 'K' }, st.NNa && { f: iNa, col: COL.na, base: 'I', sub: 'Na' }].filter(Boolean);
+    const both = kinds() > 1;
+    const lines = [st.N && { f: iK, col: COL.k, base: 'I', sub: 'K' }, st.NNa && { f: iNa, col: COL.na, base: 'I', sub: 'Na' }, st.NCl && { f: iCl, col: COL.cl, base: 'I', sub: 'Cl' }].filter(Boolean);
     for (const l of lines) { c.strokeStyle = l.col; c.lineWidth = 2; c.beginPath(); c.moveTo(x(V0), y(l.f(V0))); c.lineTo(x(V1), y(l.f(V1))); c.stroke(); }
     if (both) { c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x(V0), y(iTot(V0))); c.lineTo(x(V1), y(iTot(V1))); c.stroke(); c.setLineDash([]); }
     c.strokeStyle = COL.ink; c.lineWidth = 1; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(x(st.V), T); c.lineTo(x(st.V), T + ph); c.stroke(); c.setLineDash([]);
@@ -1656,6 +1639,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
     c.textBaseline = 'alphabetic';
     if (EK > V0 && EK < V1) { c.fillStyle = COL.k; fillSub(c, 'E', 'K', x(EK) + 4, T + ph - 6, 'left', 12); }
     if (st.NNa && ENa > V0 && ENa < V1) { c.fillStyle = COL.na; fillSub(c, 'E', 'Na', x(ENa) - 4, T + ph - 6, 'right', 12); }
+    if (st.NCl && ECl > V0 && ECl < V1) { c.fillStyle = COL.cl; fillSub(c, 'E', 'Cl', x(ECl) + 4, T + ph - 22, 'left', 12); }
   }
   // the cell cartoon: every channel around a ring of membrane, the two kinds spread evenly among each other, all open
   let flowT = 0, animRaf = 0, animLast = 0;
@@ -1664,10 +1648,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
     const list = [];
     for (let i = 0; i < st.N; i++) list.push({ ion: 'k', at: (i + 0.5) / st.N });
     for (let i = 0; i < st.NNa; i++) list.push({ ion: 'na', at: (i + 0.25) / st.NNa });
-    return list.sort((a, b) => a.at - b.at).map(ch => ({ ion: ch.ion, open: true, df: st.V - (ch.ion === 'k' ? EK : ENa) }));
+    for (let i = 0; i < st.NCl; i++) list.push({ ion: 'cl', at: (i + 0.75) / st.NCl });
+    const E = { k: EK, na: ENa, cl: ECl };
+    return list.sort((a, b) => a.at - b.at).map(ch => ({ ion: ch.ion, open: true, df: st.V - E[ch.ion] }));
   }
-  const title = () => [st.N && { text: st.N + ' K⁺', ion: 'k' }, st.N && st.NNa && { text: ' · ' }, st.NNa && { text: st.NNa + ' Na⁺', ion: 'na' }, { text: ' channels' }].filter(Boolean);
-  const drawPatch = () => drawRing($('chPatch'), chans(), flowT, title(), { baths: ['k', 'na'] });
+  const title = () => [[st.N, ' K⁺', 'k'], [st.NNa, ' Na⁺', 'na'], [st.NCl, ' Cl⁻', 'cl']].filter(p => p[0])
+    .flatMap(([n, t, ion], i) => [i && { text: ' · ' }, { text: n + t, ion }]).filter(Boolean).concat({ text: ' channels' });
+  const drawPatch = () => drawRing($('chPatch'), chans(), flowT, title(), { baths: ['k', 'na', 'cl'] });
   function anim(now) {
     if (VIEW !== 'ch' || still) { animRaf = 0; return; }
     if (animLast) flowT += Math.min(0.1, (now - animLast) / 1000);
@@ -1676,24 +1663,24 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   }
   viewHooks.push(v => { if (v === 'ch' && !animRaf) { animLast = 0; animRaf = requestAnimationFrame(anim); } });
   function update() {
-    const IK = iK(st.V), INa = iNa(st.V), I = IK + INa, Er = eRev();
+    const IK = iK(st.V), INa = iNa(st.V), ICl = iCl(st.V), I = IK + INa + ICl, Er = eRev();
     $('chV').value = Math.round(st.V); $('chClamp').textContent = st.held ? 'held' : 'free';
-    $('chVOut').textContent = fmtS(st.V, 0) + ' mV'; $('chNOut').textContent = st.N; $('chNaOut').textContent = st.NNa;
-    $('chI1').textContent = fmtI(IK); $('chDF').textContent = fmtI(INa); $('chI').textContent = fmtI(I);
-    $('chOpen').textContent = `${st.N} K⁺, ${st.NNa} Na⁺`;
-    $('chG').textContent = fmtG((st.N + st.NNa) * GAMMA);
+    $('chVOut').textContent = fmtS(st.V, 0) + ' mV'; $('chNOut').textContent = st.N; $('chNaOut').textContent = st.NNa; $('chClOut').textContent = st.NCl;
+    $('chI1').textContent = fmtI(IK); $('chDF').textContent = fmtI(INa); $('chICl').textContent = fmtI(ICl); $('chI').textContent = fmtI(I);
+    $('chOpen').textContent = `${st.N} K⁺, ${st.NNa} Na⁺, ${st.NCl} Cl⁻`;
+    $('chG').textContent = fmtG(nAll() * GAMMA);
     $('chEK').textContent = isNaN(Er) ? '—' : fmtS(Er, 0) + ' mV';
-    $('chWords').innerHTML = st.N + st.NNa === 0 ? 'No channels: no current, whatever the voltage.'
-      : `K⁺ ${fmtI(IK)} + Na⁺ ${fmtI(INa)} = <b>${fmtI(I)}</b>. ` + (Math.abs(I) < 0.05 ? 'The two cancel: no net current.' : I > 0 ? 'Net outward: positive charge leaves the cell.' : 'Net inward: positive charge enters the cell.');
+    $('chWords').innerHTML = nAll() === 0 ? 'No channels: no current, whatever the voltage.'
+      : `K⁺ ${fmtI(IK)} + Na⁺ ${fmtI(INa)} + Cl⁻ ${fmtI(ICl)} = <b>${fmtI(I)}</b>. ` + (Math.abs(I) < 0.05 ? 'They cancel: no net current.' : I > 0 ? 'Net outward: positive charge leaves the cell.' : 'Net inward: positive charge enters the cell.');
     drawPatch(); drawIV();
   }
-  // let go, as in the Driving force view: V_m drifts to where the K⁺ and Na⁺ currents cancel, slowed down to watch
+  // let go, as in the Driving force view: V_m drifts to where the K⁺, Na⁺ and Cl⁻ currents cancel, slowed down to watch
   let raf = 0, last = 0;
   function step(now) {
     const vr = eRev();
     if (st.held || isNaN(vr)) { raf = 0; return; }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const tauReal = Math.max(0.15, Math.min(2.5, 6 / (st.N + st.NNa)));   // seconds on screen, longer with fewer channels
+    const tauReal = Math.max(0.15, Math.min(2.5, 6 / nAll()));   // seconds on screen, longer with fewer channels
     st.V += (vr - st.V) * (1 - Math.exp(-dt / tauReal));
     if (Math.abs(vr - st.V) < 0.05) { st.V = vr; update(); raf = 0; return; }
     update();
@@ -1706,8 +1693,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-try]
   const counts = () => { update(); if (!st.held && !raf) letGo(); };
   $('chN').addEventListener('input', () => { st.N = +$('chN').value; counts(); });
   $('chNa').addEventListener('input', () => { st.NNa = +$('chNa').value; counts(); });
+  $('chCl').addEventListener('input', () => { st.NCl = +$('chCl').value; counts(); });
   ChartZoom.bind($('chIV'), update);
-  const setN = (k, na) => { goView('ch'); $('chN').value = st.N = k; $('chNa').value = st.NNa = na; st.held = true; update(); };
+  const setN = (k, na) => { goView('ch'); $('chN').value = st.N = k; $('chNa').value = st.NNa = na; $('chCl').value = st.NCl = 0; st.held = true; update(); };
   Object.assign(TRY, { 'ch:1': () => setN(1, 0), 'ch:50': () => setN(50, 0) });
   colorHooks.push(update);
   addEventListener('resize', update);

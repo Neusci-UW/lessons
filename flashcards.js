@@ -6,7 +6,10 @@ A page loads its cards, then this file:
   <script src="flashcards.js"></script>
 The cards file sets window.FLASHCARDS = { deck, title, cards: [{ id, q, a }] }; q and a are HTML.
 
-Click the card (or press Space) to turn it over, then mark it "Got it" or "Again". "Again" sends the card to
+Click the card (or press Space) to turn it over, then mark it "Got it" or "Again" (1 / 2); ← and → move
+through the pile without marking. The keys work whenever the panel is open, unless another control has the
+focus. The enlarge button in the panel's corner shows the card large in the middle of the screen (Esc or the
+button puts it back). "Again" sends the card to
 the back of the pile, so it comes round once more; "Got it" takes it out. The cards a student has got are
 kept in the browser (localStorage, by deck and card id), so the pile is the same after a reload.
 
@@ -54,7 +57,14 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
     .fc-decks button+button{border-left:1px solid var(--line)}
     .fc-decks button[aria-pressed=true]{background:var(--accent);color:var(--surface)}
     .fc-card mjx-container[display=true]{margin:.4em 0 !important;overflow-x:auto;overflow-y:hidden}
-    .fc-panel[hidden],.fc-row[hidden]{display:none}
+    .fc-big-btn{display:grid;place-items:center;width:26px;height:26px;padding:0;margin:-4px -2px -4px 0;color:var(--muted);background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;align-self:center}
+    .fc-big-btn:hover{color:var(--ink);border-color:var(--line)}
+    .fc-scrim{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45)}
+    .fc-panel.fc-big{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:2001;width:min(760px,calc(100vw - 48px));padding:20px;gap:14px}
+    .fc-panel.fc-big .fc-card{min-height:min(46vh,380px);max-height:70vh;padding:28px 32px}
+    .fc-panel.fc-big .fc-text{font-size:22px}
+    .fc-panel.fc-big .fc-card.back .fc-text{font-size:19px}
+    .fc-panel[hidden],.fc-row[hidden],.fc-scrim[hidden]{display:none}
     @media print{.fc-open,.fc-panel{display:none}}`;
   document.head.appendChild(css);
 
@@ -82,7 +92,7 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
   const panel = document.createElement('section');
   panel.className = 'fc-panel'; panel.id = 'fcPanel'; panel.hidden = true; panel.setAttribute('aria-label', 'Flashcards: ' + base.title);
   panel.innerHTML = `
-    <div class="fc-head"><b></b><span class="fc-count"></span></div>
+    <div class="fc-head"><b></b><span class="fc-count"></span><button type="button" class="fc-big-btn" aria-pressed="false"></button></div>
     ${decks.length > 1 ? '<div class="fc-decks" role="group" aria-label="Deck">' + decks.map((d, i) => '<button type="button" data-i="' + i + '">' + d.label + '</button>').join('') + '</div>' : ''}
     <div class="fc-bar"><i></i></div>
     <button type="button" class="fc-card" aria-live="polite"></button>
@@ -91,7 +101,9 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
       <button type="button" class="fc-got">Got it</button>
     </div>
     <div class="fc-foot"><span class="fc-hint"></span><span><button type="button" class="fc-shuffle">Shuffle</button> · <button type="button" class="fc-restart">Start over</button></span></div>`;
-  document.body.append(open, panel);
+  const scrim = document.createElement('div');
+  scrim.className = 'fc-scrim'; scrim.hidden = true;
+  document.body.append(open, scrim, panel);
   const $ = s => panel.querySelector(s);
   // MathJax: forget the old card's equations before replacing it, then typeset the new one
   const untypeset = el => { const M = window.MathJax; if (M && M.typesetClear) M.typesetClear([el]); };
@@ -118,7 +130,7 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
     el.innerHTML = '<span class="fc-side">' + (flipped ? 'Answer' : 'Question') + '</span><div class="fc-text">' + (flipped ? card.a : card.q) + '</div>';
     el.scrollTop = 0;
     typeset(el);
-    $('.fc-hint').textContent = flipped ? 'Did you know it?' : 'Click the card to turn it over';
+    $('.fc-hint').textContent = flipped ? 'Did you know it?' : 'Click or press Space to turn it over · ← → move';
   }
   function mark(known) {
     const card = pile.shift();
@@ -134,17 +146,52 @@ Cards may hold TeX (\( \), \[ \]); each card is typeset with MathJax when the pa
   }));
   $('.fc-shuffle').addEventListener('click', () => { shuffle(); show(); });
   $('.fc-restart').addEventListener('click', () => { got.clear(); save(); deal(); show(); });
+  // large, in the middle of the screen, over a dimmed page; the corner button and Esc put it back
+  const ICON_BIG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const ICON_SMALL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
+  let big = false;
+  function enlarge(on) {
+    big = on;
+    panel.classList.toggle('fc-big', on);
+    scrim.hidden = !on || panel.hidden;
+    const b = $('.fc-big-btn');
+    b.innerHTML = on ? ICON_SMALL : ICON_BIG;
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Back to the corner (Esc)' : 'Show the card large, in the middle of the screen';
+    b.setAttribute('aria-label', b.title);
+  }
+  $('.fc-big-btn').addEventListener('click', () => { enlarge(!big); $('.fc-card').focus(); });
+  scrim.addEventListener('click', () => enlarge(false));
+  enlarge(false);
   function toggle(on) {
     panel.hidden = !on;
+    scrim.hidden = !on || !big;
     open.setAttribute('aria-expanded', String(on));
     if (on) $('.fc-card').focus(); else open.focus();
   }
   open.addEventListener('click', () => toggle(panel.hidden));
-  // keys while the panel has focus: 1 = Again, 2 = Got it (once turned over), Esc closes; Space turns the card (it is a button)
-  panel.addEventListener('keydown', e => {
-    if (e.key === 'Escape') toggle(false);
+  // ← / → move through the pile without marking it: the next card, or back to the one before
+  function move(step) {
+    if (pile.length < 2) return;
+    if (step > 0) pile.push(pile.shift()); else pile.unshift(pile.pop());
+    flipped = false; show();
+  }
+  // keys while the panel is open: Space turns the card, ← → move, 1 = Again and 2 = Got it (once turned over),
+  // Esc shrinks the large card, then closes. Skipped while another control on the page has the focus (a slider's
+  // arrows, a button's Space), and the card's own Space is the button's click.
+  const CONTROL = 'input,select,textarea,button,a[href],[contenteditable=""],[contenteditable=true],[role=slider],[tabindex]';
+  document.addEventListener('keydown', e => {
+    if (panel.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target, inPanel = panel.contains(t), card = $('.fc-card');
+    if (!inPanel && t !== document.body && t.closest && t.closest(CONTROL)) return;
+    if (e.key === 'Escape') { if (big) enlarge(false); else toggle(false); }
+    else if (e.key === ' ' && t !== card && !(inPanel && t.closest('button'))) { flipped = !flipped; show(); }
+    else if (e.key === 'ArrowRight') move(1);
+    else if (e.key === 'ArrowLeft') move(-1);
     else if (flipped && e.key === '1') mark(false);
     else if (flipped && e.key === '2') mark(true);
+    else return;
+    e.preventDefault();
   });
 
   deal(); show();

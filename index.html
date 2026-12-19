@@ -401,7 +401,7 @@ const R = {
     gaps: [["Metabotropic receptors and neuromodulation: dopamine, serotonin, ACh and GABA<sub>B</sub> acting through G proteins and second messengers, slow PSPs, GIRK channels. One paragraph in the synapse lesson today.", "neuromodulation.html"],
            ["Receptor desensitization, and drugs that act on receptors (benzodiazepines, ketamine, curare).", null]],
     plot: { t: [0, 20], v: [-66, -53], yt: [-65, -60, -55],
-            traces: [["Spine head", t => -65 + epsp(t, 2, 10, 0.3, 3)], ["Dendrite at the spine’s base", t => -65 + epsp(t, 2.2, 3.5, 0.7, 5)]] }
+            title: "Voltage in a spine and its dendrite", traces: [["Spine head", t => -65 + epsp(t, 2, 10, 0.3, 3)], ["Dendrite at the spine’s base", t => -65 + epsp(t, 2.2, 3.5, 0.7, 5)]] }
   },
   dend: {
     n: 2, name: "Dendrite", short: "Dendrite",
@@ -421,7 +421,7 @@ const R = {
            ["HCN channels (I<sub>h</sub>), which shorten τ far out on the dendrite so distant inputs aren’t too slow.", "active_dendrites.html"],
            ["The back-propagating spike: only a trigger in the plasticity lesson, never shown travelling into the dendrite.", "active_dendrites.html"]],
     plot: { t: [0, 50], v: [-66, -60.5], yt: [-65, -63, -61],
-            traces: [["At the cell body: input near it", t => -65 + epsp(t, 2, 4, 0.5, 8)], ["The same input, far out", t => -65 + epsp(t, 3.5, 1.4, 3, 16)]] }
+            title: "Voltage at the cell body, after one input", traces: [["Synapse near the cell body", t => -65 + epsp(t, 2, 4, 0.5, 8)], ["The same synapse, far out on the dendrite", t => -65 + epsp(t, 3.5, 1.4, 3, 16)]] }
   },
   soma: {
     n: 3, name: "Cell body", short: "Cell body",
@@ -435,14 +435,14 @@ const R = {
       "It also makes the proteins (channels, receptors, pumps) that every other part depends on."
     ],
     eq: "C dV/dt = I<sub>syn</sub> − I<sub>leak</sub>",
-    rule: "The capacitor rule from lesson 3: the net current in sets how fast V rises. A big cell body has a big C, so it needs more current, for longer.",
+    rule: "The capacitor rule from lesson 4: the net current in sets how fast V rises. A big cell body has a big C, so it needs more current, for longer.",
     players: ["<b>Leak K⁺</b> and <b>Cl⁻</b> channels: set the resting voltage", "<b>Na⁺/K⁺ pump</b>: 3 Na⁺ out, 2 K⁺ in", "<b>Ca²⁺-activated K⁺</b> channels: the slow afterhyperpolarization", "<b>Nucleus</b> and ribosomes: new channels and receptors"],
     nums: [["Resting voltage", "≈ −65 to −70 mV"], ["Diameter", "≈ 10–30 µm"], ["Time constant τ", "≈ 10–30 ms"]],
     gaps: [["The Na⁺/K⁺ pump and how the gradients are kept up: every lesson holds the concentrations fixed.", "pump.html"],
            ["Firing patterns: regular-spiking, fast-spiking and bursting cells, and spike-frequency adaptation.", "firing.html"],
            ["Glia: astrocytes buffering K⁺ and clearing glutamate around the cell.", "glia.html"]],
     plot: { t: [0, 50], v: [-66, -52], yt: [-65, -60, -55], thr: [-55, "threshold, at the initial segment"],
-            traces: [["Three inputs, 5 ms apart", t => -65 + epsp(t, 2, 4, 1, 12) + epsp(t, 7, 4, 1, 12) + epsp(t, 12, 4, 1, 12)], ["One input alone", t => -65 + epsp(t, 2, 4, 1, 12)]] }
+            title: "Voltage at the cell body", traces: [["Three inputs, 5 ms apart", t => -65 + epsp(t, 2, 4, 1, 12) + epsp(t, 7, 4, 1, 12) + epsp(t, 12, 4, 1, 12)], ["One input alone", t => -65 + epsp(t, 2, 4, 1, 12)]] }
   },
   ais: {
     n: 4, name: "Axon initial segment (AIS)", short: "AIS",
@@ -455,14 +455,14 @@ const R = {
       "The spike runs forward down the axon, and also back into the cell body and dendrites."
     ],
     eq: "fires when inward I<sub>Na</sub> &gt; outward I<sub>K</sub> + I<sub>leak</sub>",
-    rule: "The tug of war from lesson 6. Below threshold, a small push up makes more current flow out; above it, more flows in, and the loop runs away.",
+    rule: "The tug of war from lesson 7. Below threshold, a small push up makes more current flow out; above it, more flows in, and the loop runs away.",
     players: ["<b>Na<sub>V</sub>1.6</b>: a Na⁺ channel that opens at lower voltages", "<b>K<sub>V</sub>1</b> and <b>K<sub>V</sub>7</b> K⁺ channels: set threshold and firing rate", "<b>Ankyrin-G</b>: the scaffold that gathers the channels here", "<b>Axo-axonic</b> synapses: inhibition right at the decision point"],
     nums: [["Length", "≈ 20–60 µm"], ["Threshold", "≈ −55 mV"], ["Refractory period", "≈ 1–2 ms"]],
     gaps: [["Rate coding: how a stronger input gives more spikes per second (the f–I curve), and why the refractory period caps it.", "firing.html"],
            ["Adaptation and bursting: M-current, Ca²⁺-activated K⁺ channels, T-type Ca²⁺ channels.", "firing.html"],
            ["Where inputs come from: sensory receptors turning a stimulus into a firing rate.", "sensory.html"]],
     plot: { t: [0, 25], v: [-80, 50], yt: [-65, 0, 40], thr: [-55, "threshold"],
-            traces: [["Input reaches threshold", aisStrong()], ["A slightly weaker input", t => -65 + epsp(t, 2, 8.5, 1, 12)]] }
+            title: "Voltage at the axon initial segment", traces: [["Input reaches threshold", aisStrong()], ["A slightly weaker input", t => -65 + epsp(t, 2, 8.5, 1, 12)]] }
   },
   axon: {
     n: 5, name: "Axon", short: "Axon",
@@ -481,7 +481,7 @@ const R = {
     gaps: [["Extracellular recording and the compound action potential: what an electrode on a nerve actually picks up, which is what students record in lab.", "extracellular.html"],
            ["Demyelinating disease and conduction block (MS, Guillain–Barré): one damaged internode, heat, 4-aminopyridine.", "myelin.html"]],
     plot: { t: [0, 8], v: [-80, 50], yt: [-65, 0, 40],
-            traces: [["Near the cell body", t => travelling(t, 2)], ["5 cm further on, 1 ms later (50 m/s)", t => travelling(t, 3)]] }
+            title: "Voltage at two points on the axon", traces: [["Near the cell body", t => travelling(t, 2)], ["5 cm further on, 1 ms later (50 m/s)", t => travelling(t, 3)]] }
   },
   pre: {
     n: 6, name: "Pre-synapse", short: "Pre-synapse",
@@ -502,7 +502,7 @@ const R = {
            ["The neuromuscular junction as its own case: end-plate potential, safety factor, myasthenia gravis, botulinum toxin.", "nmj.html"],
            ["Circuits: how cells wired together make a reflex or sharpen an edge.", "circuits.html"]],
     plot: { t: [0, 7], v: [-80, 70], yt: [-65, 0, 40], marks: [[2.3, "Ca²⁺ channels open"], [2.6, "vesicles fuse"]],
-            traces: [["Terminal voltage", t => travelling(t, 1.5)]] }
+            title: "Voltage at the axon terminal", traces: [["Terminal voltage", t => travelling(t, 1.5)]] }
   },
 };
 const ORDER = ["post", "dend", "soma", "ais", "axon", "pre"];
@@ -559,7 +559,7 @@ function plotSVG(p){
     s += `<path class="tr tr${i}" d="${d}"/>`;
   });
   const legend = p.traces.map(([name], i) => `<span><i class="c${i}"></i>${name}</span>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Voltage over time here">${s}</svg><div class="legend">${legend}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.title}, over time">${s}</svg><div class="legend">${legend}</div>`;
 }
 
 // ---------- panel ----------
@@ -604,7 +604,7 @@ function render(k){
         <div class="chips">${r.players.map(p => `<span class="chip">${p}</span>`).join("")}</div>
       </div>
       <div>
-        <h3>What the voltage looks like here</h3>
+        <h3>${r.plot.title}</h3>
         <div class="plot">${plotSVG(r.plot)}</div>
         <h3>Typical numbers</h3>
         <div class="nums">${r.nums.map(([a, b]) => `<div><span>${a}</span><span class="v">${b}</span></div>`).join("")}</div>

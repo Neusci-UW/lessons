@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
+<script src="mathcolor.js"></script>   <!-- \q{name}{math}: colour-coded math -->
 <!-- MathJax: a local copy next to this page if there is one (for offline use), otherwise the online copy -->
 <script src="chartzoom.js"></script>
 <script src="membrane.js"></script>
@@ -159,6 +160,8 @@ table.conc input{width:76px;font:inherit;font-family:var(--font-mono);font-size:
 .ghk h3{font-size:15px;font-weight:600;margin:18px 0 4px}
 .gist p{margin:0 0 8px}.gist p:last-child{margin:0}
 .mathbox{margin-top:4px}
+/* worked math, this page's own quantities (the shared ones are in lesson.css): charge, Debye length, extracellular and intracellular concentration */
+.qq{color:var(--accent)}.qlen{color:var(--muted)}.qo{color:var(--olive)}.qi{color:var(--rose)}
 .deriv p{margin:6px 0}
 .defs{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px;margin:8px 0}
 .defs dt{font-family:var(--font-mono)}
@@ -261,7 +264,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
               <div class="l1"><label for="pump"><i class="dot" style="background:var(--accent)"></i>Pump</label><input type="range" id="pump" min="0" max="2" step="1" value="2" aria-label="Na⁺/K⁺ pumps"><span class="val"><output id="pumpo" for="pump"></output> <span class="unit" id="pumpu">pumps</span></span></div>
             </div>
           </div>
-          <p class="caption" id="leakFull" hidden></p>
+          <p class="caption" id="leakFull" style="min-height:1.4em" aria-live="polite"></p>
         </fieldset>
     <details class="advanced"><summary>Advanced settings</summary>
       <p class="caption" id="simTemp"></p>
@@ -491,11 +494,12 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       <p class="caption mj-fail">The equation renderer (MathJax) could not load, so equations appear as TeX source. Without internet, add a local copy: run tools/fetch_mathjax.py in the lessons folder once.</p>
       <p>The voltage is a small charge \(Q\) held on the membrane capacitor, \(Q = C_m V_m\). Every ion that can cross pulls the membrane toward its own Nernst potential, and the more easily it crosses, the harder it pulls. The voltage settles where those pulls balance: where the currents of all the ions add up to zero. Two formulas describe that balance. The chord conductance formula treats each ion as a battery behind a resistor; the Goldman–Hodgkin–Katz (GHK) equation starts from ions diffusing and drifting through the membrane.</p>
     </div>
+    <div class="qkey mj" aria-label="Colour key"><span class="qq"><i></i>charge, Q</span><span class="qc"><i></i>capacitance, C<sub>m</sub></span><span class="qo"><i></i>extracellular concentration</span><span class="qi"><i></i>intracellular concentration</span><span class="qg"><i></i>conductance, g, and permeability, P</span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qcl"><i></i>Cl⁻ Nernst potential, E<sub>Cl</sub></span></div>
     <div class="eqs">
-      <div><span class="sect-title">Charge and capacitance</span><div class="eq">\[ Q = C_m\,V_m \]</div></div>
-      <div><span class="sect-title">Nernst potential</span><div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} \]</div></div>
-      <div><span class="sect-title">Chord conductance</span><div class="eq">\[ V_m = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div></div>
-      <div><span class="sect-title">Goldman–Hodgkin–Katz</span><div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o + P_\mathrm{Cl}[\mathrm{Cl}^-]_i}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i + P_\mathrm{Cl}[\mathrm{Cl}^-]_o}\right) \]</div></div>
+      <div><span class="sect-title">Charge and capacitance</span><div class="eq">\[ \q{q}{Q} = \q{c}{C_m}\,V_m \]</div></div>
+      <div><span class="sect-title">Nernst potential</span><div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{\q{o}{[S]_o}}{\q{i}{[S]_i}} \]</div></div>
+      <div><span class="sect-title">Chord conductance</span><div class="eq">\[ V_m = \frac{\q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}} + \q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}\q{cl}{E_\mathrm{Cl}}}{\q{g}{g_\mathrm{K}} + \q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}} \]</div></div>
+      <div><span class="sect-title">Goldman–Hodgkin–Katz</span><div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{\q{g}{P_\mathrm{K}}\q{o}{[\mathrm{K}^+]_o} + \q{g}{P_\mathrm{Na}}\q{o}{[\mathrm{Na}^+]_o} + \q{g}{P_\mathrm{Cl}}\q{i}{[\mathrm{Cl}^-]_i}}{\q{g}{P_\mathrm{K}}\q{i}{[\mathrm{K}^+]_i} + \q{g}{P_\mathrm{Na}}\q{i}{[\mathrm{Na}^+]_i} + \q{g}{P_\mathrm{Cl}}\q{o}{[\mathrm{Cl}^-]_o}}\right) \]</div></div>
     </div>
 
     <div class="theory" id="theory">
@@ -516,61 +520,63 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qq"><i></i>charge, Q and its density ρ</span><span class="qc"><i></i>capacitance, C</span><span class="qlen"><i></i>Debye length, λ<sub>D</sub></span><span class="qg"><i></i>conductance, g</span></div>
           <h3>The voltage is a charge separation</h3>
-          <p>A membrane potential means a little extra negative charge on the intracellular face of the membrane and an equal extra positive charge on the extracellular face. The membrane is a capacitor, and the charge \(Q\) on each side and the voltage are tied by its capacitance:</p>
-          <div class="eq">\[ Q = C_m\,V_m \]</div>
-          <p>Cell membranes have \(C_m \approx 1\ \mu\text{F/cm}^2\). At −70 mV that is about \(7\times10^{-8}\) C/cm², or \(4\times10^{11}\) ions per cm². In a cell body 30 µm across, that is about 1 in 100,000 of the ions in the cell, so setting up the voltage barely changes the concentrations.</p>
+          <p>A membrane potential means a little extra negative charge on the intracellular face of the membrane and an equal extra positive charge on the extracellular face. The membrane is a capacitor, and the charge \(\q{q}{Q}\) on each side and the voltage are tied by its capacitance:</p>
+          <div class="eq">\[ \q{q}{Q} = \q{c}{C_m}\,V_m \]</div>
+          <p>Cell membranes have \(\q{c}{C_m} \approx \q{c}{1\ \mu\text{F/cm}^2}\). At −70 mV that is about <span class="qq">\(7\times10^{-8}\) C/cm²</span>, or <span class="qq">\(4\times10^{11}\) ions per cm²</span>. In a cell body 30 µm across, that is about 1 in 100,000 of the ions in the cell, so setting up the voltage barely changes the concentrations.</p>
 
           <h3>Where the charge sits</h3>
-          <p>Not on a metal plate. The extra ions are in the solution, pulled toward the membrane by the opposite charge across it and spread back out by diffusion. The balance gives a layer whose charge density falls off exponentially with distance \(x\) from the membrane, and \(Q\) is the area under it:</p>
-          <div class="eq">\[ \rho(x) = \rho_0\,e^{-x/\lambda_D}, \qquad Q = \int_0^\infty \rho\,dx = \rho_0\,\lambda_D \]</div>
-          <p>\(\lambda_D\) is the Debye length. It is shorter in saltier solutions, about 0.8 nm at 150 mM, so in a real cell each layer is only a few ions thick. Here it is 10 nm so you can see it. In the Charge chart, the curve on each side is this exponential, scaled to the bars, and the shaded area under it is \(Q\), counted out to \(3\lambda_D\), which holds 95% of the layer's charge.</p>
+          <p>Not on a metal plate. The extra ions are in the solution, pulled toward the membrane by the opposite charge across it and spread back out by diffusion. The balance gives a layer whose charge density falls off exponentially with distance \(x\) from the membrane, and \(\q{q}{Q}\) is the area under it:</p>
+          <div class="eq">\[ \q{q}{\rho}(x) = \q{q}{\rho_0}\,e^{-x/\q{len}{\lambda_D}}, \qquad \q{q}{Q} = \int_0^\infty \q{q}{\rho}\,dx = \q{q}{\rho_0}\,\q{len}{\lambda_D} \]</div>
+          <p>\(\q{len}{\lambda_D}\) is the Debye length. It is shorter in saltier solutions, about <span class="qlen">0.8 nm</span> at 150 mM, so in a real cell each layer is only a few ions thick. Here it is <span class="qlen">10 nm</span> so you can see it. In the Charge chart, the curve on each side is this exponential, scaled to the bars, and the shaded area under it is \(\q{q}{Q}\), counted out to \(3\q{len}{\lambda_D}\), which holds 95% of the layer's charge.</p>
 
           <h3>What sets the capacitance</h3>
-          <p>A capacitor stores more charge per volt when its plates are close together and the gap between them is easy to polarize: \(C = \varepsilon/d\). The membrane's oily core is about 4 nm thick with a low dielectric constant (about 2, against water's 80), which gives roughly 0.5–1 µF/cm². Each diffuse layer is also a capacitor, with a gap of \(\lambda_D\) filled with water, so its capacitance is about 100 times larger. The three sit in series, and the smallest capacitance takes most of the voltage: nearly all of \(V_m\) drops across the membrane itself.</p>
-          <p>The simulation is the exception. Its charge layers are drawn 10 nm thick so you can see them, which makes each one's capacitance only about twice the membrane's, so together they take about half of \(V_m\). The line under the Charge chart shows the three parts, and \(Q\) is \(C_m\) times the membrane's part.</p>
+          <p>A capacitor stores more charge per volt when its plates are close together and the gap between them is easy to polarize: \(\q{c}{C} = \varepsilon/d\). The membrane's oily core is about 4 nm thick with a low dielectric constant (about 2, against water's 80), which gives roughly <span class="qc">0.5–1 µF/cm²</span>. Each diffuse layer is also a capacitor, with a gap of \(\q{len}{\lambda_D}\) filled with water, so its capacitance is about 100 times larger. The three sit in series, and the smallest capacitance takes most of the voltage: nearly all of \(V_m\) drops across the membrane itself.</p>
+          <p>The simulation is the exception. Its charge layers are drawn 10 nm thick so you can see them, which makes each one's capacitance only about twice the membrane's, so together they take about half of \(V_m\). The line under the Charge chart shows the three parts, and \(\q{q}{Q}\) is \(\q{c}{C_m}\) times the membrane's part.</p>
 
           <details class="fullderiv">
             <summary>Show the derivation</summary>
-            <p>This shows where the exponential layer and \(C = \varepsilon/d\) come from. It uses two ideas from intro physics and chemistry: charge makes voltage, and ions spread out according to the Boltzmann distribution.</p>
+            <div class="qkey mj" aria-label="Colour key"><span class="qq"><i></i>charge, Q and its density ρ</span><span class="qc"><i></i>capacitance, C</span><span class="qlen"><i></i>Debye length, λ<sub>D</sub></span></div>
+            <p>This shows where the exponential layer and \(\q{c}{C} = \varepsilon/d\) come from. It uses two ideas from intro physics and chemistry: charge makes voltage, and ions spread out according to the Boltzmann distribution.</p>
             <dl class="defs">
               <dt>\(\phi(x)\)</dt><dd>voltage in the solution at distance \(x\) from the membrane, measured from the far-away bulk solution</dd>
-              <dt>\(\rho(x)\)</dt><dd>net charge per volume at that spot; more cations than anions makes it positive</dd>
+              <dt>\(\q{q}{\rho}(x)\)</dt><dd>net charge per volume at that spot; more cations than anions makes it positive</dd>
               <dt>\(c_s^\infty,\ z_s\)</dt><dd>concentration of ion \(s\) far from the membrane, and its charge (+1 for K⁺, −1 for Cl⁻)</dd>
               <dt>\(\varepsilon_w,\ \varepsilon_m\)</dt><dd>permittivity of water and of the membrane's oily core: how much each one weakens an electric field. Water's is about 40 times larger.</dd>
               <dt>\(d\)</dt><dd>thickness of the membrane core, about 4 nm</dd>
             </dl>
 
             <p>1. Charge bends the voltage (Poisson's equation). Extra positive charge makes the voltage curve downward, like the top of a hill; extra negative charge makes it curve upward, like a valley. In water, with its large \(\varepsilon_w\), the same charge bends it less.</p>
-            <div class="eq">\[ \frac{d^2\phi}{dx^2} = -\frac{\rho}{\varepsilon_w} \]</div>
+            <div class="eq">\[ \frac{d^2\phi}{dx^2} = -\frac{\q{q}{\rho}}{\varepsilon_w} \]</div>
 
             <p>2. Ions follow the voltage (Boltzmann distribution). A cation is less likely to be found where the voltage is high, much as air is thinner at the top of a mountain:</p>
             <div class="eq">\[ c_s(x) = c_s^\infty\,e^{-z_s F\phi/RT} \]</div>
             <p>When the voltage is small next to \(RT/F\) (about 25 mV), the exponential is close to a straight line, \(e^{-y} \approx 1 - y\). The bulk solution is neutral, so the "1" terms cancel when the charges are added up. What is left is a net charge proportional to the voltage, with the opposite sign:</p>
-            <div class="eq">\[ \rho \approx -\frac{\varepsilon_w}{\lambda_D^2}\,\phi, \qquad \lambda_D = \sqrt{\frac{\varepsilon_w RT}{F^2 \sum_s z_s^2 c_s^\infty}} \]</div>
-            <p>In words: wherever the voltage is raised, the ions rearrange to cancel it. The Debye length \(\lambda_D\) says how far that takes. Saltier solutions have more ions to do the cancelling, so \(\lambda_D\) is shorter.</p>
+            <div class="eq">\[ \q{q}{\rho} \approx -\frac{\varepsilon_w}{\q{len}{\lambda_D^2}}\,\phi, \qquad \q{len}{\lambda_D} = \sqrt{\frac{\varepsilon_w RT}{F^2 \sum_s z_s^2 c_s^\infty}} \]</div>
+            <p>In words: wherever the voltage is raised, the ions rearrange to cancel it. The Debye length \(\q{len}{\lambda_D}\) says how far that takes. Saltier solutions have more ions to do the cancelling, so \(\q{len}{\lambda_D}\) is shorter.</p>
 
             <p>3. Put steps 1 and 2 together. The voltage must be a function whose second derivative is proportional to itself, which is an exponential. The one that dies away into the bulk is</p>
-            <div class="eq">\[ \frac{d^2\phi}{dx^2} = \frac{\phi}{\lambda_D^2} \quad\Rightarrow\quad \phi = \phi_0\,e^{-x/\lambda_D}, \qquad \rho = \rho_0\,e^{-x/\lambda_D} \]</div>
+            <div class="eq">\[ \frac{d^2\phi}{dx^2} = \frac{\phi}{\q{len}{\lambda_D^2}} \quad\Rightarrow\quad \phi = \phi_0\,e^{-x/\q{len}{\lambda_D}}, \qquad \q{q}{\rho} = \q{q}{\rho_0}\,e^{-x/\q{len}{\lambda_D}} \]</div>
             <p>So the voltage and the extra charge both drop by a factor of \(e\) (about 2.7) for every Debye length away from the membrane. That is the curve drawn on the charge chart.</p>
 
             <p>4. Add up the charge. The area under an exponential is its height times its decay length:</p>
-            <div class="eq">\[ Q = \int_0^\infty \rho\,dx = \rho_0\,\lambda_D = -\frac{\varepsilon_w}{\lambda_D}\,\phi_0 \]</div>
-            <p>The layer's charge is proportional to the voltage across it, which is what a capacitor does. Each layer acts like a capacitor with its plates \(\lambda_D\) apart: \(C_D = \varepsilon_w/\lambda_D\).</p>
+            <div class="eq">\[ \q{q}{Q} = \int_0^\infty \q{q}{\rho}\,dx = \q{q}{\rho_0}\,\q{len}{\lambda_D} = -\frac{\varepsilon_w}{\q{len}{\lambda_D}}\,\phi_0 \]</div>
+            <p>The layer's charge is proportional to the voltage across it, which is what a capacitor does. Each layer acts like a capacitor with its plates \(\q{len}{\lambda_D}\) apart: \(\q{c}{C_D} = \varepsilon_w/\q{len}{\lambda_D}\).</p>
 
-            <p>5. The membrane itself. There are no free ions in the oily core, so the electric field there is constant and the voltage drops in a straight line, steeply, from one face to the other. With charge \(Q\) on each face and thickness \(d\):</p>
-            <div class="eq">\[ C_m = \frac{\varepsilon_m}{d} \]</div>
+            <p>5. The membrane itself. There are no free ions in the oily core, so the electric field there is constant and the voltage drops in a straight line, steeply, from one face to the other. With charge \(\q{q}{Q}\) on each face and thickness \(d\):</p>
+            <div class="eq">\[ \q{c}{C_m} = \frac{\varepsilon_m}{d} \]</div>
             <p>A thin core with a small \(\varepsilon_m\) makes this the smallest of the three capacitances.</p>
 
             <p>6. Put them in a row. From intracellular to extracellular, the voltage drops across the inner layer, then the membrane, then the outer layer. For capacitors in a row (in series), the inverses add:</p>
-            <div class="eq">\[ \frac{1}{C} = \frac{1}{C_m} + \frac{2}{C_D} \]</div>
-            <p>With real numbers, \(C_m \approx 0.4\text{–}1\ \mu\text{F/cm}^2\) and \(C_D \approx 90\ \mu\text{F/cm}^2\). The layers' term is about 100 times smaller, so \(C \approx C_m\) and \(Q \approx C_m V_m\). That is why the textbook value of about 1 µF/cm² is the membrane's own capacitance.</p>
+            <div class="eq">\[ \frac{1}{\q{c}{C}} = \frac{1}{\q{c}{C_m}} + \frac{2}{\q{c}{C_D}} \]</div>
+            <p>With real numbers, \(\q{c}{C_m} \approx \q{c}{0.4\text{–}1\ \mu\text{F/cm}^2}\) and \(\q{c}{C_D} \approx \q{c}{90\ \mu\text{F/cm}^2}\). The layers' term is about 100 times smaller, so \(\q{c}{C} \approx \q{c}{C_m}\) and \(\q{q}{Q} \approx \q{c}{C_m} V_m\). That is why the textbook value of about <span class="qc">1 µF/cm²</span> is the membrane's own capacitance.</p>
           </details>
 
           <h3>Charge moves, voltage follows</h3>
           <p>\(V_m\) changes only when charge crosses the membrane, through its channels. Any net current charges or discharges the capacitor:</p>
-          <div class="eq">\[ I_\text{net} = C_m\,\frac{dV_m}{dt} \]</div>
-          <p>This is the link to the steady-state tab. At rest the voltage is steady, so the net current is zero; that is the condition both the chord conductance and GHK formulas solve. Away from rest, net current flows until the capacitor reaches the new voltage, with time constant \(\tau = C_m/g\) (lesson 3, Time). Capacitance sets how much charge has to move, and so how long it takes, but not where \(V_m\) ends up.</p>
+          <div class="eq">\[ I_\text{net} = \q{c}{C_m}\,\frac{dV_m}{dt} \]</div>
+          <p>This is the link to the steady-state tab. At rest the voltage is steady, so the net current is zero; that is the condition both the chord conductance and GHK formulas solve. Away from rest, net current flows until the capacitor reaches the new voltage, with time constant \(\tau = \q{c}{C_m}/\q{g}{g}\) (lesson 4, Time). Capacitance sets how much charge has to move, and so how long it takes, but not where \(V_m\) ends up.</p>
 
           <h3>Where it falls short</h3>
           <ul>
@@ -598,44 +604,46 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qo"><i></i>extracellular concentration, [S]<sub>o</sub></span><span class="qi"><i></i>intracellular concentration, [S]<sub>i</sub></span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qcl"><i></i>Cl⁻ Nernst potential, E<sub>Cl</sub></span></div>
           <h3>Two pushes that cancel</h3>
-          <p>Take K⁺, with about 140 mM intracellular and 5 mM extracellular. Open some K⁺ channels and K⁺ diffuses down its gradient, out of the cell. Each K⁺ that leaves takes a positive charge with it, so the intracellular face of the membrane turns negative, and that negative voltage pulls K⁺ back in. The more K⁺ leaves, the stronger the pull, until as many K⁺ ions come back each moment as leave. The net flow is zero: K⁺ is at equilibrium, and the voltage is \(E_\mathrm{K}\).</p>
+          <p>Take K⁺, with about <span class="qi">140 mM</span> intracellular and <span class="qo">5 mM</span> extracellular. Open some K⁺ channels and K⁺ diffuses down its gradient, out of the cell. Each K⁺ that leaves takes a positive charge with it, so the intracellular face of the membrane turns negative, and that negative voltage pulls K⁺ back in. The more K⁺ leaves, the stronger the pull, until as many K⁺ ions come back each moment as leave. The net flow is zero: K⁺ is at equilibrium, and the voltage is \(\q{k}{E_\mathrm{K}}\).</p>
           <p>Building that voltage takes only about 1 in 100,000 of the cell's ions (see Charge and capacitance), so the concentrations barely change on the way there.</p>
 
           <h3>The Nernst equation</h3>
-          <div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} \]</div>
+          <div class="eq">\[ E_s = \frac{RT}{z_s F}\,\ln\frac{\q{o}{[S]_o}}{\q{i}{[S]_i}} \]</div>
           <dl class="defs">
-            <dt>\([S]_i,\ [S]_o\)</dt><dd>the ion's intracellular and extracellular concentrations</dd>
+            <dt>\(\q{i}{[S]_i},\ \q{o}{[S]_o}\)</dt><dd>the ion's intracellular and extracellular concentrations</dd>
             <dt>\(z_s\)</dt><dd>its charge: +1 for K⁺ and Na⁺, −1 for Cl⁻, +2 for Ca²⁺</dd>
             <dt>\(R,\ T,\ F\)</dt><dd>the gas constant, the temperature in kelvin, and Faraday's constant (the charge on a mole of +1 ions). Together \(RT/F\) is about 26.7 mV at 37 °C.</dd>
           </dl>
-          <p>In base-10 logs, \(E_s = \frac{61.5\ \text{mV}}{z_s}\,\log_{10}\frac{[S]_o}{[S]_i}\) at 37 °C: every tenfold concentration difference is worth 61.5 mV for an ion of charge +1.</p>
+          <p>In base-10 logs, \(E_s = \frac{61.5\ \text{mV}}{z_s}\,\log_{10}\frac{\q{o}{[S]_o}}{\q{i}{[S]_i}}\) at 37 °C: every tenfold concentration difference is worth 61.5 mV for an ion of charge +1.</p>
 
           <h3>A typical mammalian neuron</h3>
           <div class="tablewrap"><table class="cmp">
-            <thead><tr><th>Ion</th><th>Intracellular</th><th>Extracellular</th><th>Nernst potential</th></tr></thead>
+            <thead><tr><th>Ion</th><th><span class="qi">Intracellular</span></th><th><span class="qo">Extracellular</span></th><th>Nernst potential</th></tr></thead>
             <tbody>
-              <tr><td>K⁺</td><td>140 mM</td><td>5 mM</td><td>\(E_\mathrm{K} \approx -89\) mV</td></tr>
-              <tr><td>Na⁺</td><td>14 mM</td><td>145 mM</td><td>\(E_\mathrm{Na} \approx +62\) mV</td></tr>
-              <tr><td>Cl⁻</td><td>10 mM</td><td>110 mM</td><td>\(E_\mathrm{Cl} \approx -64\) mV</td></tr>
+              <tr><td>K⁺</td><td><span class="qi">140 mM</span></td><td><span class="qo">5 mM</span></td><td>\(\q{k}{E_\mathrm{K}} \approx \q{k}{-89}\) <span class="qk">mV</span></td></tr>
+              <tr><td>Na⁺</td><td><span class="qi">14 mM</span></td><td><span class="qo">145 mM</span></td><td>\(\q{na}{E_\mathrm{Na}} \approx \q{na}{+62}\) <span class="qna">mV</span></td></tr>
+              <tr><td>Cl⁻</td><td><span class="qi">10 mM</span></td><td><span class="qo">110 mM</span></td><td>\(\q{cl}{E_\mathrm{Cl}} \approx \q{cl}{-64}\) <span class="qcl">mV</span></td></tr>
             </tbody>
           </table></div>
-          <p>These are the calculator's starting values. The sign says which way the voltage must point to hold the ion back. K⁺ leaks out, so the intracellular side must be negative to stop it. Na⁺ leaks in, so it must be positive. Cl⁻ also leaks in, but it is negative, so \(z = -1\) flips the sign and \(E_\mathrm{Cl}\) is negative.</p>
+          <p>These are the calculator's starting values. The sign says which way the voltage must point to hold the ion back. K⁺ leaks out, so the intracellular side must be negative to stop it. Na⁺ leaks in, so it must be positive. Cl⁻ also leaks in, but it is negative, so \(z = -1\) flips the sign and \(\q{cl}{E_\mathrm{Cl}}\) is negative.</p>
 
           <h3>A battery, not a resistor</h3>
           <p>In the circuit picture each Nernst potential is the voltage of that ion's battery. Like any battery, its voltage does not depend on the resistor in series with it: opening more channels lets the membrane reach \(E_s\) faster, but not a different \(E_s\). Only the concentrations, the charge and the temperature move it. Warming from 20 to 37 °C raises \(RT/F\) by about 6%, because hotter ions jostle harder and take a bigger voltage to hold back.</p>
 
           <details class="fullderiv">
             <summary>Show the derivation</summary>
+            <div class="qkey mj" aria-label="Colour key"><span class="qo"><i></i>extracellular concentration, [S]<sub>o</sub></span><span class="qi"><i></i>intracellular concentration, [S]<sub>i</sub></span></div>
             <p>Equilibrium means moving an ion across the membrane neither releases nor costs energy. Count the energy for a mole of ion \(s\) moving from the extracellular to the intracellular side.</p>
-            <p>1. The concentration part. Moving from a concentration \([S]_o\) to \([S]_i\) changes the energy by</p>
-            <div class="eq">\[ \Delta G_\text{conc} = RT\,\ln\frac{[S]_i}{[S]_o} \]</div>
-            <p>Negative when \([S]_i\) is smaller: moving toward the scarce side is downhill.</p>
+            <p>1. The concentration part. Moving from a concentration \(\q{o}{[S]_o}\) to \(\q{i}{[S]_i}\) changes the energy by</p>
+            <div class="eq">\[ \Delta G_\text{conc} = RT\,\ln\frac{\q{i}{[S]_i}}{\q{o}{[S]_o}} \]</div>
+            <p>Negative when \(\q{i}{[S]_i}\) is smaller: moving toward the scarce side is downhill.</p>
             <p>2. The electrical part. A mole of ions carries charge \(z_s F\); moving it up a voltage \(V_m\) (the potential of the intracellular side relative to the extracellular side) costs</p>
             <div class="eq">\[ \Delta G_\text{elec} = z_s F\,V_m \]</div>
             <p>3. At equilibrium the two add to zero:</p>
-            <div class="eq">\[ RT\,\ln\frac{[S]_i}{[S]_o} + z_s F\,V_m = 0 \quad\Rightarrow\quad V_m = \frac{RT}{z_s F}\,\ln\frac{[S]_o}{[S]_i} = E_s \]</div>
-            <p>The same result read as the Boltzmann distribution from the Charge and capacitance derivation: \([S]_i/[S]_o = e^{-z_s F E_s/RT}\). Ions are scarcer on the side where the voltage pushes them away.</p>
+            <div class="eq">\[ RT\,\ln\frac{\q{i}{[S]_i}}{\q{o}{[S]_o}} + z_s F\,V_m = 0 \quad\Rightarrow\quad V_m = \frac{RT}{z_s F}\,\ln\frac{\q{o}{[S]_o}}{\q{i}{[S]_i}} = E_s \]</div>
+            <p>The same result read as the Boltzmann distribution from the Charge and capacitance derivation: \(\q{i}{[S]_i}/\q{o}{[S]_o} = e^{-z_s F E_s/RT}\). Ions are scarcer on the side where the voltage pushes them away.</p>
           </details>
 
           <h3>Where it falls short</h3>
@@ -675,34 +683,36 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qcl"><i></i>Cl⁻ Nernst potential, E<sub>Cl</sub></span><span class="qo"><i></i>extracellular concentration</span></div>
           <h3>Ohm's law, one ion at a time</h3>
-          <p>Ohm's law says the current through a resistor is the voltage across it divided by its resistance. Written with conductance \(g = 1/R\), which says how easily current flows, it is</p>
-          <div class="eq">\[ I = \frac{V}{R} = g\,V \]</div>
+          <p>Ohm's law says the current through a resistor is the voltage across it divided by its resistance. Written with conductance \(\q{g}{g} = 1/R\), which says how easily current flows, it is</p>
+          <div class="eq">\[ I = \frac{V}{R} = \q{g}{g}\,V \]</div>
           <p>An open ion channel is a resistor, with one difference: the ion's concentration gradient acts like a battery in series with it. The battery's voltage is the ion's Nernst potential \(E_s\), the voltage at which that ion is in equilibrium and carries no net current. So the voltage that drives the current is not \(V_m\) itself but how far \(V_m\) is from \(E_s\):</p>
-          <div class="eq">\[ I_s = g_s\,(V_m - E_s) \]</div>
-          <p>This is Ohm's law with \(V\) replaced by the driving force \(V_m - E_s\). The conductance \(g_s\) is set by how many open channels the ion has. At \(V_m = E_s\) the current is zero; the farther \(V_m\) is from \(E_s\), the larger it is, and its sign says which way the ion moves (positive is outward). For K⁺ in a resting neuron, \(V_m \approx -70\) mV and \(E_\mathrm{K} \approx -90\) mV, so the driving force is +20 mV and K⁺ flows out.</p>
+          <div class="eq">\[ I_s = \q{g}{g_s}\,(V_m - E_s) \]</div>
+          <p>This is Ohm's law with \(V\) replaced by the driving force \(V_m - E_s\). The conductance \(\q{g}{g_s}\) is set by how many open channels the ion has. At \(V_m = E_s\) the current is zero; the farther \(V_m\) is from \(E_s\), the larger it is, and its sign says which way the ion moves (positive is outward). For K⁺ in a resting neuron, \(V_m \approx -70\) mV and \(\q{k}{E_\mathrm{K}} \approx \q{k}{-90}\) <span class="qk">mV</span>, so the driving force is +20 mV and K⁺ flows out.</p>
           <p>In circuit terms each ion is a battery and a resistor, and all of them sit side by side (in parallel) across the membrane capacitor.</p>
 
           <h3>Where the currents balance</h3>
           <p>At rest no net current is charging the capacitor, so the ionic currents cancel. Solving for \(V_m\) gives an average of the Nernst potentials:</p>
-          <div class="eq">\[ V_m = \frac{g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl}}{g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}} \]</div>
+          <div class="eq">\[ V_m = \frac{\q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}} + \q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}\q{cl}{E_\mathrm{Cl}}}{\q{g}{g_\mathrm{K}} + \q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}} \]</div>
           <p>Each Nernst potential is weighted by its ion's share of the total conductance. If one ion has nearly all the conductance, \(V_m\) sits at its Nernst potential.</p>
 
           <details class="fullderiv">
             <summary>Show the derivation</summary>
+            <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g</span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qna"><i></i>Na⁺ Nernst potential, E<sub>Na</sub></span><span class="qcl"><i></i>Cl⁻ Nernst potential, E<sub>Cl</sub></span></div>
             <p>1. At rest the currents add up to zero: whatever charge flows in through one ion's channels flows out through another's.</p>
-            <div class="eq">\[ g_\mathrm{K}(V_m - E_\mathrm{K}) + g_\mathrm{Na}(V_m - E_\mathrm{Na}) + g_\mathrm{Cl}(V_m - E_\mathrm{Cl}) = 0 \]</div>
+            <div class="eq">\[ \q{g}{g_\mathrm{K}}(V_m - \q{k}{E_\mathrm{K}}) + \q{g}{g_\mathrm{Na}}(V_m - \q{na}{E_\mathrm{Na}}) + \q{g}{g_\mathrm{Cl}}(V_m - \q{cl}{E_\mathrm{Cl}}) = 0 \]</div>
             <p>2. Expand and collect the \(V_m\) terms on one side:</p>
-            <div class="eq">\[ V_m\,(g_\mathrm{K} + g_\mathrm{Na} + g_\mathrm{Cl}) = g_\mathrm{K}E_\mathrm{K} + g_\mathrm{Na}E_\mathrm{Na} + g_\mathrm{Cl}E_\mathrm{Cl} \]</div>
+            <div class="eq">\[ V_m\,(\q{g}{g_\mathrm{K}} + \q{g}{g_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}) = \q{g}{g_\mathrm{K}}\q{k}{E_\mathrm{K}} + \q{g}{g_\mathrm{Na}}\q{na}{E_\mathrm{Na}} + \q{g}{g_\mathrm{Cl}}\q{cl}{E_\mathrm{Cl}} \]</div>
             <p>3. Divide by the total conductance to get the chord conductance formula above.</p>
           </details>
 
           <h3>Where it falls short</h3>
           <ul>
-            <li>A channel is not a fixed resistor, so Ohm's law with a constant \(g_s\) is only an approximation. Even an always-open channel passes current more easily in the direction that has more ions to carry it, so its current–voltage curve bends, and \(g_s\) changes with voltage and with concentrations. Raise [K⁺]ₒ and \(g_\mathrm{K}\) should rise too; the formula cannot say by how much.</li>
+            <li>A channel is not a fixed resistor, so Ohm's law with a constant \(\q{g}{g_s}\) is only an approximation. Even an always-open channel passes current more easily in the direction that has more ions to carry it, so its current–voltage curve bends, and \(\q{g}{g_s}\) changes with voltage and with concentrations. Raise <span class="qo">[K⁺]ₒ</span> and \(\q{g}{g_\mathrm{K}}\) should rise too; the formula cannot say by how much.</li>
             <li>The Nernst potentials are inputs. The formula takes \(E_s\) as given, so it says nothing about how a concentration gradient makes a voltage; the Nernst potential tab does.</li>
             <li>Zero net current is not zero flux. At rest K⁺ keeps leaking out and Na⁺ keeps leaking in, each a steady current that the others cancel.</li>
-            <li>It says where \(V_m\) ends up, not how fast it gets there. That is set by the membrane capacitance; see lesson 3, Time.</li>
+            <li>It says where \(V_m\) ends up, not how fast it gets there. That is set by the membrane capacitance; see lesson 4, Time.</li>
           </ul>
       </details>
     </div>
@@ -723,37 +733,39 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>permeability, P</span><span class="qo"><i></i>extracellular concentration, [S]<sub>o</sub></span><span class="qi"><i></i>intracellular concentration, [S]<sub>i</sub></span></div>
           <h3>Start from the ions, not the circuit</h3>
           <p>GHK asks what each ion does within the membrane. It diffuses down its concentration gradient and drifts in the electric field, which is exactly what the dots in the simulation do. Two assumptions make this solvable: the electric field is constant across the membrane, so the potential falls in a straight line from one face to the other, and each ion crosses independently, without binding or interacting with the others.</p>
 
           <h3>What comes out: a current for each ion</h3>
           <p>Solving gives each ion's current at any voltage, the GHK current equation, with \(u_s = z_s F V_m / RT\):</p>
-          <div class="eq">\[ I_s = P_s\,z_s^2\,\frac{F^2 V_m}{RT}\;\frac{[S]_i - [S]_o\,e^{-u_s}}{1 - e^{-u_s}} \]</div>
-          <p>Two things differ from the chord picture. The membrane property is the permeability \(P_s\), and concentrations enter the current directly, not only through \(E_s\). And the current is not a straight line: it is zero at \(E_s\) and bends, carrying more current in the direction that has more ions to carry it. The coloured curves in the calculator's chart are these currents.</p>
+          <div class="eq">\[ I_s = \q{g}{P_s}\,z_s^2\,\frac{F^2 V_m}{RT}\;\frac{\q{i}{[S]_i} - \q{o}{[S]_o}\,e^{-u_s}}{1 - e^{-u_s}} \]</div>
+          <p>Two things differ from the chord picture. The membrane property is the permeability \(\q{g}{P_s}\), and concentrations enter the current directly, not only through \(E_s\). And the current is not a straight line: it is zero at \(E_s\) and bends, carrying more current in the direction that has more ions to carry it. The coloured curves in the calculator's chart are these currents.</p>
 
           <h3>Where they balance</h3>
           <p>Add the currents of all the ions and set the sum to zero. For ions with charge ±1 the exponential factors are the same for every ion, so \(V_m\) can be solved for exactly:</p>
-          <div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{P_\mathrm{K}[\mathrm{K}^+]_o + P_\mathrm{Na}[\mathrm{Na}^+]_o + P_\mathrm{Cl}[\mathrm{Cl}^-]_i}{P_\mathrm{K}[\mathrm{K}^+]_i + P_\mathrm{Na}[\mathrm{Na}^+]_i + P_\mathrm{Cl}[\mathrm{Cl}^-]_o}\right) \]</div>
+          <div class="eq">\[ V_m = \frac{RT}{F}\,\ln\!\left(\frac{\q{g}{P_\mathrm{K}}\q{o}{[\mathrm{K}^+]_o} + \q{g}{P_\mathrm{Na}}\q{o}{[\mathrm{Na}^+]_o} + \q{g}{P_\mathrm{Cl}}\q{i}{[\mathrm{Cl}^-]_i}}{\q{g}{P_\mathrm{K}}\q{i}{[\mathrm{K}^+]_i} + \q{g}{P_\mathrm{Na}}\q{i}{[\mathrm{Na}^+]_i} + \q{g}{P_\mathrm{Cl}}\q{o}{[\mathrm{Cl}^-]_o}}\right) \]</div>
           <p>Cl⁻ appears with intracellular and extracellular swapped because its charge is negative. With only one ion permeant, everything else cancels and this is the Nernst equation.</p>
 
           <details class="fullderiv">
             <summary>Show the full derivation</summary>
+            <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>permeability, P</span><span class="qo"><i></i>extracellular concentration, [S]<sub>o</sub></span><span class="qi"><i></i>intracellular concentration, [S]<sub>i</sub></span></div>
             <dl class="defs">
               <dt>\(R, T, F\)</dt><dd>gas constant, absolute temperature, Faraday constant; \(RT/F \approx 25.7\) mV at 25 °C</dd>
               <dt>\(z_s\)</dt><dd>valence of ion \(s\) (+1 for K⁺ and Na⁺, −1 for Cl⁻)</dd>
               <dt>\(c_s(x)\)</dt><dd>concentration of ion \(s\) at depth \(x\) in the membrane, \(0 \le x \le d\), intracellular face at \(x=0\)</dd>
               <dt>\(D_s,\ \beta_s,\ d\)</dt><dd>diffusion coefficient in the membrane, membrane/water partition coefficient, membrane thickness</dd>
-              <dt>\(P_s\)</dt><dd>permeability, \(P_s = D_s\beta_s/d\); only the ratios between ions matter for \(V_m\)</dd>
+              <dt>\(\q{g}{P_s}\)</dt><dd>permeability, \(\q{g}{P_s} = D_s\beta_s/d\); only the ratios between ions matter for \(V_m\)</dd>
               <dt>\(J_s\)</dt><dd>flux of ion \(s\), positive outward (mol per area per time)</dd>
             </dl>
             <p>1. Nernst–Planck: each ion moves by diffusion plus drift in the field.</p>
             <div class="eq">\[ J_s = -D_s\left(\frac{dc_s}{dx} + \frac{z_s F}{RT}\,c_s\,\frac{d\phi}{dx}\right) \]</div>
             <p>2. Constant field: with \(\phi(0)=V_m\) and \(\phi(d)=0\), \(d\phi/dx = -V_m/d\), so</p>
             <div class="eq">\[ J_s = -D_s\left(\frac{dc_s}{dx} - \frac{u_s}{d}\,c_s\right) \]</div>
-            <p>3. At steady state \(J_s\) is the same at every depth. Multiply by \(e^{-u_s x/d}\), integrate from 0 to \(d\) with \(c_s(0)=\beta_s[S]_i\) and \(c_s(d)=\beta_s[S]_o\), and solve for the flux:</p>
-            <div class="eq">\[ J_s = P_s\,u_s\,\frac{[S]_i - [S]_o\,e^{-u_s}}{1 - e^{-u_s}} \]</div>
+            <p>3. At steady state \(J_s\) is the same at every depth. Multiply by \(e^{-u_s x/d}\), integrate from 0 to \(d\) with \(c_s(0)=\beta_s\q{i}{[S]_i}\) and \(c_s(d)=\beta_s\q{o}{[S]_o}\), and solve for the flux:</p>
+            <div class="eq">\[ J_s = \q{g}{P_s}\,u_s\,\frac{\q{i}{[S]_i} - \q{o}{[S]_o}\,e^{-u_s}}{1 - e^{-u_s}} \]</div>
             <p>4. Zero current: with \(v = FV_m/RT\), \(u_s = v\) for cations and \(-v\) for anions. Setting \(\sum_s z_s J_s = 0\) and cancelling the common factor \(v/(1-e^{-v})\):</p>
-            <div class="eq">\[ \sum_{\text{cat}} P_s[S]_i + \sum_{\text{an}} P_s[S]_o \;=\; e^{-v}\Big(\sum_{\text{cat}} P_s[S]_o + \sum_{\text{an}} P_s[S]_i\Big) \]</div>
+            <div class="eq">\[ \sum_{\text{cat}} \q{g}{P_s}\q{i}{[S]_i} + \sum_{\text{an}} \q{g}{P_s}\q{o}{[S]_o} \;=\; e^{-v}\Big(\sum_{\text{cat}} \q{g}{P_s}\q{o}{[S]_o} + \sum_{\text{an}} \q{g}{P_s}\q{i}{[S]_i}\Big) \]</div>
             <p>Solving for \(v\) and multiplying by \(RT/F\) gives the GHK voltage equation.</p>
           </details>
 
@@ -781,6 +793,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
       </div>
       <details class="fullderiv mathbox">
       <summary>Show the math</summary>
+          <div class="qkey mj" aria-label="Colour key"><span class="qg"><i></i>conductance, g, and permeability, P</span><span class="qk"><i></i>K⁺ Nernst potential, E<sub>K</sub></span><span class="qo"><i></i>extracellular concentration</span></div>
           <h3>The general picture</h3>
           <ul>
             <li>Each concentration gradient is a battery. An ion's Nernst potential is the voltage at which its drift in the field exactly balances its diffusion down the gradient.</li>
@@ -795,17 +808,17 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
             <table class="cmp">
               <thead><tr><th></th><th>Chord conductance</th><th>GHK</th></tr></thead>
               <tbody>
-                <tr><td>Membrane property</td><td>conductance \(g_s\)</td><td>permeability \(P_s\)</td></tr>
+                <tr><td>Membrane property</td><td>conductance \(\q{g}{g_s}\)</td><td>permeability \(\q{g}{P_s}\)</td></tr>
                 <tr><td>Each ion's current</td><td>straight line through \(E_s\)</td><td>curve through \(E_s\), bending toward the side with more ions</td></tr>
-                <tr><td>Concentrations enter</td><td>only through \(E_s\)</td><td>directly, as \(P_s \times\) concentration</td></tr>
-                <tr><td>Exact when</td><td>each \(g_s\) is measured at \(V_m\)</td><td>constant field and independent ions hold</td></tr>
+                <tr><td>Concentrations enter</td><td>only through \(E_s\)</td><td>directly, as \(\q{g}{P_s} \times\) concentration</td></tr>
+                <tr><td>Exact when</td><td>each \(\q{g}{g_s}\) is measured at \(V_m\)</td><td>constant field and independent ions hold</td></tr>
                 <tr><td>Used for</td><td>circuit models, Hodgkin–Huxley, small changes around one state</td><td>changing concentrations, ion substitution, Ca²⁺</td></tr>
               </tbody>
             </table>
           </div>
 
           <h3>Same answer, different things held fixed</h3>
-          <p>Take each ion's GHK current at the resting potential and divide by its driving force: that is its chord conductance, and the chord formula with those conductances gives exactly the GHK voltage. Both describe the same zero crossing. They part when something changes. Raise [K⁺]ₒ: GHK holds \(P_\mathrm{K}\) fixed, so the extra extracellular K⁺ also makes the K⁺ current larger, while the chord formula holds \(g_\mathrm{K}\) fixed and only moves \(E_\mathrm{K}\). For K⁺ and Na⁺ over normal ranges the difference is small, which is why the Hodgkin–Huxley model can use fixed conductances. For Ca²⁺, whose gradient is about 10,000-fold, the current is so curved that only GHK will do.</p>
+          <p>Take each ion's GHK current at the resting potential and divide by its driving force: that is its chord conductance, and the chord formula with those conductances gives exactly the GHK voltage. Both describe the same zero crossing. They part when something changes. Raise <span class="qo">[K⁺]ₒ</span>: GHK holds \(\q{g}{P_\mathrm{K}}\) fixed, so the extra extracellular K⁺ also makes the K⁺ current larger, while the chord formula holds \(\q{g}{g_\mathrm{K}}\) fixed and only moves \(\q{k}{E_\mathrm{K}}\). For K⁺ and Na⁺ over normal ranges the difference is small, which is why the Hodgkin–Huxley model can use fixed conductances. For Ca²⁺, whose gradient is about 10,000-fold, the current is so curved that only GHK will do.</p>
       </details>
     </div>
         <aside class="try">
@@ -826,7 +839,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
         <li><b>Cole KS, Curtis HJ (1938).</b> Transverse electric impedance of the squid giant axon. <i>Journal of General Physiology</i> 21:757–765. <a href="https://doi.org/10.1085/jgp.21.6.757" target="_blank" rel="noopener">doi:10.1085/jgp.21.6.757</a><br><span class="why">The squid axon membrane as a capacitor of about 1 µF/cm² in parallel with a resistance.</span></li>
         <li><b>Goldman DE (1943).</b> Potential, impedance, and rectification in membranes. <i>Journal of General Physiology</i> 27:37–60. <a href="https://doi.org/10.1085/jgp.27.1.37" target="_blank" rel="noopener">doi:10.1085/jgp.27.1.37</a><br><span class="why">The constant-field current equation for ions crossing a membrane.</span></li>
         <li><b>Hodgkin AL, Katz B (1949).</b> The effect of sodium ions on the electrical activity of the giant axon of the squid. <i>Journal of Physiology</i> 108:37–77. <a href="https://doi.org/10.1113/jphysiol.1949.sp004310" target="_blank" rel="noopener">doi:10.1113/jphysiol.1949.sp004310</a><br><span class="why">The Goldman–Hodgkin–Katz voltage equation, and the sodium hypothesis: the spike is a brief rise in Na⁺ permeability.</span></li>
-        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 5, 6 and 9 are theirs, including the 3× speed-up per 10 °C.</span></li>
+        <li><b>Hodgkin AL, Huxley AF (1952).</b> A quantitative description of membrane current and its application to conduction and excitation in nerve. <i>Journal of Physiology</i> 117:500–544. <a href="https://doi.org/10.1113/jphysiol.1952.sp004764" target="_blank" rel="noopener">doi:10.1113/jphysiol.1952.sp004764</a><br><span class="why">The membrane as Na⁺ and K⁺ conductances with Nernst batteries and a capacitor, the gates m, h and n, and a computed travelling spike. The channels in lessons 6, 7 and 10 are theirs, including the 3× speed-up per 10 °C.</span></li>
         <li><b>Skou JC (1957).</b> The influence of some cations on an adenosine triphosphatase from peripheral nerves. <i>Biochimica et Biophysica Acta</i> 23:394–401. <a href="https://doi.org/10.1016/0006-3002(57)90343-8" target="_blank" rel="noopener">doi:10.1016/0006-3002(57)90343-8</a><br><span class="why">Found an enzyme in crab nerve membranes that splits ATP only when Na⁺ and K⁺ are both present, and proposed it as the pump that moves them. It is the Na⁺/K⁺-ATPase of the pump close-up.</span></li>
         <li><b>Albers RW (1967).</b> Biochemical aspects of active transport. <i>Annual Review of Biochemistry</i> 36:727–756. <a href="https://doi.org/10.1146/annurev.bi.36.070167.003455" target="_blank" rel="noopener">doi:10.1146/annurev.bi.36.070167.003455</a><br><span class="why">Proposed that the pump switches between two shapes, one facing each side of the membrane, with a phosphorylated step between them. Half of the Post–Albers cycle in the detailed pump view.</span></li>
         <li><b>Post RL, Hegyvary C, Kume S (1972).</b> Activation by adenosine triphosphate in the phosphorylation kinetics of sodium and potassium ion transport adenosine triphosphatase. <i>Journal of Biological Chemistry</i> 247:6530–6540. <a href="https://doi.org/10.1016/S0021-9258(19)44725-X" target="_blank" rel="noopener">doi:10.1016/S0021-9258(19)44725-X</a><br><span class="why">Kinetic experiments that set out the order of the cycle: Na⁺ binds, ATP phosphorylates the pump (E1P), it changes shape to face the extracellular side (E2P), K⁺ binds and the phosphate leaves (E2), and ATP speeds the return to E1. The other half of the Post–Albers cycle drawn in the pump view.</span></li>
@@ -1097,7 +1110,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     if (pu) pu.textContent = nPump === 1 ? 'pump' : 'pumps';
     const lf = document.getElementById('leakFull');
     if (lf) {
-      lf.hidden = !leakFull && !pumpShort;
+      lf.style.visibility = leakFull || pumpShort ? '' : 'hidden';   // keeps its line: the tray sits on the bar, so a line coming and going moved the sliders under the pointer
       lf.textContent = leakFull ? 'The membrane is full: channel numbers are scaled down with their ratios kept.'
         : pumpShort ? `The channels leave room for only ${nPump} ${nPump === 1 ? 'pump' : 'pumps'}.` : '';
     }
@@ -2218,7 +2231,7 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     $('gV').textContent = f(V_); $('gEK').textContent = f(Es[0]); $('gENa').textContent = f(Es[1]); $('gECl').textContent = f(Es[2]);
     $('gRTF').textContent = 'RT/F = ' + rtf.toFixed(2) + ' mV';
     const cols = [C.k, C.na, C.cl], names = ['K', 'Na', 'Cl'];
-    writeFormula(rtf, P, G, ci, co, Es, V_, cols);
+    writeFormula(rtf, P, G, ci, co, Es, V_);
     // I/V chart. GHK: each ion's GHK current curve, with its chord through V_rest drawn faintly.
     // Chord conductance: straight lines I = G·(V − E). Either way the sum crosses zero at V_rest.
     const chord = gMode === 'chord';
@@ -2350,23 +2363,29 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
     qx.textBaseline = 'alphabetic';
   }
   // the written formula above the chart, with the current numbers substituted
-  function writeFormula(rtf, P, G, ci, co, Es, V, cols) {
+  // Each quantity in one colour all the way down, as in the theory: conductance and permeability blue, each E in its
+  // ion's colour, concentrations by side (extracellular, intracellular).
+  function writeFormula(rtf, P, G, ci, co, Es, V) {
     const el = $('gFormula'); if (!el) return;
-    const c = (s, t) => `<span style="color:${cols[s]}">${t}</span>`;
+    const q = (k, t) => `<span class="q${k}">${t}</span>`, ion = ['K', 'Na', 'Cl'], ec = ['k', 'na', 'cl'];
+    const qkey = items => `<div class="qkey" aria-label="Colour key">${items.map(([k, t]) => `<span class="q${k}"><i></i>${t}</span>`).join('')}</div>`;
     const mm = v => v < 10 ? v.toFixed(1) : v.toFixed(0);
     const res = `<span class="res">${isFinite(V) ? fmtSigned(V) : '—'}</span>`;
     const ind = '<br>&nbsp;&nbsp;&nbsp;&nbsp;= ';
     if (gMode === 'chord') {
-      const sym = s => c(s, `G<sub>${['K', 'Na', 'Cl'][s]}</sub>`), gv = s => c(s, fmtCalc('gG', G[s]).replace(' mS/cm²', '').replace('off', '0'));
+      const sym = s => q('g', `G<sub>${ion[s]}</sub>`), gv = s => q('g', fmtCalc('gG', G[s]).replace(' mS/cm²', '').replace('off', '0'));
       const n = G[0] * Es[0] + G[1] * Es[1] + G[2] * Es[2], d = G[0] + G[1] + G[2];
-      el.innerHTML = `V<sub>m</sub> = (${[0, 1, 2].map(s => sym(s) + `E<sub>${['K', 'Na', 'Cl'][s]}</sub>`).join(' + ')}) / (${[0, 1, 2].map(sym).join(' + ')})` +
-        ind + `(${[0, 1, 2].map(s => gv(s) + '·(' + fmtSigned(Es[s]).replace(' mV', '') + ')').join(' + ')}) / (${[0, 1, 2].map(gv).join(' + ')})` +
+      el.innerHTML = qkey([['g', 'conductance, G'], ...ion.map((x, s) => [ec[s], `${x}${s === 2 ? '⁻' : '⁺'} Nernst potential, E<sub>${x}</sub>`])]) +
+        `V<sub>m</sub> = (${[0, 1, 2].map(s => sym(s) + q(ec[s], `E<sub>${ion[s]}</sub>`)).join(' + ')}) / (${[0, 1, 2].map(sym).join(' + ')})` +
+        ind + `(${[0, 1, 2].map(s => gv(s) + '·(' + q(ec[s], fmtSigned(Es[s]).replace(' mV', '')) + ')').join(' + ')}) / (${[0, 1, 2].map(gv).join(' + ')})` +
         ind + `${(n >= 0 ? '' : '−') + Math.abs(n).toFixed(3)} / ${d.toFixed(3)} = ${res}`;
     } else {
-      const sym = s => c(s, `P<sub>${['K', 'Na', 'Cl'][s]}</sub>`), pv = s => c(s, fmtCalc('gP', P[s]).replace('off', '0'));
+      const sym = s => q('g', `P<sub>${ion[s]}</sub>`), pv = s => q('g', fmtCalc('gP', P[s]).replace('off', '0'));
+      const o = t => q('o', t), i = t => q('i', t);
       const n = P[0] * co[0] + P[1] * co[1] + P[2] * ci[2], d = P[0] * ci[0] + P[1] * ci[1] + P[2] * co[2];
-      el.innerHTML = `V<sub>m</sub> = (RT/F)·ln( (${sym(0)}[K⁺]ₒ + ${sym(1)}[Na⁺]ₒ + ${sym(2)}[Cl⁻]ᵢ) / (${sym(0)}[K⁺]ᵢ + ${sym(1)}[Na⁺]ᵢ + ${sym(2)}[Cl⁻]ₒ) )` +
-        ind + `${rtf.toFixed(2)}·ln( (${pv(0)}·${mm(co[0])} + ${pv(1)}·${mm(co[1])} + ${pv(2)}·${mm(ci[2])}) / (${pv(0)}·${mm(ci[0])} + ${pv(1)}·${mm(ci[1])} + ${pv(2)}·${mm(co[2])}) )` +
+      el.innerHTML = qkey([['g', 'permeability, P'], ['o', 'extracellular concentration'], ['i', 'intracellular concentration']]) +
+        `V<sub>m</sub> = (RT/F)·ln( (${sym(0)}${o('[K⁺]ₒ')} + ${sym(1)}${o('[Na⁺]ₒ')} + ${sym(2)}${i('[Cl⁻]ᵢ')}) / (${sym(0)}${i('[K⁺]ᵢ')} + ${sym(1)}${i('[Na⁺]ᵢ')} + ${sym(2)}${o('[Cl⁻]ₒ')}) )` +
+        ind + `${rtf.toFixed(2)}·ln( (${pv(0)}·${o(mm(co[0]))} + ${pv(1)}·${o(mm(co[1]))} + ${pv(2)}·${i(mm(ci[2]))}) / (${pv(0)}·${i(mm(ci[0]))} + ${pv(1)}·${i(mm(ci[1]))} + ${pv(2)}·${o(mm(co[2]))}) )` +
         ind + `${rtf.toFixed(2)}·ln(${n.toPrecision(3)} / ${d.toPrecision(3)}) = ${res}`;
     }
   }
