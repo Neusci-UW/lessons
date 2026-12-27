@@ -1,5 +1,5 @@
 /* Close-up of one channel's selectivity filter, at the scale of single atoms (about 120× the simulation at 1×).
-It opens over a simulation canvas and closes back to it:
+It opens over a canvas (the lesson's membrane cartoon) and closes back to it:
   FilterCloseup.open(box, 'k' | 'na' | 'cl' | 'pump' | 'cap', { running: () => bool, flux: ch => number, pumping: () => bool, speed: () => number,
                     state: () => ({ vm, T, cin, cout }), onClose: () => {} })
 'More detail' swaps in closeupdetail.js's views; 'cap' (the bilayer) has only that one.
@@ -7,7 +7,7 @@ flux gives the net flow through one channel of that kind, outward positive, scal
 gives about 0.1. It sets how fast and which way the ions go through their own channel: they stop at the ion's
 equilibrium potential and turn around past it. Without flux the scenes run at their scripted pace. speed is the
 simulation's Speed relative to its default; every scene runs that much faster or slower.
-box is the element the simulation canvas sits in (position: relative); the close-up covers it, with its own small
+box is the element that canvas sits in (position: relative); the close-up covers it, with its own small
 toolbar: ← Membrane (or Escape) closes it, and two switches pick the channel and the ions arriving at it.
 
 Motion is scripted, not simulated: each scene shows one step of how a filter picks its ion. Sizes are real:
@@ -32,6 +32,7 @@ glutamates). The page's How to read and Caveats say so for students. */
   style.textContent = `
     .fcu{position:absolute;inset:0;z-index:3;background:var(--bg);border-radius:6px;overflow:hidden}
     .fcu canvas{display:block;width:100%;height:100%;object-fit:contain;cursor:default}
+    .fcu.below canvas{box-sizing:border-box;padding-top:38px}   /* these views have labels at the top: keep them clear of the toolbar */
     .fcu-bar{position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:6px;padding:3px;border:1px solid var(--line);border-radius:7px;
       background:color-mix(in srgb,var(--surface) 88%,transparent);font-size:12.5px;white-space:nowrap}
     .fcu-bar button{all:unset;box-sizing:border-box;height:24px;padding:0 8px;display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;
@@ -40,6 +41,8 @@ glutamates). The page's How to read and Caveats say so for students. */
     .fcu-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     .fcu-bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
     .fcu-bar .seg{display:flex;gap:2px} .fcu-bar [hidden]{display:none} .fcu-bar.two{top:44px;left:8px;right:auto} .fcu-bar.two:not(:has(> :not([hidden]))){display:none}
+    .fcu.xp-open canvas{object-position:right center} .fcu.xp-open .fcu-bar.two{left:326px}   /* the Explain card is on the left */
+    @container xp (max-width:640px){.fcu .fcu-bar.two,.fcu.xp-open .fcu-bar.two{left:48px} .fcu .xp-btn{top:44px}}   /* narrow: the button goes under the toolbar */
     .fcu-bar .fcu-lab{color:var(--muted);margin-left:4px}
     .fcu-bar .z{color:var(--muted);font-family:var(--font-mono);padding:0 4px}`;
   document.head.appendChild(style);
@@ -359,6 +362,31 @@ glutamates). The page's How to read and Caveats say so for students. */
   }
   OX.pump = PO;
 
+  // ---------- what the Explain button says about each view ----------
+  const PUMP_STEPS = ['3 Na⁺ enter from the intracellular side.', 'ATP adds a phosphate; intracellular gate shuts.',
+    'Extracellular gate opens; 3 Na⁺ leave.', '2 K⁺ enter from the extracellular side.',
+    'Phosphate leaves; gates switch back.', '2 K⁺ leave into the cell.'];
+  const pumpTau = () => ((state.phi / 12) % 1 + 1) % 1;
+  const pumpStep = () => { const u = pumpTau(); return [0.2, 0.34, 0.55, 0.7, 0.85].filter(b => u >= b).length; };
+  const TEXT = {
+    pump: ['Na⁺/K⁺ pump', '<p>One ATP per cycle. Gates never open together.</p>', PUMP_STEPS],
+    pumpD: ['Na⁺/K⁺ pump, atom by atom', '<p>Negatively charged side chains hold the ions in three binding sites. The cycle diagram lights up the state the pump is in now.</p><p>The energy budget compares the work of moving 3 Na⁺ out and 2 K⁺ in with the energy from one ATP.</p>'],
+    kk: ['K⁺ in a K⁺ channel', '<p>In solution, K⁺ is wrapped in water. To enter the filter it must give that water up.</p><p>The filter\'s oxygens (blue) are spaced to hold a bare K⁺ just as well as water did, so K⁺ slips through in single file.</p>'],
+    kna: ['Na⁺ at a K⁺ channel', '<p>Na⁺ is smaller than K⁺, so it cannot touch all of the filter\'s oxygens at once.</p><p>Giving up its water would cost more energy than the filter gives back. Na⁺ keeps its water and turns away.</p>'],
+    nana: ['Na⁺ in a Na⁺ channel', '<p>This filter is wider than the K⁺ channel\'s, so Na⁺ goes through with some of its water still on.</p><p>Four negatively charged glutamates (−) attract it and hold it briefly on the way.</p>'],
+    nak: ['K⁺ at a Na⁺ channel', '<p>K⁺ is larger than Na⁺ and fits poorly at the ring of glutamates with its water on, so few K⁺ get through.</p>'],
+    cl: ['Cl⁻ channel', '<p>Cl⁻ is negative, so this pore is lined with slightly positive groups that attract it.</p><p>The same groups push away positive ions such as K⁺ and Na⁺.</p>'],
+    chD: ['The filter, atom by atom', '<p>Blue atoms are slightly negative and red atoms slightly positive. Together they set the electric potential in the pore.</p><p>The lower curve is the free energy an ion meets on its way through: a dip is a place it likes to sit, a hump is a barrier.</p>'],
+    site: ['One K⁺ binding site', '<p>Eight oxygens surround the ion. K⁺ touches all eight. Na⁺ is too small to, so it is held less well.</p>'],
+    cap: ['The bilayer as a capacitor', '<p>Ions cannot cross the oily bilayer, so extra negative ions collect on one face and extra positive ions on the other.</p><p>The lines are the electric field between them. That separated charge is what makes V<sub>m</sub>.</p>'],
+  };
+  function explainNow() {
+    const s = state, k = s.ch === 'cap' ? 'cap' : s.ch === 'pump' ? (s.detail ? 'pumpD' : 'pump')
+      : s.detail ? (s.ch === 'k' && s.view === 'site' ? 'site' : 'chD') : s.ch === 'cl' ? 'cl' : s.ch + s.ion;
+    return { key: k, title: TEXT[k][0], html: TEXT[k][1], steps: TEXT[k][2] };
+  }
+  let explain = null;
+
   // ---------- open / close ----------
   let el = null, raf = 0, opts = {};
   const state = { ch: 'k', ion: 'k', t: 0, phi: 0, last: 0, detail: false, view: 'pore', scale: 1 };
@@ -407,6 +435,8 @@ glutamates). The page's How to read and Caveats say so for students. */
     el.querySelector('[data-a=detail]').setAttribute('aria-pressed', String(state.detail));
     el.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
     el.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.scale === state.scale)));
+    if (explain) explain.refresh();
+    el.classList.toggle('below', state.detail || state.ch === 'cap');
     const z = D() && D().zoom, pxA = state.ch === 'cap' ? z.cap : !state.detail || !z ? S : site ? z.site : state.ch === 'pump' ? z.pump : z.channel;   // px per Å; 28 px/Å is 117× the simulation
     el.querySelector('.z').textContent = Math.round(117 * pxA / 28) + '×';
     el.querySelector('canvas').setAttribute('aria-label', state.ch === 'cap' ? 'The membrane as a capacitor: excess ions on each side, their field lines across the membrane, the charge density and the potential'
@@ -441,6 +471,7 @@ glutamates). The page's How to read and Caveats say so for students. */
         <span class="seg ions"><button type="button" data-ion="k">K⁺</button><button type="button" data-ion="na">Na⁺</button></span>
       </div>`;
     box.appendChild(el);
+    explain = Explain.add(el, explainNow, { step: pumpStep, width: 310 });
     const cv = el.querySelector('canvas'), dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     el.addEventListener('click', e => {

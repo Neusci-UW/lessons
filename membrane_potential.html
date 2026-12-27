@@ -14,6 +14,7 @@
 <script src="chartzoom.js"></script>
 <script src="membrane.js"></script>
 <script src="closeupdetail.js"></script>
+<script src="explain.js"></script>
 <script src="filtercloseup.js"></script>
 <script async src="vendor/mathjax/tex-svg.js" onerror="var s=document.createElement('script');s.async=true;s.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js';s.onerror=function(){document.documentElement.classList.add('no-mathjax')};document.head.appendChild(s);"></script>
 <link rel="stylesheet" href="lesson.css">
@@ -76,7 +77,7 @@ canvas{display:block;width:100%;height:auto;border-radius:6px}
 .simwin{display:flex;flex-direction:column;gap:8px}
 #sim-profile{display:flex;flex-direction:column;gap:10px}
 #sim-profile>.czoom:last-child{display:none}   /* its horizontal zoom is the simulation's */
-#sim-cartoon{display:flex;flex-direction:column;gap:8px}
+#sim-cartoon{position:relative;display:flex;flex-direction:column;gap:8px}
 #sim-profile[hidden],#sim-cartoon[hidden]{display:none}
 #sim.dragging{cursor:grabbing}
 /* the view tools sit on the simulation itself, top-right */
@@ -1862,10 +1863,10 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
   // the inner layer's charge (one sign per 3 e). Each pore's ions move at the rate of that ion's net flow through its
   // channels at V_m (GHK, as the calculator's currents): up, out of the cell, for an outward flow.
   const MIONS = MemSlice.ions(CTW), CART_X = [280, 380, 480], CART_PUMP = 590, PUMP_PX = 1300, CART_ION = ['k', 'na', 'cl'], CART_LAB = ['K⁺ leak', 'Na⁺ leak', 'Cl⁻ leak'];
-  // Close-up (filtercloseup.js): click a channel or the pump in the cartoon; it opens over the simulation.
+  // Close-up (filtercloseup.js): click a channel or the pump in the cartoon; it opens over the cartoon, so the simulation stays in view.
   // Its ions go the way, and about as fast as, the cartoon's: the flow per channel at the simulation's V_m and concentrations.
   const closeupFlux = ch => { const s = ch === 'na' ? 1 : ch === 'cl' ? 2 : 0; return unitI(KT, s, vAvg, bulk.in, bulk.out) / Zs[s] / Math.max(1, ...bulk.in, ...bulk.out); };
-  const openCloseup = ch => window.FilterCloseup && FilterCloseup.open(sim.parentElement, ch,
+  const openCloseup = ch => window.FilterCloseup && FilterCloseup.open(cart.parentElement, ch,
     { running: () => running, flux: closeupFlux, pumping: () => nPump > 0, speed: () => speed / SPEED0,
       state: () => ({ vm: vAvg, T: simT, cin: [0, 1, 2].map(s => toMM(bulk.in[s], XIN)), cout: [0, 1, 2].map(s => toMM(bulk.out[s], W - XOUT)) }) });
   const cartHit = e => {   // which cartoon part is under the pointer: 'k', 'na', 'cl', 'pump', 'cap' (the bilayer) or null
@@ -2590,6 +2591,11 @@ table.cmp td:first-child{color:var(--muted);white-space:nowrap}
 })();
 </script>
 <!-- Lessons: questions on this page and parts of it locked until they are answered (lessons folder). Delete this line to turn them off. -->
+<script>
+document.getElementById('sim-cartoon').style.position = 'relative';
+Explain.add(document.getElementById('sim-cartoon'), () => ({ key: 'c', title: 'The membrane', html: '<p>Each channel lets one kind of ion through. Its dots show which way that ion flows now, and how fast.</p><p>The + and − signs are charge held at each face. More charge means a larger V<sub>m</sub>.</p>' }), { width: 212 });
+Explain.add(document.querySelector('.simbox'), () => ({ key: 's', title: 'Ions crossing the membrane', html: '<p>Each dot is one ion. It moves at random and is also pushed by the charge around it. It can cross the membrane (centre) only through a channel for its own kind.</p><p>K⁺ leaving the cell leaves extra negative charge behind: the blue tint along the intracellular face. The charge that builds up pulls K⁺ back, until the flows balance and V<sub>m</sub> settles.</p>' }), { top: 34 });
+</script>
 <script src="lesson.js"></script>
 <!-- The floating bar of main controls, and fill-in boxes for every slider -->
 <script src="floatbar.js"></script>
