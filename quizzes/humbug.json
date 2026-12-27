@@ -1,0 +1,66 @@
+{
+ "guide": "humbug.html",
+ "questions": [
+  {
+   "id": "q1",
+   "q": "Hum and spikes arrive at the Humbug on the same wire. How does it tell them apart?",
+   "a": [
+    "Hum is slower than a spike, so it removes the slow part",
+    "Hum is bigger than a spike, so it removes the biggest wave",
+    "Hum repeats in step with the mains, and spikes don’t",
+    "Hum is a smooth sine wave, and spikes have sharp corners"
+   ],
+   "ok": 2,
+   "see": "how",
+   "why": "Only what comes back the same in cycle after cycle builds up in the replica. Speed, size and smoothness don’t decide it: hum’s harmonics are as fast as a spike."
+  },
+  {
+   "id": "q2",
+   "q": "The Humbug has learned the hum, and you’re about to adjust the manipulator for a few seconds. What keeps the trace clean once you let go?",
+   "a": [
+    "Press HOLD before you reach in, and turn it off afterwards",
+    "Press BYPASS before you reach in, and CLEAR afterwards",
+    "Press CLEAR as soon as you let go",
+    "Nothing: it stops learning while the hum is changing"
+   ],
+   "ok": 0,
+   "see": "time",
+   "why": "HOLD freezes the replica, so your hand’s hum isn’t learned and the old replica still fits when you let go. After CLEAR it has to learn everything again."
+  },
+  {
+   "id": "q3",
+   "q": "You turn on a lamp, and the hum jumps to a new level. The Humbug is learning with a time constant of 8 s. How long until only 5% of the change is left?",
+   "num": 24,
+   "tol": 1,
+   "unit": "s",
+   "see": "time",
+   "why": "5% is left after three time constants: 3 × 8 s = 24 s."
+  },
+  {
+   "id": "q4",
+   "q": "At the electrode your spikes are 40 µV and the hum is 300 µV, both peak to peak. Which gain on the 1700 suits the Humbug best?",
+   "a": [
+    "×100",
+    "×1,000",
+    "×10,000",
+    "Any of them: the Humbug adjusts itself to the signal"
+   ],
+   "ok": 1,
+   "see": "size",
+   "why": "At ×1,000 the hum is 0.3 V, under the 1 V limit, and the spikes are 40 mV, enough to work with. At ×10,000 the hum is 3 V, too much to cancel. At ×100 the spikes are only 4 mV."
+  },
+  {
+   "id": "q5",
+   "q": "A wave that looks like hum is still there after a minute. HOLD and BYPASS are green, and the indicator isn’t flashing red. In Newt, one cycle lasts 13.3 ms. What’s going on?",
+   "a": [
+    "The hum is over 1 V, too big to cancel",
+    "The Humbug needs a few more minutes to learn it",
+    "INPUT and OUTPUT are swapped",
+    "The wave isn’t from the mains, so the Humbug leaves it in"
+   ],
+   "ok": 3,
+   "see": "limits",
+   "why": "1 ÷ 0.0133 s ≈ 75 Hz, not 60 Hz: mains hum repeats every 16.7 ms. A monitor’s refresh is one possible source. Turn things off one at a time to find it."
+  }
+ ]
+}
