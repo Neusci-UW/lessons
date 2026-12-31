@@ -138,7 +138,8 @@ are kept in the browser (localStorage, by quiz and question id). Text may hold T
     if (q.a) h += '<div class="lq-opts">' + orderOf(q).map(i => `<button type="button" data-i="${i}"${done && i === q.ok ? ' class="right"' : ''}${done ? ' disabled' : ''}>${q.a[i]}</button>`).join('') + '</div>';
     else h += `<div class="lq-num"><input type="text" inputmode="decimal" aria-label="Your answer" ${done ? `value="${q.num}" disabled` : ''}><span>${q.unit || ''}</span>${done ? '' : '<button type="button" class="lq-check">Check</button>'}</div>`;
     h += '<div class="lq-msg"></div>';
-    h += '<div class="lq-row">' + (q.use ? `<button type="button" class="lq-use">Use the lesson: ${q.use.label || 'show me'}</button>` : '') + '</div>';
+    const off = q.use && [q.use.tab, q.use.go].some(id => id && document.getElementById(id)?.closest('[data-newt-off]'));   // hidden by the instructor
+    h += '<div class="lq-row">' + (q.use && !off ? `<button type="button" class="lq-use">Use the lesson: ${q.use.label || 'show me'}</button>` : '') + '</div>';
     h += `<div class="lq-why"${done || shown ? '' : ' hidden'}>${q.why}</div>`;
     h += '<div class="lq-row"><button type="button" class="lq-prev">Back</button><button type="button" class="lq-next lq-main">Next</button></div>';
     body.innerHTML = h;

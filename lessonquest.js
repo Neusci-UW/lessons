@@ -12,7 +12,8 @@ and one way to pass:
   see:    a selector; passes once the match has been on screen for ms (default 3000),
   answer: true; a box for a short written answer, which passes at five words.
 The step reached and the answers are kept in the browser (localStorage, by quest). The card can be hidden;
-a small Quest button at the bottom left brings it back. */
+a small Quest button at the bottom left brings it back. A step about a part of the page the instructor has hidden
+(Newt marks it data-newt-off) is left out, along with the written steps that follow it. */
 (() => {
   const Q = window.LESSON_QUEST;
   if (!Q || !Q.steps || !Q.steps.length) return;
@@ -52,6 +53,15 @@ a small Quest button at the bottom left brings it back. */
   const shown = el => el && el.getClientRects().length > 0;
   const first = sel => [...document.querySelectorAll(sel)].find(shown) || document.querySelector(sel);
   let ok = false, ringed = null, seeStop = null;
+  // steps left out: everything they point at is hidden by the instructor
+  const gone = i => {
+    const s = steps[i], sel = s && (s.click || s.input || s.see || s.ring);
+    if (!s) return false;
+    if (!sel) return i > 0 && gone(i - 1);
+    const at = [...document.querySelectorAll(sel)];
+    return at.length > 0 && at.every(e => e.closest('[data-newt-off]'));
+  };
+  const near = (i, d) => { while (i >= 0 && i < steps.length && gone(i)) i += d; return i; };   // the next step left in, going d
 
   function ring() {
     if (ringed) ringed.removeAttribute('data-lqst-ring');
@@ -79,9 +89,11 @@ a small Quest button at the bottom left brings it back. */
   const words = t => (t || '').trim().split(/\s+/).filter(Boolean).length;
 
   function render() {
+    st.step = near(st.step, 1);
+    const left = steps.map((_, k) => k).filter(k => !gone(k)), n = left.indexOf(st.step);
     const done = st.step >= steps.length;
     card.hidden = st.hidden; open.hidden = !st.hidden;
-    open.textContent = done ? 'Quest ✓' : `Quest ${st.step + 1}/${steps.length}`;
+    open.textContent = done ? 'Quest ✓' : `Quest ${n + 1}/${left.length}`;
     if (done) {
       card.innerHTML = `<div class="lqst-n">${Q.title || 'Quest'}<button class="lqst-x" title="Hide">✕</button></div>
         <div class="lqst-t">Done</div><div>You've finished the quest.</div>
@@ -89,11 +101,11 @@ a small Quest button at the bottom left brings it back. */
     } else {
       const s = steps[st.step];
       if (s.answer) ok = words(st.answers[st.step]) >= MIN_WORDS;
-      card.innerHTML = `<div class="lqst-n">Quest · ${st.step + 1} of ${steps.length}<button class="lqst-x" title="Hide">✕</button></div>
+      card.innerHTML = `<div class="lqst-n">Quest · ${n + 1} of ${left.length}<button class="lqst-x" title="Hide">✕</button></div>
         <div class="lqst-t">${s.title}</div><div>${s.say}</div>
         ${s.answer ? '<textarea placeholder="Write what you see"></textarea>' : ''}
-        <div class="lqst-row"><span class="lqst-dots">${steps.map((_, k) => `<i class="${k <= st.step ? 'on' : ''}"></i>`).join('')}</span>
-        ${st.step ? '<button class="lqst-btn back" data-a="back">Back</button>' : ''}
+        <div class="lqst-row"><span class="lqst-dots">${left.map(k => `<i class="${k <= st.step ? 'on' : ''}"></i>`).join('')}</span>
+        ${n > 0 ? '<button class="lqst-btn back" data-a="back">Back</button>' : ''}
         <button class="lqst-btn" data-a="next" ${ok ? '' : 'disabled'}>Next</button></div>`;
       const ta = card.querySelector('textarea');
       if (ta) {
@@ -115,7 +127,7 @@ a small Quest button at the bottom left brings it back. */
     if (!a) return;
     if (a.classList.contains('lqst-x')) { st.hidden = true; save(); render(); }
     else if (a.dataset.a === 'next') go(st.step + 1);
-    else if (a.dataset.a === 'back') go(st.step - 1);
+    else if (a.dataset.a === 'back') go(near(st.step - 1, -1));
     else if (a.dataset.a === 'again') { st.answers = {}; go(0); }
   });
   open.addEventListener('click', () => { st.hidden = false; save(); render(); });
@@ -129,4 +141,5 @@ a small Quest button at the bottom left brings it back. */
   // Flashcards and Quiz add their buttons as the page loads; ring once everything is in place.
   render();
   window.addEventListener('load', ring);
+  document.addEventListener('newt-parts', render);   // the instructor showed or hid parts of the page
 })();
