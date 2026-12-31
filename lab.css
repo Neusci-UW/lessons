@@ -1,0 +1,81 @@
+/* The labs' pages (lab0.html), which Newt shows on its Labs tab: the look of Newt's guides (Neusci-UW/guides, guide.css),
+   whose rules for what a lab uses are copied here so the page stands on its own. */
+:root{--bg:#f3f4f1;--surface:#ffffff;--ink:#1c2220;--muted:#5b6662;--line:#d6dcd8;--accent:#0d6b7c;--bad:#c0392b;--dim:#d9822b;
+  --field:#c3cbc7;--button:#e6e9e6;--sel:#e7f1f2;--well:#f8f9f7;--notice:#fbf1e3;color-scheme:light;
+  --font-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme="dark"]{--bg:#111614;--surface:#191f1d;--ink:#e4eae7;--muted:#97a39e;--line:#2b3431;--accent:#4cb2c4;--bad:#f0646b;
+  --dim:#f0a35a;--field:#3a4541;--button:#26302d;--sel:#1d3236;--well:#151b19;--notice:#33291a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111614;--surface:#191f1d;--ink:#e4eae7;--muted:#97a39e;
+  --line:#2b3431;--accent:#4cb2c4;--bad:#f0646b;--dim:#f0a35a;--field:#3a4541;--button:#26302d;--sel:#1d3236;--well:#151b19;
+  --notice:#33291a;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55}
+.gwrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;padding:24px 20px 48px;max-width:1240px;margin:0 auto;
+  min-height:100vh;align-items:start}
+.gside{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;font-size:14px}
+.gside a{display:block;padding:3px 0 3px 12px;color:var(--muted);text-decoration:none;font-size:13px}
+.gside a:hover{color:var(--accent)}
+.gside a.part{padding-left:0;margin-top:10px;font-weight:600;color:var(--ink)}
+.gmain{min-width:0;max-width:980px;display:flex;flex-direction:column;gap:20px;padding:0 0 24px}
+.ghead,.gsec{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 22px 8px}
+.ghead{display:flex;align-items:center;gap:24px;padding-bottom:18px}
+.ghead>div{flex:1;min-width:0}
+.ghead img,.ghead>svg{flex:none;width:200px;height:auto;border-radius:8px}
+.gmain h1{font-weight:600;font-size:26px;letter-spacing:-.01em;margin:0 0 6px}
+.gmain .lede{color:var(--muted);margin:0;max-width:72ch}
+.gmain h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+/* a part (Lab Activity 1) is a plain title on the ground, over its cards */
+.gmain h2.part{font-size:20px;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin:14px 0 -6px}
+.gmain h2[id]{scroll-margin-top:16px}
+.gmain h3{font-size:15px;font-weight:600;margin:20px 0 6px}
+.gmain p,.gmain li{max-width:72ch}
+.gmain p{margin:0 0 10px}
+.gmain a{color:var(--accent)}
+.gmain ul{padding-left:20px;margin:0 0 12px}
+.gmain li{margin:2px 0}
+/* the names of things: a control as it's drawn, a key, a channel or file */
+.ui{display:inline-block;font-size:.92em;line-height:1.4;background:var(--button);border-radius:999px;padding:0 8px;white-space:nowrap}
+kbd{font-family:var(--font-mono);font-size:12px;border:1px solid var(--field);border-bottom-width:2px;border-radius:4px;
+  padding:0 5px;background:var(--surface)}
+code{font-family:var(--font-mono);font-size:12.5px;background:var(--surface);border:1px solid var(--field);border-radius:4px;padding:0 4px}
+/* numbered steps: the numbers in the accent, a hairline between; the step's title is its h4 */
+ol.steps{list-style:none;counter-reset:step;padding:0;margin:0 0 14px}
+ol.steps>li{counter-increment:step;position:relative;padding:8px 0 2px 30px;max-width:none}
+ol.steps>li+li{border-top:1px solid var(--line)}
+ol.steps>li::before{content:counter(step);position:absolute;left:0;top:8px;color:var(--accent);font:600 14px/1.55 var(--font-mono)}
+ol.steps h4{font-size:15px;font-weight:600;margin:0 0 2px}
+ol.steps>li>ul{margin-bottom:10px}
+.note,.warn{background:var(--bg);border-radius:8px;padding:10px 14px;margin:0 0 12px;max-width:72ch}
+.warn{background:var(--notice)}
+.note p:last-child,.warn p:last-child{margin-bottom:0}
+.gmain p.gref{font-size:13.5px;color:var(--muted);border-left:2px solid var(--accent);padding-left:10px}
+.gmain p.gref b{font-weight:600}
+table.ref{border-collapse:collapse;width:100%;margin:0 0 14px;font-size:14px}
+table.ref th,table.ref td{text-align:left;vertical-align:top;padding:5px 10px;border-bottom:1px solid var(--line)}
+table.ref th{font-size:13px;font-weight:600;color:var(--muted)}
+table.ref tr:last-child td{border-bottom:0}
+table.ref td:first-child{white-space:nowrap}
+figure.lab{margin:4px 0 14px;max-width:680px}
+figure.lab svg,figure.lab img{display:block;width:100%;height:auto;border-radius:10px}
+figure.lab figcaption{font-size:13px;color:var(--muted);padding:6px 2px 0}
+.beside{display:grid;grid-template-columns:minmax(0,72ch) minmax(150px,230px);gap:22px;align-items:start;margin-bottom:6px}
+.beside svg{width:100%;height:auto}
+@media (max-width:820px){.gwrap{grid-template-columns:1fr;gap:14px;padding:16px 12px 40px}.gside{display:none}
+  .gsec,.ghead{padding:14px 14px 6px}}
+@media (max-width:640px){.beside{grid-template-columns:1fr}.beside svg{max-width:230px}.ghead img,.ghead>svg{display:none}}
+/* the drawings, as the handout's figure.css has them, in the page's colors */
+.gmain svg text{font:13px var(--font-body);fill:var(--ink)}
+.gmain svg text.h{font-size:10.5px;font-weight:600;letter-spacing:.05em;fill:var(--muted)}
+.gmain svg text.s{font-size:11.5px;fill:var(--muted)}
+.gmain svg text.m{font:12px var(--font-mono)}
+.gmain svg .well{fill:var(--well);stroke:var(--line)}
+.gmain svg .box{fill:var(--surface);stroke:var(--field)}
+.gmain svg :is(.c,.o){fill:none;stroke-width:2}
+.gmain svg .c{stroke:var(--accent)}
+.gmain svg .o{stroke:var(--dim)}
+.gmain svg .d{stroke-dasharray:5 4}
+.gmain svg .t{fill:none;stroke:var(--ink);stroke-width:1.6}
+.gmain svg .a{stroke:var(--accent)}
+.gmain svg .f{fill:none;stroke:var(--field);stroke-width:1.4}
+.gmain svg .k{stroke:var(--accent);stroke-width:1;opacity:.5}

@@ -38,6 +38,13 @@ full, self-contained lesson page; its DRAFT banner lists what still needs checki
 | `sensory.html` | Sensory receptors: receptor potential to spike rate; slowly vs rapidly adapting endings, vibration |
 | `bristle.html` | The touch bristle: a lever (movement divided, force multiplied), a gating spring on each channel (the S-shaped curve), the K⁺-rich lymph as a battery, adaptation; hair cells compared. Its neuron can be recorded in Newt’s Bristle simulator |
 | `circuits.html` | The stretch reflex with reciprocal inhibition, and lateral inhibition (Mach bands) |
+
+Labs, which Newt shows on its Labs tab (they aren't in `course.js`; Newt's `visibility.LABS` lists them):
+
+| Page | What it covers |
+|---|---|
+| `lab0.html` | Lab 0, Introduction to Lab Equipment: the function generator, the A-M Systems 1700, the USB-6003 and Newt. Looks in `lab.css`, the list on the left in `lab.js`. Change its words in Newt with Edit text |
+
 ## Running a page
 
 Open the HTML file in a browser, or serve the folder so the lesson questions load too:
