@@ -1,7 +1,6 @@
 {
  "newt": "visibility",
  "rules": {
-  "control:eft": "shown",
   "guide:amplifiers.html": "shown",
   "guide:breadboard.html": "shown",
   "guide:circuits.html": "shown",
@@ -14,11 +13,7 @@
   "lab:lab0": "shown",
   "page:acq": "shown",
   "page:analysis": "shown",
-  "page:plotcanvas": "shown",
-  "page:simple": "shown",
-  "page:singleplot": "shown",
   "page:start": "shown",
-  "page:stim": "shown",
   "quest:channel": "shown"
  },
  "ranks": {
