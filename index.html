@@ -146,6 +146,7 @@ h3{ font-size:.76rem; letter-spacing:.07em; text-transform:uppercase; color:var(
 ol.steps{ margin:0; padding-left:1.25em; }
 ol.steps li{ margin:0 0 6px; }
 .rule{ border-left:3px solid var(--accent); background:var(--accent-wash); padding:10px 14px; border-radius:0 8px 8px 0; }
+.panel p:empty, .panel h3:empty, .rule .eq:empty, .chip:empty, .rule:not(:has(:not(:empty))){ display:none; }
 .rule .eq{ font-family:var(--font-mono); font-size:1rem; }
 .rule p{ margin:6px 0 0; color:var(--muted); font-size:.92rem; }
 .chips{ display:flex; flex-wrap:wrap; gap:6px; }
@@ -456,7 +457,7 @@ const R = {
     ],
     eq: "fires when inward I<sub>Na</sub> &gt; outward I<sub>K</sub> + I<sub>leak</sub>",
     rule: "The tug of war from lesson 7. Below threshold, a small push up makes more current flow out; above it, more flows in, and the loop runs away.",
-    players: ["<b>Na<sub>V</sub>1.6</b>: a Na⁺ channel that opens at lower voltages", "<b>K<sub>V</sub>1</b> and <b>K<sub>V</sub>7</b> K⁺ channels: set threshold and firing rate", "<b>Ankyrin-G</b>: the scaffold that gathers the channels here", ""],
+    players: ["<b>Na<sub>V</sub>1.6</b>: a Na⁺ channel that opens at lower voltages", "<b>K<sub>V</sub>1</b> and <b>K<sub>V</sub>7</b> K⁺ channels: set threshold and firing rate", "<b>Ankyrin-G</b>: the scaffold that gathers the channels here"],
     nums: [["Length", "≈ 20–60 µm"], ["Threshold", "≈ −55 mV"], ["Refractory period", "≈ 1–2 ms"]],
     gaps: [["Rate coding: how a stronger input gives more spikes per second (the f–I curve), and why the refractory period caps it.", "firing.html"],
            ["Adaptation and bursting: M-current, Ca²⁺-activated K⁺ channels, T-type Ca²⁺ channels.", "firing.html"],
@@ -598,15 +599,15 @@ function render(k){
       <div>
         <h3>What happens here</h3>
         <ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>
-        <h3>The rule</h3>
+        ${r.eq || r.rule ? "<h3>The rule</h3>" : ""}
         <div class="rule"><div class="eq" data-nte>${r.eq}</div><p>${r.rule}</p></div>
-        <h3>Key players</h3>
+        ${r.players.some(p => p) ? "<h3>Key players</h3>" : ""}
         <div class="chips">${r.players.map(p => `<span class="chip" data-nte>${p}</span>`).join("")}</div>
       </div>
       <div>
         <h3>${r.plot.title}</h3>
         <div class="plot">${plotSVG(r.plot)}</div>
-        <h3>Typical numbers</h3>
+        ${r.nums.length ? "<h3>Typical numbers</h3>" : ""}
         <div class="nums">${r.nums.map(([a, b]) => `<div><span data-nte>${a}</span><span class="v" data-nte>${b}</span></div>`).join("")}</div>
         <h3>In the lessons</h3>
         <div class="lessons">${lessonsHtml}</div>
@@ -694,10 +695,15 @@ document.getElementById("showGaps").addEventListener("change", e => document.bod
 
 // Edit text changed one of the strings above (textedit.js): show the new words from now on
 document.addEventListener("newt:text", e => {
-  const { old, text } = e.detail;
+  const { old, text, gone } = e.detail;     // gone: deleted, as an "item" of a list or with its "row"
   (function swap(o){
-    for (const k in o) if (o[k] === old) o[k] = text; else if (o[k] && typeof o[k] === "object") swap(o[k]);
+    for (const k of Object.keys(o)){
+      if (gone === "item" && Array.isArray(o) && o[k] === old) return o.splice(k, 1);
+      if (gone === "row" && Array.isArray(o) && Array.isArray(o[k]) && o[k].includes(old)) return o.splice(k, 1);
+      if (o[k] === old) o[k] = text; else if (o[k] && typeof o[k] === "object") swap(o[k]);
+    }
   })(R);
+  if (!text && current) render(current);
 });
 
 fromHash();                 // index.html#dend opens at that part
