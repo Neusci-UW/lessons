@@ -33,6 +33,7 @@
   "page:singleplot": "shown",
   "page:start": "shown",
   "page:stim": "shown",
+  "quest:channel": "shown",
   "quest:circuit": "shown",
   "quest:measure": "shown",
   "quest:sweep": "shown"
