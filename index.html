@@ -578,7 +578,7 @@ function render(k){
   const links = window.NeuronMap.lessonsOf(k).filter(f => NUM[f]).sort((a, b) => NUM[a] - NUM[b]);
   const gaps = r.gaps.filter(g => !NUM[g[1]]);
   const lessonsHtml = links.length ? links.map(f => `<a href="${f}"><span class="n">${pad(NUM[f])}</span>${TITLE[f] || f}</a>`).join("") : `<span class="where">No lesson in the course covers this part yet.</span>`;
-  const gapsHtml = gaps.length ? `<div class="gaps"><h3>Not in the lessons yet</h3><ul>${gaps.map(g => `<li>${g[0]}${g[1] ? ` <span class="where">(draft: ${TITLE[g[1]] || g[1]})</span>` : ""}</li>`).join("")}</ul></div>` : "";
+  const gapsHtml = gaps.length ? `<div class="gaps"><h3>Not in the lessons yet</h3><ul>${gaps.map(g => `<li><span data-nte>${g[0]}</span>${g[1] ? ` <span class="where">(draft: ${TITLE[g[1]] || g[1]})</span>` : ""}</li>`).join("")}</ul></div>` : "";
   if (!r.steps){                            // a place beyond the six parts
     panel.innerHTML = `
     <div class="phead"><h2>${r.name}</h2></div>
@@ -599,15 +599,15 @@ function render(k){
         <h3>What happens here</h3>
         <ol class="steps">${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>
         <h3>The rule</h3>
-        <div class="rule"><div class="eq">${r.eq}</div><p>${r.rule}</p></div>
+        <div class="rule"><div class="eq" data-nte>${r.eq}</div><p>${r.rule}</p></div>
         <h3>Key players</h3>
-        <div class="chips">${r.players.map(p => `<span class="chip">${p}</span>`).join("")}</div>
+        <div class="chips">${r.players.map(p => `<span class="chip" data-nte>${p}</span>`).join("")}</div>
       </div>
       <div>
         <h3>${r.plot.title}</h3>
         <div class="plot">${plotSVG(r.plot)}</div>
         <h3>Typical numbers</h3>
-        <div class="nums">${r.nums.map(([a, b]) => `<div><span>${a}</span><span class="v">${b}</span></div>`).join("")}</div>
+        <div class="nums">${r.nums.map(([a, b]) => `<div><span data-nte>${a}</span><span class="v" data-nte>${b}</span></div>`).join("")}</div>
         <h3>In the lessons</h3>
         <div class="lessons">${lessonsHtml}</div>
         ${gapsHtml}
@@ -691,6 +691,14 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" && i > 0) select(ORDER[i - 1]);
 });
 document.getElementById("showGaps").addEventListener("change", e => document.body.classList.toggle("hide-gaps", !e.target.checked));
+
+// Edit text changed one of the strings above (textedit.js): show the new words from now on
+document.addEventListener("newt:text", e => {
+  const { old, text } = e.detail;
+  (function swap(o){
+    for (const k in o) if (o[k] === old) o[k] = text; else if (o[k] && typeof o[k] === "object") swap(o[k]);
+  })(R);
+});
 
 fromHash();                 // index.html#dend opens at that part
 if (!current) select(null);

@@ -5,13 +5,16 @@ pages never load it themselves. While it is on, clicking a paragraph, list item,
 caption or table cell opens that block's HTML source, exactly as it is in the file
 (subscripts, \( TeX \), links and all). Save writes only that block back: the page asks
 Argus for the file's source, finds the block there, and Argus checks the old text is still
-at that place before it changes the file. Text the page's scripts write in (numbers, lesson
-cards) isn't in the file and can't be edited here.
+at that place before it changes the file. Text a script fills in can be edited when it is
+written out as one quoted string in a script on the page (the neuron map's cards in
+index.html): Save changes that string. Anything else a script makes (numbers, text put
+together from pieces) can't be edited here. A page marks a piece that isn't a paragraph
+or other block below with data-nte, and hears of a changed string as a newt:text event.
 */
 (() => {
   if (window.NewtTextEdit) return;
 
-  const BLOCKS = 'p,li,h1,h2,h3,h4,h5,h6,figcaption,summary,dt,dd,td,th';
+  const BLOCKS = 'p,li,h1,h2,h3,h4,h5,h6,figcaption,summary,dt,dd,td,th,[data-nte]';
   const SKIP = '[data-lesson],.ls-panel,.ls-bar,.ls-menu,button,label,select,svg,canvas,.nte-box,.nte-bar';
   const file = decodeURIComponent(location.pathname.split('/').pop() || '');
   let on = false, bridge = null, src = null, hover = null, open = null;
@@ -19,9 +22,10 @@ cards) isn't in the file and can't be edited here.
   const css = document.createElement('style');
   css.textContent = `
 html.nte-on .nte-hover{outline:2px dashed var(--accent,#1a5fd0);outline-offset:2px;cursor:text}
-.nte-box{display:block;margin:4px 0;font:13px/1.45 'IBM Plex Mono',ui-monospace,monospace}
+[data-nte]:has(>.nte-box){flex:1 1 100%;white-space:normal}
+div.nte-box{display:block;border:0;padding:0;margin:4px 0;font:13px/1.45 'IBM Plex Mono',ui-monospace,monospace}
 .nte-box textarea{display:block;box-sizing:border-box;width:100%;min-height:4em;padding:6px 8px;border:1.5px solid var(--accent,#1a5fd0);border-radius:6px;background:var(--surface,#fff);color:inherit;font:inherit;resize:vertical}
-.nte-box .row{display:flex;gap:8px;align-items:center;margin-top:4px;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.nte-box div.row{display:flex;justify-content:flex-start;border:0;padding:0;gap:8px;align-items:center;margin-top:4px;font-family:'IBM Plex Sans',system-ui,sans-serif}
 .nte-box button{font:inherit;font-size:12px;padding:2px 10px;border-radius:5px;border:1px solid var(--accent,#1a5fd0);background:var(--surface,#fff);color:inherit;cursor:pointer}
 .nte-box button.go{background:var(--accent,#1a5fd0);color:var(--surface,#fff)}
 .nte-box .msg{font-size:12px;opacity:.8}
@@ -91,6 +95,32 @@ html.nte-on .nte-hover{outline:2px dashed var(--accent,#1a5fd0);outline-offset:2
     return srcKey(probe) === key ? r : null;
   }
 
+  // ---------- text a script fills in: a quoted string in one of the page's own scripts ----------
+  const ESC = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' };
+  const unquote = s => s.replace(/\\(?:u\{([0-9a-f]+)\}|u([0-9a-f]{4})|x([0-9a-f]{2})|([\s\S]))/gi,
+    (_, a, b, c, d) => d !== undefined ? ESC[d] ?? d : String.fromCodePoint(parseInt(a || b || c, 16)));
+  // </ and <!-- are broken up so the text can't end the script it sits in
+  const quote = (s, q) => s.replace(/\\/g, '\\\\').replaceAll(q, '\\' + q).replace(/\s*[\r\n]+\s*/g, ' ')
+    .replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
+
+  // Every string with the block's words: [{ start, end, quote }], the places between its quotes
+  function strings(el) {
+    const key = liveKey(el), out = [], probe = document.createElement('template');
+    if (!key) return out;
+    const scripts = /<!--[\s\S]*?-->|(<script\b(?![^>]*\ssrc\s*=)[^>]*>)([\s\S]*?)<\/script\s*>/gi;
+    for (let m; (m = scripts.exec(src.text));) {
+      if (!m[1]) continue;
+      const base = m.index + m[1].length;
+      const lit = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g;
+      for (let s; (s = lit.exec(m[2]));) {
+        if (!s[1] || s[2].length < key.length) continue;
+        probe.innerHTML = unquote(s[2]);
+        if (srcKey(probe.content) === key) out.push({ start: base + s.index + 1, end: base + s.index + 1 + s[2].length, quote: s[1] });
+      }
+    }
+    return out;
+  }
+
   async function load() {
     const got = JSON.parse(await call('pageSource', file));
     if (got.error) throw new Error(got.error);
@@ -109,9 +139,14 @@ html.nte-on .nte-hover{outline:2px dashed var(--accent,#1a5fd0);outline-offset:2
   async function edit(el) {
     close();
     try { await load(); } catch (e) { return say('Couldn’t read ' + file + ': ' + e.message); }
-    const r = locate(el);
-    if (!r) return say('That text isn’t written in the file as it is shown (a script fills it in), so it can’t be edited here.');
-    const old = src.text.slice(r.start, r.end);
+    let r = locate(el);
+    if (!r) {
+      const hits = strings(el);
+      if (hits.length > 1) return say(`Those words are in the page’s script ${hits.length} times, so it isn’t clear which to change. They can’t be edited here.`);
+      r = hits[0];
+    }
+    if (!r) return say('That text isn’t written in the file as it is shown (a script puts it together), so it can’t be edited here.');
+    const raw = src.text.slice(r.start, r.end), old = r.quote ? unquote(raw) : raw;
     const box = document.createElement('div');
     box.className = 'nte-box';
     box.innerHTML = '<textarea spellcheck="true"></textarea><div class="row"><button class="go">Save</button><button class="no">Cancel</button><span class="msg">⌘↵ saves · Esc cancels</span></div>';
@@ -128,10 +163,11 @@ html.nte-on .nte-hover{outline:2px dashed var(--accent,#1a5fd0);outline-offset:2
       const text = ta.value;
       if (text === old) return close();
       const at = [...src.text.slice(0, r.start)].length;   // Python counts code points, not UTF-16 units
-      const err = await call('savePageText', file, at, old, text);
+      const err = await call('savePageText', file, at, raw, r.quote ? quote(text, r.quote) : text);
       if (err) { msg.textContent = 'Couldn’t save: ' + err; return; }
       close(true);
       el.innerHTML = text;
+      if (r.quote) document.dispatchEvent(new CustomEvent('newt:text', { detail: { old, text } }));
       if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(() => {});
       say('Saved into ' + file + '. Numbers a script fills in come back when the page is refreshed.');
     };
