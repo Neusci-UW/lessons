@@ -14,6 +14,13 @@ or other block below with data-nte, and hears of a changed string as a newt:text
 Delete (or saving an empty box) takes the whole block out of the file. A block with an id, or
 with one in it, stays in the file but hidden, since a script may look for it. A script's string
 goes with its place in its list, or its row; one that stands alone is left blank.
+
+A lesson's quest (lessonquest.js) keeps its words in its own file, quests/<page>.js. Its card marks the
+quest's name and each step's title and words with that file and their place in the quest (data-nte-file,
+data-nte-key: title, steps.3.say). A click on one reads the quest file and finds the one quoted string that
+is that piece; Save writes it there, after checking the quest still runs and nothing else in it changed.
+These can be changed but not deleted or left empty: a step needs its title and its words, and a student's
+place in the quest is kept by step number. Selectors and how a step passes can't be edited here.
 */
 (() => {
   if (window.NewtTextEdit) return;
@@ -180,10 +187,43 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
     return { start: a, end: b, text: '' };
   }
 
-  async function load() {
-    const got = JSON.parse(await call('pageSource', file));
+  // ---------- a quest's words: one quoted string in the quest's own file ----------
+  const QUEST = /^quests\/[A-Za-z0-9_-]{1,64}\.js$/, QUEST_KEY = /^(?:title|steps\.\d+\.(?:title|say))$/;
+  // The quest a file's text makes, with one piece taken out: { value, rest } (rest: all the others, as JSON)
+  function questPart(code, key) {
+    const w = {}, path = key.split('.'), leaf = path.pop();
+    new Function('window', code)(w);
+    const o = path.reduce((at, k) => at?.[k], w.LESSON_QUEST), value = o?.[leaf];
+    if (o) delete o[leaf];
+    return { value, rest: JSON.stringify(w.LESSON_QUEST) };
+  }
+  // The string that is the quest's `key`: the one that, changed, changes that piece and nothing else
+  function questString(key) {
+    const code = src.text, mark = 'nte\u0001', lit = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g;
+    let was;
+    try { was = questPart(code, key); } catch (e) { return null; }
+    if (typeof was.value !== 'string') return null;
+    for (let s; (s = lit.exec(code));) {
+      if (!s[1]) continue;
+      const a = s.index + 1, b = a + s[2].length;
+      try {
+        const now = questPart(code.slice(0, a) + mark + code.slice(b), key);
+        if (now.value === mark && now.rest === was.rest) return { start: a, end: b, quote: s[1], rest: was.rest };
+      } catch (e) { /* not a string the quest is made of */ }
+    }
+    return null;
+  }
+  const questRuns = (r, fresh, key) => {   // with `fresh` between the quotes at r
+    try {
+      const now = questPart(src.text.slice(0, r.start) + fresh + src.text.slice(r.end), key);
+      return typeof now.value === 'string' && now.rest === r.rest;
+    } catch (e) { return false; }
+  };
+
+  async function load(name = file) {
+    const got = JSON.parse(await call('pageSource', name));
     if (got.error) throw new Error(got.error);
-    src = { text: got.text, doc: new DOMParser().parseFromString(got.text, 'text/html') };
+    src = { text: got.text, doc: name === file ? new DOMParser().parseFromString(got.text, 'text/html') : null };
   }
 
   // ---------- the editor ----------
@@ -197,8 +237,11 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
 
   async function edit(el) {
     close();
-    try { await load(); } catch (e) { return say('Couldn’t read ' + file + ': ' + e.message); }
-    let r = locate(el);
+    const quest = el.dataset.nteFile, key = el.dataset.nteKey || '', name = quest || file;   // quest: its words are in that file
+    if (quest && !(QUEST.test(quest) && QUEST_KEY.test(key))) return say('That text can’t be edited here.');
+    try { await load(name); } catch (e) { return say('Couldn’t read ' + name + ': ' + e.message); }
+    let r = quest ? questString(key) : locate(el);
+    if (quest && !r) return say(`That text isn’t written as one quoted string in ${name}, so it can’t be edited here.`);
     if (!r) {
       const hits = strings(el);
       if (hits.length > 1) return say(`Those words are in the page’s script ${hits.length} times, so it isn’t clear which to change. They can’t be edited here.`);
@@ -218,15 +261,15 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
     ta.addEventListener('input', fit);
     requestAnimationFrame(() => { fit(); ta.focus(); });
 
-    // Delete: a second press does it. Not a table's cell (the row would shift) or a toggle's title.
-    const del = box.querySelector('.del'), canDelete = !/^(TD|TH|SUMMARY)$/.test(el.tagName);
+    // Delete: a second press does it. Not a table's cell (the row would shift), a toggle's title or a quest's words.
+    const del = box.querySelector('.del'), canDelete = !quest && !/^(TD|TH|SUMMARY)$/.test(el.tagName);
     if (!canDelete) del.remove();
     const ask = () => { del.classList.add('sure'); del.textContent = 'Delete it?'; msg.textContent = 'Press again to delete'; };
     const remove = async () => {
       const cut = r.quote ? cutString(r) : cutBlock(el, r);
       if (!cut) { msg.textContent = 'Couldn’t delete: the page’s script wouldn’t run without it.'; return; }
       const at = [...src.text.slice(0, cut.start)].length;
-      const err = await call('savePageText', file, at, src.text.slice(cut.start, cut.end), cut.text);
+      const err = await call('savePageText', name, at, src.text.slice(cut.start, cut.end), cut.text);
       if (err) { msg.textContent = 'Couldn’t delete: ' + err; return; }
       close();
       if (cut.hide) el.style.display = 'none'; else el.remove();
@@ -237,16 +280,19 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
 
     const save = async () => {
       const text = ta.value;
+      if (!text.trim() && quest) { msg.textContent = 'The quest needs these words, so they can’t be left empty.'; return; }
       if (!text.trim() && canDelete) return del.classList.contains('sure') ? remove() : ask();
       if (text === old) return close();
+      const fresh = r.quote ? quote(text, r.quote) : text;
+      if (quest && !questRuns(r, fresh, key)) { msg.textContent = 'Couldn’t save: the quest wouldn’t run with that text.'; return; }
       const at = [...src.text.slice(0, r.start)].length;   // Python counts code points, not UTF-16 units
-      const err = await call('savePageText', file, at, raw, r.quote ? quote(text, r.quote) : text);
+      const err = await call('savePageText', name, at, raw, fresh);
       if (err) { msg.textContent = 'Couldn’t save: ' + err; return; }
       close(true);
       el.innerHTML = text;
-      if (r.quote) document.dispatchEvent(new CustomEvent('newt:text', { detail: { old, text } }));
+      if (r.quote) document.dispatchEvent(new CustomEvent('newt:text', { detail: quest ? { old, text, file: name, key } : { old, text } }));
       if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(() => {});
-      say('Saved into ' + file + '. Numbers a script fills in come back when the page is refreshed.');
+      say(quest ? `Saved into ${name}.` : 'Saved into ' + file + '. Numbers a script fills in come back when the page is refreshed.');
     };
     box.querySelector('.go').onclick = save;
     box.querySelector('.no').onclick = () => close();
@@ -259,7 +305,7 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
 
   // ---------- on / off ----------
   const block = t => {
-    const el = t instanceof Element ? t.closest(BLOCKS) : null;
+    const el = t instanceof Element ? t.closest('[data-nte-file]') || t.closest(BLOCKS) : null;   // a quest's piece, whole
     return el && !el.closest(SKIP) ? el : null;
   };
   const onOver = e => {
@@ -301,7 +347,9 @@ html.nte-on :is(p,li,h1,h2,h3,h4,h5,h6):empty{min-height:1.2em;outline:1px dotte
     document.addEventListener('mouseover', onOver, true);
     document.addEventListener('click', onClick, true);
     document.body.appendChild(bar);
-    say(`Editing text: click a paragraph to change its HTML. Save writes it into ${file}.`);
+    const quest = document.querySelector('[data-nte-file]')?.dataset.nteFile;
+    say(`Editing text: click a paragraph to change its HTML. Save writes it into ${file}`
+      + (quest ? `, and the quest card’s words into ${quest}.` : '.'));
   }
 
   window.NewtTextEdit = { set };

@@ -13,12 +13,24 @@ and one way to pass:
   answer: true; a box for a short written answer, which passes at five words.
 The step reached and the answers are kept in the browser (localStorage, by quest). The card can be hidden;
 a small Quest button at the bottom left brings it back. A step about a part of the page the instructor has hidden
-(Newt marks it data-newt-off) is left out, along with the written steps that follow it. */
+(Newt marks it data-newt-off) is left out, along with the written steps that follow it.
+
+The instructor changes the quest's name and each step's title and words with Newt's Edit text (textedit.js):
+the card marks them with the quest's file and their place in it (data-nte-file, data-nte-key), and Save writes
+that one quoted string of the file. So a title or say is one string in quotes, and the quest file is named
+after its page (Newt looks for quests/<page>.js). While Edit text is on, Next is never grey and the card
+shows the quest's name, so every step can be reached. A step's selectors and how it passes are changed here,
+in the file. */
 (() => {
   const Q = window.LESSON_QUEST;
   if (!Q || !Q.steps || !Q.steps.length) return;
   const KEY = 'lessonquest:' + Q.quest;
   const steps = Q.steps, MIN_WORDS = 5;
+  // For Edit text: the quest's file as the page loads it, and the mark a piece of its text carries
+  const FILE = [...document.scripts].map(s => (s.getAttribute('src') || '').split('?')[0])
+    .find(s => /^quests\/[\w-]+\.js$/.test(s)) || '';
+  const nte = key => FILE ? ` data-nte data-nte-file="${FILE}" data-nte-key="${key}"` : '';
+  const editing = () => document.documentElement.classList.contains('nte-on');
   let st = { step: 0, answers: {}, hidden: false };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* start fresh */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private window */ } };
@@ -41,7 +53,9 @@ a small Quest button at the bottom left brings it back. A step about a part of t
     .lqst-row .lqst-btn:last-child{margin-left:auto}
     .lqst-btn:disabled{background:var(--line);color:var(--muted);cursor:default}
     .lqst-open{position:fixed;left:18px;bottom:18px;z-index:44;padding:7px 12px;font:500 13px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
-    .lqst-open:hover{border-color:var(--accent)}`;
+    .lqst-open:hover{border-color:var(--accent)}
+    html.nte-on .lqst-card,html.nte-on .lqst-open{bottom:64px}
+    .lqst-card:has(.nte-box){width:min(460px,calc(100vw - 36px))}`;
   document.head.appendChild(css);
 
   const card = document.createElement('section');
@@ -85,40 +99,45 @@ a small Quest button at the bottom left brings it back. A step about a part of t
     io.observe(el);
     seeStop = () => { clearTimeout(t); io.disconnect(); };
   }
-  function pass() { if (!ok) { ok = true; render(); } }
+  const boxOpen = () => card.querySelector('.nte-box');   // a piece of the card is open in Edit text: it isn't drawn over
+  function pass() { if (!ok) { ok = true; if (!boxOpen()) render(); } }
   const words = t => (t || '').trim().split(/\s+/).filter(Boolean).length;
 
   function render() {
     st.step = near(st.step, 1);
     const left = steps.map((_, k) => k).filter(k => !gone(k)), n = left.indexOf(st.step);
-    const done = st.step >= steps.length;
+    const done = st.step >= steps.length, edit = editing();
+    const name = `<span${typeof Q.title === 'string' ? nte('title') : ''}>${Q.title || 'Quest'}</span>`;
     card.hidden = st.hidden; open.hidden = !st.hidden;
     open.textContent = done ? 'Quest ✓' : `Quest ${n + 1}/${left.length}`;
     if (done) {
-      card.innerHTML = `<div class="lqst-n">${Q.title || 'Quest'}<button class="lqst-x" title="Hide">✕</button></div>
+      card.innerHTML = `<div class="lqst-n">${name}<button class="lqst-x" title="Hide">✕</button></div>
         <div class="lqst-t">Done</div><div>You've finished the quest.</div>
-        <div class="lqst-row"><button class="lqst-btn back" data-a="again">Start over</button></div>`;
+        <div class="lqst-row">${edit ? '<button class="lqst-btn back" data-a="back">Back</button>' : ''}
+        <button class="lqst-btn back" data-a="again">Start over</button></div>`;
     } else {
       const s = steps[st.step];
       if (s.answer) ok = words(st.answers[st.step]) >= MIN_WORDS;
-      card.innerHTML = `<div class="lqst-n">Quest · ${n + 1} of ${left.length}<button class="lqst-x" title="Hide">✕</button></div>
-        <div class="lqst-t">${s.title}</div><div>${s.say}</div>
+      card.innerHTML = `<div class="lqst-n">${edit ? name : 'Quest'}&nbsp;· ${n + 1} of ${left.length}<button class="lqst-x" title="Hide">✕</button></div>
+        <div class="lqst-t"${nte(`steps.${st.step}.title`)}>${s.title}</div><div${nte(`steps.${st.step}.say`)}>${s.say}</div>
         ${s.answer ? '<textarea placeholder="Write what you see"></textarea>' : ''}
         <div class="lqst-row"><span class="lqst-dots">${left.map(k => `<i class="${k <= st.step ? 'on' : ''}"></i>`).join('')}</span>
         ${n > 0 ? '<button class="lqst-btn back" data-a="back">Back</button>' : ''}
-        <button class="lqst-btn" data-a="next" ${ok ? '' : 'disabled'}>Next</button></div>`;
+        <button class="lqst-btn" data-a="next" ${ok || edit ? '' : 'disabled'}>Next</button></div>`;
       const ta = card.querySelector('textarea');
       if (ta) {
         ta.value = st.answers[st.step] || '';
         ta.addEventListener('input', () => {
           st.answers[st.step] = ta.value; save();
           ok = words(ta.value) >= MIN_WORDS;
-          card.querySelector('[data-a=next]').disabled = !ok;
+          card.querySelector('[data-a=next]').disabled = !(ok || editing());
         });
       }
     }
     ring();
     watchSee(done ? null : steps[st.step]);
+    if (/\\[([]|\$\$/.test(card.textContent) && window.MathJax && MathJax.typesetPromise)
+      MathJax.typesetPromise([card]).catch(() => {});      // a step written with TeX
   }
   function go(i) { st.step = i; ok = false; save(); render(); }
 
@@ -141,5 +160,18 @@ a small Quest button at the bottom left brings it back. A step about a part of t
   // Flashcards and Quiz add their buttons as the page loads; ring once everything is in place.
   render();
   window.addEventListener('load', ring);
-  document.addEventListener('newt-parts', render);   // the instructor showed or hid parts of the page
+  document.addEventListener('newt-parts', () => { if (!boxOpen()) render(); });   // the instructor showed or hid parts of the page
+
+  // Edit text went on or off: the card is drawn again. It saved one of the quest's strings: the quest here
+  // takes it, so the step shows its new words when it comes round again.
+  let was = editing();
+  new MutationObserver(() => { if (editing() !== was) { was = !was; render(); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('newt:text', e => {
+    const d = e.detail || {};
+    if (!FILE || d.file !== FILE || typeof d.key !== 'string') return;
+    const path = d.key.split('.'), leaf = path.pop(), o = path.reduce((at, k) => at && at[k], Q);
+    if (o && typeof o[leaf] === 'string') o[leaf] = d.text;
+    if (d.key === 'title') card.setAttribute('aria-label', Q.title || 'Quest');
+  });
 })();
