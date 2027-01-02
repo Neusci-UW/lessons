@@ -12,6 +12,7 @@
   --bg:#f3f4f1; --surface:#ffffff; --ink:#1c2220; --muted:#5b6662; --line:#d6dcd8; --accent:#0d6b7c;
   --on-accent:#ffffff; --accent-soft:#d3e8ec; --accent-wash:#eaf4f6; --warm:#b4582a;
   --cell:#a9bab4; --cell-hi:#7f9790; --myelin:#ece6d3; --myelin-line:#cfc6a8; --other:#d3d9d6;
+  --p-post:#b3446c; --p-dend:#2f7d4f; --p-soma:#8a5a00; --p-ais:#c2410c; --p-axon:#2563a8; --p-pre:#6d4bb5; --tint:34%;
   --font-body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;
@@ -21,6 +22,7 @@
     --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
     --on-accent:#0b1a1d; --accent-soft:#1d434b; --accent-wash:#16292d; --warm:#e0915e;
     --cell:#4d5d58; --cell-hi:#6c807a; --myelin:#3a3527; --myelin-line:#5a523a; --other:#27302d;
+    --p-post:#f08bb0; --p-dend:#6cc492; --p-soma:#e0b04c; --p-ais:#fb9162; --p-axon:#7db4f0; --p-pre:#b79cf2; --tint:42%;
     color-scheme: dark;
   }
 }
@@ -28,6 +30,7 @@
   --bg:#111614; --surface:#191f1d; --ink:#e4eae7; --muted:#97a39e; --line:#2b3431; --accent:#4cb2c4;
   --on-accent:#0b1a1d; --accent-soft:#1d434b; --accent-wash:#16292d; --warm:#e0915e;
   --cell:#4d5d58; --cell-hi:#6c807a; --myelin:#3a3527; --myelin-line:#5a523a; --other:#27302d;
+  --p-post:#f08bb0; --p-dend:#6cc492; --p-soma:#e0b04c; --p-ais:#fb9162; --p-axon:#7db4f0; --p-pre:#b79cf2; --tint:42%;
   color-scheme: dark;
 }
 *{ box-sizing:border-box; }
@@ -129,6 +132,31 @@ svg.has-sel .region.other:not(.on), svg.has-hint .region.other:not(.hint):not(.o
 .seg .sp{ flex:1; }
 .seg label{ font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:6px; cursor:pointer; }
 
+/* each of the six parts has its own color: pale on the map until it is picked or pointed at, and the same on
+   its label and its button in the strip */
+[data-r="post"], [data-go="post"]{ --c:var(--p-post); }
+[data-r="dend"], [data-go="dend"]{ --c:var(--p-dend); }
+[data-r="soma"], [data-go="soma"]{ --c:var(--p-soma); }
+[data-r="ais"], [data-go="ais"]{ --c:var(--p-ais); }
+[data-r="axon"], [data-go="axon"]{ --c:var(--p-axon); }
+[data-r="pre"], [data-go="pre"]{ --c:var(--p-pre); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]){ --pale:color-mix(in srgb, var(--c) var(--tint), var(--surface)); --mid:color-mix(in srgb, var(--c) 62%, var(--surface)); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]) .st{ stroke:var(--pale); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]) .fl{ fill:var(--pale); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]):is(:hover, :focus-visible) .st{ stroke:var(--mid); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]):is(:hover, :focus-visible) .fl{ fill:var(--mid); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]):is(.on, .hint) .st{ stroke:var(--c); }
+.region:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]):is(.on, .hint) .fl{ fill:var(--c); }
+svg:has(.region[data-r="glia"]:is(.on, .hint)) .region.myelin{ --c:var(--accent); }     /* (glia make it: lit with them, in their color) */
+.region.myelin:is(.on, .hint) .my{ fill:color-mix(in srgb, var(--c) 18%, var(--surface)); stroke:var(--c); }
+.lbl:is([data-r="post"], [data-r="dend"], [data-r="soma"], [data-r="ais"], [data-r="axon"], [data-r="pre"]){ fill:var(--c); }
+.region .lbl.in{ fill:var(--ink); }
+.region:is(.on, .hint) .lbl.in{ fill:var(--on-accent); }
+svg.has-sel .region:not(.on){ opacity:1; }
+.seg button{ color:var(--c); background:color-mix(in srgb, var(--c) 9%, var(--surface)); border-color:color-mix(in srgb, var(--c) 45%, var(--surface)); }
+.seg button:hover{ border-color:var(--c); }
+.seg button[aria-pressed="true"]{ background:var(--c); border-color:var(--c); color:var(--on-accent); }
+
 /* panel */
 .panel{ padding:20px 22px 22px; }
 .phead{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
@@ -198,7 +226,7 @@ body.hide-gaps .gaps{ display:none; }
 
 <section class="wide" aria-labelledby="mapH">
   <h2 class="sec-h" id="mapH">The neuron, part by part</h2>
-  <p class="sec-p">A signal enters at the post-synapse on the left and leaves at the pre-synapse on the right. Click a part of the cell to see what it does.</p>
+  <p class="sec-p">A signal enters at the post-synapse on the left and leaves at the pre-synapse on the right.<br>Click a part of the cell to see what it does.</p>
   <div class="card map">
     <svg id="cell" viewBox="0 0 1000 340" role="group" aria-label="A neuron. Select a part to read about it.">
       <!-- the extracellular space: the map's own background (its label is the handle) -->
@@ -311,7 +339,7 @@ body.hide-gaps .gaps{ display:none; }
       <!-- labels -->
       <text class="lbl" data-r="post" x="214" y="72">Post-synapse</text>
       <text class="lbl" data-r="dend" x="30" y="194">Dendrites</text>
-      <text class="lbl" data-r="ais" x="462" y="218" text-anchor="middle">Axon initial segment</text>
+      <text class="lbl" data-r="ais" x="462" y="218" text-anchor="middle">AIS</text>
       <text class="lbl" data-r="axon" x="650" y="168" text-anchor="middle">Axon (myelinated)</text>
       <text class="lbl" data-r="pre" x="852" y="114" text-anchor="middle">Pre-synapse</text>
       <text class="lbl" data-r="glia" x="558" y="108">Glia</text>
@@ -446,7 +474,7 @@ const R = {
             title: "Voltage at the cell body", traces: [["Three inputs, 5 ms apart", t => -65 + epsp(t, 2, 4, 1, 12) + epsp(t, 7, 4, 1, 12) + epsp(t, 12, 4, 1, 12)], ["One input alone", t => -65 + epsp(t, 2, 4, 1, 12)]] }
   },
   ais: {
-    n: 4, name: "Axon initial segment (AIS)", short: "AIS",
+    n: 4, name: "Axon initial segment (AIS)", short: "Axon initial segment (AIS)",
     where: "The first 20–60 µm of the axon, just past the cell body.",
     job: "Decides: is the summed input big enough to fire a spike?",
     steps: [
